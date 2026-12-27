@@ -1,0 +1,211 @@
+[
+  {
+    "id": "terrain",
+    "src": "map/terrain.webp",
+    "x": 0,
+    "y": 0,
+    "width": 4608,
+    "height": 2411,
+    "default": true,
+    "bytes": 3170102,
+    "sha256": "690607ff1128ef98c7916b0d2ac0938adbc68eed3ba673af1a83a10b1a1189e8"
+  },
+  {
+    "id": "occupation",
+    "src": "map/occupation.png",
+    "x": 3479,
+    "y": 748,
+    "width": 644,
+    "height": 1106,
+    "default": true,
+    "bytes": 202880,
+    "sha256": "7ba40ef7c9045358750b711172e8020ebe1bba8891df970eda70c52825389c47"
+  },
+  {
+    "id": "roads",
+    "src": "map/roads.png",
+    "x": 690,
+    "y": 479,
+    "width": 3349,
+    "height": 1507,
+    "default": true,
+    "bytes": 562405,
+    "sha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8"
+  },
+  {
+    "id": "borders",
+    "src": "map/borders.png",
+    "x": 1976,
+    "y": 640,
+    "width": 2076,
+    "height": 1277,
+    "default": true,
+    "bytes": 254566,
+    "sha256": "fca9cf1192fcc3c30921ace1f684774e6dd80fe08fc7fb9aca9e9a202490a4a5"
+  },
+  {
+    "id": "coast-ships-frame-cities",
+    "src": "map/coast-ships-frame-cities.webp",
+    "x": 0,
+    "y": 0,
+    "width": 4608,
+    "height": 2411,
+    "default": true,
+    "bytes": 1975362,
+    "sha256": "26e8f11b7b20efe41581ad0d3066752063e75d201ca0c3299e5216063c0ba187"
+  },
+  {
+    "id": "heraldry",
+    "src": "map/heraldry.png",
+    "x": 803,
+    "y": 156,
+    "width": 3656,
+    "height": 1857,
+    "default": true,
+    "bytes": 507871,
+    "sha256": "90c924ebd5ca91cc243f919ba238904092515c843daefddbe3191794ac9c2f05"
+  },
+  {
+    "id": "lore-default",
+    "src": "map/lore-default.png",
+    "x": 2261,
+    "y": 641,
+    "width": 1565,
+    "height": 592,
+    "default": true,
+    "bytes": 24380,
+    "sha256": "dc89ab2186e14f49191c8645a6ef0e95bf44c37c25fa53234e409df5ae25f56a"
+  },
+  {
+    "id": "lore-detail",
+    "src": "map/lore-detail.png",
+    "x": 785,
+    "y": 502,
+    "width": 3217,
+    "height": 1244,
+    "default": false,
+    "bytes": 70027,
+    "sha256": "f6667f312d781d8387cf42a6bb070b5ad66a56feda79105faae51dab1763770c"
+  },
+  {
+    "id": "map-key",
+    "src": "map/map-key.png",
+    "x": 73,
+    "y": 1771,
+    "width": 413,
+    "height": 305,
+    "default": true,
+    "bytes": 210999,
+    "sha256": "ce4538e78d08e4bdc3e9a23570d4a042d82052e4ec0ba9b7cc023050daf4c3c6"
+  },
+  {
+    "id": "regional",
+    "src": "map/regional.png",
+    "x": 2033,
+    "y": 289,
+    "width": 2374,
+    "height": 1768,
+    "default": true,
+    "bytes": 230250,
+    "sha256": "bd02f09f6169a460373cfd169f546fa0c71c620142870147331172ea4efb19a5"
+  },
+  {
+    "id": "city",
+    "src": "map/city.png",
+    "x": 633,
+    "y": 514,
+    "width": 3479,
+    "height": 1537,
+    "default": true,
+    "bytes": 166827,
+    "sha256": "2682ea543330b2e8975715b4e3983558598cf2ed49aacbafec8da8311e4cb812"
+  },
+  {
+    "id": "historic-site",
+    "src": "map/historic-site.png",
+    "x": 2161,
+    "y": 701,
+    "width": 1765,
+    "height": 559,
+    "default": true,
+    "bytes": 41838,
+    "sha256": "99fb8f475665a944cef6f936ccfdd226207706f7c7b0ddc6f09e2ed501cbd4db"
+  },
+  {
+    "id": "settlement",
+    "src": "map/settlement.png",
+    "x": 1771,
+    "y": 482,
+    "width": 2373,
+    "height": 1438,
+    "default": true,
+    "bytes": 55191,
+    "sha256": "68024c7f6b9d4a4fef8b2b0b432462875082ac1def3b7bc796c21353a200e552"
+  },
+  {
+    "id": "major-water",
+    "src": "map/major-water.png",
+    "x": 630,
+    "y": 381,
+    "width": 2800,
+    "height": 1669,
+    "default": true,
+    "bytes": 115123,
+    "sha256": "959b3cf2140f9ebf87d0d610e06f948d349f36cde768f03cd97b2f27b4b7e7f9"
+  },
+  {
+    "id": "capital",
+    "src": "map/capital.png",
+    "x": 815,
+    "y": 527,
+    "width": 3177,
+    "height": 1694,
+    "default": true,
+    "bytes": 73515,
+    "sha256": "70116b913156cb039bd2cf930d4cc830545296e6b9a54469acd2c88e058d9251"
+  },
+  {
+    "id": "world-title",
+    "src": "map/world-title.png",
+    "x": 1441,
+    "y": 168,
+    "width": 385,
+    "height": 137,
+    "default": true,
+    "bytes": 25493,
+    "sha256": "8d58e15fe2d18eeb648e0fd2e62049ae6b6d7f535ee82b7cfac825eb7c5fe616"
+  },
+  {
+    "id": "minor-water",
+    "src": "map/minor-water.png",
+    "x": 683,
+    "y": 1126,
+    "width": 3196,
+    "height": 690,
+    "default": true,
+    "bytes": 52000,
+    "sha256": "32beea2621c084f5391ae80411766aa30e0945a5c10ebbd699233db023be48f7"
+  },
+  {
+    "id": "landmark",
+    "src": "map/landmark.png",
+    "x": 682,
+    "y": 671,
+    "width": 3450,
+    "height": 1273,
+    "default": true,
+    "bytes": 145665,
+    "sha256": "ddc9853e238dad95218f105d1ebd568bade101262c8f8c70cd7d7f2de7d4caf7"
+  },
+  {
+    "id": "ocean",
+    "src": "map/ocean.png",
+    "x": 1154,
+    "y": 467,
+    "width": 2815,
+    "height": 1807,
+    "default": true,
+    "bytes": 103640,
+    "sha256": "a30cc907bbf81b24e120fa6cbc42d8290f72ac38057a008d44b0511e88d34eba"
+  }
+]

@@ -1,0 +1,2127 @@
+{
+  "map": {
+    "width": 4608,
+    "height": 2411,
+    "original": "map/original.webp"
+  },
+  "layers": [
+    {
+      "id": "terrain",
+      "src": "map/terrain.webp",
+      "x": 0,
+      "y": 0,
+      "width": 4608,
+      "height": 2411
+    },
+    {
+      "id": "occupation",
+      "src": "map/occupation.png",
+      "x": 3479,
+      "y": 748,
+      "width": 644,
+      "height": 1106
+    },
+    {
+      "id": "roads",
+      "src": "map/roads.png",
+      "x": 690,
+      "y": 479,
+      "width": 3349,
+      "height": 1507
+    },
+    {
+      "id": "borders",
+      "src": "map/borders.png",
+      "x": 1976,
+      "y": 640,
+      "width": 2076,
+      "height": 1277
+    },
+    {
+      "id": "coast-ships-frame-cities",
+      "src": "map/coast-ships-frame-cities.webp",
+      "x": 0,
+      "y": 0,
+      "width": 4608,
+      "height": 2411
+    },
+    {
+      "id": "heraldry",
+      "src": "map/heraldry.png",
+      "x": 803,
+      "y": 156,
+      "width": 3656,
+      "height": 1857
+    },
+    {
+      "id": "lore-default",
+      "src": "map/lore-default.png",
+      "x": 2261,
+      "y": 641,
+      "width": 1565,
+      "height": 592
+    },
+    {
+      "id": "lore-detail",
+      "src": "map/lore-detail.png",
+      "x": 785,
+      "y": 502,
+      "width": 3217,
+      "height": 1244
+    },
+    {
+      "id": "map-key",
+      "src": "map/map-key.png",
+      "x": 73,
+      "y": 1771,
+      "width": 413,
+      "height": 305
+    },
+    {
+      "id": "regional",
+      "src": "map/regional-no-occupation.png",
+      "x": 2033,
+      "y": 289,
+      "width": 2374,
+      "height": 1768
+    },
+    {
+      "id": "occupation-labels",
+      "src": "map/occupation-labels.png",
+      "x": 3559,
+      "y": 779,
+      "width": 607,
+      "height": 961
+    },
+    {
+      "id": "city",
+      "src": "map/city.png",
+      "x": 633,
+      "y": 514,
+      "width": 3479,
+      "height": 1537
+    },
+    {
+      "id": "historic-site",
+      "src": "map/historic-site.png",
+      "x": 2161,
+      "y": 701,
+      "width": 1765,
+      "height": 559
+    },
+    {
+      "id": "settlement",
+      "src": "map/settlement.png",
+      "x": 1771,
+      "y": 482,
+      "width": 2373,
+      "height": 1438
+    },
+    {
+      "id": "major-water",
+      "src": "map/major-water.png",
+      "x": 630,
+      "y": 381,
+      "width": 2800,
+      "height": 1669
+    },
+    {
+      "id": "capital",
+      "src": "map/capital.png",
+      "x": 815,
+      "y": 527,
+      "width": 3177,
+      "height": 1694
+    },
+    {
+      "id": "world-title",
+      "src": "map/world-title.png",
+      "x": 1441,
+      "y": 168,
+      "width": 385,
+      "height": 137
+    },
+    {
+      "id": "minor-water",
+      "src": "map/minor-water.png",
+      "x": 683,
+      "y": 1126,
+      "width": 3196,
+      "height": 690
+    },
+    {
+      "id": "landmark",
+      "src": "map/landmark.png",
+      "x": 682,
+      "y": 671,
+      "width": 3450,
+      "height": 1273
+    },
+    {
+      "id": "ocean",
+      "src": "map/ocean.png",
+      "x": 1154,
+      "y": 467,
+      "width": 2815,
+      "height": 1807
+    }
+  ],
+  "labels": [
+    {
+      "id": "psd-64",
+      "name": "Okaime",
+      "sourceName": "ОКАЙМЭ",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.6641443538998836,
+        0.6359844271412681
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-65",
+      "name": "Yanden",
+      "sourceName": "ЯНДЕН",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.710128055878929,
+        0.4746941045606229
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-66",
+      "name": "Ebb",
+      "sourceName": "ЭББ",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.6209254947613504,
+        0.4983314794215795
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-67",
+      "name": "Niiz",
+      "sourceName": "НИИЗ",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.43931897555296856,
+        0.5050055617352615
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-68",
+      "name": "Staver",
+      "sourceName": "СТАВЕР",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.5379802095459837,
+        0.07341490545050056
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-69",
+      "name": "Bassena",
+      "sourceName": "БАССЕНА",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.8281431897555297,
+        0.3492769744160178
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-70",
+      "name": "Kotenton",
+      "sourceName": "Котентон",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.8346915017462165,
+        0.5272525027808677
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-71",
+      "name": "Indram",
+      "sourceName": "ИНДРАМ",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.8041327124563445,
+        0.7691879866518354
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-72",
+      "name": "Vargen",
+      "sourceName": "ВАРГЕН",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.24825378346915017,
+        0.20383759733036708
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-73",
+      "name": "Honar",
+      "sourceName": "ХОНАР",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.18859138533178113,
+        0.7911568409343716
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-74",
+      "name": "Cream Islands",
+      "sourceName": "Сливочные острова",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.494906868451688,
+        0.6860400444938821
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-76",
+      "name": "The Union",
+      "sourceName": "Объединение",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.7361757857974389,
+        0.6682424916573971
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-131",
+      "name": "Vigerval",
+      "sourceName": "Вигерваль",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.6976135040745053,
+        0.6318131256952169
+      ],
+      "capitalStatus": "major Union polity city; source capital-form icon not textual capital claim"
+    },
+    {
+      "id": "psd-132",
+      "name": "Kerrot",
+      "sourceName": "Керрот",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.7351571594877765,
+        0.6309788654060067
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-133",
+      "name": "Eskop",
+      "sourceName": "Эскоп",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.7112922002328289,
+        0.649888765294772
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-134",
+      "name": "Rifus",
+      "sourceName": "Рифус",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.6478463329452853,
+        0.7105116796440489
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-135",
+      "name": "Verd",
+      "sourceName": "Верд",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.6635622817229336,
+        0.7791991101223582
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-136",
+      "name": "Khreigriar Harbor",
+      "sourceName": "Гавань Хрейгериар",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.4033760186263097,
+        0.6362625139043382
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-137",
+      "name": "Arkheit",
+      "sourceName": "Архейт",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.41370779976717115,
+        0.6685205784204672
+      ],
+      "capitalStatus": "confirmed capital of Niiz"
+    },
+    {
+      "id": "psd-138",
+      "name": "Astravar",
+      "sourceName": "Астравар",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.4607101280558789,
+        0.6412680756395995
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-139",
+      "name": "Settlement on the Evr",
+      "sourceName": "Селение  на реке Эвр",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.41443538998835855,
+        0.5839822024471635
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-140",
+      "name": "Community of Ebb",
+      "sourceName": "Община Эб",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.5823632130384168,
+        0.6421023359288098
+      ],
+      "capitalStatus": "source capital-form marker; Community described as de facto political authority, Seismit is textual capital"
+    },
+    {
+      "id": "psd-141",
+      "name": "Seismit",
+      "sourceName": "Сейсмит",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.5279394644935972,
+        0.6270856507230256
+      ],
+      "capitalStatus": "confirmed capital of Ebb; PSD medium marker is not authoritative political rank"
+    },
+    {
+      "id": "psd-142",
+      "name": "Hidden Ponds",
+      "sourceName": "Скрытые пруды",
+      "kind": "minor-water",
+      "zoom": 2,
+      "priority": 60,
+      "xy": [
+        0.5765424912689173,
+        0.5956618464961068
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-143",
+      "name": "Nafaret",
+      "sourceName": "Нафарет",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.6108847497089639,
+        0.5650723025583982
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-144",
+      "name": "Emaritt",
+      "sourceName": "Эмаритт",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.6024447031431898,
+        0.37486095661846497
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-145",
+      "name": "Asaliy",
+      "sourceName": "Асалий",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.46332945285215366,
+        0.44048943270300334
+      ],
+      "capitalStatus": "confirmed current capital, Crown of Contracts"
+    },
+    {
+      "id": "psd-146",
+      "name": "Fer",
+      "sourceName": "Фер",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.5171711292200233,
+        0.44771968854282534
+      ],
+      "capitalStatus": "confirmed current capital, Crown of War"
+    },
+    {
+      "id": "psd-147",
+      "name": "Mirr",
+      "sourceName": "Мирр",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.6762223515715948,
+        0.4727474972191324
+      ],
+      "capitalStatus": "confirmed current capital, Crown of Coin"
+    },
+    {
+      "id": "psd-148",
+      "name": "Temple of Amligelme",
+      "sourceName": "Храм  Амлигельме",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.5273573923166472,
+        0.3567853170189099
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-149",
+      "name": "Laiti Outpost",
+      "sourceName": "Форпост лайти",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.5046565774155995,
+        0.5600667408231368
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-150",
+      "name": "Loda Outpost",
+      "sourceName": "Застава лода",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.6883003492433062,
+        0.5458843159065628
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-151",
+      "name": "Lok Igan",
+      "sourceName": "Лок Иган",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.7657159487776485,
+        0.557007786429366
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-152",
+      "name": "Arnill Ponds",
+      "sourceName": "Арнильские пруды",
+      "kind": "minor-water",
+      "zoom": 2,
+      "priority": 60,
+      "xy": [
+        0.7807043073341094,
+        0.5055617352614016
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-153",
+      "name": "Okfurt",
+      "sourceName": "Окфурт",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.80034924330617,
+        0.37486095661846497
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-154",
+      "name": "Rineilan",
+      "sourceName": "Ринейлан",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.7721187427240978,
+        0.371523915461624
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-155",
+      "name": "Liton",
+      "sourceName": "Литон",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.8115541327124564,
+        0.40656284760845385
+      ],
+      "capitalStatus": "major Bassena city, original capital-form icon only"
+    },
+    {
+      "id": "psd-156",
+      "name": "Peak of Indram",
+      "sourceName": "Пик Индрама",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.7775029103608847,
+        0.7986651835372637
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-157",
+      "name": "Samora",
+      "sourceName": "Самора",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.719441210710128,
+        0.8242491657397107
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-158",
+      "name": "Ferenz",
+      "sourceName": "Ференз",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.8245052386495926,
+        0.814238042269188
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-159",
+      "name": "Ludvil",
+      "sourceName": "Людвиль",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.7913271245634459,
+        0.7027252502780867
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-160",
+      "name": "Rata",
+      "sourceName": "Рата",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.8067520372526193,
+        0.7385984427141268
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-161",
+      "name": "Virminyon",
+      "sourceName": "Вирминьон",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.8760186263096624,
+        0.7530589543937709
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-162",
+      "name": "Asgin",
+      "sourceName": "Асгин",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.4947613504074505,
+        0.9135150166852057
+      ],
+      "capitalStatus": "post-civil-war capital, dual-capital status depends on narrative era"
+    },
+    {
+      "id": "psd-163",
+      "name": "Yanteym",
+      "sourceName": "Янтейм",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.47467986030267756,
+        0.842880978865406
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-164",
+      "name": "Revirrium",
+      "sourceName": "Ревирриум",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.48341094295692666,
+        0.764182424916574
+      ],
+      "capitalStatus": "former capital, historical/chronology dependent"
+    },
+    {
+      "id": "psd-165",
+      "name": "Osgrove",
+      "sourceName": "Осгров",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.5387077997671711,
+        0.7886540600667408
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-166",
+      "name": "Imp Colony",
+      "sourceName": "Колония Имп",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.4278230500582072,
+        0.7769744160177976
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-167",
+      "name": "Kollos Azur Gate",
+      "sourceName": "Врата Коллос Азур",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.8070430733410943,
+        0.5976084538375973
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-168",
+      "name": "Vegeliad",
+      "sourceName": "Вегелиад",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.8527357392316647,
+        0.5937152391546162
+      ],
+      "capitalStatus": "capital in atlas dossier; W #35 text form Vegeliada"
+    },
+    {
+      "id": "psd-169",
+      "name": "Aliseym Palace",
+      "sourceName": "Дворец Алисейм",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.8725261932479628,
+        0.5317018909899889
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-170",
+      "name": "Shtavern",
+      "sourceName": "Штаверн",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.8448777648428405,
+        0.4744160177975528
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-171",
+      "name": "Irbil",
+      "sourceName": "Ирбил",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.889988358556461,
+        0.41991101223581756
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-172",
+      "name": "Shtirn School of Carvers",
+      "sourceName": "Школа Резчиков Штирн",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.8646682188591386,
+        0.6295884315906563
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-173",
+      "name": "Karve Lattun",
+      "sourceName": "Карвэ Латтун",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.4770081490104773,
+        0.2260845383759733
+      ],
+      "capitalStatus": "confirmed capital of Staver"
+    },
+    {
+      "id": "psd-174",
+      "name": "Staden Refuge",
+      "sourceName": "Приют Штаден",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.5544237485448196,
+        0.28587319243604004
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-175",
+      "name": "Zerut Emarit",
+      "sourceName": "Зерут Эмарит",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.520081490104773,
+        0.26195773081201335
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-176",
+      "name": "Cold Hearth",
+      "sourceName": "Холодный Очаг",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.5366705471478463,
+        0.20773081201334817
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-177",
+      "name": "Helziver",
+      "sourceName": "Хельзивер",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.589930151338766,
+        0.22080088987764182
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-178",
+      "name": "Urnas",
+      "sourceName": "Урнас",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.6417345750873108,
+        0.26028921023359286
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-179",
+      "name": "Rizerial",
+      "sourceName": "Ризериаль",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.210128055878929,
+        0.7486095661846496
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-180",
+      "name": "Hvella",
+      "sourceName": "Хвела",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.2179860302677532,
+        0.6977196885428254
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-181",
+      "name": "Metronus",
+      "sourceName": "Метронус",
+      "kind": "capital",
+      "zoom": 1,
+      "priority": 90,
+      "xy": [
+        0.1920838183934808,
+        0.6696329254727474
+      ],
+      "capitalStatus": "confirmed capital of Honar"
+    },
+    {
+      "id": "psd-182",
+      "name": "Ulgenton",
+      "sourceName": "Ульгентон",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.1522118742724098,
+        0.6443270300333704
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "psd-183",
+      "name": "Ruined Peak of Idis",
+      "sourceName": "Разршенный Пик Идиса",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.1740395809080326,
+        0.7208008898776418
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-0",
+      "name": "Rizeri Ocean",
+      "sourceName": "Океан Ризери",
+      "kind": "ocean",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.818359375,
+        0.21568627450980393
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-1",
+      "name": "Ocean of the Warm Wind",
+      "sourceName": "Океан Тёплого Ветра",
+      "kind": "ocean",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.32373046875,
+        0.9262371615312792
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-2",
+      "name": "Ville Ocean",
+      "sourceName": "Океан Вилль",
+      "kind": "ocean",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.82763671875,
+        0.9159663865546218
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-3",
+      "name": "Uncharted Lands of Vargen",
+      "sourceName": "Неизвестные земли Варгена",
+      "kind": "major-water",
+      "zoom": 1,
+      "priority": 75,
+      "xy": [
+        0.16650390625,
+        0.30438842203548083
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-22",
+      "name": "Lake Vatuno",
+      "sourceName": "Озеро Ватуно",
+      "kind": "minor-water",
+      "zoom": 2,
+      "priority": 60,
+      "xy": [
+        0.16455078125,
+        0.7450980392156863
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-24",
+      "name": "Eye of Latgun Lake",
+      "sourceName": "Озеро Глаз Латгуна",
+      "kind": "major-water",
+      "zoom": 1,
+      "priority": 75,
+      "xy": [
+        0.52490234375,
+        0.16526610644257703
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-25",
+      "name": "Stavernautu Ice",
+      "sourceName": "Лёд Ставернауту",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.56884765625,
+        0.14939309056956115
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-32",
+      "name": "Battlefields",
+      "sourceName": "Места сражений",
+      "kind": "historic-site",
+      "zoom": 4,
+      "priority": 35,
+      "xy": [
+        0.5732421875,
+        0.2978524743230626
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-33",
+      "name": "Emarit Mountains",
+      "sourceName": "Горы Эмарита",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.52294921875,
+        0.32212885154061627
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-34",
+      "name": "Emarit Mountains",
+      "sourceName": "Горы Эмарита",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.63037109375,
+        0.34173669467787116
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-36",
+      "name": "Great Yanden Crossing",
+      "sourceName": "Великий переход Яндена",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.56494140625,
+        0.39122315592903834
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-45",
+      "name": "Lesser Emarites",
+      "sourceName": "Малые Эмариты",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.572265625,
+        0.4649859943977591
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-49",
+      "name": "Battlefields (Mass Graves)",
+      "sourceName": "Места сражений (большие могилы)",
+      "kind": "historic-site",
+      "zoom": 4,
+      "priority": 35,
+      "xy": [
+        0.498046875,
+        0.5154061624649859
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-52",
+      "name": "Lake Rin",
+      "sourceName": "Озеро Рин",
+      "kind": "minor-water",
+      "zoom": 2,
+      "priority": 60,
+      "xy": [
+        0.44091796875,
+        0.5798319327731093
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-60",
+      "name": "Lake Natanlialel",
+      "sourceName": "Озеро Натаниель",
+      "kind": "major-water",
+      "zoom": 1,
+      "priority": 75,
+      "xy": [
+        0.57568359375,
+        0.5555555555555556
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-67",
+      "name": "Nirim Mountains",
+      "sourceName": "Горы Ниримы",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.45654296875,
+        0.6974789915966386
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-68",
+      "name": "Nirim Mountains",
+      "sourceName": "Горы Ниримы",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.53466796875,
+        0.7217553688141923
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-77",
+      "name": "Sea of Selirium",
+      "sourceName": "Море Селириума",
+      "kind": "major-water",
+      "zoom": 1,
+      "priority": 75,
+      "xy": [
+        0.50146484375,
+        0.8272642390289449
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-82",
+      "name": "Great Shira",
+      "sourceName": "Великая река Шейра",
+      "kind": "major-water",
+      "zoom": 1,
+      "priority": 75,
+      "xy": [
+        0.73486328125,
+        0.5126050420168068
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-84",
+      "name": "Harmaront Mountains",
+      "sourceName": "Горы Хармаронта",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.69921875,
+        0.5779645191409898
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-92",
+      "name": "Barren Lands of Mount Charon",
+      "sourceName": "Пустые земли вулкана Харона",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.6689453125,
+        0.7273576097105509
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-94",
+      "name": "Terrible Lands of the Void",
+      "sourceName": "Ужасные земли пустоты",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.64013671875,
+        0.7871148459383754
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-95",
+      "name": "Sea of a Hundred Bodies",
+      "sourceName": "Море сотни тел",
+      "kind": "major-water",
+      "zoom": 1,
+      "priority": 75,
+      "xy": [
+        0.64892578125,
+        0.8319327731092436
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-97",
+      "name": "Dense Idle Forest",
+      "sourceName": "Густой лес Идле",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.74267578125,
+        0.7161531279178338
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-108",
+      "name": "Territories held by Yanden",
+      "sourceName": "Территории захвачены Янденом",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.8017578125,
+        0.33053221288515405
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-109",
+      "name": "Battlefields (Bassena Tragedy)",
+      "sourceName": "Места сражений (трагедия Бассена)",
+      "kind": "historic-site",
+      "zoom": 4,
+      "priority": 35,
+      "xy": [
+        0.822265625,
+        0.42296918767507
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-111",
+      "name": "Lake Arnill",
+      "sourceName": "Озеро Арниль",
+      "kind": "minor-water",
+      "zoom": 2,
+      "priority": 60,
+      "xy": [
+        0.80126953125,
+        0.47432306255835666
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-119",
+      "name": "Azur Pass",
+      "sourceName": "Перевал Азур",
+      "kind": "landmark",
+      "zoom": 3,
+      "priority": 55,
+      "xy": [
+        0.8056640625,
+        0.5695611577964519
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-128",
+      "name": "Lake Unan",
+      "sourceName": "Озеро Умэн",
+      "kind": "minor-water",
+      "zoom": 2,
+      "priority": 60,
+      "xy": [
+        0.8271484375,
+        0.7460317460317459
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "author-export-129",
+      "name": "Territories held by Kotenton",
+      "sourceName": "Территории захвачены Котентоном",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.873046875,
+        0.7142857142857143
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "supp-irvainen-shield",
+      "name": "Irvainen",
+      "sourceName": "ИРВАЙНЕН",
+      "kind": "country-heraldry",
+      "zoom": 0,
+      "priority": 95,
+      "xy": [
+        0.9531257275902212,
+        0.6900111234705228
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "supp-irvainen-lands",
+      "name": "Uncharted Lands of Irvainen",
+      "sourceName": "Неизвестные земли Ирвайнена",
+      "kind": "regional",
+      "zoom": 2,
+      "priority": 65,
+      "xy": [
+        0.940430733410943,
+        0.826329254727475
+      ],
+      "capitalStatus": null
+    }
+  ],
+  "points": [
+    {
+      "id": "battlefield-staden",
+      "kind": "battle",
+      "names": {
+        "en": "Northern battlefields",
+        "ru": "Северные места сражений",
+        "uk": "Північні місця битв"
+      },
+      "description": {
+        "en": "The author’s maps mark battlefields near Staden Refuge. No particular battle name or date is established.",
+        "ru": "На авторских картах обозначены места сражений у Приюта Штаден. Название конкретной битвы и ее дата неизвестны.",
+        "uk": "На авторських мапах позначено місця битв біля Прихистку Штаден. Назва конкретної битви та її дата невідомі."
+      },
+      "aliases": [],
+      "era": "unknown historical era",
+      "confidence": "map-visible",
+      "xy": [
+        0.57324219,
+        0.29785247
+      ],
+      "visible": true,
+      "zoom": 1,
+      "spoiler": "none",
+      "sources": [
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/battlefield-staden.png",
+      "preview": "map/poi/battlefield-staden.jpg"
+    },
+    {
+      "id": "battlefield-mass-graves",
+      "kind": "memorial",
+      "names": {
+        "en": "Battlefields — Mass Graves",
+        "ru": "Места сражений (большие могилы)",
+        "uk": "Місця битв (великі могили)"
+      },
+      "description": {
+        "en": "The author’s maps mark battlefields and large graves near the Laiti frontier. No particular event or date is established.",
+        "ru": "На авторских картах обозначены места сражений и большие могилы близ рубежа Лайти. Конкретное событие и дата не установлены.",
+        "uk": "На авторських мапах позначено місця битв і великі могили поблизу рубежу Лайті. Конкретна подія та дата не встановлені."
+      },
+      "aliases": [],
+      "era": "unknown historical era",
+      "confidence": "map-visible",
+      "xy": [
+        0.49804688,
+        0.51540616
+      ],
+      "visible": true,
+      "zoom": 1,
+      "spoiler": "none",
+      "sources": [
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/battlefield-mass-graves.png",
+      "preview": "map/poi/battlefield-mass-graves.jpg"
+    },
+    {
+      "id": "battlefield-bassena",
+      "kind": "battle",
+      "names": {
+        "en": "Bassena Tragedy",
+        "ru": "Трагедия Бассены",
+        "uk": "Трагедія Бассени"
+      },
+      "description": {
+        "en": "During the Festival of Great Minds, Yanden invaded Bassena. The tragedy is associated with Liton and the deaths of students from Okfurt.",
+        "ru": "Во время празднества Великих Умов Янден вторгся в Бассену. Трагедия связана с Литоном и гибелью студентов Окфурта.",
+        "uk": "Під час свята Великих Умів Янден вторгся до Бассени. Трагедія пов’язана з Літоном та загибеллю студентів Окфурта."
+      },
+      "aliases": [],
+      "era": "before book / historical conquest",
+      "confidence": "map-visible",
+      "xy": [
+        0.82226562,
+        0.42296919
+      ],
+      "visible": true,
+      "zoom": 1,
+      "spoiler": "low",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "book",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/battlefield-bassena.png",
+      "preview": "map/poi/battlefield-bassena.jpg"
+    },
+    {
+      "id": "army-staden-front",
+      "kind": "army",
+      "names": {
+        "en": "Staden northern front",
+        "ru": "Северный фронт у Приюта Штаден",
+        "uk": "Північний фронт біля Прихистку Штаден"
+      },
+      "description": {
+        "en": "Staden Refuge is associated with the Staver–Yanden confrontation. The marker shows the known refuge, not an exact camp or troop position.",
+        "ru": "Приют Штаден связан с противостоянием Ставера и Яндена. Отметка показывает известный приют, а не точное положение лагеря или войск.",
+        "uk": "Прихисток Штаден пов’язаний із протистоянням Ставера та Яндена. Позначка показує відомий прихисток, а не точне розташування табору чи військ."
+      },
+      "aliases": [],
+      "era": "historical conflict; precise date unknown",
+      "confidence": "associated-place",
+      "xy": [
+        0.55442375,
+        0.28587319
+      ],
+      "visible": true,
+      "zoom": 1,
+      "spoiler": "none",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/army-staden-front.png",
+      "preview": "map/poi/army-staden-front.jpg"
+    },
+    {
+      "id": "great-yanden-crossing",
+      "kind": "crossing",
+      "names": {
+        "en": "Great Yanden Crossing",
+        "ru": "Великий переход Яндена",
+        "uk": "Великий перехід Яндена"
+      },
+      "description": {
+        "en": "The Great Yanden Crossing is named on the author’s map. Its exact construction and particular army movements are not established.",
+        "ru": "Великий переход Яндена обозначен на авторской карте. Точное устройство переправы и конкретные перемещения войск не установлены.",
+        "uk": "Великий перехід Яндена позначено на авторській мапі. Точна будова переправи й конкретні переміщення військ не встановлені."
+      },
+      "aliases": [],
+      "era": "geographical landmark; map era unspecified",
+      "confidence": "map-visible",
+      "xy": [
+        0.56494141,
+        0.39122316
+      ],
+      "visible": true,
+      "zoom": 1,
+      "spoiler": "none",
+      "sources": [
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/great-yanden-crossing.png",
+      "preview": "map/poi/great-yanden-crossing.jpg"
+    },
+    {
+      "id": "laiti-frontier",
+      "kind": "fortress",
+      "names": {
+        "en": "Laiti frontier outpost",
+        "ru": "Форпост генерала Лайти",
+        "uk": "Форпост генерала Лайті"
+      },
+      "description": {
+        "en": "General Laiti’s outpost stands on Yanden’s frontier with Niiz. Vilas Nik’s encyclopaedia records the location, not the present garrison.",
+        "ru": "Форпост генерала Лайти находится на янденийском рубеже с Ниизом. Энциклопедия Виласа Ника подтверждает его существование, но не текущий состав гарнизона.",
+        "uk": "Форпост генерала Лайті розташований на рубежі Яндена з Ніїзом. Енциклопедія Віласа Ніка підтверджує його існування, але не поточний склад гарнізону."
+      },
+      "aliases": [],
+      "era": "historical frontier / source map",
+      "confidence": "map-visible",
+      "xy": [
+        0.50465658,
+        0.56006674
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "none",
+      "sources": [
+        "world lore",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/laiti-frontier.png",
+      "preview": "map/poi/laiti-frontier.jpg"
+    },
+    {
+      "id": "temple-amligelme",
+      "kind": "lore",
+      "names": {
+        "en": "Temple of Amligelme",
+        "ru": "Храм Амлигельме",
+        "uk": "Храм Амлігельме"
+      },
+      "description": {
+        "en": "The Temple of Amligelme is a secluded mountain order in the Emarites. Yanden’s political claims do not establish effective control of the order.",
+        "ru": "Храм Амлигельме — закрытый горный орден в Эмаритах. Политические притязания Яндена на эту землю не означают фактической власти над орденом.",
+        "uk": "Храм Амлігельме — закритий гірський орден в Емаритах. Політичні претензії Яндена на цю землю не означають фактичної влади над орденом."
+      },
+      "aliases": [],
+      "era": "historical / geography; later political status distinct",
+      "confidence": "map-visible",
+      "xy": [
+        0.52735739,
+        0.35678532
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "none",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "book",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/temple-amligelme.png",
+      "preview": "map/poi/temple-amligelme.jpg"
+    },
+    {
+      "id": "karve-naval-conflict",
+      "kind": "naval",
+      "names": {
+        "en": "Naval conflict associated with Karve Lattun",
+        "ru": "Морское сражение у Карвэ Латтун",
+        "uk": "Морська битва біля Карве Латтун"
+      },
+      "description": {
+        "en": "Staver’s king Torhen Sigrid defeated Vargen near Karve Lattun. The marker is associated with the known capital; the exact naval-battle site is unknown.",
+        "ru": "Король Ставера Торхен Сигрид нанес поражение Варгену у Карвэ Латтун. Отметка привязана к известной столице; точное место морского сражения не установлено.",
+        "uk": "Король Ставера Торхен Сігрід завдав поразки Варгену біля Карве Латтун. Позначку прив’язано до відомої столиці; точне місце морської битви не встановлене."
+      },
+      "aliases": [],
+      "era": "historical conflict; precise date unknown",
+      "confidence": "associated-place",
+      "xy": [
+        0.47700815,
+        0.22608454
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "none",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/karve-naval-conflict.png",
+      "preview": "map/poi/karve-naval-conflict.jpg"
+    },
+    {
+      "id": "kerrot-smuta",
+      "kind": "ruin",
+      "names": {
+        "en": "Kerrot — the Second Turmoil",
+        "ru": "Керрот — Вторая Смута",
+        "uk": "Керрот — Друга Смута"
+      },
+      "description": {
+        "en": "During the Second Turmoil, Kerrot was devastated and quarantine failed to protect the healthy from infection. The marker identifies the city, not a specific battlefield.",
+        "ru": "Во время Второй Смуты Керрот был разрушен, а карантин не защитил здоровых от заражения. Отметка указывает на сам город, а не на отдельное место сражения.",
+        "uk": "Під час Другої Смути Керрот було зруйновано, а карантин не захистив здорових від зараження. Позначка вказує на саме місто, а не на окреме місце битви."
+      },
+      "aliases": [],
+      "era": "Second Turmoil",
+      "confidence": "associated-place",
+      "xy": [
+        0.73515716,
+        0.63097887
+      ],
+      "visible": false,
+      "zoom": 4,
+      "spoiler": "high",
+      "sources": [
+        "Wend bestiary",
+        "book",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/kerrot-smuta.png",
+      "preview": "map/poi/kerrot-smuta.jpg"
+    },
+    {
+      "id": "vigerval-conflict",
+      "kind": "battle",
+      "names": {
+        "en": "Vigerval — conflict of the Second Turmoil",
+        "ru": "Вигерваль — конфликт Второй Смуты",
+        "uk": "Вігерваль — конфлікт Другої Смути"
+      },
+      "description": {
+        "en": "The Second Turmoil narrative describes an attack on Vigerval. Its relationship to events at Akhon and the precise battlefield remain unresolved.",
+        "ru": "Повествование о Второй Смуте описывает нападение на Вигерваль. Связь этого события с событиями у Ахона и точное место боя остаются невыясненными.",
+        "uk": "Оповідь про Другу Смуту описує напад на Вігерваль. Зв’язок цієї події з подіями біля Ахона та точне місце бою залишаються нез’ясованими."
+      },
+      "aliases": [
+        "Вигерваль",
+        "Вігерваль"
+      ],
+      "era": "Second Turmoil; chronology ambiguity",
+      "confidence": "associated-place",
+      "xy": [
+        0.6976135,
+        0.63181313
+      ],
+      "visible": false,
+      "zoom": 4,
+      "spoiler": "high",
+      "sources": [
+        "Wend bestiary",
+        "book",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/vigerval-conflict.png",
+      "preview": "map/poi/vigerval-conflict.jpg"
+    },
+    {
+      "id": "ahon-campaign",
+      "kind": "battle",
+      "names": {
+        "en": "Akhon — Second Turmoil events (approximate)",
+        "ru": "Ахон — события Второй Смуты (приблизительно)",
+        "uk": "Ахон — події Другої Смути (приблизно)"
+      },
+      "description": {
+        "en": "Sources describe Second Turmoil events at Akhon. A similar label on map B is uncertain, so the location is approximate and hidden by default.",
+        "ru": "В источниках описаны события Второй Смуты у Ахона. Чтение похожей подписи на карте B неуверенное, поэтому местоположение приблизительное и скрыто по умолчанию.",
+        "uk": "У джерелах описано події Другої Смути біля Ахона. Прочитання схожого підпису на мапі B непевне, тому місце приблизне й приховане за замовчуванням."
+      },
+      "aliases": [
+        "Ahon",
+        "Akhon",
+        "Асан / Ахон [?]"
+      ],
+      "era": "Second Turmoil; relation to Vigerval unresolved",
+      "confidence": "low-confidence-map-variant",
+      "xy": [
+        0.70068393,
+        0.59943826
+      ],
+      "visible": false,
+      "zoom": 4,
+      "spoiler": "high",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "book",
+        "author map"
+      ],
+      "mapVariant": true,
+      "icon": "map/poi/ahon-campaign.png",
+      "preview": "map/poi/ahon-campaign.jpg"
+    },
+    {
+      "id": "mount-charon-catastrophe",
+      "kind": "ruin",
+      "names": {
+        "en": "Mount Charon — catastrophe region",
+        "ru": "Земли вулкана Харона",
+        "uk": "Землі вулкана Харона"
+      },
+      "description": {
+        "en": "Okaime’s destruction is associated with a catastrophe at its sacred mountain, and the former Sea of Izlira became the Sea of a Hundred Bodies. Its cause remains disputed; the marker identifies the region.",
+        "ru": "Гибель Окаймэ связана с катастрофой священной горы, а бывшее море Излира стало Морем сотни тел. Причина катастрофы остается спорной. Отметка указывает на область, не на точку события.",
+        "uk": "Загибель Окайме пов’язана з катастрофою священної гори, а колишнє море Ізліра стало Морем сотні тіл. Причина катастрофи залишається спірною. Позначка вказує на область, а не на точку події."
+      },
+      "aliases": [],
+      "era": "ancient catastrophe; cause unknown",
+      "confidence": "region-associated",
+      "xy": [
+        0.66894531,
+        0.72735761
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "low",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/mount-charon-catastrophe.png",
+      "preview": "map/poi/mount-charon-catastrophe.jpg"
+    },
+    {
+      "id": "ruined-peak-idis",
+      "kind": "ruin",
+      "names": {
+        "en": "Ruined Peak of Idis",
+        "ru": "Разрушенный Пик Идиса",
+        "uk": "Зруйнований Пік Ідіса"
+      },
+      "description": {
+        "en": "The original map marks the Peak of Idis as ruined, while the encyclopaedia associates it with Honar’s mages. The date and cause of its destruction are unknown.",
+        "ru": "На исходной карте Пик Идиса обозначен разрушенным, а в энциклопедии он связан с магами Хонара. Дата и причина разрушения не установлены.",
+        "uk": "На вихідній мапі Пік Ідіса позначено зруйнованим, а в енциклопедії його пов’язано з магами Хонара. Дата й причина руйнування не встановлені."
+      },
+      "aliases": [
+        "Пик Идиса",
+        "Разрушенный Пик Идиса"
+      ],
+      "era": "historical map condition; destruction date unknown",
+      "confidence": "map-visible",
+      "xy": [
+        0.17403958,
+        0.72080089
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "none",
+      "sources": [
+        "world lore",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/ruined-peak-idis.png",
+      "preview": "map/poi/ruined-peak-idis.jpg"
+    },
+    {
+      "id": "khreigriar-trade",
+      "kind": "lore",
+      "names": {
+        "en": "Khreigriar world market",
+        "ru": "Гавань Хрейгериар — мировой рынок",
+        "uk": "Гавань Хрейгеріар — світовий ринок"
+      },
+      "description": {
+        "en": "Khreigriar in Niiz is known as the world market of two oceans. The harbour is associated with maritime trade; individual ship routes on the map are not established.",
+        "ru": "Хрейгериар в Ниизе известен как мировой рынок двух океанов. Гавань связана с морской торговлей страны; конкретные маршруты судов на карте не подтверждены.",
+        "uk": "Хрейгеріар у Ніїзі відомий як світовий ринок двох океанів. Гавань пов’язана з морською торгівлею країни; конкретні маршрути суден на мапі не підтверджено."
+      },
+      "aliases": [
+        "Хрейгериар",
+        "Khreigriar Harbor"
+      ],
+      "era": "geographical/economic description",
+      "confidence": "map-visible",
+      "xy": [
+        0.40337602,
+        0.63626251
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "none",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/khreigriar-trade.png",
+      "preview": "map/poi/khreigriar-trade.jpg"
+    },
+    {
+      "id": "kollos-azur-gate",
+      "kind": "fortress",
+      "names": {
+        "en": "Kollos Azur Gate",
+        "ru": "Врата Коллос Азур",
+        "uk": "Брама Коллос Азур"
+      },
+      "description": {
+        "en": "Kollos Azur Gate is a mountain passage in Kotenton marked on the original map. Its political control is era-dependent.",
+        "ru": "Врата Коллос Азур — обозначенный на исходной карте горный проход Котентона. Его стратегическое значение подтверждено географией, но политический контроль меняется со временем.",
+        "uk": "Брама Коллос Азур — позначений на вихідній мапі гірський прохід Котентона. Його стратегічне значення підтверджує географія, але політичний контроль змінюється з часом."
+      },
+      "aliases": [],
+      "era": "geography; control depends on era",
+      "confidence": "map-visible",
+      "xy": [
+        0.80704307,
+        0.59760845
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "none",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/kollos-azur-gate.png",
+      "preview": "map/poi/kollos-azur-gate.jpg"
+    },
+    {
+      "id": "okfurt-scholar-tragedy",
+      "kind": "memorial",
+      "names": {
+        "en": "Okfurt scholarly tragedy",
+        "ru": "Окфурт — трагедия ученых",
+        "uk": "Окфурт — трагедія вчених"
+      },
+      "description": {
+        "en": "Students from Okfurt University, including members of noble families, died during Yanden’s invasion of Bassena. This marker identifies Okfurt, not another battlefield.",
+        "ru": "Во время вторжения Яндена в Бассену погибли студенты университета Окфурта, в том числе представители знатных родов. Отметка привязана к Окфурту, а не к новому полю битвы.",
+        "uk": "Під час вторгнення Яндена до Бассени загинули студенти університету Окфурта, зокрема представники знатних родів. Позначку прив’язано до Окфурта, а не до нового поля битви."
+      },
+      "aliases": [],
+      "era": "before book; Bassena tragedy",
+      "confidence": "associated-place",
+      "xy": [
+        0.80034924,
+        0.37486096
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "low",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/okfurt-scholar-tragedy.png",
+      "preview": "map/poi/okfurt-scholar-tragedy.jpg"
+    },
+    {
+      "id": "shtirn-carvers",
+      "kind": "lore",
+      "names": {
+        "en": "Shtirn School of Carvers",
+        "ru": "Школа Резчиков Штирн",
+        "uk": "Школа Різьбярів Штірн"
+      },
+      "description": {
+        "en": "The Shtirn school in Kotenton trains Thread Carvers who oppose uncontrolled magic. The marker corresponds to the school shown on the original map.",
+        "ru": "Школа Штирна в Котентоне готовит Резчиков нитей, противостоящих неподконтрольной магии. Отметка соответствует обозначенной на исходной карте школе.",
+        "uk": "Школа Штірна в Котентоні готує Різьбярів ниток, які протистоять неконтрольованій магії. Позначка відповідає школі на вихідній мапі."
+      },
+      "aliases": [],
+      "era": "geographical / institutional lore",
+      "confidence": "map-visible",
+      "xy": [
+        0.86466822,
+        0.62958843
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "none",
+      "sources": [
+        "world lore",
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": false,
+      "icon": "map/poi/shtirn-carvers.png",
+      "preview": "map/poi/shtirn-carvers.jpg"
+    },
+    {
+      "id": "wall-of-tears-b",
+      "kind": "fortress",
+      "names": {
+        "en": "Wall of Tears (historical map variant)",
+        "ru": "Стена слез (вариант карты)",
+        "uk": "Стіна сліз (варіант мапи)"
+      },
+      "description": {
+        "en": "Map B shows the Wall of Tears as a double yellow dotted line. The bestiary associates it with the Dead Lands; its precise date and extent are not established.",
+        "ru": "На карте B Стена слез выделена двойным желтым пунктиром. Бестиарий связывает ее с Мертвыми землями; точное время и протяженность отдельно не подтверждены.",
+        "uk": "На мапі B Стіну сліз виділено подвійним жовтим пунктиром. Бестіарій пов’язує її з Мертвими землями; точний час і протяжність окремо не підтверджено."
+      },
+      "aliases": [],
+      "era": "later historical map; exact date unresolved",
+      "confidence": "approximate-variant",
+      "xy": [
+        0.70556752,
+        0.67413793
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "low",
+      "sources": [
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": true,
+      "icon": "map/poi/wall-of-tears-b.png",
+      "preview": "map/poi/wall-of-tears-b.jpg"
+    },
+    {
+      "id": "raven-grave-b",
+      "kind": "memorial",
+      "names": {
+        "en": "Raven Grave (map variant)",
+        "ru": "Могила Ворона (вариант карты)",
+        "uk": "Могила Ворона (варіант мапи)"
+      },
+      "description": {
+        "en": "Map B appears to label this point Raven Grave. Its identity, history and date are not established.",
+        "ru": "На карте B читается подпись «Могила Ворона». Личность, история и точная датировка этого места не подтверждены.",
+        "uk": "На мапі B читається підпис «Могила Ворона». Особу, історію та точне датування цього місця не підтверджено."
+      },
+      "aliases": [
+        "Могила Ворона",
+        "Raven Grave"
+      ],
+      "era": "historical map variant; chronology unknown",
+      "confidence": "approximate-variant",
+      "xy": [
+        0.68164144,
+        0.63678532
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "low",
+      "sources": [
+        "author map"
+      ],
+      "mapVariant": true,
+      "icon": "map/poi/raven-grave-b.png",
+      "preview": "map/poi/raven-grave-b.jpg"
+    },
+    {
+      "id": "ether-war-b",
+      "kind": "army",
+      "names": {
+        "en": "Territory of the Ether War (variant)",
+        "ru": "Территория войны эфира (вариант карты)",
+        "uk": "Територія війни ефіру (варіант мапи)"
+      },
+      "description": {
+        "en": "Map B marks a distinct Ether War territory associated with Kotenton and Indram. Its limits and exact period are not merged with other occupied territories on the current map.",
+        "ru": "Карта B обозначает отдельную территорию войны эфира Котентона и Индрама. Граница этой зоны и ее точное время не объединены с другими захваченными землями на текущей карте.",
+        "uk": "Мапа B позначає окрему територію війни ефіру Котентона й Індрама. Межі цієї зони та її точний час не об’єднано з іншими захопленими землями на поточній мапі."
+      },
+      "aliases": [],
+      "era": "later historical map; exact date unresolved",
+      "confidence": "region-associated-variant",
+      "xy": [
+        0.8125,
+        0.67786986
+      ],
+      "visible": false,
+      "zoom": 3,
+      "spoiler": "low",
+      "sources": [
+        "Wend bestiary",
+        "author map"
+      ],
+      "mapVariant": true,
+      "icon": "map/poi/ether-war-b.png",
+      "preview": "map/poi/ether-war-b.jpg"
+    }
+  ],
+  "classes": {
+    "world-title": {
+      "minZoom": 0,
+      "priority": 100
+    },
+    "ocean": {
+      "minZoom": 0,
+      "priority": 95
+    },
+    "country-heraldry": {
+      "minZoom": 0,
+      "priority": 95
+    },
+    "capital": {
+      "minZoom": 1,
+      "priority": 90
+    },
+    "major-water": {
+      "minZoom": 1,
+      "priority": 75
+    },
+    "regional": {
+      "minZoom": 2,
+      "priority": 65
+    },
+    "city": {
+      "minZoom": 2,
+      "priority": 70
+    },
+    "minor-water": {
+      "minZoom": 2,
+      "priority": 60
+    },
+    "landmark": {
+      "minZoom": 3,
+      "priority": 55
+    },
+    "settlement": {
+      "minZoom": 3,
+      "priority": 45
+    },
+    "historic-site": {
+      "minZoom": 4,
+      "priority": 35
+    }
+  }
+}

@@ -1,0 +1,150 @@
+/**
+ * WEND Atlas soundscape. The score and regional ambiences were made specifically
+ * for WEND using ElevenLabs on a paid plan. This is a playback-only integration;
+ * no service credentials, SDKs, remote generation or standalone audio library.
+ */
+export type AtlasRegion = 'sea' | 'forest' | 'plains' | 'mountain' | 'city'
+type AudioTrack = 'music' | AtlasRegion
+type TrackRecord = { offset: number; length: number; seconds: number }
+type Pack = { bytes: ArrayBuffer; push: number; tracks: Record<AudioTrack, TrackRecord> }
+const regions: AtlasRegion[] = ['sea', 'forest', 'plains', 'mountain', 'city']
+const trackList: AudioTrack[] = ['music', ...regions]
+const clamp = (n: number): number => Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0
+const BYTES_URL = import.meta.env.BASE_URL + 'audio/soundscape.bin'
+
+export function createAtlasAudio(onError?: (error: unknown) => void) {
+  let ctx: AudioContext | undefined
+  let master: GainNode | undefined
+  let packet: Promise<Pack> | undefined
+  const buffers = new Map<AudioTrack, Promise<AudioBuffer>>()
+  const pending = new Map<AudioTrack, Promise<void>>()
+  const active = new Map<AudioTrack, { source: AudioBufferSourceNode, gain: GainNode }>()
+  let enabled = false, alive = true, volume = .65, music = true, nature = true
+  let selected: AtlasRegion = 'plains', intensity = .28
+  let suspending: number | undefined
+
+  const loadPack = () => packet ??= (async () => {
+    const res = await fetch(BYTES_URL, { cache: 'force-cache' })
+    if (!res.ok) throw new Error('Atlas audio asset is not available: ' + res.status)
+    const bytes = await res.arrayBuffer(), dv = new DataView(bytes)
+    if (bytes.byteLength < 16 || new TextDecoder().decode(bytes.slice(0, 4)) !== 'WAT1')
+      throw new Error('Invalid atlas audio asset')
+    const headerLength = dv.getUint32(4, true), push = 8 + headerLength
+    if (push >= bytes.byteLength) throw new Error('Truncated atlas audio asset')
+    const meta = JSON.parse(new TextDecoder().decode(bytes.slice(8, push))) as { tracks: Record<AudioTrack, TrackRecord> }
+    for (const id of trackList) {
+      const part = meta.tracks[id]
+      if (!part || !Number.isInteger(part.offset) || !Number.isInteger(part.length) || part.offset < 0 || part.length <= 0 || push + part.offset + part.length > bytes.byteLength)
+        throw new Error('Invalid atlas soundscape entry')
+    }
+    return { bytes, push, tracks: meta.tracks }
+  })()
+  const fade = (node: GainNode | undefined, value: number, timeConstant = .45) => {
+    if (!node || !ctx || ctx.state === 'closed') return
+    const now = ctx.currentTime
+    node.gain.cancelScheduledValues(now)
+    node.gain.setTargetAtTime(value, now, timeConstant)
+  }
+  const apply = () => {
+    fade(master, enabled ? volume : 0, .28)
+    for (const [id, channel] of active) {
+      const level = id === 'music' ? (music ? .72 : 0)
+        : nature && id === selected ? (.14 + .74 * intensity) : 0
+      fade(channel.gain, level, id === 'music' ? .8 : .55)
+    }
+  }
+  const ensureTrack = async (id: AudioTrack): Promise<void> => {
+    if (!ctx || !master || !alive || active.has(id)) return
+    const existing = pending.get(id)
+    if (existing) return existing
+    const ac = ctx, destination = master
+    const task = (async () => {
+      let decoding = buffers.get(id)
+      if (!decoding) {
+        decoding = loadPack().then(pack => {
+          const row = pack.tracks[id]
+          return ac.decodeAudioData(pack.bytes.slice(pack.push + row.offset, pack.push + row.offset + row.length))
+        })
+        buffers.set(id, decoding)
+      }
+      const buffer = await decoding
+      if (!alive || ac.state === 'closed' || active.has(id)) return
+      const source = ac.createBufferSource(), gain = ac.createGain()
+      source.buffer = buffer
+      source.loop = true
+      source.loopStart = 0
+      source.loopEnd = buffer.duration
+      gain.gain.value = 0
+      source.connect(gain); gain.connect(destination)
+      source.start(0, 0)
+      active.set(id, { source, gain })
+      apply()
+    })()
+    pending.set(id, task)
+    try { await task }
+    catch (error) {
+      buffers.delete(id)
+      packet = undefined
+      throw error
+    } finally { pending.delete(id) }
+  }
+  async function setEnabled(value: boolean) {
+    if (!alive) return
+    enabled = value
+    if (suspending) { window.clearTimeout(suspending); suspending = undefined }
+    if (!enabled) {
+      apply()
+      if (ctx) suspending = window.setTimeout(() => {
+        if (!enabled && ctx?.state === 'running') void ctx.suspend().catch(() => {})
+      }, 1800)
+      return
+    }
+    if (!ctx) {
+      const ctor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!ctor) { enabled = false; throw new Error('Audio unavailable in this browser') }
+      ctx = new ctor()
+      master = ctx.createGain()
+      master.gain.value = 0
+      master.connect(ctx.destination)
+    }
+    try {
+      await ctx.resume()
+      if (!alive || !enabled) { apply(); return }
+      await Promise.all([
+        music ? ensureTrack('music') : Promise.resolve(),
+        nature ? ensureTrack(selected) : Promise.resolve()
+      ])
+      apply()
+    } catch (error) {
+      enabled = false
+      apply()
+      throw error
+    }
+  }
+  const setRegion = (region: AtlasRegion, closeness: number) => {
+    if (!regions.includes(region)) return
+    const next = clamp(closeness)
+    const changed = selected !== region
+    const significant = Math.abs(next - intensity) > .025
+    if (!changed && !significant) return
+    selected = region; intensity = next
+    if (enabled && nature) void ensureTrack(region).then(apply).catch(error=>onError?.(error))
+    apply()
+  }
+  return {
+    setEnabled, setRegion,
+    setVolume(value: number) { volume = clamp(value); apply() },
+    setMusicEnabled(value: boolean) { music = value; if (enabled && value) void ensureTrack('music').catch(error=>onError?.(error)); apply() },
+    setNatureEnabled(value: boolean) { nature = value; if (enabled && value) void ensureTrack(selected).catch(error=>onError?.(error)); apply() },
+    dispose() {
+      if (!alive) return
+      alive = false; enabled = false
+      if (suspending) window.clearTimeout(suspending)
+      for (const { source, gain } of active.values()) {
+        try { source.stop(); source.disconnect(); gain.disconnect() } catch {}
+      }
+      active.clear(); pending.clear(); buffers.clear()
+      if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => {})
+    }
+  }
+}

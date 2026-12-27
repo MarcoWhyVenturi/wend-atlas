@@ -1,0 +1,11 @@
+# Authorship and asset notice
+
+**WEND: The Age of Battles and Kings** is the world and creative project of Marco Venturi and Serhii Slobodyanuk.
+
+The original cartography, lore, fictional names, character/world imagery, decorative designs and branding included in this atlas are part of that project. Rights in the material are reserved by their respective rights holders. Public availability of the atlas and its repository is not an offer of a general licence to use or redistribute the WEND universe or its assets.
+
+The geographic layout and selected historical data are based on authorial materials. Some drawings, 3D interpretations and interface assets were prepared or refined with AI assistance.
+
+The runtime soundtrack and environment recordings were generated specifically for this atlas using ElevenLabs, under the subscription used for this project. They are integrated playback assets, not a standalone sound library, sample pack, or offer of redistribution rights. The original generation masters are not included. Third-party dependencies retain their own licences; see their respective published licence texts and metadata.
+
+No separate open-source license for the project has been granted here. All reuse beyond rights supplied by applicable law or by an individual dependency's licence requires the corresponding rights holder's permission.

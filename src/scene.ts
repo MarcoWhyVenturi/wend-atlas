@@ -1,0 +1,527 @@
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import atlasSource from './atlas-public.json'
+import localizedNames from './places-names.json'
+import { settlementModel, shipModel, animalModel, birdModel, disposeModel } from './scene-models'
+
+export type AtlasMarker={id:string;x:number;y:number;label:string;kind?:string}
+export type AtlasLocale='en'|'ru'|'uk'
+export type AtlasRegion='sea'|'forest'|'plains'|'mountain'
+export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion}
+export type AtlasCallbacks={onSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void}
+export interface AtlasScene {
+ setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
+ getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setMode(mode:'2d'|'3d'):void;reset():void;dispose():void
+}
+type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
+const W=120,H=W*2411/4608, MAX_ELEVATION=4.5
+const DEFAULT_PHI=Math.PI*42/180,DEFAULT_THETA=-Math.PI*26/180
+const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
+const asset=(name:string)=>new URL(name,document.baseURI).href
+const isHistory=(k:string)=>['historic-site','battle','memorial','army','crossing','fortress','lore','naval','ruin'].includes(k)
+const cityKind=(k:string)=>['city','capital','settlement','fortress'].includes(k)
+const symbol=(k:string)=>k==='capital'?'♜':k==='city'?'◆':k==='settlement'?'•':k==='country-heraldry'?'◈':k==='battle'?'⚔':k==='memorial'?'✦':k==='fortress'?'♜':k==='naval'?'◆':isHistory(k)?'✧':k==='ocean'||k.includes('water')?'≈':'◇'
+const markerPriority=(k:string)=>k==='capital'?10:isHistory(k)?9:k==='country-heraldry'?8:k==='city'?7:k==='landmark'?6:k==='regional'?5:k.includes('water')?4:k==='settlement'?3:1
+const initialLayers:Record<string,boolean>={terrain:true,roads:true,borders:true,occupation:true,labels:true,ships:true,wildlife:true,birds:true,water:true,lore:true,details:false}
+
+const nativeLabelClasses=new Set(['world-title','ocean','regional','occupation-labels','city','historic-site','settlement','major-water','capital','minor-water','landmark'])
+const occupationIds=new Set(['author-export-108','author-export-129'])
+const originalAngles:Record<string,number>={'author-export-0':7,'author-export-2':-6,'author-export-3':13,'author-export-25':48,'author-export-34':46,'author-export-67':-47,'author-export-68':35,'author-export-77':-20,'author-export-82':-65,'author-export-84':-18,'author-export-94':17,'author-export-95':-7,'author-export-97':-15,'supp-irvainen-lands':7}
+const nameLookup=localizedNames as Record<string,{ru:string;uk:string}>
+function labelVisible(id:string,level:number,mode:'2d'|'3d',layers:Record<string,boolean>){
+ if(layers.labels===false||layers[id]===false)return false
+ if(id==='occupation-labels')return layers.occupation!==false&&level>=2
+ if(id==='world-title')return level===0
+ if(mode==='3d'){
+   if(['minor-water','landmark','settlement'].includes(id))return level>=2
+   return ['ocean','regional','major-water'].includes(id)&&(!(id==='ocean'||id==='major-water')||level<3)&&(!(id==='regional')||level<3)
+ }
+ if(['city','historic-site'].includes(id))return level>=1
+ if(['settlement','minor-water','landmark'].includes(id))return level>=2
+ if(id==='regional')return level<3
+ return true
+}
+function drawLocalizedLayer(ctx:CanvasRenderingContext2D,id:string,locale:Exclude<AtlasLocale,'en'>,width:number,height:number,level:number,mode:'2d'|'3d',layers:Record<string,boolean>){
+ if(!labelVisible(id,level,mode,layers))return
+ ctx.save();ctx.scale(width/4608,height/2411)
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round'
+ if(id==='world-title'){
+   ctx.save();ctx.translate(1633,233)
+   ctx.font='70px Georgia, "Times New Roman", serif';ctx.fillStyle='#f0d69a';ctx.strokeStyle='rgba(24,17,8,.78)';ctx.lineWidth=1.4
+   ctx.strokeText('W E N D',0,-15);ctx.fillText('W E N D',0,-15)
+   ctx.font='500 22px Georgia, serif';const title=locale==='ru'?'АТЛАС МИРА':'АТЛАС СВІТУ';ctx.strokeText(title,0,42);ctx.fillText(title,0,42);ctx.restore();ctx.restore();return
+ }
+ for(const entry of atlasSource.labels){
+   const kind=entry.kind,occupation=occupationIds.has(entry.id)
+   if(id==='occupation-labels'?!occupation:(occupation||kind!==id))continue
+   const label=nameLookup[entry.id]?.[locale];if(!label)continue
+   const [nx,ny]=entry.xy;ctx.save();ctx.translate(nx*4608,ny*2411)
+   const plaque=['city','capital','settlement','landmark'].includes(kind)
+   if(originalAngles[entry.id]&&!plaque)ctx.rotate(originalAngles[entry.id]*Math.PI/180)
+   if(plaque){
+     const size=kind==='capital'?32:kind==='city'?29:kind==='settlement'?25:27
+     ctx.font='600 '+size+'px Georgia, "Times New Roman", serif'
+     let textWidth=ctx.measureText(label).width
+     const maxWidth=kind==='landmark'?272:kind==='settlement'?260:244
+     if(textWidth>maxWidth){const smaller=Math.max(18,Math.floor(size*maxWidth/textWidth));ctx.font='600 '+smaller+'px Georgia, serif';textWidth=ctx.measureText(label).width}
+     const bw=textWidth+19,bh=size+8
+     ctx.fillStyle='rgba(22,19,12,.45)';ctx.fillRect(-bw/2+1.8,-bh/2+3,bw,bh)
+     const grd=ctx.createLinearGradient(0,-bh/2,0,bh/2);grd.addColorStop(0,'#e5cda0');grd.addColorStop(.46,'#d5b98b');grd.addColorStop(1,'#ab8d61')
+     ctx.fillStyle=grd;ctx.strokeStyle='#806547';ctx.lineWidth=1.6
+     ctx.beginPath();ctx.moveTo(-bw/2+4,-bh/2);ctx.lineTo(bw/2-4,-bh/2);ctx.lineTo(bw/2,-bh/2+4);ctx.lineTo(bw/2,bh/2-4);ctx.lineTo(bw/2-4,bh/2);ctx.lineTo(-bw/2+4,bh/2);ctx.lineTo(-bw/2,bh/2-4);ctx.lineTo(-bw/2,-bh/2+4);ctx.closePath();ctx.fill();ctx.stroke()
+     ctx.fillStyle='#503924';ctx.fillText(label,0,1)
+   }else{
+     let size=kind==='ocean'?54:kind==='regional'||occupation?29:kind==='major-water'?31:kind==='historic-site'?27:25
+     const style=kind==='ocean'?'italic 500':'italic 600';ctx.font=style+' '+size+'px Georgia, "Times New Roman", serif'
+     const tw=ctx.measureText(label).width,limit=kind==='ocean'?650:kind==='regional'||occupation?350:290
+     if(tw>limit){size=Math.max(18,Math.floor(size*limit/tw));ctx.font=style+' '+size+'px Georgia, serif'}
+     ctx.strokeStyle='rgba(26,24,14,.84)';ctx.lineWidth=kind==='ocean'?4.3:3.1
+     ctx.fillStyle=occupation?'#edc0a1':'#edddb1'
+     ctx.strokeText(label,0,1);ctx.fillText(label,0,1)
+   }
+   ctx.restore()
+ }
+ ctx.restore()
+}
+
+function setStyle(el:HTMLElement,styles:Partial<CSSStyleDeclaration>){Object.assign(el.style,styles)}
+function installSceneStyles(root:HTMLElement){
+ const style=document.createElement('style')
+ style.textContent=`
+ .wend-world-render{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;isolation:isolate;touch-action:none;background:radial-gradient(ellipse at center,#102c2b,#071615 82%);user-select:none}
+ .wend-world-render>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+ .wend-map-markers{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+ .wend-map-marker{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;justify-content:center;border:1px solid #ad946c;background:radial-gradient(circle at 35% 30%,#dbc79b,#7e5640 43%,#291d14 84%);color:#fff0c5;border-radius:50%;box-shadow:0 0 0 1px #1a211dcc,0 2px 5px #000b;width:20px;height:20px;min-height:0;padding:0;line-height:1;font:13px Georgia,serif;cursor:pointer;gap:0;transition:filter .15s;will-change:left,top;white-space:nowrap}
+ .wend-map-marker[data-kind="capital"],.wend-map-marker[data-kind="fortress"]{width:24px;height:24px;font-size:16px;background:radial-gradient(circle at 35% 30%,#e7d2a5,#9d633d 52%,#3b2417 88%)}
+ .wend-map-marker[data-historical="1"]{background:radial-gradient(circle at 35% 30%,#c5ab7f,#8d5149 48%,#361e1d 90%);border-color:#bd9472}
+ .wend-map-marker[data-kind="country-heraldry"]{width:15px;height:15px;font-size:10px}
+ .wend-map-marker[data-kind="settlement"]{width:15px;height:15px;font-size:10px}
+ .wend-map-marker[data-labels="off"] .wend-map-marker-name{display:none!important}
+ .wend-map-marker[data-labels="on"][data-showname="1"] .wend-map-marker-name,.wend-map-marker:hover .wend-map-marker-name,.wend-map-marker:focus-visible .wend-map-marker-name{display:block}
+ .wend-map-marker-name{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);font:600 12px/1.05 Georgia,serif;letter-spacing:.035em;padding:3px 6px;color:#f8e5b7;background:linear-gradient(#33271ce8,#1c211dea);border:1px solid #b69b6b94;border-radius:2px;text-shadow:0 1px 2px black;display:none;box-shadow:0 2px 4px #0008;pointer-events:none}
+ .wend-map-marker:hover,.wend-map-marker:focus-visible{z-index:15!important;filter:brightness(1.28);outline:1px solid #ffe4a3}
+ .wend-map-marker[hidden]{display:none}
+ .wend-map-render-note{position:absolute;bottom:7px;left:8px;background:#101b18db;padding:5px 8px;color:#d6c5a0;font:11px Georgia,serif;border:1px solid #aa946055;pointer-events:none;z-index:4}
+ `
+ root.append(style);return style
+}
+function createRoot(container:HTMLElement){
+ if(getComputedStyle(container).position==='static')container.style.position='relative'
+ const root=document.createElement('div');root.className='wend-world-render';root.dataset.sceneMode='loading';container.append(root)
+ installSceneStyles(root)
+ const markerLayer=document.createElement('div');markerLayer.className='wend-map-markers';root.append(markerLayer)
+ return {root,markerLayer}
+}
+function markerButton(marker:AtlasMarker,callbacks:AtlasCallbacks) {
+ const b=document.createElement('button');b.type='button';b.className='wend-map-marker';b.dataset.id=marker.id;b.dataset.kind=marker.kind??'place'
+ b.dataset.historical=isHistory(marker.kind??'')?'1':'0';b.title=marker.label;b.setAttribute('aria-label',marker.label)
+ const icon=document.createElement('span');icon.textContent=symbol(marker.kind??'');icon.setAttribute('aria-hidden','true')
+ const label=document.createElement('span');label.className='wend-map-marker-name';label.textContent=marker.label
+ b.append(icon,label)
+ b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();callbacks.onSelect?.(marker.id)})
+ return b
+}
+function updateMarkerButton(b:HTMLButtonElement,m:AtlasMarker){b.title=m.label;b.setAttribute('aria-label',m.label);b.dataset.kind=m.kind??'place';const n=b.querySelector('.wend-map-marker-name');if(n)n.textContent=m.label}
+function markerVisible(marker:AtlasMarker,zoom:number,layers:Record<string,boolean>){
+ const k=marker.kind??''
+ if(isHistory(k)&&layers.lore===false)return false
+ if(k==='country-heraldry'||k==='capital')return true
+ if(isHistory(k))return zoom>=1.5
+ if(k==='city'||k==='regional')return zoom>=1.7
+ if(k==='ocean'||k==='world-title'||k==='major-water')return false
+ return zoom>=3.0
+}
+type MarkerElement={data:AtlasMarker;button:HTMLButtonElement;model?:THREE.Group}
+const loadImg=(path:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const im=new Image;im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Image failed: '+path));im.src=asset(path)})
+const loadLayerManifest=async()=>await fetch(asset('map/layers.json')).then(r=>{if(!r.ok)throw Error('Map manifest unavailable');return r.json() as Promise<MapLayer[]>})
+function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?:ReturnType<typeof createRoot>):AtlasScene{
+ const {root,markerLayer}=rootParts??createRoot(container), layers={...initialLayers};root.dataset.sceneMode='fallback'
+ const stage=document.createElement('div');setStyle(stage,{position:'absolute',transformOrigin:'center',pointerEvents:'none'});root.insertBefore(stage,markerLayer)
+ const note=document.createElement('span');note.className='wend-map-render-note';note.textContent='2D · WebGL unavailable';root.append(note)
+ const elements=new Map<string,MarkerElement>(), images=new Map<string,HTMLImageElement>();const localCanvas=document.createElement('canvas');localCanvas.width=4096;localCanvas.height=Math.round(4096*2411/4608);setStyle(localCanvas,{position:'absolute',left:'0',top:'0',width:'4608px',height:'2411px',pointerEvents:'none',zIndex:'3'});stage.append(localCanvas);localCanvas.hidden=true
+ let locale:AtlasLocale='en',lastLocalized='',width=1,height=1,view:AtlasView={x:.5,y:.5,zoom:1},lastReported:AtlasView|null=null,fit=1,dead=false,drag:{x:number;y:number;vx:number;vy:number}|null=null
+ const apply=()=>{
+    width=root.clientWidth||1;height=root.clientHeight||1;fit=Math.min(width/4608,height/2411)*.96
+    const scale=fit*view.zoom,left=width/2-view.x*4608*scale,top=height/2-view.y*2411*scale
+    setStyle(stage,{width:'4608px',height:'2411px',left:left+'px',top:top+'px',transform:'scale('+scale+')',transformOrigin:'0 0'})
+    for(const [id,im]of images){
+      const label=!['terrain','roads','borders','occupation','coast-ships-frame-cities','lore-default','lore-detail'].includes(id)
+      im.hidden=layers[id]===false||(label&&layers.labels===false)||(id==='lore-default'&&layers.lore===false)||(id==='lore-detail'&&(!layers.lore||!layers.details))||(locale!=='en'&&(nativeLabelClasses.has(id)||id==='map-key'))
+    }
+    if(locale==='en')localCanvas.hidden=true
+    else {
+      localCanvas.hidden=false;const level=view.zoom>=4.2?3:view.zoom>=2.35?2:view.zoom>=1.45?1:0
+      const stamp=locale+'|'+level+'|'+JSON.stringify(layers)
+      if(lastLocalized!==stamp){lastLocalized=stamp;const lc=localCanvas.getContext('2d')!;lc.clearRect(0,0,localCanvas.width,localCanvas.height);for(const id of nativeLabelClasses)drawLocalizedLayer(lc,id,locale,localCanvas.width,localCanvas.height,level,'2d',layers)}
+    }
+    for(const e of elements.values()){
+      const m=e.data,b=e.button;xset(b,'left',left+m.x*4608*scale);xset(b,'top',top+m.y*2411*scale)
+      b.hidden=!markerVisible(m,view.zoom,layers);b.dataset.labels=layers.labels?'on':'off';b.dataset.showname=view.zoom>2?'1':'0'
+    }
+    if(!lastReported||lastReported.x!==view.x||lastReported.y!==view.y||lastReported.zoom!==view.zoom){lastReported={...view};callbacks.onView?.({...view})}
+ }
+ loadLayerManifest().then(ls=>{
+   for(const l of ls){
+     if(l.id==='lore-detail'&&layers.details===undefined)layers.details=false
+     const img=new Image();img.alt='';img.draggable=false;img.src=asset(l.id==='heraldry'&&locale!=='en'?'map/3d/heraldry-'+locale+'.png':l.src);setStyle(img,{position:'absolute',left:l.x+'px',top:l.y+'px',width:l.width+'px',height:l.height+'px'});stage.insertBefore(img,localCanvas);images.set(l.id,img)
+   }
+   apply();callbacks.onReady?.()
+ }).catch(()=>{stage.style.backgroundImage='url("'+asset('map/original.webp')+'")';stage.style.backgroundSize='100% 100%';apply();callbacks.onReady?.()})
+ const px=(e:PointerEvent)=>{if(e.button!==0||e.target instanceof HTMLButtonElement)return;drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};root.setPointerCapture(e.pointerId)}
+ const pm=(e:PointerEvent)=>{if(!drag)return;view.x=clamp(drag.vx-(e.clientX-drag.x)/(4608*fit*view.zoom),0,1);view.y=clamp(drag.vy-(e.clientY-drag.y)/(2411*fit*view.zoom),0,1);apply()}
+ const pu=()=>{drag=null}
+ const wheel=(e:WheelEvent)=>{e.preventDefault();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0012),.8,14);apply()}
+ root.addEventListener('pointerdown',px);root.addEventListener('pointermove',pm);root.addEventListener('pointerup',pu);root.addEventListener('pointercancel',pu);root.addEventListener('wheel',wheel,{passive:false})
+ const ro=new ResizeObserver(apply);ro.observe(root)
+ const api:AtlasScene={
+ is3dSupported:()=>false,
+ setLocale(lang){locale=lang;root.dataset.locale=lang;note.textContent=lang==='ru'?'2D · WebGL недоступен':lang==='uk'?'2D · WebGL недоступний':'2D · WebGL unavailable';const h=images.get('heraldry');if(h)h.src=asset(lang==='en'?'map/heraldry.png':'map/3d/heraldry-'+lang+'.png');lastLocalized='';apply()},
+ setMarkers(ms){const ids=new Set(ms.map(m=>m.id));for(const [id,e]of elements)if(!ids.has(id)){e.button.remove();elements.delete(id)}
+ for(const m of ms){let e=elements.get(m.id);if(!e){const button=markerButton(m,callbacks);markerLayer.append(button);e={data:m,button};elements.set(m.id,e)}else{e.data=m;updateMarkerButton(e.button,m)}}apply()},
+ focus(x,y,zoom){view={x:clamp(x,0,1),y:clamp(y,0,1),zoom:clamp(zoom??view.zoom,.8,14)};apply()},
+ zoomBy(factor){view.zoom=clamp(view.zoom*factor,.8,14);apply()},panBy(dx,dy){view.x=clamp(view.x+dx,0,1);view.y=clamp(view.y+dy,0,1);apply()},
+ setLayer(id,v){layers[id]=v;apply()},setMode(){apply()},reset(){view={x:.5,y:.5,zoom:1};apply()},
+ dispose(){if(dead)return;dead=true;ro.disconnect();root.remove()}
+ };apply();return api
+}
+function xset(el:HTMLElement,k:'left'|'top',value:number){el.style[k]=value.toFixed(1)+'px'}
+
+export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks={}):AtlasScene {
+ const {root,markerLayer}=createRoot(container)
+ let renderer:THREE.WebGLRenderer
+ try {renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})}
+ catch {return fallbackScene(container,callbacks,{root,markerLayer})}
+ renderer.setClearColor('#081614',1);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping
+ renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','Interactive world atlas');root.insertBefore(renderer.domElement,markerLayer)
+ const scene=new THREE.Scene();scene.background=new THREE.Color('#081614')
+ // A dark cartographer’s tabletop and thin physical board edge give the atlas
+ // a diorama silhouette when tilted. The chart's painted frame remains unchanged.
+ const board=new THREE.Mesh(new THREE.BoxGeometry(W+.28,.42,H+.28),new THREE.MeshStandardMaterial({color:'#463729',roughness:.82,metalness:.05}));board.position.y=-.245;scene.add(board)
+ const tableGeometry=new THREE.PlaneGeometry(700,700);tableGeometry.rotateX(-Math.PI/2)
+ const tableMaterial=new THREE.ShaderMaterial({
+   vertexShader:`varying vec3 vWorld;void main(){vWorld=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec3 vWorld;void main(){
+     float r=length(vWorld.xz/vec2(110.,68.));
+     float grain=sin(vWorld.z*10.+sin(vWorld.x*.12)*3.)*.0015+sin(vWorld.z*41.+vWorld.x*.18)*.0006;
+     vec3 base=mix(vec3(.013,.030,.026),vec3(.004,.010,.009),smoothstep(.32,1.8,r));
+     float shadow=1.-smoothstep(.5,2.8,max(abs(vWorld.x)-60.,abs(vWorld.z)-31.4));
+     base*=1.-shadow*.21;
+     gl_FragColor=vec4(base+vec3(grain*.65,grain,grain*.80),1.);
+     #include <colorspace_fragment>
+   }`
+ })
+ const tabletop=new THREE.Mesh(tableGeometry,tableMaterial);tabletop.position.y=-.52;scene.add(tabletop)
+ scene.add(new THREE.HemisphereLight('#e2d9c7','#756d4b',2.0))
+ const sun=new THREE.DirectionalLight('#ffe2b4',2.2);sun.position.set(-25,65,-24);scene.add(sun)
+ const camera=new THREE.OrthographicCamera(-W/2,W/2,H/2,-H/2,.1,350)
+ const portrait=root.clientWidth<650,fitPhi=portrait?Math.PI*35/180:DEFAULT_PHI,fitTheta=portrait?-Math.PI*42/180:DEFAULT_THETA
+ camera.position.setFromSpherical(new THREE.Spherical(125,fitPhi,fitTheta));camera.lookAt(0,0,0)
+ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.14;controls.enablePan=true;controls.screenSpacePanning=true
+ controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE}
+ controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}
+ controls.minZoom=.72;controls.maxZoom=14;controls.minPolarAngle=.001;controls.maxPolarAngle=1.14
+ controls.rotateSpeed=.42;controls.panSpeed=.95;controls.zoomSpeed=1.0;controls.target.set(0,0,0);controls.update()
+ const layerStates={...initialLayers}, markerRecords=new Map<string,MarkerElement>(), worldObjects=new THREE.Group(), shipGroup=new THREE.Group(), birdGroup=new THREE.Group(), herdGroup=new THREE.Group()
+ scene.add(worldObjects,shipGroup,birdGroup,herdGroup)
+ const uniforms={atlasTime:{value:0},atlasThreeD:{value:1},atlasWaves:{value:1},atlasMask:{value:null as THREE.Texture|null}}
+ let terrainMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null, overlayMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null
+ let locale:AtlasLocale='en';const loadingLocale=new Set<AtlasLocale>();
+ let disposed=false, ready=false, mode:'2d'|'3d'='3d', frame=0, layerManifest:MapLayer[]=[],overlayImages=new Map<string,HTMLImageElement>(), lastDrawState=''
+ let mapData:Uint8ClampedArray|null=null,mapDataWidth=1200,mapDataHeight=628
+ let fallback:AtlasScene|null=null
+ const worldX=(x:number)=>(x-.5)*W,worldZ=(y:number)=>(y-.5)*H
+ const elevation=(x:number,y:number)=>{
+    if(!mapData)return 0
+    const fx=clamp(x,0,1)*(mapDataWidth-1),fy=clamp(y,0,1)*(mapDataHeight-1),ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy
+    const get=(xx:number,yy:number)=>mapData![(clamp(yy,0,mapDataHeight-1)*mapDataWidth+clamp(xx,0,mapDataWidth-1))*4]/255
+    return ((get(ix,iy)*(1-tx)+get(ix+1,iy)*tx)*(1-ty)+(get(ix,iy+1)*(1-tx)+get(ix+1,iy+1)*tx)*ty)*MAX_ELEVATION
+ }
+ const land=(x:number,y:number)=>{
+   if(!mapData||x<0||x>1||y<0||y>1)return false
+   const i=(Math.round(y*(mapDataHeight-1))*mapDataWidth+Math.round(x*(mapDataWidth-1)))*4;return mapData[i+1]>190
+ }
+ const width=()=>root.clientWidth||1,height=()=>root.clientHeight||1
+ const resize=()=>{
+   const w=width(),h=height();renderer.setSize(w,h,false);const aspect=w/h
+   // Fit canonical dimensions while leaving the four decorated map edges visible.
+   const yaw=mode==='3d'?Math.abs(fitTheta):0,pitch=mode==='3d'?fitPhi:0
+   const extentX=W*Math.cos(yaw)+H*Math.sin(yaw),extentY=(W*Math.sin(yaw)+H*Math.cos(yaw))*Math.cos(pitch)+ (mode==='3d'?4.5:0)
+   const span=Math.max(extentY*1.09,extentX/aspect*1.035)
+   camera.left=-span*aspect/2;camera.right=span*aspect/2;camera.top=span/2;camera.bottom=-span/2;camera.updateProjectionMatrix()
+ }
+ const ro=new ResizeObserver(resize);ro.observe(root);resize()
+ const textureLoader=new THREE.TextureLoader()
+ const configureMap=(t:THREE.Texture,colors=true)=>{t.colorSpace=colors?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+ const overlayCanvas=document.createElement('canvas');overlayCanvas.width=4096;overlayCanvas.height=Math.round(4096*2411/4608)
+ const overlayTexture=configureMap(new THREE.CanvasTexture(overlayCanvas))
+ const ctx=overlayCanvas.getContext('2d')!
+ function composite(){
+    if(!overlayImages.size)return
+    const level=camera.zoom>=4.2?3:camera.zoom>=2.35?2:camera.zoom>=1.45?1:0
+    const key=mode+'|'+locale+'|'+level+'|'+JSON.stringify(layerStates)+'|'+overlayImages.size
+    if(key===lastDrawState)return;lastDrawState=key
+    ctx.clearRect(0,0,overlayCanvas.width,overlayCanvas.height)
+    const sx=overlayCanvas.width/4608,sy=overlayCanvas.height/2411
+    for(const l of layerManifest){
+      if(l.id==='terrain'||layerStates[l.id]===false)continue
+      if(locale!=='en'&&nativeLabelClasses.has(l.id)){drawLocalizedLayer(ctx,l.id,locale,overlayCanvas.width,overlayCanvas.height,level,mode,layerStates);continue}
+      if(locale!=='en'&&l.id==='map-key')continue
+      let use=true
+      if(l.id==='lore-default'||l.id==='lore-detail')use=mode==='2d'&&layerStates.lore!==false&&(l.id==='lore-default'||layerStates.details===true)
+      else if(l.id==='occupation-labels')use=layerStates.occupation!==false&&layerStates.labels!==false&&level>=2
+      else if(!['borders','roads','occupation','coast-ships-frame-cities','map-key'].includes(l.id)){
+       use=layerStates.labels!==false
+       if(mode==='3d') use=use&&['heraldry','ocean','regional','world-title','major-water'].includes(l.id)
+       if(['heraldry','regional'].includes(l.id)&&level>=3)use=false
+       if(l.id==='world-title'&&level>=1)use=false
+       if(mode==='3d'&&(l.id==='ocean'||l.id==='major-water')&&level>=3)use=false
+       if(l.id==='city'||l.id==='historic-site')use=use&&level>=1
+       if(l.id==='settlement'||l.id==='minor-water'||l.id==='landmark')use=use&&level>=2
+      }
+      if(l.id==='map-key')use=mode==='2d'&&level===0
+      if(!use)continue
+      const imageId=l.id==='coast-ships-frame-cities'&&mode==='3d'?'coast-3d':l.id==='heraldry'&&locale!=='en'?'heraldry-'+locale:l.id
+      const im=overlayImages.get(imageId)
+      if(im)ctx.drawImage(im,l.x*sx,l.y*sy,l.width*sx,l.height*sy)
+    }overlayTexture.needsUpdate=true
+ }
+ function setLocale(lang:AtlasLocale){
+   locale=lang;root.dataset.locale=lang;lastDrawState=''
+   if(fallback){fallback.setLocale?.(lang);return}
+   if(lang!=='en'&&!overlayImages.has('heraldry-'+lang)&&!loadingLocale.has(lang)){
+     loadingLocale.add(lang)
+     loadImg('map/3d/heraldry-'+lang+'.png').then(im=>{overlayImages.set('heraldry-'+lang,im);lastDrawState='';composite()}).catch(e=>console.warn('Localized heraldry unavailable',e)).finally(()=>loadingLocale.delete(lang))
+   }
+   composite()
+ }
+ function geo(){
+   const g=new THREE.PlaneGeometry(W,H,360,190);g.rotateX(-Math.PI/2)
+   const p=g.attributes.position,uv=g.attributes.uv
+   for(let i=0;i<p.count;i++)p.setY(i,elevation(uv.getX(i),1-uv.getY(i)))
+   p.needsUpdate=true;g.computeVertexNormals();return g
+ }
+ const viewV=new THREE.Vector3()
+ let lastView:AtlasView|null=null,lastViewStamp=0
+ function getRegionAt(x:number,y:number):AtlasRegion{
+   if(!mapData)return 'plains'
+   if(!land(x,y))return 'sea'
+   const ix=Math.round(clamp(x,0,1)*(mapDataWidth-1)),iy=Math.round(clamp(y,0,1)*(mapDataHeight-1))
+   const at=(iy*mapDataWidth+ix)*4
+   // Each biome reflects the painted atlas, not arbitrarily inferred lore.
+   if(mapData[at]>=77)return 'mountain'
+   if(mapData[at+2]>=105)return 'forest'
+   return 'plains'
+ }
+ function currentView():AtlasView{const x=clamp(controls.target.x/W+.5,0,1),y=clamp(controls.target.z/H+.5,0,1);return {x,y,zoom:camera.zoom,region:getRegionAt(x,y)}}
+ function notify(force=false){
+   const now=performance.now(),v=currentView()
+   if(!force&&lastView&&Math.abs(lastView.x-v.x)<.0005&&Math.abs(lastView.y-v.y)<.0005&&Math.abs(lastView.zoom-v.zoom)<.008&&lastView.region===v.region)return
+   if(!force&&now-lastViewStamp<135)return
+   lastView=v;lastViewStamp=now;root.dataset.region=v.region??'plains';callbacks.onView?.({...v})
+ }
+ type Transition={start:number;from:THREE.Vector3;to:THREE.Vector3;fromZoom:number;toZoom:number}
+ let transition:Transition|null=null
+ function focus(x:number,y:number,z?:number){
+   if(fallback){fallback.focus(x,y,z);return}
+   transition={start:performance.now(),from:controls.target.clone(),to:new THREE.Vector3(worldX(clamp(x,0,1)),0,worldZ(clamp(y,0,1))),fromZoom:camera.zoom,toZoom:clamp(z??camera.zoom,.72,14)}
+ }
+ function updateTransition(now:number){
+   if(!transition)return
+   const t=clamp((now-transition.start)/550,0,1),smooth=t*t*(3-2*t)
+   const at=transition.from.clone().lerp(transition.to,smooth),delta=at.clone().sub(controls.target)
+   controls.target.copy(at);camera.position.add(delta)
+   camera.zoom=THREE.MathUtils.lerp(transition.fromZoom,transition.toZoom,smooth);camera.updateProjectionMatrix()
+   if(t>=1){transition=null;notify(true)}
+ }
+ controls.addEventListener('start',()=>{transition=null})
+ let savedAngle={phi:fitPhi,theta:fitTheta}
+ function setMode(m:'2d'|'3d'){
+   if(fallback){fallback.setMode(m);return}
+   if(m===mode)return
+   if(m==='2d'){savedAngle={phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()};controls.enableRotate=false
+     const d=camera.position.distanceTo(controls.target)
+     camera.position.copy(controls.target).add(new THREE.Vector3(0,d,0.0001))
+   }else{controls.enableRotate=true
+     const d=Math.max(90,camera.position.distanceTo(controls.target));const v=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,savedAngle.phi,savedAngle.theta));camera.position.copy(controls.target).add(v)
+   }
+   mode=m;board.visible=m==='3d';resize();root.dataset.sceneMode=m;uniforms.atlasThreeD.value=m==='3d'?1:0;controls.update();lastDrawState='';composite();notify(true)
+ }
+ const ships: {model:ReturnType<typeof shipModel>;cx:number;cy:number;rx:number;ry:number;phase:number;speed:number}[]=[]
+ const herds:{model:ReturnType<typeof animalModel>;cx:number;cy:number;rx:number;ry:number;phase:number;speed:number;offsetX:number;offsetY:number;deer:boolean}[]=[]
+ const birds:{model:ReturnType<typeof birdModel>;cx:number;cy:number;rx:number;ry:number;phase:number;speed:number;offsetX:number;offsetY:number}[]=[]
+ function pathOK(cx:number,cy:number,rx:number,ry:number,wantsLand:boolean,pad=0) {
+   for(let n=0;n<56;n++){const a=n*Math.PI*2/56,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry
+     if(x<.012+pad||x>.988-pad||y<.012+pad||y>.988-pad||land(x,y)!==wantsLand)return false
+   }return true
+ }
+ function makeLife(){
+  // Interpretive life animations only, never historical ship positions nor event markers.
+  const shipCenters=[[.150,.162],[.165,.246],[.116,.285],[.214,.22],[.254,.27],[.171,.346],[.229,.308],[.322,.344],[.223,.41],[.293,.446],[.423,.202],[.440,.166],[.478,.145],[.49,.282],[.605,.291],[.671,.306],[.724,.362],[.751,.33],[.879,.358],[.912,.46],[.159,.591],[.23,.649],[.383,.625],[.46,.88],[.527,.82],[.709,.88],[.957,.66]]
+  shipCenters.forEach(([cx0,cy0],i)=>{
+    let cx=cx0,cy=cy0,rx=.010+(i%4)*.003,ry=rx*1.35
+    for(let step=0;step<7&&!pathOK(cx,cy,rx,ry,false);step++){rx*=.72;ry*=.72}
+    if(!pathOK(cx,cy,rx,ry,false)){let found=false;for(let dy=-3;dy<=3&&!found;dy++)for(let dx=-3;dx<=3;dx++){const xx=cx0+dx*.009,yy=cy0+dy*.014;if(pathOK(xx,yy,.006,.009,false)){cx=xx;cy=yy;rx=.006;ry=.009;found=true;break}}if(!found)return}
+    const model=shipModel(i);model.root.scale.setScalar(1.16+(i%3)*.12);shipGroup.add(model.root)
+    ships.push({model,cx,cy,rx,ry,phase:i*.73,speed:.045+(i%5)*.006})
+  })
+  const animalCenters:[[number,number],boolean][]=[[[.46,.55],false],[[.54,.45],false],[[.79,.385],false],[[.81,.746],false],[[.181,.752],false],[[.65,.52],true],[[.71,.465],true],[[.738,.688],true],[[.83,.61],true],[[.505,.895],true]]
+  animalCenters.forEach(([[cx,cy],deer],i)=>{
+    let rx=.014,ry=.024
+    for(let k=0;k<7&&!pathOK(cx,cy,rx+.004,ry+.006,true);k++){rx*=.72;ry*=.72}
+    if(!pathOK(cx,cy,rx+.004,ry+.006,true))return
+    for(let n=0;n<(deer?4:5);n++){const model=animalModel(deer,n+i*3);const scale=deer?1.03:1.18;model.root.scale.setScalar(scale*(.93+.03*(n%3)));herdGroup.add(model.root)
+      herds.push({model,cx,cy,rx,ry,phase:i*.83+(n%3)*.15,speed:.19+(i%4)*.02,offsetX:(n-2)*.0028,offsetY:((n%2)-.5)*.009,deer})
+    }
+  })
+  const birdCenters=[[.18,.31],[.48,.27],[.54,.38],[.70,.32],[.86,.61],[.24,.69],[.74,.82],[.49,.88]]
+  birdCenters.forEach(([cx,cy],i)=>{for(let n=0;n<5;n++){const model=birdModel(i*5+n);model.root.scale.setScalar(.95+(n%2)*.14);birdGroup.add(model.root)
+    birds.push({model,cx,cy,rx:.033+(i%3)*.013,ry:.044+(i%3)*.01,phase:i*1.1,speed:.22+(i%3)*.028,offsetX:(n-2)*.0035,offsetY:Math.abs(n-2)*.0085})}})
+ }
+ function updateLife(t:number){
+    const active=mode==='3d'
+    shipGroup.visible=active&&layerStates.ships!==false
+    birdGroup.visible=active&&layerStates.birds!==false&&camera.zoom>=1.0
+    herdGroup.visible=active&&layerStates.wildlife!==false&&camera.zoom>=1.8
+    const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
+    if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
+       const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;s.model.root.visible=visible;if(!visible)continue
+       s.model.root.position.set(worldX(x),.068+Math.sin(t*1.2+s.phase)*.034,worldZ(y));s.model.root.rotation.y=Math.atan2(-Math.sin(a)*s.rx*W,Math.cos(a)*s.ry*H)
+       s.model.root.rotation.z=Math.sin(t*.75+s.phase)*.045;s.model.root.rotation.x=Math.sin(t*.95+s.phase)*.04
+       s.model.sails.forEach((a,i)=>a.rotation.y=.10*Math.sin(t*1.17+s.phase+i));s.model.wake.scale.y=1;s.model.wake.scale.z=.85+.15*Math.sin(t*.9+s.phase)
+    }
+    if(herdGroup.visible)for(const h of herds){const a=t*h.speed+h.phase,x=h.cx+Math.cos(a)*h.rx+h.offsetX,y=h.cy+Math.sin(a)*h.ry+h.offsetY
+       const visible=land(x,y)&&Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;h.model.root.visible=visible;if(!visible)continue
+       const stride=t*(h.deer?9.0:7.7)+h.phase;h.model.root.position.set(worldX(x),elevation(x,y)+.04+Math.abs(Math.sin(stride))*.022,worldZ(y));h.model.root.rotation.y=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H)
+       h.model.legs.forEach((l,i)=>{const p=stride+([0,2.1,3.1,5.2][i]);l.pivot.rotation.x=Math.sin(p)*.73;l.shin.rotation.x=Math.max(0,Math.sin(p-.8))*.55});h.model.tail.rotation.x=Math.sin(stride*.6)*.24
+    }
+    if(birdGroup.visible)for(const b of birds){const a=t*b.speed+b.phase,x=b.cx+Math.cos(a)*b.rx+b.offsetX,y=b.cy+Math.sin(a)*b.ry+b.offsetY,visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY
+       b.model.root.visible=visible;if(!visible)continue
+       b.model.root.position.set(worldX(x),elevation(x,y)+1.7+Math.sin(t*.8+b.phase)*.18,worldZ(y));b.model.root.rotation.y=Math.atan2(-Math.sin(a)*b.rx*W,Math.cos(a)*b.ry*H)
+       const f=Math.sin(t*5.4+b.offsetX*180+b.phase)*.60;b.model.left.rotation.z=f;b.model.right.rotation.z=-f
+    }
+ }
+ function layoutMarkers(){
+   camera.updateMatrixWorld();
+   const w=width(),h=height(),zoom=camera.zoom
+   const candidates:{e:MarkerElement;x:number;y:number;priority:number}[]=[]
+   for(const e of markerRecords.values()){
+     const m=e.data,k=m.kind??'',y=elevation(m.x,m.y)
+     const show=markerVisible(m,zoom,layerStates)
+     if(e.model){e.model.visible=mode==='3d'&&show&&cityKind(k)&&zoom>=1.35
+       e.model.position.set(worldX(m.x),y+.015,worldZ(m.y))}
+     if(!show){e.button.hidden=true;continue}
+     const lift=mode==='3d'&&e.model?.visible?((k==='capital'||k==='fortress') ? .91 : .49):.09
+     viewV.set(worldX(m.x),y+lift,worldZ(m.y)).project(camera)
+     const x=(viewV.x+1)*w*.5,sy=(-viewV.y+1)*h*.5
+     if(viewV.z<-1||viewV.z>1||x<-20||x>w+20||sy<-20||sy>h+20){e.button.hidden=true;if(e.model)e.model.visible=false;continue}
+     candidates.push({e,x,y:sy,priority:markerPriority(k)})
+   }
+   candidates.sort((a,b)=>b.priority-a.priority)
+   const occupied:{x:number;y:number}[]=[]
+   for(const {e,x,y,priority} of candidates){
+      const radius=zoom<1.6?15:12,collides=occupied.some(p=>Math.abs(p.x-x)<radius*1.45&&Math.abs(p.y-y)<radius*1.45)
+      const b=e.button;b.hidden=collides
+      if(collides)continue
+      occupied.push({x,y});xset(b,'left',x);xset(b,'top',y)
+      b.dataset.labels=layerStates.labels===false?'off':'on';b.dataset.showname=(zoom>=2.3&&priority>=7)||(zoom<1.6&&priority===10)?'1':'0'
+      b.style.zIndex=String(2+priority)
+   }
+ }
+ let pointerDown:{x:number;y:number;button:number}|null=null
+ const pointer=(e:PointerEvent)=>{pointerDown={x:e.clientX,y:e.clientY,button:e.button}}
+ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2()
+ const pointerUp=(e:PointerEvent)=>{if(!pointerDown||pointerDown.button!==0||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>5){pointerDown=null;return};pointerDown=null
+    const rect=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1)
+    ray.setFromCamera(ndc,camera);const models=Array.from(markerRecords.values()).map(e=>e.model).filter((m):m is THREE.Group=>!!m&&m.visible)
+    const hit=ray.intersectObjects(models,true)[0];if(hit){let o:THREE.Object3D|null=hit.object;while(o&&!o.userData.atlasId)o=o.parent;if(o?.userData.atlasId)callbacks.onSelect?.(o.userData.atlasId)}
+ }
+ renderer.domElement.addEventListener('pointerdown',pointer);renderer.domElement.addEventListener('pointerup',pointerUp);renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault())
+ const start=performance.now();let lastFrame=0,lastLayout=0
+ function animate(now:number){
+   if(disposed||fallback)return
+   frame=requestAnimationFrame(animate)
+   if(document.hidden&&now-lastFrame<180)return
+   if(now-lastFrame<16)return;lastFrame=now
+   const t=(now-start)/1000;uniforms.atlasTime.value=t
+   updateTransition(now);controls.update()
+   // Bound the pan target in canonical chart coordinates, not in arbitrary screen pixels.
+   const nx=clamp(controls.target.x,-W*.53,W*.53),nz=clamp(controls.target.z,-H*.57,H*.57)
+   if(nx!==controls.target.x||nz!==controls.target.z){camera.position.x+=nx-controls.target.x;camera.position.z+=nz-controls.target.z;controls.target.x=nx;controls.target.z=nz}
+   updateLife(t);composite()
+   if(now-lastLayout>34){layoutMarkers();notify();lastLayout=now}
+   renderer.render(scene,camera)
+ }
+ async function init(){
+   try{
+      const [mapTex,maskTex,maskIm,manifest]=await Promise.all([textureLoader.loadAsync(asset('map/3d/terrain.webp')),textureLoader.loadAsync(asset('map/3d/elevation.png')),loadImg('map/3d/elevation.png'),loadLayerManifest()])
+      if(disposed){mapTex.dispose();maskTex.dispose();return}
+      configureMap(mapTex);configureMap(maskTex,false);uniforms.atlasMask.value=maskTex
+      const canvas=document.createElement('canvas');canvas.width=maskIm.width;canvas.height=maskIm.height
+      const c=canvas.getContext('2d',{willReadFrequently:true})!;c.drawImage(maskIm,0,0);mapDataWidth=canvas.width;mapDataHeight=canvas.height;mapData=c.getImageData(0,0,canvas.width,canvas.height).data
+      layerManifest=manifest
+      const gm=geo()
+      const material=new THREE.MeshBasicMaterial({map:mapTex})
+      material.onBeforeCompile=shader=>{
+        Object.assign(shader.uniforms,uniforms)
+        shader.vertexShader='uniform float atlasTime; uniform float atlasThreeD; uniform float atlasWaves; uniform sampler2D atlasMask; varying vec2 atlasUV; varying vec3 atlasNormal;\n'+shader.vertexShader
+        shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+          atlasUV=uv; atlasNormal=normal;
+          float sea=1.0-smoothstep(0.14,0.65,texture2D(atlasMask,uv).g);
+          float swell=(sin(uv.x*130.0+uv.y*87.0+atlasTime*.76)+sin(uv.x*83.0-uv.y*113.0-atlasTime*.89))*.015;
+          transformed.y+=swell*sea*atlasThreeD*atlasWaves;`)
+        shader.fragmentShader='uniform float atlasTime; uniform float atlasThreeD; uniform float atlasWaves; uniform sampler2D atlasMask; varying vec2 atlasUV; varying vec3 atlasNormal;\n'+shader.fragmentShader
+        shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+          vec4 maskValue=texture2D(atlasMask,atlasUV); float sea=1.0-smoothstep(.11,.75,maskValue.g);
+          float hillshade=.83+.25*max(0.0,dot(normalize(atlasNormal),normalize(vec3(-.42,1.0,-.36))));
+          diffuseColor.rgb *= mix(1.,hillshade,atlasThreeD*(1.-sea));
+          float roll=atlasUV.x*202.+atlasUV.y*119.+atlasTime*1.12+2.6*sin(atlasUV.y*25.+atlasUV.x*34.);
+          float envelope=.25+.75*smoothstep(-.55,.75,sin(atlasUV.x*61.-atlasUV.y*79.-atlasTime*.38));
+          float sheen=pow(max(0.,sin(roll)),9.)*envelope*.052;
+          float shadow=sin(atlasUV.x*190.-atlasUV.y*174.-atlasTime*.65)*.018;
+          float shore=max(max(texture2D(atlasMask,atlasUV+vec2(.004,0.)).g,texture2D(atlasMask,atlasUV-vec2(.004,0.)).g),max(texture2D(atlasMask,atlasUV+vec2(0.,.004)).g,texture2D(atlasMask,atlasUV-vec2(0.,.004)).g));
+          float foam=shore*pow(max(0.,sin(atlasUV.x*300.+atlasUV.y*240.+atlasTime*1.4)),5.)*.035;
+          diffuseColor.rgb += sea*atlasThreeD*atlasWaves*(vec3(.18,.43,.39)*sheen+vec3(.045,.09,.075)*shadow+vec3(.25,.46,.4)*foam);
+        `)
+      }
+      terrainMesh=new THREE.Mesh(gm,material);scene.add(terrainMesh)
+      const overlayGeo=gm.clone();const ov=overlayGeo.attributes.position;for(let i=0;i<ov.count;i++)ov.setY(i,ov.getY(i)+.073);ov.needsUpdate=true
+      const overlayMat=new THREE.MeshBasicMaterial({map:overlayTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+      overlayMesh=new THREE.Mesh(overlayGeo,overlayMat);overlayMesh.renderOrder=3;scene.add(overlayMesh)
+      makeLife()
+      await Promise.all([...manifest.filter(l=>l.id!=='terrain').map(async l=>{try{overlayImages.set(l.id,await loadImg(l.src))}catch{/* Optional layer unavailable */}}),loadImg('map/3d/coast-overlay.webp').then(i=>overlayImages.set('coast-3d',i)).catch(()=>{})])
+      if(disposed)return
+      if(!overlayImages.has('coast-3d')&&overlayImages.has('coast-ships-frame-cities'))overlayImages.set('coast-3d',overlayImages.get('coast-ships-frame-cities')!)
+      renderer.render(scene,camera);ready=true;root.dataset.sceneMode=mode;root.dataset.ships=String(ships.length);root.dataset.animals=String(herds.length);root.dataset.birds=String(birds.length);lastDrawState='';composite();layoutMarkers();callbacks.onReady?.();notify(true)
+   }catch(error){
+      console.warn('Terrain renderer switched to 2D fallback:',error);if(disposed)return
+      cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove()
+      markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v)
+   }
+ }
+ let lossHandler=()=>{if(disposed||fallback)return;cancelAnimationFrame(frame);controls.dispose();ro.disconnect();renderer.dispose();renderer.domElement.remove();markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v)}
+ renderer.domElement.addEventListener('webglcontextlost',lossHandler,{once:true})
+ frame=requestAnimationFrame(animate);void init()
+ return {
+    setMarkers(ms){
+      if(fallback){fallback.setMarkers(ms);return}
+      const ids=new Set(ms.map(m=>m.id))
+      for(const [id,old]of markerRecords)if(!ids.has(id)){old.button.remove();if(old.model)disposeModel(old.model);markerRecords.delete(id)}
+      for(const marker of ms){let rec=markerRecords.get(marker.id)
+        if(!rec){const button=markerButton(marker,callbacks);markerLayer.append(button);rec={data:marker,button};if(cityKind(marker.kind??'')){rec.model=settlementModel(marker.kind!);rec.model.userData.atlasId=marker.id;rec.model.visible=false;worldObjects.add(rec.model)}markerRecords.set(marker.id,rec)}
+        else {rec.data=marker;updateMarkerButton(rec.button,marker)}
+      }
+      layoutMarkers()
+    },
+    focus,getRegionAt,setLocale,is3dSupported:()=>!fallback,
+    zoomBy(factor){if(fallback){fallback.zoomBy(factor);return}const v=currentView();focus(v.x,v.y,(transition?.toZoom??v.zoom)*factor)},
+    panBy(dx,dy){if(fallback){fallback.panBy(dx,dy);return}const v=currentView();focus(v.x+dx,v.y+dy,v.zoom)},
+    setLayer(id,visible){layerStates[id]=visible;if(id==='water')uniforms.atlasWaves.value=visible?1:0;if(fallback){fallback.setLayer(id,visible);return}if(id==='terrain'&&terrainMesh)terrainMesh.visible=visible;lastDrawState='';composite();layoutMarkers()},
+    setMode,
+    reset(){if(fallback){fallback.reset();return}const d=camera.position.distanceTo(controls.target),phi=mode==='3d'?fitPhi:.001,theta=mode==='3d'?fitTheta:0;camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,phi,theta)));controls.update();focus(.5,.5,1)},
+    dispose(){
+      if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
+      cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
+      terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();overlayTexture.dispose();uniforms.atlasMask.value?.dispose();renderer.dispose();root.remove()
+    }
+ }
+}
