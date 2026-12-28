@@ -9,22 +9,52 @@ const TAU=Math.PI*2
  * Terrain is unchanged. The original Okaime chronicle confirms dead woodland
  * and ruined towns, but does not establish the cause of the catastrophe. */
 function snagGeometry(kind:number,detail:boolean){
- const rand=random(6781+kind*311),parts:THREE.BufferGeometry[]=[],segments=detail?8:5
- function limb(a:THREE.Vector3,b:THREE.Vector3,near:number,far:number){
-   const d=b.clone().sub(a),g=new THREE.CylinderGeometry(far,near,d.length(),segments,1,false),p=g.attributes.position,c:number[]=[]
-   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),n=1+.16*Math.sin(Math.atan2(z,x)*3+kind)+.06*Math.cos(Math.atan2(z,x)*5);p.setX(i,x*n);p.setZ(i,z*n);const v=.69+.23*Math.sin(Math.atan2(z,x)*2+kind);c.push(v,v*.91,v*.81)}
-   g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);g.computeVertexNormals();parts.push(g)
+ const rand=random(6781+kind*311),parts:THREE.BufferGeometry[]=[],segments=detail?10:6
+ // A continuous tapered surface along each curved limb. No separate cylinder
+ // joints across the trunk. The base flares into curved, buried root toes.
+ function tube(points:THREE.Vector3[],radii:number[],steps:number,sides=segments,jagged=false){
+   const curve=new THREE.CatmullRomCurve3(points,false,'centripetal'),frames=curve.computeFrenetFrames(steps,false),len=curve.getLength()
+   const positions:number[]=[],colors:number[]=[],uv:number[]=[],indices:number[]=[]
+   for(let j=0;j<=steps;j++){
+    const t=j/steps,u=t*(radii.length-1),k=Math.min(radii.length-2,Math.floor(u)),r=THREE.MathUtils.lerp(radii[k],radii[k+1],u-k),c=curve.getPointAt(t),N=frames.normals[j],B=frames.binormals[j],T=frames.tangents[j]
+    for(let i=0;i<=sides;i++){
+      const a=i*TAU/sides,groove=1+.105*Math.sin(a*3+kind+t*2.8)+.056*Math.cos(a*5-t*3.6)+.034*Math.sin(a*7+t*9.2)
+      const v=c.clone().addScaledVector(N,Math.cos(a)*r*groove).addScaledVector(B,Math.sin(a)*r*groove)
+      if(j===steps&&jagged)v.addScaledVector(T,r*(.35+.85*Math.sin(a*3+kind)))
+      positions.push(v.x,v.y,v.z);uv.push(i/sides,t*Math.max(.38,len)*1.7)
+      const tint=.71+.15*Math.sin(a*3+kind+t*.53)+.08*Math.cos(a*5-t*4);colors.push(tint,tint*.945,tint*.87)
+      if(i<sides&&j<steps){const x=j*(sides+1)+i,y=x+sides+1;indices.push(x,x+1,y,x+1,y+1,y)}
+    }
+   }
+   // The broken tip has an actual irregular cut face rather than a hollow
+   // cylinder. Exposed wood is subtly warmer than the scorched bark.
+   const top=curve.getPointAt(1),centre=positions.length/3;positions.push(top.x,top.y,top.z);colors.push(.72,.55,.38);uv.push(.5,1)
+   for(let i=0;i<sides;i++){const k=steps*(sides+1)+i;indices.push(centre,k,k+1)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals()
+   // Weld only the smooth normal at the duplicated UV seam.
+   const n=g.attributes.normal;for(let j=0;j<=steps;j++){const a=j*(sides+1),b=a+sides,v=V(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}
+   parts.push(g)
  }
- const height=kind===2?.62:kind===3?.33:.93+rand()*.16,curve=(t:number)=>V(Math.sin(t*3.8+kind)*.062*t,height*t,Math.cos(t*4.2+kind)*.063*t)
- let last=V(0,-.024,0)
- for(let i=1;i<=5;i++){const t=i/5,p=curve(t),r=.038*(1-t*.86)+.006;limb(last,p,.038*(1-(i-1)/5*.86)+.006,r);last=p}
- for(let i=0;i<4;i++){const a=i*TAU/4+kind*.9;limb(V(Math.cos(a)*.115,.002,Math.sin(a)*.115),curve(.13),.011,.026)}
- if(kind!==3){const limbs=detail?7:4
- for(let i=0;i<limbs;i++){const t=.27+i/limbs*.51,a=i*2.4+kind,len=(.13+rand()*.12)*(1-t*.60),base=curve(t),bend=base.clone().add(V(Math.cos(a)*len*.57,.06+rand()*.07,Math.sin(a)*len*.57)),tip=bend.clone().add(V(Math.cos(a+.35)*len*.6,.03+rand()*.12,Math.sin(a+.35)*len*.6));limb(base,bend,.017*(1-t*.5),.009);limb(bend,tip,.009,.0028)
-   if(detail&&i%2===0)limb(bend,bend.clone().add(V(Math.cos(a-.8)*len*.35,.09,Math.sin(a-.8)*len*.35)),.006,.0018)
- }}
- const tip=curve(1),r=kind===3?.028:.014
- for(let i=0;i<3;i++){const a=i*TAU/3;limb(tip,tip.clone().add(V(Math.cos(a)*r,.026+rand()*.028,Math.sin(a)*r)),r*.65,.0011)}
+ const height=kind===2?.63:kind===3?.34:.93+rand()*.16,lean=kind===1?.125:.059
+ const curve=(t:number)=>V(Math.sin(t*3.8+kind)*lean*t,height*t,Math.cos(t*4.2+kind)*(.035+lean*.37)*t)
+ const trunk=[V(0,-.025,0),...([.06,.21,.43,.67,.85,1].map(curve))]
+ tube(trunk,[.065,.061,.041,.030,.022,.014,kind===3?.018:.005],detail?17:8,segments,true)
+ for(let i=0;i<6;i++){
+   const a=i*TAU/6+kind*.9+(rand()-.5)*.24,len=.10+rand()*.075
+   tube([curve(.10),V(Math.cos(a)*len*.49,.039,Math.sin(a)*len*.49),V(Math.cos(a+.15)*len,-.012,Math.sin(a+.15)*len)],[.025,.015,.0025],detail?5:3,detail?8:5)
+ }
+ if(kind!==3){
+  const branches=kind===2?6:9
+  for(let i=0;i<branches;i++){
+   const t=.24+i/branches*.58+(rand()-.5)*.045,a=i*2.399+kind,len=(.18+rand()*.13)*(1-t*.53),base=curve(t),elbow=base.clone().add(V(Math.cos(a)*len*.44,.030+rand()*.065,Math.sin(a)*len*.44)),mid=elbow.clone().add(V(Math.cos(a+.15)*len*.32,.025+rand()*.065,Math.sin(a+.15)*len*.32)),end=mid.clone().add(V(Math.cos(a+.31)*len*.26,.038+rand()*.095,Math.sin(a+.31)*len*.26))
+   tube([base,elbow,mid,end],[.020*(1-t*.52),.010,.006,.0019],detail?7:4,detail?8:5,i%4===1)
+   if(i%3!==1){const side=i%2===0?-1:1,twig=mid.clone().add(V(Math.cos(a+side*.83)*len*.31,.061+rand()*.047,Math.sin(a+side*.83)*len*.31));if(detail||i%2===0)tube([elbow,mid.clone().lerp(twig,.52),twig],[.0055,.003,.001],detail?4:2,detail?5:4)}
+  }
+ }
+ const tip=curve(1);for(let i=0;i<(kind===3?4:2);i++){
+  const a=i*TAU/4+kind,b=tip.clone().add(V(Math.cos(a)*.021,.015+rand()*.040,Math.sin(a)*.021))
+  tube([tip.clone().add(V(0,-.02,0)),tip.clone().lerp(b,.56),b],[.009,.004,.001],3,5,true)
+ }
  const g=mergeGeometries(parts)!;parts.forEach(p=>p.dispose());g.computeBoundingSphere();return g
 }
 export function createAshwood(c:Coordinates){

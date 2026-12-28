@@ -33,6 +33,8 @@ try:
         page.locator('#searchInput').fill('Vigerval');page.locator('.search-result').filter(has_text='Vigerval').first.click();page.locator('[data-action=model-focus]').click()
         dia=page.locator('dialog.model-viewer[open]');dia.wait_for();canvas=dia.locator('canvas');canvas.wait_for(state='visible')
         assert int(canvas.get_attribute('data-animated-banners'))>0
+        assert int(canvas.get_attribute('data-banner-vertices'))>100
+        print('PASS: tessellated cloth mesh has actual additional fold vertices',flush=True)
         assert canvas.get_attribute('data-banner-realm')=='psd-76'
         button=dia.locator('[data-model-action=motion]');assert button.is_visible() and button.get_attribute('aria-pressed')=='false'
         still=canvas.screenshot();button.click();page.wait_for_function("Number(document.querySelector('dialog.model-viewer canvas').dataset.motionTime)>.25")
@@ -44,4 +46,4 @@ try:
         assert not errors,errors;b.close()
 finally:
     server.shutdown()
-print('ALL 3 SETTLEMENT LIFE CHECKS PASSED',flush=True)
+print('ALL 4 SETTLEMENT LIFE CHECKS PASSED',flush=True)

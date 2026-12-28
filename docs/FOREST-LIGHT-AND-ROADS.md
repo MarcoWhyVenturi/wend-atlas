@@ -1,0 +1,7 @@
+# Woodland light and road details
+
+The actual directional depth pass from v0.36 now includes a bounded set of simplified source crown meshes, sharing the same immutable and camera-compacted matrices as the normal visible forest. The depth proxies use a non-color-writing material in the ordinary render, cast into the existing regional shadow map, and are capped at 1,200 trees. They are enabled only at close high-quality 3D zoom and disabled with the vegetation layer. This is an approximated crown silhouette depth pass, not expensive per-needle shadowing of full scanned trees; the measured matched local comparison was 2.998M versus 3.244M triangles (765 proxies, the same 126 scanned pines). No broad frame-rate guarantee is implied.
+
+The road cross-section derives by placing the original alpha layer at its exact original registration, then estimating the internal distance to the alpha edge relative to its local maximum. A grayscale texture is sampled only on already-existing road surface fragments. This allows paired worn wheel bands, subtle center vegetation and authored dirt grain without changing canonical routes, roads or the separate illustrated chart. SHA256 provenance is in map/3d/road-profile-provenance.json.
+
+The dead woodland shapes use continuous tapered tubes along curved branch paths, with buried root toes and broken tips. The high and low LOD branches have matching deterministic path coordinates, distinct sampling density and real UVs. The source Okaime ash biome placement remains unchanged.

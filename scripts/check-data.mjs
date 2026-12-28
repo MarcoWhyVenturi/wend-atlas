@@ -205,6 +205,11 @@ for(const species of ['hawk','gull','raven'])for(const lod of ['map','study']){
  const tris=j.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+j.accessors[p.indices].count/3,0),0);assert.ok(tris<=(lod==='map'?9500:51000));
 }
 for(const id of heraldicIds){hasAsset('map/3d/crest-relief/'+id+'.png');hasAsset('map/3d/crest-enamel/'+id+'.webp');hasAsset('map/3d/crest-preview/'+id+'.webp')}
+const roadProfile=json('public/map/3d/road-profile-provenance.json');
+assert.equal(createHash('sha256').update(readFileSync('public/'+roadProfile.source)).digest('hex'),roadProfile.source_sha256);
+assert.equal(createHash('sha256').update(readFileSync('public/map/3d/road-profile.png')).digest('hex'),roadProfile.derived_sha256);
+assert.deepEqual(roadProfile.size,[2400,1256]);
+const originalRoadLayer=data.layers.find(l=>l.id==='roads');for(const key of ['x','y','width','height'])assert.equal(roadProfile.mapping[key],originalRoadLayer[key]);
 const relief4=json('public/map/3d/relief-v4-provenance.json');
 assert.equal(relief4.width,2400);assert.equal(relief4.height,1256);assert.equal(relief4.coastMaxDelta,0);assert.equal(relief4.riverMaxDelta,0);
 assert.equal(createHash('sha256').update(readFileSync('public/map/3d/eroded-relief-v3.png')).digest('hex'),relief4.sourceSha256);

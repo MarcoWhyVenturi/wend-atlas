@@ -233,3 +233,10 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - Regional outskirts have terrain-checked courtyard lanes, timber market stalls, steps, chimneys, distinct stone/slate materials and actual glowing window geometry after dusk. These are illustrative local structures, not new map locations or canonical roads.
 - The chronicle explicitly records the dead woodland of Okaime. Four real branching snag forms, broken trees, roots and fallen wood now appear only in the registered Okaime ash biome. Gray ash changes the local atmospheric particle color without asserting an active eruption or the cause of the catastrophe.
 - Six additional production-browser checks verify these features, separate 2D, and unchanged unburnt settlement scenery. Regional browser checks run independently from wildlife tests to shorten continuous integration.
+
+### v0.41 — Directional woodland light and refined ground detail
+
+- Actual regional directional depth shadows now include a bounded 1,200-tree proxy budget, using the same immutable placement matrices as the rendered foliage. In a matched forest view, 765 shadow casters add genuine day and dusk silhouettes while preserving the 126 scanned pines and underlying geography. No proxy shadow is shown in 2D or economy graphics.
+- Terrain-following paths use a registered cross-section of original road alpha for paired worn wheel bands with the existing authored dirt material. The source road image and map geometry are unchanged.
+- Cloth standards are tessellated across 12×16 surface subdivisions for smoother vertex deformation. Okaime deadwood now has continuous tapered curved trunks, integrated root flare and matching near/far branch paths.
+- Browser coverage includes actual road-profile loading, bounded tree shadow casters, independent 2D and tessellated banner vertices.

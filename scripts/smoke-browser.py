@@ -78,6 +78,7 @@ try:
         check(root.get_attribute("data-loading-phase")=="ready", "Staged 3D loading reaches a verified ready state")
         check(root.get_attribute("data-relief-profile")=="eroded-16bit" and int(root.get_attribute("data-terrain-tiles") or 0)>20, "Offline eroded relief and cullable terrain tiles are active")
         check(root.get_attribute("data-relief-resolution")=="2400x1256", "Actual doubled 16-bit terrain resolution is available")
+        check(root.get_attribute('data-road-profile')=='registered-cross-section','Actual registered 3D road cross-section material is available')
         cards=page.locator(".atlas-destination")
         check(cards.count()==6 and cards.locator("img").count()==6, "Actual illustrated welcome destinations connect all six major atlas sections")
         page.locator("[data-lang=uk]").click()

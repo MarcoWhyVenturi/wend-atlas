@@ -77,7 +77,7 @@ function mat(s:Surface){
    shader.uniforms.bannerTime=bannerTime;shader.vertexShader='uniform float bannerTime;attribute float bannerBend;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
      float phase=position.x*19.2+position.z*17.6;
-     transformed.z+=sin(bannerTime*2.0+phase+bannerBend*2.6)*.012*bannerBend*bannerBend;
+     transformed.z+=(sin(bannerTime*2.0+phase*1.6+bannerBend*3.7)*.010+sin(bannerTime*3.1+phase*2.5-bannerBend*2.0)*.004)*bannerBend*bannerBend;
      transformed.x+=cos(bannerTime*1.5+phase)*.004*bannerBend;
    `)
   }
@@ -292,7 +292,15 @@ function step(g:Sculpt,p:Palette,x:number,z:number,w:number){
  const a=g.at(x,0,z);for(let i=0;i<3;i++)a.b('stone',p.trim,0,(i+1)*.008,-i*.018,w*(1-i*.055),(i+1)*.016,.076-i*.014)
 }
 function flag(g:Sculpt,p:Palette,x:number,y:number,z:number,w=.04,h=.12){
- const a=g.at(x,y,z);const shape=geom([-w*.5,0,0,w*.5,-h*.72,.008,w*.5,0,0,-w*.5,0,0,0,-h,.005,w*.5,-h*.72,.008,-w*.5,0,0,-w*.5,-h*.72,.004,0,-h,.005]);const uv:number[]=[];for(let i=0;i<shape.attributes.position.count;i++)uv.push(shape.attributes.position.getX(i)/w+.5,shape.attributes.position.getY(i)/h+1);shape.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));a.mesh(shape,'banner',p.cloth,0,0,0,0,[1,1])
+ const a=g.at(x,y,z),uCount=12,vCount=16,positions:number[]=[],uv:number[]=[],indices:number[]=[]
+ // A genuinely tessellated swallow-point standard. Cloth starts firmly on the
+ // rod, then its weighted folds can bend independently in the gust shader.
+ for(let j=0;j<=vCount;j++)for(let i=0;i<=uCount;i++){
+  const u=i/uCount,v=j/vCount,zz=.004*Math.sin(u*Math.PI*3.2)*v*v+.006*v,tail=1-.28*Math.abs(u*2-1)
+  positions.push((u-.5)*w,-h*v*tail,zz);uv.push(u,1-v*tail)
+  if(j<vCount&&i<uCount){const k=j*(uCount+1)+i,q=k+uCount+1;indices.push(k,q,k+1,k+1,q,q+1)}
+ }
+ const shape=new THREE.BufferGeometry();shape.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));shape.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));shape.setIndex(indices);shape.computeVertexNormals();a.mesh(shape,'banner',p.cloth,0,0,0,0,[1,1])
  a.rod('metal',p.metal,V(-w*.64,.004,.005),V(w*.64,.004,.005),.004)
 }
 function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number,rich=false){

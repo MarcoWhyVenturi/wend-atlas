@@ -36,6 +36,8 @@ try:
                 assert int(root.get_attribute('data-culled-trees'))>0
                 print('PASS: conservative actual camera-frustum tree culling preserves visible foliage',flush=True)
                 print('PASS: actual textured scanned forest and rocks with bounded tree LOD',flush=True)
+                page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.treeShadowCasters)>0&&Number(document.querySelector('.wend-world-render').dataset.treeShadowCasters)<=1200&&document.querySelector('.wend-world-render').dataset.modelShadows==='regional-depth'")
+                print('PASS: bounded actual woodland directional shadow casters',flush=True)
             page.wait_for_function("document.querySelector('.wend-world-render').dataset.lifePickSample!==undefined")
             sample=json.loads(root.get_attribute('data-life-pick-sample'));bbox=root.bounding_box()
             page.mouse.move(bbox['x']+sample['x'],bbox['y']+sample['y'])
@@ -66,6 +68,7 @@ try:
         page.locator('#mode2d').click()
         page.wait_for_function("document.querySelector('.wend-world-render').dataset.modelShadows==='off'")
         assert root.get_attribute('data-scene-mode')=='2d'
+        page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.treeShadowCasters)===0")
         page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.scannedTrees)===0&&Number(document.querySelector('.wend-world-render').dataset.scannedRocks)===0&&Number(document.querySelector('.wend-world-render').dataset.scannedCliffs)===0")
         print('PASS: scanned natural models never project into illustrated 2D',flush=True)
         assert not errors,errors
@@ -73,4 +76,4 @@ try:
         browser.close()
 finally:
     server.shutdown()
-print('ALL 9 REGIONAL SHADOW, GROUND COVER, SCANNED NATURE AND DIRECT INSPECTION CHECKS PASSED',flush=True)
+print('ALL 10 REGIONAL SHADOW, GROUND COVER, SCANNED NATURE AND DIRECT INSPECTION CHECKS PASSED',flush=True)

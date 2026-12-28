@@ -1,0 +1,16 @@
+{
+  "source": "map/roads.png",
+  "source_sha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "derived_sha256": "4e33f0c05e0c1252361e0285888720c32bec6a4f41a23f431af2921bdeb7b371",
+  "size": [
+    2400,
+    1256
+  ],
+  "mapping": {
+    "x": 690,
+    "y": 479,
+    "width": 3349,
+    "height": 1507
+  },
+  "method": "Registered original alpha -> internal distance / local maximum; 3D road rut material only."
+}
