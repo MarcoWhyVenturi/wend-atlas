@@ -1,5 +1,6 @@
 import './style.css';
 import {createAtlasScene} from './scene';
+import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
 import {entries,places,chronicles,byId,initialLayers,langs,src,tr,titleFor,kindTitle,confidenceTitle,localizedEra,sourceTitle,normalize,isCity,isLand,type Entry,type Lang,type Layer,type Biome} from './data';
 import {icon} from './ui-icons';
@@ -11,6 +12,7 @@ const app=$('app');
 const storage={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}};
 let lang:Lang=langs.includes(storage.get('wend-atlas-language') as Lang)?storage.get('wend-atlas-language') as Lang:'en';
 let mode:'2d'|'3d'='3d';
+let orbitEnabled=false;
 let tab:'world'|'chronicles'|'index'|'journeys'='world';
 let chronicleView:'events'|'codex'='events';
 type CodexEntry=(typeof codexEntries)[number];
@@ -69,10 +71,10 @@ app.innerHTML=`
         <div class="scene-loading" id="sceneLoading" role="status"><div class="loading-compass">${icon('compass')}</div><span data-t="loading"></span><small data-t="loadingNote"></small></div>
         <div class="stage-top">
           <div class="small-map-title"><span class="map-kicker">WEND</span><span class="map-local-title" data-t="atlas"></span><i></i></div>
-          <div class="view-switch" role="group" aria-label="Map mode">
-            <button id="mode3d" class="view-button" data-title="relief" type="button" aria-pressed="true">${icon('shape')}<span data-t="relief"></span></button>
-            <button id="mode2d" class="view-button" data-title="flat" type="button" aria-pressed="false">${icon('map')}<span data-t="flat"></span></button>
-          </div>
+          <div class="view-tools"><div class="view-switch" role="group" aria-label="Map mode">
+            <button id="mode3d" class="view-button" data-title="relief" type="button" aria-pressed="true">${icon('mountain')}<span><small>3D</small><b data-t="relief"></b></span></button>
+            <button id="mode2d" class="view-button" data-title="flat" type="button" aria-pressed="false">${icon('map')}<span><small>2D</small><b data-t="flat"></b></span></button>
+          </div><button id="orbitToggle" type="button" class="camera-control" aria-pressed="true">${icon('lock')}<span data-t="cameraLocked"></span></button></div>
         </div>
         <div class="stage-controls" role="group" aria-label="Map controls">
           <button type="button" id="openLayers" class="tool-button" data-title="layerTitle" aria-expanded="false">${icon('layers')}</button>
@@ -136,7 +138,7 @@ function applyLocale(){
   $('searchInput').setAttribute('placeholder',t('searchPlaceholder'));
   $('clearSearch').setAttribute('aria-label',t('clear'));
   document.querySelectorAll<HTMLElement>('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
-  $('gestureHint').textContent=t(mode==='3d'?'angle3d':'angle2d');
+  updateCameraUI();
   if(fallback)$('mode3d').title=t('viewUnavailable');
   const fallbackNote=$('atlasScene').querySelector<HTMLElement>('.wend-map-render-note');if(fallbackNote&&fallback)fallbackNote.textContent=t('viewUnavailable');
   updateAudioUI();
@@ -274,6 +276,7 @@ function renderDetail(entry:Entry){
   <figure class="record-figure"><img src="${e(src(entry.art??entry.image))}" alt="${e(title(entry))}"><figcaption>${t(entry.art?'interpretiveArt':'mapIllustration')}</figcaption></figure>
   <div class="record-text">${hidden?`<p class="spoiler-warning">${t('spoilerWarning')}</p><button data-action="reveal" type="button" class="primary-button">${t('showDetails')}</button>`:`<p>${e(entry.description?.[lang]??t('mapDescription'))}</p>`}</div>
   <button type="button" class="primary-button focus-button" data-action="focus">${icon('location')}${t('focus')}${icon('arrow')}</button>
+  ${mode==='3d'&&!fallback&&hasSettlementModel(entry.kind,entry.id)?`<button type="button" class="model-inspect focus-button" data-action="model-focus">${icon('shape')}${t('inspectModel')}${icon('plus')}</button>`: ''}
   <dl class="detail-facts">
     <div><dt>${t('location')}</dt><dd>${e(confidenceTitle(lang,entry))}</dd></div>
     ${chronicle?`<div><dt>${t('era')}</dt><dd>${e(localizedEra(lang,entry.era))}</dd></div>`:''}
@@ -425,6 +428,8 @@ function refreshMarkers(force=false){
     if(entry.kind==='world-title')return false;
     if(entry.kind==='capital')return true;
     if(entry.kind==='country-heraldry')return zoomLevel<4;
+    if(mode==='3d'&&['ocean','major-water','regional'].includes(entry.kind))return zoomLevel<3;
+    if(mode==='3d'&&entry.kind==='minor-water')return zoomLevel>=2;
     if(zoomLevel===0)return false;
     return entry.zoom<=zoomLevel+1;
   }).sort((a,b)=>b.priority-a.priority);
@@ -519,18 +524,34 @@ function searchKeyboard(event:KeyboardEvent){
     document.querySelectorAll<HTMLElement>('[data-search-index]').forEach(b=>b.setAttribute('aria-selected',String(Number(b.dataset.searchIndex)===activeResult)));$('searchInput').setAttribute('aria-activedescendant',`sr-${activeResult}`);$('sr-'+activeResult)?.scrollIntoView({block:'nearest'});
   }else if(event.key==='Enter'&&queryResults.length){event.preventDefault();chooseResult(Math.max(activeResult,0))}
 }
+function updateCameraUI(){
+  const lock=$('orbitToggle');
+  const locked=!orbitEnabled;
+  lock.hidden=mode!=='3d'||fallback;
+  lock.setAttribute('aria-pressed',String(locked));
+  lock.title=t(locked?'unlockCamera':'lockCamera');
+  lock.setAttribute('aria-label',lock.title);
+  lock.innerHTML=icon(locked?'lock':'orbit')+ '<span>'+e(t(locked?'cameraLocked':'cameraFree'))+'</span>';
+  $('gestureHint').textContent=t(mode==='3d'?(locked?'angle3dLocked':'angle3d'):'angle2d');
+}
+function setOrbit(enabled:boolean){
+  if(fallback||mode!=='3d')return;
+  if(journey?.playing)setJourneyPlaying(false);
+  orbitEnabled=enabled;scene?.setOrbitEnabled?.(enabled);updateCameraUI();$('announce').textContent=t(enabled?'cameraFree':'cameraLocked');
+}
 function syncSceneMode(){
   const notSupported=scene?.is3dSupported?.()===false||!!$('atlasScene').querySelector('[data-scene-mode="fallback"]');
-  if(notSupported&&!fallback){fallback=true;mode='2d';$('mode3d').setAttribute('disabled','');$('mode3d').setAttribute('aria-pressed','false');$('mode3d').setAttribute('title',t('viewUnavailable'));$('mode2d').setAttribute('aria-pressed','true');$('mapFrame').dataset.mode='2d';$('gestureHint').textContent=t('angle2d');renderLayers();$('announce').textContent=t('viewUnavailable');const n=$('atlasScene').querySelector<HTMLElement>('.wend-map-render-note');if(n)n.textContent=t('viewUnavailable');}
+  if(notSupported&&!fallback){fallback=true;mode='2d';$('mode3d').setAttribute('disabled','');$('mode3d').setAttribute('aria-pressed','false');$('mode3d').setAttribute('title',t('viewUnavailable'));$('mode2d').setAttribute('aria-pressed','true');$('mapFrame').dataset.mode='2d';updateCameraUI();renderLayers();$('announce').textContent=t('viewUnavailable');const n=$('atlasScene').querySelector<HTMLElement>('.wend-map-render-note');if(n)n.textContent=t('viewUnavailable');}
 }
 function initialMobileView(){if(initialViewSet)return;initialViewSet=true;if(!journey&&matchMedia('(max-width: 800px)').matches)requestAnimationFrame(()=>{if(!journey&&!selected)scene?.focus(.66,.52,2.6);});}
 function setMode(next:'2d'|'3d'){
   if(journey?.playing)setJourneyPlaying(false);
   syncSceneMode();if(fallback&&next==='3d')return;
-  mode=next;$('mapFrame').dataset.mode=mode;scene?.setMode(mode);renderLayers();$('mode3d').setAttribute('aria-pressed',String(next==='3d'));$('mode2d').setAttribute('aria-pressed',String(next==='2d'));$('gestureHint').textContent=t(next==='3d'?'angle3d':'angle2d');refreshMarkers(true);
+  mode=next;$('mapFrame').dataset.mode=mode;scene?.setMode(mode);scene?.setOrbitEnabled?.(mode==='3d'&&orbitEnabled);renderLayers();$('mode3d').setAttribute('aria-pressed',String(next==='3d'));$('mode2d').setAttribute('aria-pressed',String(next==='2d'));updateCameraUI();renderPanel();refreshMarkers(true);
 }
 function installFallback(){
   fallback=true;mode='2d';$('mapFrame').dataset.mode='2d';$('mode3d').setAttribute('disabled','');$('mode3d').setAttribute('title',t('viewUnavailable'));$('mode3d').setAttribute('aria-pressed','false');$('mode2d').setAttribute('aria-pressed','true');
+  updateCameraUI();
   const host=$('atlasScene');
   host.innerHTML=`<div class="fallback-scroll" id="fallbackScroll"><div class="fallback-map" id="fallbackMap"><img draggable="false" src="${src('map/original.webp')}" alt="WEND world map"><div id="fallbackMarkers"></div></div></div><div class="fallback-notice">${t('viewUnavailable')}</div>`;
   let z=1;const map=$('fallbackMap'),scroll=$('fallbackScroll');
@@ -561,6 +582,7 @@ function bind(){
   $('searchInput').addEventListener('keydown',searchKeyboard);
   $('clearSearch').addEventListener('click',()=>{$<HTMLInputElement>('searchInput').value='';renderSearch();$('searchInput').focus()});
   $('searchResults').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-search-index]');if(b)chooseResult(Number(b.dataset.searchIndex))});
+  $('orbitToggle').addEventListener('click',()=>setOrbit(!orbitEnabled));
   $('mode3d').addEventListener('click',()=>setMode('3d'));$('mode2d').addEventListener('click',()=>setMode('2d'));
   $('zoomIn').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1.35)});$('zoomOut').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1/1.35)});$('resetMap').addEventListener('click',resetMap);
   $('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void $('mapSection').requestFullscreen().catch(()=>{})});
@@ -585,6 +607,7 @@ function bind(){
     else if(el.dataset.action==='codexPlaces')$('codex-map-links')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     else if(el.dataset.action==='revealCodex'&&activeCodex){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true);}
     else if(el.dataset.action==='focus'&&selected){scene?.focus(selected.xy[0],selected.xy[1],3.5);if(matchMedia('(max-width: 800px)').matches)closeDrawer();}
+    else if(el.dataset.action==='model-focus'&&selected&&mode==='3d'){scene?.focus(selected.xy[0],selected.xy[1],12.2,1300);if(matchMedia('(max-width: 800px)').matches)closeDrawer();}
     else if(el.dataset.action==='reveal'&&selected){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true)}
   });
   document.addEventListener('click',ev=>{const path=ev.composedPath();const inSelector=(selector:string)=>path.some(node=>node instanceof Element&&node.matches(selector));if(!inSelector('.search-container')){$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false')}if(popup&&!inSelector('.map-popover,#openLayers,#openSound'))showPopup(null)});

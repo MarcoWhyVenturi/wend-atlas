@@ -1,0 +1,384 @@
+/** Procedural, regionally varied architecture. Real geometry, world-scale masonry and batched surfaces. */
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+type Surface='stone'|'slate'|'wood'|'plaster'|'paving'|'metal'|'glass'|'dark'|'cloth'|'snow'
+type Palette={wall:string;trim:string;shadow:string;roof:string;wood:string;plaster:string;metal:string;cloth:string;floor:string;snow:boolean}
+const TAU=Math.PI*2
+const box=new THREE.BoxGeometry(1,1,1),chamfer=new RoundedBoxGeometry(1,1,1,1,.045),cyl=new THREE.CylinderGeometry(1,1,1,16),cyl8=new THREE.CylinderGeometry(1,1,1,8),smallCone=new THREE.ConeGeometry(1,1,12)
+const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
+function hash(s:string){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed:number){return ()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}}
+const tone=(n:number,a=1)=>'rgba('+Math.round(n)+','+Math.round(n)+','+Math.round(n)+','+a+')'
+function texture(c:HTMLCanvasElement,srgb:boolean){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+function surfaceTexture(kind:Surface){
+ const c=document.createElement('canvas'),b=document.createElement('canvas');c.width=c.height=b.width=b.height=512
+ const ctx=c.getContext('2d')!,bump=b.getContext('2d')!,r=rng(hash(kind)),N=512
+ const base=kind==='wood'?196:kind==='slate'?202:kind==='plaster'?227:217
+ ctx.fillStyle=tone(kind==='stone'||kind==='paving'?168:base);ctx.fillRect(0,0,N,N);bump.fillStyle='#777';bump.fillRect(0,0,N,N)
+ const polygon=(g:CanvasRenderingContext2D,p:number[][],fill:string)=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill()}
+ if(kind==='stone'||kind==='paving'){
+  const rows=kind==='stone'?14:11,rh=N/rows
+  for(let row=0;row<rows;row++){
+   const y=row*rh,shift=row%2?29:0,pts=[0]
+   while(pts.at(-1)!<512){const left=512-pts.at(-1)!;pts.push(left<96?512:pts.at(-1)!+43+r()*43)}
+   for(let j=0;j<pts.length-1;j++){
+    const x=pts[j]+shift,w=pts[j+1]-pts[j],m=.8+r()*.8,k=2+r()*4,val=base-29+r()*46
+    const ps=[[x+m+k,y+m],[x+w-m-k,y+m+r()*1.6],[x+w-m,y+m+k],[x+w-m,y+rh-m-k],[x+w-m-k,y+rh-m],[x+m+k,y+rh-m-r()*1.6],[x+m,y+rh-m-k],[x+m,y+m+k]]
+    for(const off of [-N,0,N]){
+      const q=ps.map(([a,b])=>[a+off,b]);polygon(ctx,q,tone(val));polygon(bump,q,tone(172+r()*42))
+      ctx.strokeStyle=tone(251,.25);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]+1);ctx.lineTo(q[1][0],q[1][1]+1);ctx.stroke()
+      ctx.strokeStyle=tone(40,.2);ctx.beginPath();ctx.moveTo(q[4][0],q[4][1]-1);ctx.lineTo(q[5][0],q[5][1]-1);ctx.stroke()
+    }
+   }
+  }
+ }else if(kind==='slate'){
+  const rh=32,cw=N/12
+  for(let j=0;j<16;j++)for(let i=-1;i<=12;i++){
+   const x=i*cw+(j%2)*cw/2,y=j*rh,v=base-32+r()*48,k=1.3+r()
+   const q=[[x+k,y+1],[x+cw-k,y+1],[x+cw-k,y+rh-3],[x+cw-k-3,y+rh-1],[x+k+3,y+rh-1],[x+k,y+rh-3]]
+   polygon(ctx,q,tone(v));polygon(bump,q,tone(169+r()*34));ctx.fillStyle=tone(36,.23);ctx.fillRect(x+k,y+rh-3,cw-k*2,1.6)
+   ctx.fillStyle=tone(251,.14);ctx.fillRect(x+k,y+1,cw-k*2,1.2)
+  }
+ }else if(kind==='wood'){
+  for(let x=0;x<N;x+=32){ctx.fillStyle=tone(base-22+r()*34);ctx.fillRect(x,0,30.3,N);bump.fillStyle='#aaa';bump.fillRect(x,0,30,N)
+    for(let i=0;i<9;i++){const xx=x+2+r()*27,dr=r()*5;ctx.beginPath();ctx.strokeStyle=tone(55,.06+r()*.13);ctx.lineWidth=.6+r();ctx.moveTo(xx,-2);ctx.bezierCurveTo(xx+dr,150,xx-dr,350,xx,514);ctx.stroke()}
+  }
+ }else{bump.fillStyle='#aaa';bump.fillRect(0,0,N,N)}
+ for(let i=0;i<6800;i++){const x=r()*N,y=r()*N,d=.5+r()*2.2;ctx.fillStyle=tone(r()>.5?45:250,.02+r()*.065);ctx.fillRect(x,y,d,d*(kind==='wood'?3:1));if(kind!=='wood'){bump.fillStyle=tone(r()>.5?114:205,.06);bump.fillRect(x,y,d,d)}}
+ return {map:texture(c,true),bumpMap:texture(b,false)}
+}
+const mats=new Map<Surface,THREE.MeshStandardMaterial>()
+function mat(s:Surface){
+ let m=mats.get(s);if(m)return m
+ const textured=['stone','slate','wood','paving','plaster'].includes(s),t=textured?surfaceTexture(s):null
+ m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,map:t?.map,bumpMap:t?.bumpMap,bumpScale:s==='stone'?.0031:s==='slate'?.0022:.0017,roughness:s==='metal'?.65:s==='glass'?.5:.91,metalness:s==='metal'?.22:.015,emissive:s==='glass'?'#614323':'#000',emissiveIntensity:s==='glass'?.35:0})
+ mats.set(s,m);return m
+}
+class Sculpt{
+ root=new THREE.Group()
+ constructor(readonly g:THREE.Group=new THREE.Group()){this.root=g}
+ at(x=0,y=0,z=0,ry=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;this.g.add(g);return new Sculpt(g)}
+ add(geo:THREE.BufferGeometry,s:Surface,color:string,x:number,y:number,z:number,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,uv?:[number,number]){
+  const m=new THREE.Mesh(geo,mat(s));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);m.userData={s,color,uv};this.g.add(m);return m
+ }
+ b(s:Surface,color:string,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,bevel=false){return this.add(bevel?chamfer:box,s,color,x,y,z,w,h,d,0,ry)}
+ c(s:Surface,color:string,x:number,y:number,z:number,r:number,h:number,r2=r){return this.add(r2===r?cyl:new THREE.CylinderGeometry(r2/r,1,1,16),s,color,x,y,z,r,h,r)}
+ rod(s:Surface,color:string,a:THREE.Vector3,b:THREE.Vector3,r:number){const d=b.clone().sub(a),c=a.clone().add(b).multiplyScalar(.5),m=this.add(cyl8,s,color,c.x,c.y,c.z,r,d.length(),r);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m}
+ mesh(geo:THREE.BufferGeometry,s:Surface,color:string,x=0,y=0,z=0,ry=0,uv?:[number,number]){return this.add(geo,s,color,x,y,z,1,1,1,0,ry,0,uv)}
+}
+function geom(points:number[],uv?:number[]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
+function quad(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,d:THREE.Vector3,reverse=false){return geom((reverse?[a,c,b,a,d,c]:[a,b,c,a,c,d]).flatMap(v=>v.toArray()),reverse?[0,0,1,1,1,0,0,0,0,1,1,1]:[0,0,1,0,1,1,0,0,1,1,0,1])}
+function bake(root:THREE.Group){
+ const batches=new Map<Surface,{pos:number[];nor:number[];uv:number[];col:number[]}>()
+ const a=new THREE.Vector3(),n=a.clone(),l=a.clone(),tm=new THREE.Matrix3(),color=new THREE.Color(),pig=new THREE.Color()
+ root.updateMatrixWorld(true)
+ root.traverse(o=>{
+  if(!(o instanceof THREE.Mesh))return
+  const {s,color:hex,uv:scale}=o.userData as {s:Surface;color:string;uv?:[number,number]};if(!s)return
+  let q=batches.get(s);if(!q){q={pos:[],nor:[],uv:[],col:[]};batches.set(s,q)}
+  const g=o.geometry,p=g.getAttribute('position'),norm=g.getAttribute('normal'),uv=g.getAttribute('uv'),ix=g.index
+  if(!g.boundingBox)g.computeBoundingBox();const bounds=g.boundingBox!,dy=Math.max(.001,bounds.max.y-bounds.min.y)
+  tm.getNormalMatrix(o.matrixWorld);pig.set(hex)
+  const t=s==='stone'?.265:s==='slate'?.22:s==='wood'?.34:s==='paving'?.34:1
+  for(let i=0;i<(ix?ix.count:p.count);i++){const j=ix?ix.getX(i):i;l.fromBufferAttribute(p,j);a.copy(l).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(norm,j).applyMatrix3(tm).normalize()
+    q.pos.push(a.x,a.y,a.z);q.nor.push(n.x,n.y,n.z)
+    if(scale&&uv)q.uv.push(uv.getX(j)*scale[0],uv.getY(j)*scale[1]);else if(Math.abs(n.y)>.65)q.uv.push(a.x/t,a.z/t);else if(Math.abs(n.x)>Math.abs(n.z))q.uv.push(a.z/t,a.y/t);else q.uv.push(a.x/t,a.y/t)
+    const f=THREE.MathUtils.clamp((l.y-bounds.min.y)/dy,0,1),ao=s==='stone'?.84+f*.16:s==='glass'||s==='snow'?1:.93+f*.07
+    color.copy(pig).multiplyScalar(ao);q.col.push(color.r,color.g,color.b)
+  }
+ })
+ const out=new THREE.Group()
+ for(const [s,q]of batches){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.col,3));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat(s));m.name='Wend architecture · '+s;out.add(m)}
+ return out
+}
+const P:Palette[]=[
+ {wall:'#b3a68f',trim:'#d0be9e',shadow:'#747366',roof:'#384b53',wood:'#6d4b36',plaster:'#cebea5',metal:'#74715f',cloth:'#8b4c42',floor:'#9d947d',snow:false},
+ {wall:'#a9b1a9',trim:'#cad1c7',shadow:'#67736c',roof:'#3f555e',wood:'#695548',plaster:'#bfc6b8',metal:'#797d70',cloth:'#776e57',floor:'#b0b6a7',snow:true},
+ {wall:'#c3af89',trim:'#d7c4a1',shadow:'#89745a',roof:'#765445',wood:'#74523b',plaster:'#d2bea0',metal:'#8a755a',cloth:'#986439',floor:'#b09b7f',snow:false},
+ {wall:'#a0a7a3',trim:'#bec4b8',shadow:'#616964',roof:'#404e5a',wood:'#64523e',plaster:'#b9b7a5',metal:'#787c6d',cloth:'#766777',floor:'#8e9384',snow:false},
+ {wall:'#b7b19b',trim:'#cfcab0',shadow:'#797e71',roof:'#4a615a',wood:'#70523c',plaster:'#d7cbb1',metal:'#7c826b',cloth:'#a17a4b',floor:'#9d9580',snow:false}
+]
+function palette(id:string,arch:string){const n=Number(id.split('-').at(-1));if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#a49a85',trim:'#c0b398',roof:'#514749'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
+function foundation(g:Sculpt,p:Palette,w:number,d:number){g.b('stone',p.shadow,0,.012,0,w*1.04,.028,d*1.04);g.b('stone',p.trim,0,.031,0,w*1.015,.014,d*1.015)}
+function archPath(sh:THREE.Shape|THREE.Path,w:number,h:number,reverse=false,x=0,y=0){
+ const r=w/2,spring=h*.53,arch=h-spring
+ if(reverse){sh.moveTo(x-r,y);sh.lineTo(x-r,y+spring);sh.quadraticCurveTo(x-r,y+spring+arch*.50,x,y+h);sh.quadraticCurveTo(x+r,y+spring+arch*.5,x+r,y+spring);sh.lineTo(x+r,y)}
+ else{sh.moveTo(x-r,y);sh.lineTo(x+r,y);sh.lineTo(x+r,y+spring);sh.quadraticCurveTo(x+r,y+spring+arch*.5,x,y+h);sh.quadraticCurveTo(x-r,y+spring+arch*.5,x-r,y+spring);sh.lineTo(x-r,y)}
+ sh.closePath()
+}
+const inner=new THREE.Shape();archPath(inner,.72,.92,false,0,.02)
+const outer=new THREE.Shape();archPath(outer,1,1.07,false,0,-.015);const hole=new THREE.Path();archPath(hole,.72,.92,true,0,.02);outer.holes.push(hole)
+const darkOpening=new THREE.ShapeGeometry(inner,8),stoneFrame=new THREE.ExtrudeGeometry(outer,{depth:.09,bevelEnabled:false,curveSegments:7,steps:1})
+function windowArch(g:Sculpt,p:Palette,x:number,y:number,z:number,w:number,h:number,ry=0,lit=false,isDoor=false){
+ const a=g.at(x,y,z,ry)
+ a.add(darkOpening,isDoor?'wood':'dark',isDoor?p.wood:'#333a36',0,0,.002,w,h,1)
+ a.add(stoneFrame,'stone',p.trim,0,0,.004,w,h,.11)
+ if(isDoor){a.b('metal',p.metal,0,h*.31,.012,w*.033,h*.58,.005);a.b('wood',p.shadow,0,h*.31,.014,w*.70,.009,.007)}
+ else{
+  for(const s of [-1,1])a.b(lit?'glass':'dark',lit?'#bd985b':'#56666a',s*w*.144,h*.34,.011,w*.23,h*.40,.004)
+  a.b('stone',p.shadow,0,h*.36,.016,w*.06,h*.65,.005)
+  a.b('metal',p.metal,0,h*.39,.019,w*.54,.004,.004)
+ }
+ a.b('stone',p.trim,0,-.005,.016,w*1.13,.015,.027)
+}
+function door(g:Sculpt,p:Palette,x:number,y:number,z:number,w:number,h:number,ry=0){windowArch(g,p,x,y,z,w,h,ry,false,true)}
+function pitched(g:Sculpt,p:Palette,w:number,d:number,base:number,h:number,snow=p.snow,over=.022){
+ const ww=w/2+over,dd=d/2+over,len=Math.hypot(ww,h)
+ for(const s of [-1,1]){
+  const a=V(s*ww,base,-dd),b=V(s*ww,base,dd),c=V(0,base+h,dd),e=V(0,base+h,-dd)
+  g.mesh(quad(a,b,c,e,s===1),'slate',p.roof,0,0,0,0,[dd*2/.22,len/.22])
+  g.rod('wood',p.wood,a,b,.009)
+  for(const z of [-dd,dd])g.rod('wood',p.shadow,V(s*ww,base,z),V(0,base+h,z),.009)
+  if(snow){
+    const z0=-dd*.87,z1=dd*.84
+    for(let j=0;j<7;j++){const f0=.13+.19*(.5+.5*Math.sin(j*2.39+s)),f1=.13+.19*(.5+.5*Math.sin((j+1)*2.39+s));const zz0=THREE.MathUtils.lerp(z0,z1,j/7),zz1=THREE.MathUtils.lerp(z0,z1,(j+1)/7);const a=V(s*ww*f0,base+h*(1-f0)+.0025,zz0),b=V(s*ww*f1,base+h*(1-f1)+.0025,zz1),c=V(0,base+h+.0025,zz1),e=V(0,base+h+.0025,zz0);g.mesh(quad(a,b,c,e,s===1),'snow','#ccd7d0')}
+  }
+ }
+ g.rod('slate',p.roof,V(0,base+h,-dd-.004),V(0,base+h,dd+.004),.011)
+ const a=[-w/2,base,0,w/2,base,0,0,base+h,0]
+ g.mesh(geom(a),'plaster',p.plaster,0,0,d/2+.001)
+ g.mesh(geom([...a.slice(3,6),...a.slice(0,3),...a.slice(6,9)]),'plaster',p.plaster,0,0,-d/2-.001)
+}
+function hip(g:Sculpt,p:Palette,w:number,d:number,base:number,h:number){
+ const x=w/2+.018,z=d/2+.018,ridge=Math.max(.009,z-x*.51),a=V(-x,base,-z),b=V(-x,base,z),c=V(x,base,z),e=V(x,base,-z),r1=V(0,base+h,-ridge),r2=V(0,base+h,ridge)
+ g.mesh(quad(a,b,r2,r1),'slate',p.roof,0,0,0,0,[2*z/.22,Math.hypot(x,h)/.22])
+ g.mesh(quad(c,e,r1,r2),'slate',p.roof,0,0,0,0,[2*z/.22,Math.hypot(x,h)/.22])
+ g.mesh(geom([...b.toArray(),...c.toArray(),...r2.toArray()],[0,0,1,0,.5,1]),'slate',p.roof,0,0,0,0,[2*x/.22,Math.hypot(z-ridge,h)/.22])
+ g.mesh(geom([...e.toArray(),...a.toArray(),...r1.toArray()],[0,0,1,0,.5,1]),'slate',p.roof,0,0,0,0,[2*x/.22,Math.hypot(z-ridge,h)/.22])
+ g.rod('slate',p.roof,r1,r2,.009)
+}
+function timber(g:Sculpt,p:Palette,w:number,h:number,ry:number,x:number,y:number,z:number){
+ const a=g.at(x,y,z,ry);a.b('wood',p.wood,0,0,.008,w,.012,.012);a.b('wood',p.wood,0,h-.008,.008,w,.012,.012)
+ for(const u of [-.46,0,.46])a.b('wood',p.wood,u*w,h*.49,.01,.012,h,.011)
+ a.rod('wood',p.wood,V(-w*.44,.01,.012),V(-w*.06,h*.91,.012),.006);a.rod('wood',p.wood,V(w*.44,.01,.012),V(w*.06,h*.91,.012),.006)
+}
+function house(parent:Sculpt,p:Palette,x:number,z:number,w:number,d:number,h:number,rh:number,turn=0,half=false,k=0){
+ const roofTint=new THREE.Color(p.roof).multiplyScalar(.81+((k*53)%23)/50),wallTint=new THREE.Color(p.wall).multiplyScalar(.91+((k*23)%13)/65);p={...p,roof:'#'+roofTint.getHexString(),wall:'#'+wallTint.getHexString()}
+ const g=parent.at(x,.003,z,turn),b=.035,sh=half?h*.59:h,top=b+h
+ foundation(g,p,w,d);g.b('stone',p.wall,0,b+sh*.5,0,w,sh,d)
+ if(half){const up=h-sh;g.b('plaster',p.plaster,0,b+sh+up*.5,0,w*1.04,up,d*1.04)
+ timber(g,p,w*1.04,up,0,0,b+sh,d*.521);timber(g,p,w*1.04,up,Math.PI,0,b+sh,-d*.521)
+ for(const s of [-1,1])timber(g,p,d*1.04,up,s*Math.PI/2,s*w*.522,b+sh,0)
+ }
+ g.b('stone',p.trim,0,top-.006,0,w*1.04,.017,d*1.04)
+ if(k%5===0&&!half&&!p.snow)hip(g,p,w,d,top,rh);else pitched(g,p,w,d,top,rh)
+ door(g,p,0,b,d*.504,w*.28,h*.54)
+ for(const s of [-1,1]){
+  windowArch(g,p,s*w*.30,b+h*.45,d*.504,w*.16,h*.31,0,s>0)
+  windowArch(g,p,s*w*.24,b+h*.43,-d*.504,w*.17,h*.29,Math.PI,s<0)
+  const n=Math.max(1,Math.floor(d/.15));for(let j=0;j<n;j++)windowArch(g,p,s*w*.504,b+h*.40,(-.5+(j+.5)/n)*d,w*.16,h*.32,s*Math.PI/2,(j+k)%3===0)
+ }
+ if(k%5!==0||half||p.snow)windowArch(g,p,0,top+rh*.120,d*.504,w*.17,rh*.36,0,k%2===0)
+ const chx=w*.23,chy=top+rh*.43,chz=-d*.29,ch=rh*.70
+ g.b('stone',p.shadow,chx,chy+ch/2,chz,.034,ch,.032,0,true)
+ g.b('stone',p.trim,chx,chy+ch,chz,.042,.014,.040);g.b('dark','#3d4440',chx,chy+ch+.008,chz,.024,.004,.022)
+ return g
+}
+function crenels(g:Sculpt,p:Palette,x:number,y:number,z:number,len:number,d:number,ry=0){
+ const a=g.at(x,y,z,ry);a.b('stone',p.shadow,0,-.012,0,len*1.03,.026,d*1.12);a.b('stone',p.trim,0,.003,0,len*1.03,.014,d*1.13)
+ const n=Math.max(2,Math.floor(len/.077))
+ for(let i=0;i<n;i++){const xx=(-.5+(i+.5)/n)*len;a.b('stone',p.wall,xx,.04,0,len/n*.56,.073,d*.92,0,true);a.b('stone',p.trim,xx,.081,0,len/n*.61,.012,d*1.00);if(i%2===0)a.b('stone',p.shadow,xx,-.034,d*.57,len/n*.40,.039,.023)}
+}
+function roundTower(g:Sculpt,p:Palette,x:number,z:number,r:number,h:number,spire=false,k=0){
+ const a=g.at(x,.014,z)
+ a.c('stone',p.shadow,0,.027,0,r*1.17,.054,r*1.02)
+ a.c('stone',p.wall,0,h*.47,0,r,h*.94,r*.95)
+ for(const y of [h*.30,h*.72,h*.91])a.c('stone',p.trim,0,y,0,r*(y>h*.85?1.06:.99),.017)
+ for(let i=0;i<6;i++){const t=i*TAU/6;windowArch(a,p,Math.sin(t)*r*.966,h*.37,Math.cos(t)*r*.966,r*.33,h*.22,t,i===k%6)}
+ a.c('stone',p.shadow,0,h-.01,0,r*1.12,.051);a.c('stone',p.trim,0,h+.027,0,r*1.15,.018)
+ if(spire){
+  const rh=r*2.36,rr=r*1.16
+  const geo=new THREE.LatheGeometry([new THREE.Vector2(rr,0),new THREE.Vector2(rr*.93,.013),new THREE.Vector2(rr*.56,rh*.51),new THREE.Vector2(rr*.13,rh*.93),new THREE.Vector2(.004,rh)],24)
+  a.mesh(geo,'slate',p.roof,0,h+.038,0,0,[rr*TAU/.22,rh/.22]);a.rod('metal',p.metal,V(0,h+.038+rh,0),V(0,h+.09+rh,0),.004)
+ }else{
+  a.c('paving',p.floor,0,h+.038,0,r*.94,.015)
+  for(let i=0;i<10;i++){const t=i*TAU/10,xx=Math.sin(t)*r*.96,zz=Math.cos(t)*r*.96;a.b('stone',p.wall,xx,h+.075,zz,r*.43,.073,r*.30,t,true);a.b('stone',p.trim,xx,h+.118,zz,r*.49,.014,r*.35,t)}
+ }
+}
+function squareTower(g:Sculpt,p:Palette,x:number,z:number,w:number,h:number,spire=true,k=0){
+ const a=g.at(x,.012,z),d=w*.94
+ foundation(a,p,w,d);a.b('stone',p.wall,0,h*.5,0,w,h,d)
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  a.b('stone',p.trim,sx*w*.456,h*.47,sz*d*.456,w*.115,h*.89,d*.115)
+  for(let j=1;j<4;j++)a.b('stone',p.shadow,sx*w*.457,h*j*.21,sz*d*.457,w*.124,.013,d*.124)
+ }
+ for(let i=0;i<4;i++){const t=i*Math.PI/2,xx=Math.sin(t)*w*.504,zz=Math.cos(t)*d*.504;windowArch(a,p,xx,h*.34,zz,w*.27,h*.27,t,i===k%4);if(spire)windowArch(a,p,xx,h*.67,zz,w*.17,h*.16,t,i===1)}
+ a.b('stone',p.shadow,0,h-.032,0,w*1.12,.054,d*1.12);a.b('stone',p.trim,0,h,0,w*1.14,.024,d*1.14)
+ if(spire){const rh=w*(1.3+(k%2)*.22);hip(a,p,w*1.08,d*1.08,h+.015,rh)
+  a.rod('metal',p.metal,V(0,h+rh,0),V(0,h+rh+.063,0),.005)
+  for(const sx of [-1,1])for(const sz of [-1,1]){const xx=sx*w*.49,zz=sz*d*.49;a.b('stone',p.trim,xx,h+.038,zz,w*.19,.087,w*.19);a.add(smallCone,'slate',p.roof,xx,h+.107,zz,w*.12,.07,w*.12)}
+ }else{a.b('paving',p.floor,0,h+.013,0,w,.020,d);for(const s of [-1,1]){crenels(a,p,0,h+.026,s*d*.49,w*1.03,.039);crenels(a,p,s*w*.49,h+.026,0,d*1.03,.039,Math.PI/2)}}
+}
+function wall(g:Sculpt,p:Palette,a:[number,number],b:[number,number],h=.20,d=.058){
+ const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),q=g.at((a[0]+b[0])/2,0,(a[1]+b[1])/2,-Math.atan2(dz,dx))
+ q.b('stone',p.shadow,0,.019,0,l,.038,d*1.21);q.b('stone',p.wall,0,h/2+.018,0,l,h,d)
+ crenels(q,p,0,h+.020,0,l,d)
+ for(let i=0,n=Math.max(1,Math.floor(l/.18));i<n;i++){const xx=(-.5+(i+.5)/n)*l;q.b('dark','#414b43',xx,h*.73,d*.505,.014,.044,.003)}
+}
+function gate(g:Sculpt,p:Palette,x:number,z:number,w=.33,h=.24,d=.14){
+ const a=g.at(x,.014,z),f=w*.48,apex=h*.87,spring=h*.50
+ // Solid masonry with an actual, open, Gothic-arched tunnel.
+ const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h);s.lineTo(w/2,h);s.lineTo(w/2,0);s.lineTo(f/2,0);s.lineTo(f/2,spring);s.quadraticCurveTo(f/2,(spring+apex)/2,0,apex);s.quadraticCurveTo(-f/2,(spring+apex)/2,-f/2,spring);s.lineTo(-f/2,0);s.closePath()
+ const sg=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSegments:1,bevelSize:.003,bevelThickness:.003,curveSegments:12,steps:1});sg.translate(0,0,-d/2)
+ a.mesh(sg,'stone',p.wall);for(const ss of [-1,1])a.add(stoneFrame,'stone',p.trim,0,0,ss*(d*.5+.003),f*1.40,h*.92,.095,0,ss===1?0:Math.PI)
+ crenels(a,p,0,h+.02,0,w,d*.95)
+ for(let i=0;i<5;i++)a.b('wood',p.shadow,(-.4+i*.2)*f,h*.67,0,.007,h*.43,.007)
+ a.b('wood',p.shadow,0,h*.52,0,f*.98,.011,.008)
+}
+function road(g:Sculpt,p:Palette,x:number,z:number,w:number,d:number,ry=0){g.b('paving',p.floor,x,.008,z,w,.016,d,ry)}
+function step(g:Sculpt,p:Palette,x:number,z:number,w:number){
+ const a=g.at(x,0,z);for(let i=0;i<3;i++)a.b('stone',p.trim,0,(i+1)*.008,-i*.018,w*(1-i*.055),(i+1)*.016,.076-i*.014)
+}
+function flag(g:Sculpt,p:Palette,x:number,y:number,z:number,w=.04,h=.12){
+ const a=g.at(x,y,z);const shape=geom([-w*.5,0,0,w*.5,-h*.72,.008,w*.5,0,0,-w*.5,0,0,0,-h,.005,w*.5,-h*.72,.008,-w*.5,0,0,-w*.5,-h*.72,.004,0,-h,.005]);a.mesh(shape,'cloth',p.cloth)
+ a.rod('metal',p.metal,V(-w*.64,.004,.005),V(w*.64,.004,.005),.004)
+}
+function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number){
+ const a=g.at(x,0,z),w=.29,d=.60,h=.30,b=.039
+ foundation(a,p,w,d);a.b('stone',p.wall,0,b+h*.5,0,w,h,d);a.b('stone',p.wall,0,b+h*.42,-.09,.49,h*.84,.207)
+ pitched(a,p,w,d,b+h,.198,false);const tran=a.at(0,0,-.09,Math.PI/2);pitched(tran,p,.205,.49,b+h*.84,.155,false)
+ a.c('stone',p.wall,0,b+h*.38,-d*.46,.135,h*.76)
+ a.add(smallCone,'slate',p.roof,0,b+h*.76+.085,-d*.46,.155,.17,.155)
+ for(const ss of [-1,1])for(let i=0;i<4;i++){const zz=-.22+i*.145
+  windowArch(a,p,ss*w*.505,b+.058,zz,.052,.185,ss*Math.PI/2,i===1)
+  // Stone plinth, buttress mass and separate diagonally flying brace.
+  a.b('stone',p.shadow,ss*.204,.036,zz,.061,.072,.057)
+  a.b('stone',p.wall,ss*.197,.10,zz,.043,.184,.047)
+  a.b('stone',p.trim,ss*.196,.198,zz,.046,.022,.05)
+  a.rod('stone',p.trim,V(ss*.197,.194,zz),V(ss*.145,.295,zz),.013)
+ }
+ door(a,p,0,b,d*.504,.106,.19)
+ const disk=new THREE.CircleGeometry(1,24),rim=new THREE.RingGeometry(.73,1,24)
+ a.add(disk,'dark','#3d5659',0,b+h-.013,d*.504,.047,.047,1)
+ a.add(rim,'stone',p.trim,0,b+h-.013,d*.53,.055,.055,1)
+ for(let i=0;i<8;i++){const t=i*TAU/8;a.rod('stone',p.trim,V(0,b+h-.013,d*.533),V(Math.cos(t)*.045,b+h-.013+Math.sin(t)*.045,d*.533),.004)}
+ squareTower(a,p,-.215,.177,.145,.412,true,k);squareTower(a,p,.215,.177,.145,.412,true,k+1)
+ flag(a,p,-.216,.27,.246);flag(a,p,.216,.27,.246);step(a,p,0,.344,.16)
+}
+function market(g:Sculpt,p:Palette,x:number,z:number,k:number){
+ const a=g.at(x,0,z);road(a,p,0,0,.25,.26)
+ for(let i=0;i<3;i++){
+  const xx=(i-1)*.075,zz=(i%2)*.03-.023
+  for(const sx of [-1,1])for(const sz of [-1,1])a.b('wood',p.wood,xx+sx*.028,.060,zz+sz*.032,.009,.116,.009)
+  a.b('wood',p.wood,xx,.043,zz,.055,.014,.059)
+  a.mesh(quad(V(xx-.038,.126,zz-.043),V(xx+.038,.126,zz-.043),V(xx+.038,.109,zz+.048),V(xx-.038,.109,zz+.048),true),'cloth',i===1?'#bc975a':p.cloth)
+  for(let j=0;j<3;j++)a.b('wood',p.wood,xx-.02+j*.02,.057,zz,.014,.011,.016)
+ }
+}
+function citadel(g:Sculpt,p:Palette,k:number){
+ const pts:[number,number][]=[[-.44,-.36],[.37,-.39],[.46,.27],[.17,.39],[-.17,.39],[-.46,.28]]
+ for(let i=0;i<pts.length;i++)if(i!==3)wall(g,p,pts[i],pts[(i+1)%pts.length],.207+(i%3)*.017)
+ for(let i=0;i<pts.length;i++)if(i!==3&&i!==4)roundTower(g,p,pts[i][0],pts[i][1],.088+(i%2)*.007,.31+(i%3)*.027,i===0||i===2,k+i)
+ gate(g,p,0,.39,.352,.23,.13)
+ road(g,p,0,.20,.24,.38);road(g,p,0,-.14,.20,.37)
+ house(g,p,-.10,-.18,.27,.30,.27,.15,-.02,false,k)
+ squareTower(g,p,.15,-.16,.167,.43,true,k)
+ house(g,p,-.27,.09,.17,.215,.18,.12,.15,true,k+1);house(g,p,.25,.09,.17,.23,.17,.12,-.15,true,k+2)
+ house(g,p,.27,-.24,.135,.18,.15,.09,.12,true,k+3)
+ flag(g,p,.15,.32,-.084,.04,.11);step(g,p,0,.455,.143)
+}
+function northern(g:Sculpt,p:Palette,k:number){
+ // Northern fortified hall precinct: a elongated timber roofline, stout stone towers,
+ // courtyards and asymmetrical defensive walls, not the southern citadel in blue.
+ const pts:[number,number][]=[[-.46,-.31],[.42,-.35],[.49,.24],[.19,.38],[-.19,.38],[-.47,.23]]
+ for(let i=0;i<pts.length;i++)if(i!==3)wall(g,p,pts[i],pts[(i+1)%pts.length],.17+(i%2)*.019)
+ for(const [i,x,z] of [[0,-.45,-.305],[1,.43,-.335],[2,.47,.235],[3,-.46,.23]])roundTower(g,p,x,z,.088,.30+(i%2)*.021,i===1,k+i)
+ gate(g,p,0,.375,.379,.214,.131)
+ road(g,p,0,.23,.28,.31);road(g,p,0,-.12,.23,.39)
+ house(g,p,0,-.16,.43,.37,.245,.218,Math.PI/2,true,k+1)
+ house(g,p,-.275,.12,.172,.21,.16,.146,.13,true,k+2)
+ house(g,p,.274,.105,.16,.225,.157,.134,-.16,true,k+3)
+ squareTower(g,p,.31,-.23,.138,.34,false,k)
+ step(g,p,0,.44,.15)
+}
+function district(g:Sculpt,p:Palette,k:number,capital=false){
+ const f=capital?1:.81,slots=[[-.30,-.26,.20,.23,.20,.134,-.14],[.31,-.29,.20,.24,.195,.13,.16],[-.30,-.01,.173,.19,.18,.105,0],[.29,-.01,.18,.24,.22,.12,.13],[-.32,.30,.174,.22,.16,.13,.26],[.32,.32,.19,.19,.17,.105,-.21],[.0,-.43,.19,.23,.20,.13,1.56],[.46,.09,.13,.18,.14,.105,.36],[-.47,.09,.13,.17,.145,.09,-.35]]
+ const r=rng(79499+k*1931),n=capital?9:6
+ road(g,p,0,0,.17*f,.79*f);road(g,p,0,.18*f,.83*f,.147*f)
+ for(let i=0;i<n;i++){const [x,z,w,d,h,rh,a]=slots[i],sc=.93+r()*.15;house(g,p,x*f,z*f,w*f*sc,d*f,h*f*sc,rh*f,a+(r()-.5)*.13,i%3!==1,k+i)}
+ house(g,p,0,-.09*f,.21*f,.27*f,.25*f,.14*f,0,false,k+1)
+ if(capital)squareTower(g,p,.09,-.28,.105,.33,true,k)
+ else roundTower(g,p,.075*f,-.245*f,.075*f,.32*f,true,k)
+ market(g,p,0,.20*f,k)
+}
+function gothicTown(g:Sculpt,p:Palette,k:number){
+ cathedral(g,p,0,-.055,k);road(g,p,0,.397,.25,.255)
+ for(const ss of [-1,1]){
+  house(g,p,ss*.425,-.18,.16,.25,.205,.13,ss*.11,true,k+1)
+  house(g,p,ss*.415,.095,.16,.18,.21,.115,-ss*.22,false,k+2)
+  house(g,p,ss*.345,.37,.175,.215,.16,.11,ss*.30,true,k+3)
+  wall(g,p,[ss*.52,-.36],[ss*.55,.235],.106,.04)
+ }
+}
+function harbor(g:Sculpt,p:Palette,k:number,fortified=false){
+ road(g,p,0,-.09,.61,.40)
+ house(g,p,-.24,-.13,.25,.31,.20,.135,-.03,true,k)
+ house(g,p,.105,-.25,.24,.30,.21,.145,.10,true,k+1)
+ house(g,p,.37,-.08,.17,.22,.17,.12,-.06,true,k+3)
+ roundTower(g,p,.37,-.29,.084,.31,fortified,k)
+ if(fortified){wall(g,p,[-.39,-.36],[.37,-.36],.16,.047);squareTower(g,p,-.40,-.29,.13,.31,false,k)}
+ for(const x of (fortified?[-.285,.04,.31]:[-.23,.23])){
+  const wd=.13,len=.47+.09*(x>0?1:0),zz=.12+len/2
+  g.b('wood',p.wood,x,.043,zz,wd,.024,len)
+  for(let z=.147;z<.12+len;z+=.068){for(const s of [-1,1])g.c('wood',p.shadow,x+s*wd*.44,.041,z,.008,.10);g.b('wood',p.shadow,x,.059,z,wd*.99,.006,.009)}
+  g.b('stone',p.shadow,x,.029,.103,wd*1.16,.055,.12)
+ }
+ const a=g.at(.09,0,.18);a.b('wood',p.wood,0,.115,0,.022,.21,.024);a.b('wood',p.shadow,0,.025,0,.063,.049,.064)
+ a.rod('wood',p.wood,V(0,.211,0),V(.17,.237,.04),.011);a.rod('wood',p.wood,V(0,.17,0),V(.134,.23,.032),.007)
+ a.rod('wood',p.shadow,V(.17,.237,.04),V(.17,.06,.04),.003)
+ a.b('wood',p.wood,.17,.047,.04,.039,.039,.043)
+ for(let i=0;i<6;i++){const x=-.08+i*.035;g.c('wood',p.wood,x,.032,.12,.014,.052);g.c('metal',p.metal,x,.043,.12,.016,.007)}
+}
+function hamlet(g:Sculpt,p:Palette,k:number){
+ road(g,p,0,0,.12,.49,.1);house(g,p,-.15,.08,.16,.22,.14,.11,-.18,true,k);house(g,p,.15,-.13,.16,.23,.15,.10,.23,true,k+1);house(g,p,.18,.13,.13,.17,.12,.09,-.19,true,k+2)
+ for(let i=0;i<6;i++){g.b('wood',p.wood,-.25+i*.043,.039,.23,.008,.073,.008);if(i<5)g.rod('wood',p.wood,V(-.25+i*.043,.050,.23),V(-.25+(i+1)*.043,.050,.23),.004)}
+ g.c('stone',p.shadow,-.17,.029,-.19,.034,.049);g.c('stone',p.trim,-.17,.058,-.19,.039,.014);g.c('dark','#4c5550',-.17,.066,-.19,.029,.003)
+}
+function palace(g:Sculpt,p:Palette,k:number){
+ road(g,p,0,.27,.39,.24);house(g,p,0,-.07,.385,.40,.27,.171,0,false,k);squareTower(g,p,-.256,-.20,.142,.36,true,k);squareTower(g,p,.256,-.20,.142,.36,true,k+1)
+ for(const s of [-1,1])house(g,p,s*.26,.11,.15,.21,.18,.125,s*.09,false,k+3)
+ step(g,p,0,.18,.23);flag(g,p,-.19,.255,.14);flag(g,p,.19,.255,.14)
+}
+function outpost(g:Sculpt,p:Palette,k:number,isGate=false){
+ if(isGate){roundTower(g,p,-.21,0,.078,.31,false,k);roundTower(g,p,.21,0,.078,.31,false,k+1);gate(g,p,0,0,.31,.225,.15);wall(g,p,[-.29,0],[-.42,0],.17,.047);wall(g,p,[.29,0],[.42,0],.17,.047)}
+ else{squareTower(g,p,.035,-.06,.18,.32,false,k);house(g,p,-.16,.13,.13,.18,.135,.09,-.21,true,k);wall(g,p,[-.245,-.20],[.20,-.18],.115,.045);wall(g,p,[.20,-.18],[.23,.20],.115,.045)}
+}
+function ruin(g:Sculpt,p:Palette,k:number){
+ const r=rng(k+1173)
+ for(const s of [-1,1])for(let i=0;i<5;i++){const h=.09+r()*.17,z=-.15+i*.065;g.b('stone',i%2?p.shadow:p.wall,s*.16,h/2,z,.056,h,.065,.018*(i-2),true)}
+ for(let i=0;i<6;i++){const h=.05+r()*.13;g.b('stone',p.wall,-.155+i*.059,h*.5,-.15,.055,h,.059,0,true)}
+ for(let i=0;i<17;i++)g.b('stone',i%2?p.shadow:p.trim,(r()-.5)*.43,.019,(r()-.5)*.32,.025+r()*.026,.019+r()*.02,.027+r()*.025,r()*TAU,true)
+}
+function bridge(g:Sculpt,p:Palette){
+ const w=.21,r=.23;for(const s of [-1,1]){g.b('stone',p.shadow,0,.03,s*.28,w+.06,.06,.12);g.b('stone',p.wall,0,.07,s*.265,w+.03,.104,.12)}
+ for(let i=0;i<14;i++){const a=-Math.PI/2+i*Math.PI/14,b=-Math.PI/2+(i+1)*Math.PI/14,az=Math.sin(a)*r,bz=Math.sin(b)*r,ay=.138*Math.cos(a)+.058,by=.138*Math.cos(b)+.058,d=V(0,by-ay,bz-az)
+  const m=g.b('stone',i%3===0?p.trim:p.wall,0,(ay+by)/2,(az+bz)/2,w,.052,d.length()+.006,0,true);m.quaternion.setFromUnitVectors(V(0,0,1),d.normalize())
+  for(const s of [-1,1]){g.rod('stone',p.trim,V(s*w*.487,ay+.043,az),V(s*w*.487,by+.043,bz),.012);if(i%4===0)g.b('stone',p.wall,s*w*.487,ay+.052,az,.025,.070,.026)}
+ }
+}
+const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'outpost','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
+const capitals:Record<string,string>={'psd-137':'harbor-capital','psd-141':'citadel','psd-145':'gothic','psd-146':'citadel','psd-147':'market-capital','psd-162':'harbor-capital','psd-168':'gothic','psd-173':'northern','psd-181':'market-capital'}
+const templates=new Map<string,THREE.Group>()
+export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
+export function settlementModel(kind:string,id=''){
+ const seed=hash(id||kind),arch=landmarks[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%4,key=arch+':'+p.wall+':'+k
+ if(!templates.has(key)){
+  const g=new Sculpt()
+  if(arch==='citadel')citadel(g,p,k)
+  else if(arch==='northern')northern(g,p,k)
+  else if(arch==='gothic')gothicTown(g,p,k)
+  else if(arch==='market-capital'||arch==='district')district(g,p,k,arch==='market-capital')
+  else if(arch==='hamlet')hamlet(g,p,k)
+  else if(arch==='harbor'||arch==='harbor-capital')harbor(g,p,k,arch==='harbor-capital')
+  else if(arch==='temple')cathedral(g,p,0,0,k)
+  else if(arch==='palace')palace(g,p,k)
+  else if(arch==='outpost'||arch==='gate')outpost(g,p,k,arch==='gate')
+  else if(arch==='guild'){house(g,p,0,-.065,.30,.43,.255,.16,0,true,k);squareTower(g,p,-.23,-.12,.13,.31,true,k);house(g,p,.22,.12,.13,.18,.14,.10,.11,true,k+1);market(g,p,0,.24,k)}
+  else if(arch==='refuge'){house(g,p,0,-.08,.25,.31,.22,.13,0,true,k);roundTower(g,p,-.20,-.08,.072,.27,false,k);house(g,p,.21,.13,.14,.17,.14,.12,-.22,true,k);wall(g,p,[-.28,-.23],[.29,-.21],.12,.045)}
+  else if(arch==='ruin')ruin(g,p,k)
+  else bridge(g,p)
+  const baked=bake(g.root);baked.userData.modelArchetype=arch;baked.userData.harborFacing=arch==='harbor'||arch==='harbor-capital';templates.set(key,baked)
+ }
+ const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
+ m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m
+}

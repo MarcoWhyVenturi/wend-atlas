@@ -524,3 +524,100 @@ input[type=range]{width:100%;accent-color:#b78f52}
 .codex-linked:hover{border-color:#d3af6f;color:#f4dfaa}
 .scene-root .wend-map-marker[data-codex-related=true],.scene-root .fallback-marker[data-codex-related=true]{outline:1px solid #f1d69b;outline-offset:2px;box-shadow:0 0 8px 2px #d5ab6666}
 #codex-map-links{scroll-margin-top:8px}
+
+/* Two cartographic instruments: an illustrated atlas and a strategic living terrain. */
+.view-tools{display:flex;align-items:flex-end;flex-direction:column;gap:7px}
+.view-switch{padding:3px;gap:3px;border-color:#aa9368;background:#101b1cea;box-shadow:0 4px 20px #0007,inset 0 0 0 1px #070d0f}
+.view-switch .view-button{gap:8px;padding:7px 12px;min-width:128px;justify-content:flex-start;min-height:43px;border-radius:2px}
+.view-button>span{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.05}
+.view-button small{font:700 9px/1 Arial,sans-serif;letter-spacing:.18em;color:#bdb39a}
+.view-button b{font-size:12px;font-weight:400}
+.view-button[aria-pressed=true]{background:linear-gradient(120deg,#4a4435,#263333);border-color:#ae9163;box-shadow:inset 0 -2px #b99a65;color:#f1e3c4}
+.view-button[aria-pressed=true] small{color:#e8ca8b}
+.camera-control{display:flex;gap:6px;align-items:center;border:1px solid #8c7856aa;background:#142323df;color:#c9c1ab;padding:6px 9px;font:10px/1.15 Arial,sans-serif;box-shadow:0 3px 8px #0005;border-radius:2px}
+.camera-control .icon{width:14px;height:14px}
+.camera-control[aria-pressed=false]{border-color:#bd9b60;color:#f2dab0;background:#443a28eb}
+.camera-control:hover{border-color:#dbc299;color:#fff1d1}
+.stage-controls{gap:0;border:1px solid #84704e;background:#142122e8;border-radius:3px;padding:3px;box-shadow:0 5px 18px #0009}
+.stage-controls .tool-button{background:none;border-radius:2px;border:1px solid transparent;box-shadow:none;width:35px;height:35px;color:#e0cda7}
+.stage-controls .tool-button+.tool-button{border-top-color:#86745533}
+.stage-controls .tool-button:hover,.stage-controls .tool-button[aria-expanded=true]{background:#98876521;border:1px solid #b7a173}
+.stage-controls .tool-button .icon{width:19px;height:19px;filter:none}
+.stage-controls .rail-divider{width:23px;margin:3px 0;background:#a68e6144}
+.map-window[data-mode="2d"] .scene-root{background:#132525}
+.map-window[data-mode="2d"] .small-map-title{filter:drop-shadow(0 2px 6px #000)}
+/* Non-promotional, strategic labels float above the relief; the land and settlements remain primary. */
+.map-window[data-mode="3d"] .scene-root .wend-map-marker:not([data-tour="true"]){
+  width:20px!important;height:20px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:50%;color:#f3ddab!important;font-size:11px!important;text-shadow:0 1px 3px #000;
+  outline:none!important;
+}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker>span:first-child{display:grid;place-items:center;width:15px;height:15px;line-height:1;border-radius:50%;color:#e6d5af;background:#18292be0;border:1px solid #c3b08b;box-shadow:0 2px 3px #0008;font:10px/1 Georgia,serif}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="capital"]>span:first-child,.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="fortress"]>span:first-child{border-radius:2px;width:19px;height:19px;font-size:14px;color:#f6e8c0;background:#59433aef}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="city"]>span:first-child,.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="settlement"]>span:first-child{width:10px;height:10px;font-size:7px;background:#232e2be5;color:#f3d7a2}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-historical="1"]>span:first-child{color:#dbaa98;border-color:#be9977;background:#432b28ed}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="country-heraldry"]>span:first-child{width:15px;height:18px;border-radius:2px 2px 45% 45%;background:#6c3b38;color:#f8d894}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker-name{
+  padding:0 2px 1px!important;top:calc(100% + 1px)!important;max-width:190px;
+  color:#f2e7c8!important;background:none!important;box-shadow:none!important;border:0!important;
+  font:600 12px/1.1 Georgia,"Times New Roman",serif!important;letter-spacing:.025em!important;
+  text-shadow:0 1px 1px #000,1px 1px 2px #000,-1px 1px 2px #000,0 -1px 1px #091414,0 0 5px #0c1718!important;
+  -webkit-text-stroke:.12px #172324;
+}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="capital"] .wend-map-marker-name{font-size:13px!important;font-weight:700!important}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="country-heraldry"] .wend-map-marker-name{font-size:14px!important;letter-spacing:.12em!important;text-transform:uppercase;color:#e2d0a0!important}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind*="water"] .wend-map-marker-name,.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="ocean"] .wend-map-marker-name{font-style:italic!important;color:#c0d9d8!important}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-selected=true]>span:first-child{background:#8b5045;border-color:#f4dda9;box-shadow:0 0 0 3px #c9b58369,0 0 10px #e6c68b99;color:#fff3cf}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-selected=true] .wend-map-marker-name,.map-window[data-mode="3d"] .scene-root .wend-map-marker:hover .wend-map-marker-name,.map-window[data-mode="3d"] .scene-root .wend-map-marker:focus-visible .wend-map-marker-name{color:#fff2d2!important;-webkit-text-stroke:0}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-codex-related=true]>span:first-child{outline:1px solid #e2c38a;outline-offset:3px}
+.map-window[data-mode="3d"] .wend-map-marker[data-tour="true"]>span:first-child{opacity:0}
+.map-window[data-mode="2d"] .scene-root .wend-map-marker:not([data-tour="true"]):not([data-selected="true"]){
+ width:13px!important;height:13px!important;background:#1c2427da!important;border:1px solid #e7cd96!important;color:#e4c994!important;box-shadow:0 1px 3px #000c!important;font-size:8px!important
+}
+.map-window[data-mode="2d"] .scene-root .wend-map-marker[data-selected=true]:not([data-tour="true"]){width:18px!important;height:18px!important}
+.map-window[data-mode="2d"] .scene-root .wend-map-marker:not([data-selected=true]):not([data-tour=true]):not(:hover):not(:focus-visible) .wend-map-marker-name{display:none!important}
+@media(max-width:800px){
+ .view-switch .view-button{min-width:86px;gap:5px;padding:5px 7px;min-height:36px}
+ .view-button b{font-size:9px}
+ .view-button small{font-size:8px}
+ .camera-control{padding:5px 7px;font-size:9px}
+ .stage-controls{top:105px;padding:2px}
+ .stage-controls .tool-button{width:32px;height:32px}
+ .stage-controls .tool-button .icon{width:17px;height:17px}
+ .drawer-open .map-window .stage-controls{top:105px}
+ .map-window[data-mode="3d"] .scene-root .wend-map-marker-name{font-size:10px!important}
+ .map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="capital"] .wend-map-marker-name{font-size:11px!important}
+}
+@media(max-width:380px){.small-map-title{display:none}.stage-top{justify-content:flex-end}.view-tools{width:100%;align-items:flex-end}.view-switch{align-self:stretch}.view-switch .view-button{flex:1}}
+/* Crests are actual world objects in relief mode; geographic typography needs no badge. */
+.map-window[data-mode="3d"] .scene-root .wend-map-marker:not([data-tour=true])[data-kind="country-heraldry"]>span:first-child,
+.map-window[data-mode="3d"] .scene-root .wend-map-marker:not([data-tour=true])[data-kind="ocean"]>span:first-child,
+.map-window[data-mode="3d"] .scene-root .wend-map-marker:not([data-tour=true])[data-kind="regional"]>span:first-child,
+.map-window[data-mode="3d"] .scene-root .wend-map-marker:not([data-tour=true])[data-kind*="water"]>span:first-child{opacity:0}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="regional"] .wend-map-marker-name{color:#decda3!important;font-size:13px!important;font-variant:small-caps;letter-spacing:.14em!important}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="ocean"] .wend-map-marker-name{letter-spacing:.15em!important;text-transform:uppercase;font-size:14px!important}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="major-water"] .wend-map-marker-name,.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="minor-water"] .wend-map-marker-name{font-size:11px!important;font-weight:400!important}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="ocean"] .wend-map-marker-name,.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="regional"] .wend-map-marker-name,.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind*="water"] .wend-map-marker-name{pointer-events:auto;cursor:pointer}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-selected=true][data-kind="country-heraldry"] .wend-map-marker-name{color:#ffe9b4!important;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:800px){
+ .map-window[data-mode="3d"] .scene-root .wend-map-marker[data-showname="1"][data-labels="on"]:not([data-tour="true"]) .wend-map-marker-name{display:block!important}
+ .map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="country-heraldry"] .wend-map-marker-name,.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-kind="ocean"] .wend-map-marker-name{font-size:11px!important}
+}
+/* The illustrated source has its own heraldry and settlement artwork. Leave
+   those glyphs unadorned; transparent, accessible hit targets reveal on use. */
+.map-window[data-mode="2d"] .scene-root .wend-map-marker:not([data-tour=true]):not([data-selected=true]):not([data-codex-related=true]):not(:hover):not(:focus-visible):is([data-printed-label=true],[data-kind="country-heraldry"],[data-kind="capital"],[data-kind="city"],[data-kind="settlement"]){
+  width:24px!important;height:24px!important;background:transparent!important;border:0!important;color:transparent!important;text-shadow:none!important;box-shadow:none!important
+}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-selected=true]:not([data-tour=true]):is([data-kind="city"],[data-kind="settlement"],[data-kind="capital"],[data-kind="fortress"])>span:first-child{
+ width:19px;height:19px;border-radius:2px;background:#743f36f5;border:1px solid #ffe0a3;color:#ffe8b4;font-size:12px;box-shadow:0 0 0 2px #2a2926,0 0 0 4px #e7c58ca8,0 1px 8px #000;
+}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-selected=true]:not([data-tour=true]) .wend-map-marker-name{font-size:14px!important;top:calc(100% + 4px)!important;font-weight:700!important;text-shadow:0 1px 3px #000,0 0 3px #000,0 0 7px #000!important}
+/* When a real settlement mesh is present, the model is the landmark.
+   Only selection, a historical/codex highlight or hover needs a symbol. */
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-model=true]:not([data-tour=true]):not([data-selected=true]):not([data-codex-related=true]):not([data-historical="1"]):not(:hover):not(:focus-visible)>span:first-child{
+ opacity:0!important
+}
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-model=true]:not([data-tour=true]):not([data-selected=true]):not([data-codex-related=true]):not([data-historical="1"]) .wend-map-marker-name{
+ top:calc(100% + 1px)!important
+}
+
+.model-inspect{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:8px 12px;border:1px solid #92794f;background:#223131;color:#e3cba0;border-radius:2px;font-size:12px;margin-top:-7px;cursor:pointer}.model-inspect .icon{width:16px;height:16px}.model-inspect:hover{background:#3a4032;border-color:#d3ac69;color:#fff1c9}

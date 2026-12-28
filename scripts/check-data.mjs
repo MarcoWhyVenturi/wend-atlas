@@ -29,6 +29,10 @@ for (const e of [...labels,...points]){
   }
 }
 for(const [id,asset] of Object.entries(art)){assert.ok(ids.has(id),id);hasAsset(asset)}
+const heraldicIds=labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id);
+assert.equal(heraldicIds.length,13);
+for(const id of heraldicIds)hasAsset('map/3d/crests/'+id+'.png');
+hasAsset('map/3d/geography.png');hasAsset('map/3d/celestial-sky.webp');
 const conceptArt=readdirSync('public/map/illustrations').filter(f=>f.endsWith('.webp'));
 assert.equal(conceptArt.length,22);
 const codexJS=ts.transpileModule(readFileSync('src/codex.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
@@ -72,4 +76,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map.');
