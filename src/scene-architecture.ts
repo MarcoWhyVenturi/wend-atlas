@@ -162,7 +162,7 @@ function geom(points:number[],uv?:number[]){const g=new THREE.BufferGeometry();g
 function quad(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,d:THREE.Vector3,reverse=false){return geom((reverse?[a,c,b,a,d,c]:[a,b,c,a,c,d]).flatMap(v=>v.toArray()),reverse?[0,0,1,1,1,0,0,0,0,1,1,1]:[0,0,1,0,1,1,0,0,1,1,0,1])}
 function bake(root:THREE.Group){
  const batches=new Map<Surface,{pos:number[];nor:number[];uv:number[];col:number[];bend:number[]}>()
- const a=new THREE.Vector3(),n=a.clone(),l=a.clone(),tm=new THREE.Matrix3(),color=new THREE.Color(),pig=new THREE.Color(),lamps:{position:number[];priority:number}[]=[]
+ const a=new THREE.Vector3(),n=a.clone(),l=a.clone(),tm=new THREE.Matrix3(),color=new THREE.Color(),pig=new THREE.Color(),lamps:{position:number[];priority:number}[]=[],chimneys:number[][]=[]
  root.updateMatrixWorld(true)
  root.traverse(o=>{
   if(!(o instanceof THREE.Mesh))return
@@ -173,6 +173,7 @@ function bake(root:THREE.Group){
   // Keep exact local glass / lantern anchors before batched meshes are merged.
   if(s==='glass'){const center=bounds.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld),explicit=o.userData.localLantern===true;
     if(explicit||center.y<.34){const normal=new THREE.Vector3(0,0,1).transformDirection(o.matrixWorld);center.addScaledVector(normal,explicit?.037:.025);lamps.push({position:center.toArray(),priority:explicit?2:1})}}
+  if(o.userData.chimney===true){const center=bounds.getCenter(new THREE.Vector3());center.y=bounds.max.y;chimneys.push(center.applyMatrix4(o.matrixWorld).toArray())}
   tm.getNormalMatrix(o.matrixWorld);pig.set(hex)
   const t=s==='stone'?.285:s==='slate'?.20:s==='wood'?.34:s==='paving'?.28:1
   for(let i=0;i<(ix?ix.count:p.count);i++){const j=ix?ix.getX(i):i;l.fromBufferAttribute(p,j);a.copy(l).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(norm,j).applyMatrix3(tm).normalize()
@@ -182,7 +183,7 @@ function bake(root:THREE.Group){
     color.copy(pig).multiplyScalar(ao);q.col.push(color.r,color.g,color.b);if(s==='banner')q.bend.push(1-f)
   }
  })
- const out=new THREE.Group();out.userData.lanternAnchors=lamps
+ const out=new THREE.Group();out.userData.lanternAnchors=lamps;out.userData.chimneyAnchors=chimneys
  for(const [s,q]of batches){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.col,3));if(s==='banner')g.setAttribute('bannerBend',new THREE.Float32BufferAttribute(q.bend,1));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat(s));m.name='Wend architecture · '+s;out.add(m)}
  return out
 }
@@ -279,7 +280,7 @@ function house(parent:Sculpt,p:Palette,x:number,z:number,w:number,d:number,h:num
  if(k%5!==0||half||p.snow)windowArch(g,p,0,top+rh*.120,d*.504,w*.17,rh*.36,0,k%2===0)
  const chx=w*.23,chy=top+rh*.43,chz=-d*.29,ch=rh*.70
  g.b('stone',p.shadow,chx,chy+ch/2,chz,.034,ch,.032,0,true)
- g.b('stone',p.trim,chx,chy+ch,chz,.042,.014,.040);g.b('dark','#3d4440',chx,chy+ch+.008,chz,.024,.004,.022)
+ g.b('stone',p.trim,chx,chy+ch,chz,.042,.014,.040);g.b('dark','#3d4440',chx,chy+ch+.008,chz,.024,.004,.022).userData.chimney=true
  return g
 }
 function crenels(g:Sculpt,p:Palette,x:number,y:number,z:number,len:number,d:number,ry=0){

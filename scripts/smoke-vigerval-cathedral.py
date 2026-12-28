@@ -21,7 +21,7 @@ try:
   get(page,'?mode=3d&lang=en');ck(not req,'Overview does not load optional cathedral geometry')
   root=get(page,close);page.wait_for_function("document.querySelector('.wend-world-render').dataset.signatureCathedral==='1'")
   ck(len(req)==1,'Exactly one actual authored GLB is loaded at close Vigerval')
-  ck(float(root.get_attribute('data-vigerval-platform-height'))>1.0 and int(root.get_attribute('data-vigerval-platform-triangles'))>100,'Real terrain-conforming fortified foundation supports Vigerval on the slope')
+  ck(0.7<float(root.get_attribute('data-vigerval-platform-height'))<1.1 and float(root.get_attribute('data-vigerval-masonry-depth'))<=.17 and int(root.get_attribute('data-vigerval-platform-triangles'))>100,'Real terrain-conforming fortified foundation supports Vigerval on the slope')
   page.wait_for_timeout(700);page.screenshot(path=str(out/'vigerval-city-day.png'))
   page.locator('[data-light=night]').click();page.wait_for_function("document.querySelector('.wend-world-render').dataset.localLanterns==='2'")
   page.wait_for_timeout(500);page.screenshot(path=str(out/'vigerval-city-night.png'));ck(True,'Actual urban fixture lighting remains on the high-detail city')

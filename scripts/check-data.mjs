@@ -253,6 +253,10 @@ const relief5=json('public/map/3d/relief-v5-provenance.json');
 assert.equal(relief5.width,2400);assert.equal(relief5.height,1256);for(const k of ['coastMaxDelta','riverMaxDelta','roadMaxDelta','settlementMaxDelta'])assert.equal(relief5[k],0);
 assert.equal(createHash('sha256').update(readFileSync('public/map/3d/eroded-relief-v4.png')).digest('hex'),relief5.sourceSha256);
 assert.equal(createHash('sha256').update(readFileSync('public/map/3d/eroded-relief-v5.png')).digest('hex'),relief5.detailSha256);
+const shelf=json('public/map/3d/relief-v6-provenance.json');
+assert.equal(shelf.sourceSha256,relief5.detailSha256);assert.equal(createHash('sha256').update(readFileSync('public/map/3d/eroded-relief-v6.png')).digest('hex'),shelf.detailSha256);
+assert.deepEqual(shelf.anchor,labels.find(x=>x.id==='psd-131').xy);assert.equal(shelf.radiusWorld,1.62);assert.equal(shelf.outsideMaxDelta,0);assert.equal(shelf.riverMaxDelta,0);assert.equal(shelf.coastMaxDelta,0);assert.equal(shelf.outsideRoadMaxDelta,0);assert.ok(shelf.changedPixels>1000&&shelf.changedPixels<3000);
+
 assert.ok(relief5.maxDelta<=.221&&relief5.detailPixels>50000);
 const nature=json('public/map/3d/nature/manifest.json');
 assert.equal(nature.models.length,11);assert.equal(nature.files.length,5);

@@ -1,0 +1,19 @@
+{
+  "source": "eroded-relief-v5.png",
+  "sourceSha256": "7ae0669228e1d61130fe8392bf0f4aab646a07dbc5337e7cabd6679cd6ccd0f6",
+  "detailSha256": "3ca31845a0df9f1155945d322cc1f9e83fcb71476049bb5fbbc56a32253475cb",
+  "anchor": [
+    0.6976135040745053,
+    0.6318131256952169
+  ],
+  "radiusWorld": 1.62,
+  "changedPixels": 2299,
+  "maxDelta": 0.8436255436026551,
+  "maxFill": 0.4642795338257688,
+  "maxCut": 0.8436256712439416,
+  "localRoadMaxDelta": 0.47495994506752115,
+  "outsideRoadMaxDelta": 0.0,
+  "riverMaxDelta": 0.0,
+  "coastMaxDelta": 0.0,
+  "outsideMaxDelta": 0.0
+}

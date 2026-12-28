@@ -14,7 +14,7 @@ export function createVigervalPlatform(cx:number,cy:number,width:number,height:n
    if(land(cx+x/width,cy+z/height))top=Math.max(top,sample(x,z))
  }
  top+=.055
- const group=new THREE.Group();group.name='Vigerval terrain-conforming fortified podium';group.position.set((cx-.5)*width,0,(cy-.5)*height)
+ const group=new THREE.Group();group.name='Vigerval terrain-conforming retaining wall and east gate path';group.position.set((cx-.5)*width,0,(cy-.5)*height)
  const stone=getArchitecturalSurface('stone'),pave=getArchitecturalSurface('paving')
  const wall=new THREE.MeshStandardMaterial({color:'#7a8280',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.0048,roughness:.94,side:THREE.DoubleSide})
  const trim=new THREE.MeshStandardMaterial({color:'#8a8983',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.0034,roughness:.92,side:THREE.DoubleSide})
@@ -33,42 +33,61 @@ export function createVigervalPlatform(cx:number,cy:number,width:number,height:n
   const [ax,az]=pts[k],[bx,bz]=pts[i],dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz),n=Math.max(3,Math.ceil(length/.13))
   const nx=dz/length,nz=-dx/length;
   for(let j=0;j<n;j++){const u=j/n,v=(j+1)/n,x0=ax+dx*u,z0=az+dz*u,x1=ax+dx*v,z1=az+dz*v;
-    // Slight outward taper to foot the wall into the sampled terrain.
-    const foot=.074,h0=Math.min(top-.035,sample(x0+nx*foot,z0+nz*foot)-.025),h1=Math.min(top-.035,sample(x1+nx*foot,z1+nz*foot)-.025)
-    quad(new THREE.Vector3(x0+nx*foot,h0,z0+nz*foot),new THREE.Vector3(x1+nx*foot,h1,z1+nz*foot),new THREE.Vector3(x1,top-.033,z1),new THREE.Vector3(x0,top-.033,z0),wall)
+    // Keep only a shallow masonry skirt where the castle actually meets the cliff.
+    const foot=.066,h0=Math.min(top-.035,sample(x0+nx*foot,z0+nz*foot)-.025),h1=Math.min(top-.035,sample(x1+nx*foot,z1+nz*foot)-.025);
+    const masonry=.17,lower0=Math.max(h0,top-masonry),lower1=Math.max(h1,top-masonry)
+    quad(new THREE.Vector3(x0+nx*.021,lower0,z0+nz*.021),new THREE.Vector3(x1+nx*.021,lower1,z1+nz*.021),new THREE.Vector3(x1,top-.033,z1),new THREE.Vector3(x0,top-.033,z0),wall)
     quad(new THREE.Vector3(x0+nx*.012,top-.033,z0+nz*.012),new THREE.Vector3(x1+nx*.012,top-.033,z1+nz*.012),new THREE.Vector3(x1+nx*.016,top,z1+nz*.016),new THREE.Vector3(x0+nx*.016,top,z0+nz*.016),trim)
-    // Layered coping courses make the large retaining wall read as actual
-    // load-bearing masonry rather than a vertical extruded block.
-    for(const depth of [.18,.42,.68]){const belt=top-depth;if(belt>Math.max(h0,h1)+.055){
-      quad(new THREE.Vector3(x0+nx*.020,belt-.012,z0+nz*.020),new THREE.Vector3(x1+nx*.020,belt-.012,z1+nz*.020),new THREE.Vector3(x1+nx*.024,belt+.010,z1+nz*.024),new THREE.Vector3(x0+nx*.024,belt+.010,z0+nz*.024),trim)
-    }}
-    // Stone courses and lower weathered plinth follow the terrain rather
-    // than sit suspended. Periodic pilasters give the basement visual load.
-    if(j%3===1){const mid=(u+v)*.5,x=ax+dx*mid,z=az+dz*mid,base=Math.min(top-.028,sample(x+nx*.044,z+nz*.044)-.023),h=top-base-.03;if(h>.125){
-      const pier=new THREE.Mesh(new THREE.BoxGeometry(.068,h,.075),trim);pier.rotation.y=Math.atan2(nx,nz);pier.position.set(x+nx*.028,base+h*.5,z+nz*.028);pier.castShadow=pier.receiveShadow=true;group.add(pier)
-    }}
+    if(j%3===1){const mid=(u+v)*.5,x=ax+dx*mid,z=az+dz*mid,base=Math.max(top-masonry,Math.min(top-.028,sample(x+nx*.044,z+nz*.044)-.023)),h=top-base-.03;
+      if(h>.06){const pier=new THREE.Mesh(new THREE.BoxGeometry(.068,h,.075),trim);pier.rotation.y=Math.atan2(nx,nz);pier.position.set(x+nx*.028,base+h*.5,z+nz*.028);pier.castShadow=pier.receiveShadow=true;group.add(pier)}
+    }
   }
  }
- // Three connected switchback flights span the steep existing south face.
- // This preserves the actual gate and nearby mapped travel routes while
- // avoiding a near-vertical ladder. A small stone landing turns each flight.
- const front=.615*scale,start=top-.012,lastX=-.66*scale,lastZ=front+.50*scale,base=sample(lastX,lastZ)+.022
- const path=[{x:0,z:front+.075*scale,y:start},{x:-.66*scale,z:front+.075*scale,y:THREE.MathUtils.lerp(start,base,.32)},
-  {x:-.66*scale,z:front+.28*scale,y:THREE.MathUtils.lerp(start,base,.32)},{x:.08*scale,z:front+.28*scale,y:THREE.MathUtils.lerp(start,base,.68)},
-  {x:.08*scale,z:lastZ,y:THREE.MathUtils.lerp(start,base,.68)},{x:lastX,z:lastZ,y:base}]
- const landing=(x:number,y:number,z:number)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.205*scale,.038,.205*scale),trim);m.position.set(x,y-.019,z);m.castShadow=m.receiveShadow=true;group.add(m)}
- for(const p of path)landing(p.x,p.y,p.z)
- for(let k=0;k<path.length-1;k++){const a=path[k],b=path[k+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),theta=Math.atan2(dx,dz),n=Math.max(3,Math.ceil(len/(.063*scale)));
-  for(let i=0;i<n;i++){const u=(i+.5)/n,x=a.x+dx*u,z=a.z+dz*u,y=THREE.MathUtils.lerp(a.y,b.y,u),ground=sample(x,z)-.012
-    if(!land(cx+x/width,cy+z/height))continue
-    const stair=new THREE.Mesh(new THREE.BoxGeometry(.182*scale,.046,len/n+.006),i%4===0?trim:wall);stair.rotation.y=theta;stair.position.set(x,y-.023,z);stair.castShadow=stair.receiveShadow=true;group.add(stair)
-    // Stone spine and supporting pilasters below the stair flights.
-    if(i%3===1&&y-ground>.06){const h=y-ground-.037,support=new THREE.Mesh(new THREE.BoxGeometry(.088*scale,h,.105*scale),wall);support.rotation.y=theta;support.position.set(x,ground+h*.5,z);support.castShadow=support.receiveShadow=true;group.add(support)}
-    // A low stone balustrade along each side; the opening at landings stays clear.
-    if(i>0&&i<n-1){for(const side of [-1,1]){const nx=Math.cos(theta)*side,nz=-Math.sin(theta)*side;const rail=new THREE.Mesh(new THREE.BoxGeometry(.023,.042,len/n+.004),trim);rail.rotation.y=theta;rail.position.set(x+nx*.091*scale,y+.021,z+nz*.091*scale);rail.castShadow=rail.receiveShadow=true;group.add(rail)}}
-  }
+ // Gate approach hugs the existing east-facing terrain shoulder and joins
+ // the registered road at its actual height. It never extends across the river.
+ // The left bridge remains an independent mapped crossing.
+ const front=.615*scale,start=top+.008,endX=.96*scale,endZ=.495*scale,base=sample(endX,endZ)+.024
+ const path=[{x:0,z:front+.060*scale,y:start},
+ {x:.47*scale,z:front+.060*scale,y:THREE.MathUtils.lerp(start,base,.51)},
+ {x:.76*scale,z:front+.025*scale,y:THREE.MathUtils.lerp(start,base,.84)},
+ {x:endX,z:endZ,y:base}]
+ // Continuous paved causeway with actual terrain-supported sides, rather
+ // than isolated stair blocks or pillars. At the steepest portions narrow
+ // riser lines make the access read as a ramped medieval stone stair.
+ const half=.082*scale;
+ const pathPoint=(a:{x:number;y:number;z:number},b:{x:number;y:number;z:number},t:number)=>{
+   const x=THREE.MathUtils.lerp(a.x,b.x,t),z=THREE.MathUtils.lerp(a.z,b.z,t);
+   return new THREE.Vector3(x,Math.max(sample(x,z)+.024,THREE.MathUtils.lerp(a.y,b.y,t)),z)
+ }
+ for(let k=0;k<path.length-1;k++){
+   const a=path[k],b=path[k+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),nx=dz/len,nz=-dx/len,n=Math.max(4,Math.ceil(len/.047));
+   const edge=(v:THREE.Vector3,d:number,y=v.y)=>new THREE.Vector3(v.x+nx*d,y,v.z+nz*d)
+   for(let i=0;i<n;i++){
+     const v=pathPoint(a,b,i/n),w=pathPoint(a,b,(i+1)/n);
+     if(!land(cx+(v.x+w.x)/2/width,cy+(v.z+w.z)/2/height))continue
+     const l0=edge(v,-half),r0=edge(v,half),l1=edge(w,-half),r1=edge(w,half)
+     quad(l0,r0,r1,l1,floor,true)
+     for(const side of [-1,1]){
+       const v0=edge(v,side*half),w0=edge(w,side*half),g0=Math.min(v0.y-.007,sample(v0.x,v0.z)-.019),g1=Math.min(w0.y-.007,sample(w0.x,w0.z)-.019)
+       quad(new THREE.Vector3(v0.x,g0,v0.z),new THREE.Vector3(w0.x,g1,w0.z),w0,v0,wall)
+       // Low weathered coping, not an unscaled decorative railing.
+       if(i>0&&i<n-1){const inward=side*(half-.014),outer=side*(half+.005),high=.023;
+         quad(edge(v,inward),edge(w,inward),edge(w,inward,w.y+high),edge(v,inward,v.y+high),trim)
+         quad(edge(v,outer,v.y+high),edge(w,outer,w.y+high),edge(w,inward,w.y+high),edge(v,inward,v.y+high),trim,true)
+         quad(edge(v,outer),edge(w,outer),edge(w,outer,w.y+high),edge(v,outer,v.y+high),trim)
+       }
+     }
+     if((Math.abs(w.y-v.y)>.014||i%3===0)&&i>0){const u=pathPoint(a,b,Math.min(1,i/n+.22/n)),lift=.0035;
+       quad(edge(v,-half+.014,v.y+lift),edge(v,half-.014,v.y+lift),edge(u,half-.014,u.y+lift),edge(u,-half+.014,u.y+lift),trim,true)
+     }
+   }
+ }
+ // Seamless turn landings close the angled segments in the access path.
+ for(let i=0;i<path.length;i++){
+   const p=path[i],y=Math.max(p.y,sample(p.x,p.z)+.024);
+   const m=new THREE.Mesh(new THREE.BoxGeometry(half*2.05,.022,half*2.05),floor);m.position.set(p.x,y-.011,p.z);m.castShadow=m.receiveShadow=true;group.add(m)
  }
  for(const [m,b]of batches){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));geo.computeVertexNormals();const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;group.add(o)}
  let triangles=0;group.traverse(o=>{if(o instanceof THREE.Mesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3})
- return {group,top,triangles,dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});[wall,trim,floor].forEach(m=>m.dispose())}}
+ return {group,top,triangles,masonryDepth:.17,dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});[wall,trim,floor].forEach(m=>m.dispose())}}
 }

@@ -546,10 +546,20 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       vec2 p=pWorld.xz;
       float px=max(length(dFdx(p)),length(dFdy(p)));
       float detail=1.-smoothstep(.055,.20,px);
-      vec2 downhill=normalize(nWorld.xz+vec2(.005,.009));
-      vec2 flow=p*5.-downhill*time*.64*waves;
-      float broad=fbm(flow),fine=noise2(p*23.-downhill*time*1.7*waves);
-      vec3 n=normalize(vec3(nWorld.x*.38,1.,nWorld.z*.38)+vec3((broad-.5)*.18,0.,(fine-.5)*.12)*detail*waves);
+      // Sample a smooth regional downhill vector from the actual heightfield.
+      // Do not normalize tiny per-triangle normals or multiply them by an
+      // unbounded time: that made flat, close-up rivers fold into jagged waves.
+      vec2 stepUV=vec2(.25)/worldSize;
+      vec2 fall=vec2(terrainH(mapUV-vec2(stepUV.x,0.))-terrainH(mapUV+vec2(stepUV.x,0.)),
+                    terrainH(mapUV-vec2(0.,stepUV.y))-terrainH(mapUV+vec2(0.,stepUV.y)));
+      vec2 current=fall/(.24+length(fall));
+      vec2 drift=vec2(.19,-.11)+current*.62;
+      float phase=fract(time*.12*waves),phaseB=fract(phase+.5),blend=1.-abs(phase*2.-1.);
+      // Two overlapping advection phases keep the visible current continuous.
+      vec2 flowA=p*5.-drift*phase*3.0,flowB=p*5.-drift*phaseB*3.0;
+      vec2 flow=p*5.+vec2(time*.19,-time*.08)*waves;
+      float broad=mix(fbm(flowB),fbm(flowA),blend),fine=mix(noise2(p*23.-drift*phaseB*7.5),noise2(p*23.-drift*phase*7.5),blend);
+      vec3 n=normalize(vec3(nWorld.x*.12,1.,nWorld.z*.12)+vec3((broad-.5)*.095,0.,(fine-.5)*.065)*detail*waves);
       vec3 eye=normalize(cameraPosition-pWorld);
       float glint=pow(max(0.,dot(n,normalize(lightDirection+eye))),22.);
       float sky=pow(1.-max(0.,dot(n,eye)),3.);
@@ -570,8 +580,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       color+=vec3(.12,.17,.15)*rippleBank*.32;
       color=mix(color,vec3(.38,.48,.45),sky*.32);
       color+=reflectionTint*glint*reflectionPower*.24;
-      float rapids=smoothstep(.15,.48,length(nWorld.xz))*smoothstep(.72,.91,fine)*detail*waves;
-      color=mix(color,vec3(.55,.67,.63),rapids*.66);
+      float rapids=smoothstep(.20,.66,length(fall))*smoothstep(.72,.95,fine)*detail*waves;
+      color=mix(color,vec3(.55,.67,.63),rapids*.38);
       color*=1.-terrainShadow(mapUV,pWorld.y,lightDirection,worldSize)*.27;
       gl_FragColor=vec4(atmosphericColor(color*waterTint,pWorld),smoothstep(.13,.75,mask));
     }

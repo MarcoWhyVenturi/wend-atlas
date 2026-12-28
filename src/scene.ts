@@ -9,6 +9,7 @@ import settlementGlyphs from './settlement-glyphs.json'
 import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShipModel, animalModel as farAnimalModel, birdModel as farBirdModel } from './scene-models'
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
 import {createVigervalPlatform} from './scene-vigerval-platform'
+import {createTownSmoke} from './scene-town-smoke'
 import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed} from './scene-architecture'
 import {createFaunaShadows} from './scene-fauna-shadows'
 import {createRiggedFauna,preloadFauna,faunaReady,faunaFailed,type FaunaSpecies} from './scene-fauna'
@@ -354,6 +355,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  controls.rotateSpeed=.42;controls.panSpeed=.95;controls.zoomSpeed=1.0;controls.target.set(0,0,0);controls.update()
  const layerStates={...initialLayers}, markerRecords=new Map<string,MarkerElement>(), worldObjects=new THREE.Group(), shipGroup=new THREE.Group(), birdGroup=new THREE.Group(), herdGroup=new THREE.Group()
  scene.add(worldObjects,shipGroup,birdGroup,herdGroup)
+ const townSmoke=createTownSmoke(scene)
  const routeGroup=new THREE.Group();routeGroup.name='Interpretive tour itinerary';scene.add(routeGroup)
  let routePoints:AtlasRoutePoint[]=[],routeActive=0,ecology:ReturnType<typeof createEcology>|null=null,bridges:ReturnType<typeof createBridges>|null=null,caravans:ReturnType<typeof createCaravans>|null=null
  let vigervalPlatform:ReturnType<typeof createVigervalPlatform>|null=null;let vigervalPlatformXY:{x:number;y:number}|null=null;
@@ -709,7 +711,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
      const show=markerVisible(m,zoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
      if(m.id==='psd-131'&&e.model){
        if(strategy&&!vigervalPlatform){vigervalPlatformXY=visual;vigervalPlatform=createVigervalPlatform(visual.x,visual.y,W,H,elevation,land,e.model.scale.x);worldObjects.add(vigervalPlatform.group)}
-       if(vigervalPlatform){vigervalPlatform.group.visible=mode==='3d'&&show&&zoom>=1.38;y=mode==='3d'?vigervalPlatform.top:0;root.dataset.vigervalPlatformHeight=vigervalPlatform.top.toFixed(3);root.dataset.vigervalPlatformTriangles=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.triangles:0)}
+       if(vigervalPlatform){vigervalPlatform.group.visible=mode==='3d'&&show&&zoom>=1.38;y=mode==='3d'?vigervalPlatform.top:0;root.dataset.vigervalPlatformHeight=vigervalPlatform.top.toFixed(3);root.dataset.vigervalPlatformTriangles=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.triangles:0);root.dataset.vigervalMasonryDepth=String(vigervalPlatform.masonryDepth)}
        const close=mode==='3d'&&quality!=='low'&&zoom>=16&&show&&Math.hypot(worldX(visual.x)-controls.target.x,worldZ(visual.y)-controls.target.z)<5;
        if(close&&!vigervalCathedralReady()&&!vigervalCathedralFailed())void preloadVigervalCathedral();
        const authored=close&&vigervalCathedralReady();
@@ -800,6 +802,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(nx!==controls.target.x||nz!==controls.target.z){camera.position.x+=nx-controls.target.x;camera.position.z+=nz-controls.target.z;controls.target.x=nx;controls.target.z=nz}
    updateAtmosphere();updateLife(t);composite()
    if(now-lastLayout>34){layoutMarkers();sampleLife();notify();root.dataset.detailedLife=String([...ships,...herds,...birds].filter(e=>e.detail&&e.model===e.detail&&e.model.root.visible).length);lastLayout=now}
+   const smoke=townSmoke.update(t,camera.zoom>=12&&mode==='3d'?[...markerRecords.values()].filter(e=>e.model&&cityKind(e.data.kind||'')).map(e=>({model:e.model!,selected:e.button.dataset.selected==='true'})):[],controls.target,camera.zoom,renderer.domElement.height,l.sky,mode==='3d'&&quality!=='low'&&layerStates.mist!==false&&layerStates.labels!==false&&layerStates.terrain!==false,reducedMotion.matches);root.dataset.chimneyCount=String(smoke.chimneys);root.dataset.smokePuffs=String(smoke.puffs);root.dataset.smokeDrift=smoke.drift.toFixed(4);
    updateTownLanterns(t,l.sky);updateModelShadows(now);renderer.render(scene,camera);framesRendered++
    if(now-statsStart>=1000){root.dataset.renderFps=(framesRendered*1000/(now-statsStart)).toFixed(1);root.dataset.renderTriangles=String(renderer.info.render.triangles);root.dataset.renderCalls=String(renderer.info.render.calls);framesRendered=0;statsStart=now}
  }
@@ -823,7 +826,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const manifestPromise=loadLayerManifest()
       const optionalOverlayLoads=manifestPromise.then(ls=>Promise.all(ls.filter(l=>!['terrain','roads'].includes(l.id)).map(async l=>{try{return [l.id,await loadImg(l.src)] as const}catch{return null}}))).catch(()=>[])
 
-      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,bakedReliefIm,detailMaps,roadProfileIm]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),loadImg('map/3d/eroded-relief-v5.png').catch(()=>loadImg('map/3d/eroded-relief-v4.png').catch(()=>loadImg('map/3d/eroded-relief-v3.png').catch(()=>loadImg('map/3d/eroded-relief-v2.png').catch(()=>null)))),Promise.all(['meadow','granite','dry-earth','woodland-floor','coastal-sediment','snow-crust','bark','bark-height'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+(n==='bark-height'?'.png':'.webp'))).catch(()=>null))),loadImg('map/3d/road-profile.png').catch(()=>null),preloadArchitecturalSurfaces(),preloadHeraldicReliefs(atlasSource.labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id))])
+      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,bakedReliefIm,detailMaps,roadProfileIm]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),loadImg('map/3d/eroded-relief-v6.png').catch(()=>loadImg('map/3d/eroded-relief-v5.png')).catch(()=>loadImg('map/3d/eroded-relief-v4.png').catch(()=>loadImg('map/3d/eroded-relief-v3.png').catch(()=>loadImg('map/3d/eroded-relief-v2.png').catch(()=>null)))),Promise.all(['meadow','granite','dry-earth','woodland-floor','coastal-sediment','snow-crust','bark','bark-height'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+(n==='bark-height'?'.png':'.webp'))).catch(()=>null))),loadImg('map/3d/road-profile.png').catch(()=>null),preloadArchitecturalSurfaces(),preloadHeraldicReliefs(atlasSource.labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id))])
       if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       phase('relief');await yieldPaint();if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       flatTexture=configureMap(mapTex)
@@ -908,7 +911,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     dispose(){
       if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
-      vigervalPlatform?.dispose();settlementContacts.dispose();faunaShadows.dispose();weather.dispose();ecology?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();districts?.dispose();terrainTiles?.dispose();strategy?.dispose();localTownLights.forEach(l=>{l.removeFromParent();l.dispose()});settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();sun.shadow.map?.dispose();renderer.dispose();root.remove()
+      vigervalPlatform?.dispose();townSmoke.dispose();settlementContacts.dispose();faunaShadows.dispose();weather.dispose();ecology?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();districts?.dispose();terrainTiles?.dispose();strategy?.dispose();localTownLights.forEach(l=>{l.removeFromParent();l.dispose()});settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();sun.shadow.map?.dispose();renderer.dispose();root.remove()
     }
  }
 }
