@@ -22,6 +22,7 @@ import {createChronologyUI,archiveWords,personWords} from './chronology-ui';
 import {createPantheonUI} from './pantheon-ui';
 import {pantheon,pantheonCopy,type Deity} from './pantheon';
 import './ui-edition.css';
+import './ui-edition-dialogs.css';
 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const app=$('app');
@@ -164,8 +165,8 @@ app.innerHTML=`
   </dialog>
   <span class="sr-only" role="status" id="announce"></span>
 `;
-const modelInspector=createModelInspector({getLang:()=>lang});
-const modelGallery=createModelGallery({getLang:()=>lang,lookup:id=>byId.get(id),getRealms:()=>places.filter(e=>e.kind==='country-heraldry'),inspectPlace:entry=>modelInspector.open({id:entry.id,kind:entry.kind,title:title(entry),art:entry.art,xy:entry.xy}),inspectLife:id=>modelInspector.openCollection(id),onPlace:entry=>selectEntry(entry)});
+const modelInspector=createModelInspector({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},localizedTitle:id=>{const value=byId.get(id);return value?title(value):undefined}});
+const modelGallery=createModelGallery({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),getRealms:()=>places.filter(e=>e.kind==='country-heraldry'),inspectPlace:entry=>modelInspector.open({id:entry.id,kind:entry.kind,title:title(entry),art:entry.art,xy:entry.xy}),inspectLife:id=>modelInspector.openCollection(id),onPlace:entry=>selectEntry(entry)});
 const divineUI=createPantheonUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getSpoilers:()=>layers.spoilers,lookup:id=>byId.get(id),onPlace:entry=>selectEntry(entry)});
 const worldNavigator=createNavigator({host:$('mapFrame'),getLang:()=>lang,getView:()=>view,getFootprint:()=>scene?.getFootprint?.()??[],initial:storage.get('atlas-navigator')==='open'||(storage.get('atlas-navigator')===null&&matchMedia('(min-width: 1200px)').matches),onOpen:open=>storage.set('atlas-navigator',open?'open':'closed'),onTravel:(x,y)=>{if(journey?.playing)setJourneyPlaying(false);scene?.focus(x,y,Math.max(2.2,view.zoom));}});
 const chronologyUI=createChronologyUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,getSpoilers:()=>layers.spoilers,setSpoilers:v=>toggleLayer('spoilers',v),onPlace:entry=>selectEntry(entry)});

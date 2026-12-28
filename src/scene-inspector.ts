@@ -20,10 +20,10 @@ const words={
 }
 const exportWords={en:{download:'Download 3D model · GLB',hint:'Portable geometry and materials. Joint movement is baked when available; procedural cloth stays in a static pose.',busy:'Exporting actual model…',done:'GLB downloaded.',channels:'animation channels',error:'The model could not be exported.'},ru:{download:'Скачать 3D-модель · GLB',hint:'Геометрия и материалы для Blender. Суставная анимация записывается, если доступна; процедурная ткань остается в статической позе.',busy:'Экспортируем настоящую модель…',done:'GLB скачан.',channels:'каналов анимации',error:'Не удалось экспортировать модель.'},uk:{download:'Завантажити 3D-модель · GLB',hint:'Геометрія й матеріали для Blender. Суглобову анімацію записано, якщо доступна; процедурна тканина залишається у статичній позі.',busy:'Експортуємо справжню модель…',done:'GLB завантажено.',channels:'каналів анімації',error:'Не вдалося експортувати модель.'}} as const
 const asset=(path:string)=>new URL(path,document.baseURI).href
-export function createModelInspector(options:{getLang:()=>Lang}){
+export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lang)=>void;localizedTitle:(id:string)=>string|undefined}){
  const dialog=document.createElement('dialog');dialog.className='model-viewer';dialog.setAttribute('aria-labelledby','modelTitle')
  dialog.innerHTML=`
-  <header class="model-viewer-head"><div><small data-model-word="heading"></small><h2 id="modelTitle"></h2><span data-model-word="subtitle"></span></div><button class="model-close" data-model-action="close" type="button">${icon('cross')}</button></header>
+  <header class="model-viewer-head"><div><small data-model-word="heading"></small><h2 id="modelTitle"></h2><span data-model-word="subtitle"></span></div><div class="model-head-actions"><nav class="model-langs" aria-label="Language">${(['en','uk','ru'] as Lang[]).map(l=>`<button type="button" data-model-lang="${l}" aria-label="${({en:'English',uk:'Українська',ru:'Русский'})[l]}" aria-pressed="false">${l.toUpperCase()}</button>`).join('')}</nav><button class="model-close" data-model-action="close" type="button">${icon('cross')}</button></div></header>
   <div class="model-viewer-main">
     <div class="model-stage"><span class="model-stage-kicker"><i></i><span data-model-word="geometry"></span></span><div class="model-render-host"></div><div class="model-render-error" hidden data-model-word="warning"></div><div class="model-viewer-tools">
       <button type="button" data-model-action="spin">${icon('pause')}<span></span></button>
@@ -44,7 +44,8 @@ export function createModelInspector(options:{getLang:()=>Lang}){
  let target=new THREE.Vector3(),initial=new THREE.Vector3();let motion=false,motionTime=0,animateLife:((t:number)=>void)|null=null
  const txt=()=>words[options.getLang()];const ct=()=>collectionWords[options.getLang()];const motionButton=q<HTMLButtonElement>('[data-model-action=motion]')
  function updateLocale(){
-  const t=txt();dialog.querySelectorAll<HTMLElement>('[data-model-word]').forEach(e=>e.textContent=t[e.dataset.modelWord as keyof typeof t]??'')
+  const t=txt();dialog.querySelectorAll<HTMLButtonElement>('[data-model-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modelLang===options.getLang())));if(entry&&!entry.collection){const name=options.localizedTitle(entry.id)??entry.title;q<HTMLElement>('#modelTitle').textContent=name;q<HTMLImageElement>('.model-concept img').alt=name}
+  dialog.querySelectorAll<HTMLElement>('[data-model-word]').forEach(e=>e.textContent=t[e.dataset.modelWord as keyof typeof t]??'')
   const close=q<HTMLButtonElement>('.model-close');close.title=t.close;close.setAttribute('aria-label',t.close)
   spin.querySelector('span')!.textContent=auto?t.auto:t.stopped;spin.setAttribute('aria-pressed',String(auto))
   if(!motionButton.hidden){motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
@@ -98,9 +99,10 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   document.body.classList.remove('model-inspector-open')
  }
  function close(){if(dialog.open)dialog.close();else stop()}
- dialog.addEventListener('close',()=>{stop();lastFocus?.focus({preventScroll:true});lastFocus=null})
+ dialog.addEventListener('close',()=>{stop();const target=lastFocus?.isConnected?lastFocus:document.querySelector<HTMLElement>('dialog.model-index-dialog[open] [data-model-index-id="'+(entry?.id??'')+'"]')??document.querySelector<HTMLElement>('dialog.model-index-dialog[open] .model-index-close')??document.querySelector<HTMLElement>(entry?.collection?'[data-action=collection]':'[data-action=model-focus]');target?.focus({preventScroll:true});lastFocus=null})
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
  dialog.addEventListener('click',e=>{
+  const locale=(e.target as HTMLElement).closest<HTMLElement>('[data-model-lang]')?.dataset.modelLang;if(locale){options.setLang(locale as Lang);return}
   const action=(e.target as HTMLElement).closest<HTMLElement>('[data-model-action]')?.dataset.modelAction
   const life=(e.target as HTMLElement).closest<HTMLElement>('[data-life-id]')?.dataset.lifeId;if(life){openCollection(life);return}
   if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='motion')setMotion(!motion);else if(action==='reset')reset();else if(action==='export')void downloadModel();else if(action==='habitat')void toggleHabitat()

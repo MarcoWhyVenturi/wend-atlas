@@ -12,9 +12,9 @@ const words={
 } as const
 const slug=(s:string)=>s.toLocaleLowerCase().normalize('NFKD').replace(/\p{M}/gu,'')
 const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
-export function createModelGallery(o:{getLang:()=>Lang;lookup:(id:string)=>Entry|undefined;getRealms:()=>Entry[];inspectPlace:(e:Entry)=>void;inspectLife:(id:string)=>void;onPlace:(e:Entry)=>void}){
+export function createModelGallery(o:{getLang:()=>Lang;setLang:(lang:Lang)=>void;lookup:(id:string)=>Entry|undefined;getRealms:()=>Entry[];inspectPlace:(e:Entry)=>void;inspectLife:(id:string)=>void;onPlace:(e:Entry)=>void}){
  const d=document.createElement('dialog');d.className='model-index-dialog';d.setAttribute('aria-labelledby','modelIndexTitle')
- d.innerHTML='<header class="model-index-head"><div><small>WEND · THE LIVING ATLAS</small><h2 id="modelIndexTitle"></h2><p id="modelIndexSub"></p></div><button class="model-index-close" type="button" data-model-index-action="close">'+icon('cross')+'</button></header><div class="model-index-hero"></div><div class="model-index-tools"><div class="model-index-filters"></div><label class="model-index-search">'+icon('search')+'<input id="modelIndexSearch" type="search" autocomplete="off"></label><span id="modelIndexCount" role="status" aria-live="polite"></span></div><div class="model-index-grid"></div><footer class="model-index-footer"></footer>'
+ d.innerHTML='<header class="model-index-head"><div><small>WEND · THE LIVING ATLAS</small><h2 id="modelIndexTitle"></h2><p id="modelIndexSub"></p></div><div class="model-index-head-actions"><nav class="model-index-langs" aria-label="Language">'+(['en','uk','ru'] as Lang[]).map(l=>'<button type="button" data-model-index-lang="'+l+'" aria-label="'+({en:'English',uk:'Українська',ru:'Русский'})[l]+'" aria-pressed="false">'+l.toUpperCase()+'</button>').join('')+'</nav><button class="model-index-close" type="button" data-model-index-action="close">'+icon('cross')+'</button></div></header><div class="model-index-hero"></div><div class="model-index-tools"><div class="model-index-filters"></div><label class="model-index-search">'+icon('search')+'<input id="modelIndexSearch" type="search" autocomplete="off"></label><span id="modelIndexCount" role="status" aria-live="polite"></span></div><div class="model-index-grid"></div><footer class="model-index-footer"></footer>'
  document.body.append(d);new ResizeObserver(entries=>{if(entries[0]?.contentRect.height)d.style.setProperty('--model-head-h',d.querySelector<HTMLElement>('.model-index-head')!.offsetHeight+'px')}).observe(d.querySelector('.model-index-head')!);const q=<T extends HTMLElement>(s:string)=>d.querySelector<T>(s)!
  let filter:Category='all',focus:HTMLElement|null=null,exhibits:Exhibit[]=[]
  function getExhibits(){
@@ -34,7 +34,7 @@ export function createModelGallery(o:{getLang:()=>Lang;lookup:(id:string)=>Entry
  function render(){
    const l=o.getLang(),w=words[l],v=o.lookup('psd-131')
    q('#modelIndexTitle').textContent=w.title;q('#modelIndexSub').textContent=w.sub;q('.model-index-head small').textContent=({en:'WEND · THE LIVING ATLAS',ru:'ВЭНД · ЖИВОЙ АТЛАС',uk:'ВЕНД · ЖИВИЙ АТЛАС'})[l]
-   q('.model-index-close').setAttribute('aria-label',w.close)
+   q('.model-index-close').setAttribute('aria-label',w.close);d.querySelectorAll<HTMLButtonElement>('[data-model-index-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modelIndexLang===l)))
    const search=q<HTMLInputElement>('#modelIndexSearch');search.placeholder=w.search;search.setAttribute('aria-label',w.search)
    q('.model-index-footer').textContent=w.note
    q('.model-index-hero').innerHTML=v?'<button type="button" data-model-index-id="psd-131"><img src="'+esc(src('map/3d/landmarks/psd-131-hero.webp'))+'" alt="'+esc(titleFor(v,l))+'"></button><div><small>'+esc(w.hero)+'</small><h3>'+esc(titleFor(v,l))+'</h3><p>'+esc(w.caption)+'</p><button class="model-hero-open" type="button" data-model-index-id="psd-131">'+icon('shape')+esc(w.inspect)+'</button></div>':''
@@ -44,6 +44,7 @@ export function createModelGallery(o:{getLang:()=>Lang;lookup:(id:string)=>Entry
  function inspect(id:string){const x=getExhibits().find(e=>e.id===id);if(x?.entry)o.inspectPlace(x.entry);else if(x?.life)o.inspectLife(x.life.id)}
  d.addEventListener('click',e=>{
    const b=(e.target as HTMLElement).closest<HTMLButtonElement>('button');if(!b)return;
+   if(b.dataset.modelIndexLang){o.setLang(b.dataset.modelIndexLang as Lang);return}
    if(b.dataset.modelIndexAction==='close')d.close()
    else if(b.dataset.modelIndexFilter){filter=b.dataset.modelIndexFilter as Category;renderGrid();q<HTMLButtonElement>('[data-model-index-filter="'+filter+'"]').focus({preventScroll:true})}
    else if(b.dataset.modelIndexId)inspect(b.dataset.modelIndexId)

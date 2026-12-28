@@ -162,6 +162,8 @@ jobs:
             script: smoke-shrub-detail.py
           - name: responsive cartographer interface
             script: smoke-ui-edition.py
+          - name: illustrated and narrative chambers
+            script: smoke-ui-chambers.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

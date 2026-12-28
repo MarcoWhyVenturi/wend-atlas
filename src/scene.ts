@@ -801,7 +801,12 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    frame=requestAnimationFrame(animate)
    if(document.body.classList.contains('model-inspector-open')||document.querySelector('dialog[open]'))return
    if(document.hidden&&now-lastFrame<180)return
-   const paced=pacedFrame(now,lastFrame,mode==='3d'&&quality==='low'?1000/30:1000/60);if(paced===null)return;lastFrame=paced
+   // While a narrow-screen reading drawer covers most of the scene, reserve
+   // more rendering time for layout, images, and touch input. Map animation
+   // remains continuous and the ordinary camera returns to its normal pace.
+   const readingDrawer=mode==='3d'&&width()<=800&&root.closest('#app')?.classList.contains('drawer-open');
+   const targetFps=mode==='3d'&&(quality==='low'||readingDrawer)?30:60;root.dataset.renderTargetFps=String(targetFps)
+   const paced=pacedFrame(now,lastFrame,1000/targetFps);if(paced===null)return;lastFrame=paced
    const l=lighting.step(Math.min(1,Math.max(0,(now-lastLightTime)/1000)),reducedMotion.matches);lastLightTime=now
    if(mode==='3d'){hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower;sun.color.copy(l.sunColor);sun.intensity=l.sunPower;sun.position.copy(l.sun).multiplyScalar(70).add(controls.target);sun.target.position.copy(controls.target);sun.target.updateMatrixWorld(true);strategy?.setLighting(l);setArchitectureLight(l.sky);sun.shadow.intensity=THREE.MathUtils.lerp(.66,.48,l.sky/2);fill.intensity=.72+l.sky*.22;fill.target.position.copy(controls.target);fill.target.updateMatrixWorld(true);fill.position.copy(controls.target).add(fillOffset);ambientFill.intensity=.44+l.sky*.28;settlementContacts.update(l.sun,l.sky)}
    if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92)*(1-.66*THREE.MathUtils.smoothstep(camera.zoom,9,24));root.dataset.settlementLights=settlementLights.visible?'on':'off'}
