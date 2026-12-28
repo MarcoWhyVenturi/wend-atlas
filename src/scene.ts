@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {updateWake} from './scene-wake'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import atlasSource from './atlas-public.json'
 import localizedNames from './places-names.json'
@@ -525,8 +526,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(s,camera.zoom>=2.05,visible,shipGroup,()=>shipModel(s.index));if(!visible)continue
        s.model.root.position.set(worldX(x),.068+Math.sin(t*1.2+s.phase)*.034,worldZ(y));s.model.root.rotation.y=Math.atan2(-Math.sin(a)*s.rx*W,Math.cos(a)*s.ry*H)
        s.model.root.rotation.z=Math.sin(t*.75+s.phase)*.045;s.model.root.rotation.x=Math.sin(t*.95+s.phase)*.04
-       s.model.sails.forEach((a,i)=>a.rotation.y=.10*Math.sin(t*1.17+s.phase+i));s.model.wake.scale.y=1;s.model.wake.scale.z=.85+.15*Math.sin(t*.9+s.phase);s.model.animate?.(t,s.phase)
+       s.model.sails.forEach((a,i)=>a.rotation.y=.10*Math.sin(t*1.17+s.phase+i));updateWake(s.model.wake,t,s.phase,lighting.state.water,s.model.root);s.model.animate?.(t,s.phase)
     }
+    root.dataset.visibleWakes=String(shipGroup.visible?ships.filter(s=>s.model.root.visible).length:0)
     if(herdGroup.visible)for(const h of herds){const a=t*h.speed+h.phase,x=h.cx+Math.cos(a)*h.rx+h.offsetX,y=h.cy+Math.sin(a)*h.ry+h.offsetY
        const visible=land(x,y)&&Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(h,camera.zoom>=3.0,visible,herdGroup,()=>animalModel(h.deer,h.index));if(!visible)continue
        const stride=t*(h.deer?9.0:7.7)+h.phase;h.model.root.position.set(worldX(x),elevation(x,y)+.04+Math.abs(Math.sin(stride))*.022,worldZ(y));h.model.root.rotation.y=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H)

@@ -12,7 +12,8 @@ import {narrativeConversations,type NarrativeConversation} from './narrative-dat
 import {createModelInspector} from './scene-inspector';
 import {collectionWords} from './model-collection';
 import {createArtGallery,artWords,illustratedPlaces} from './art-gallery';
-import {createChronologyUI,archiveWords} from './chronology-ui';
+import {historicalPeople,type HistoricalPerson} from './historical-people';
+import {createChronologyUI,archiveWords,personWords} from './chronology-ui';
 import {createPantheonUI} from './pantheon-ui';
 import {pantheon,pantheonCopy,type Deity} from './pantheon';
 
@@ -41,7 +42,7 @@ if(!Number.isFinite(soundVolume)||soundVolume<0||soundVolume>1)soundVolume=.55;
 let region:Biome='plains';
 let drawerOpen=false;let photoOpen=false,photoFrame=true,photoOldLabels=true,photoOldOrbit=false,photoBusy=false;
 let popup:'layers'|'sound'|null=null;
-type SearchHit={type:'entry';entry:Entry}|{type:'codex';entry:CodexEntry}|{type:'story';entry:NarrativeConversation}|{type:'deity';entry:Deity};
+type SearchHit={type:'entry';entry:Entry}|{type:'codex';entry:CodexEntry}|{type:'story';entry:NarrativeConversation}|{type:'deity';entry:Deity}|{type:'person';entry:HistoricalPerson};
 let queryResults:SearchHit[]=[];
 let activeResult=-1;
 let markerSignature='';
@@ -224,6 +225,7 @@ function renderWelcome(){
     ${!fallback?`<button type="button" class="journey-invite collection-invite" data-action="collection"><span class="journey-invite-icon">${icon('shape')}</span><span><strong>${collectionWords[lang].title}</strong><small>${collectionWords[lang].sub}</small></span>${icon('chevr')}</button>`:''}
     <button type="button" class="journey-invite art-invite" data-action="illustrated"><span class="journey-invite-icon">${icon('maximize')}</span><span><strong>${artWords[lang].title}</strong><small>${illustratedPlaces(places,canReveal).length} · ${artWords[lang].sub}</small></span>${icon('chevr')}</button>
     <button type="button" class="journey-invite divine-invite" data-action="pantheon"><span class="journey-invite-icon">${icon('compass')}</span><span><strong>${pantheonCopy[lang].title}</strong><small>${pantheonCopy[lang].sub}</small></span>${icon('chevr')}</button>
+    <button type="button" class="journey-invite" data-action="chronology"><span class="journey-invite-icon">${icon('book')}</span><span><strong>${archiveWords[lang].open}</strong><small>${archiveWords[lang].sub}</small></span>${icon('chevr')}</button>
     <div class="section-heading"><span>${t('discover')}</span><b>◆</b></div>
     <div class="entry-list featured-list">${featured.map(id=>byId.get(id)).filter((x):x is Entry=>!!x).map(x=>renderCard(x,true)).join('')}</div>
     <button type="button" class="primary-button browse-button" data-action="index">${t('browse')}${icon('arrow')}</button>`;
@@ -337,8 +339,9 @@ function renderDetail(entry:Entry){
   ${entry.art?`<details class="source-section map-detail-section"><summary>${icon('map')}${t('mapDetail')}</summary><figure class="record-figure map-original-detail"><img loading="lazy" src="${e(src(entry.image))}" alt="${e(title(entry))}"><figcaption>${t('mapIllustration')}</figcaption></figure></details>`:''}
   <details class="source-section"><summary>${icon('book')}${t('sources')}</summary><ul>${entry.sources.map(s=>`<li>${e(sourceTitle(lang,s))}</li>`).join('')}</ul></details>
   ${related.length?`<div class="section-heading"><span>${t('related')}</span><b>◆</b></div><div class="entry-list">${related.map(x=>renderCard(x,true)).join('')}</div>`:''}
-  ${!hidden?renderCodexLinks(entry):''}${!hidden?narrative?.renderPlaceLinks(entry.id)??'':''}`;
+  ${!hidden?renderHistoricalPeople(entry):''}  ${!hidden?renderCodexLinks(entry):''}${!hidden?narrative?.renderPlaceLinks(entry.id)??'':''}`;
 }
+function renderHistoricalPeople(entry:Entry){const figures=historicalPeople.filter(p=>p.placeIds.includes(entry.id));return figures.length?`<div class="section-heading"><span>${personWords[lang].title}</span><b>◆</b></div><div class="entry-list">${figures.map(p=>`<button class="list-card compact" type="button" data-person="${e(p.id)}"><img loading="lazy" alt="" src="${e(src(p.art))}"><span class="list-card-info"><small>${e(personWords[lang].associated)}</small><strong>${e(p.name[lang])}</strong><span class="list-card-tag">${e(p.role[lang])}</span></span>${icon('chevr')}</button>`).join('')}</div>`:''}
 function renderChronicles(){
   if(chronicleView==='codex')return renderCodexList();
   if(chronicleView==='stories')return renderChronicleTabs()+renderSpoilerControl()+(narrative?.renderIndex()??'');
@@ -554,21 +557,22 @@ function renderSearch(show=document.activeElement===$('searchInput')||!$('search
   const results:{hit:SearchHit;n:number;priority:number}[]=[
     ...entries.filter(canReveal).map(entry=>({hit:{type:'entry' as const,entry},n:score(Object.values(entry.names).concat(entry.aliases)),priority:entry.priority})),
     ...codexEntries.filter(canRevealCodex).map(entry=>({hit:{type:'codex' as const,entry},n:score(Object.values(entry.title).concat(Object.values(entry.subtitle))),priority:55})),
+    ...historicalPeople.map(entry=>({hit:{type:'person' as const,entry},n:score(Object.values(entry.name).concat(Object.values(entry.role))),priority:60})),
     ...pantheon.map(entry=>({hit:{type:'deity' as const,entry},n:score(Object.values(entry.name).concat(Object.values(entry.ideal))),priority:66})),
     ...narrativeConversations.filter(c=>!c.spoiler||layers.spoilers).map(entry=>({hit:{type:'story' as const,entry},n:score(Object.values(entry.title).concat(Object.values(entry.description))),priority:45})),
   ];
   queryResults=results.filter(item=>item.n).sort((a,b)=>b.n-a.n||b.priority-a.priority).slice(0,16).map(item=>item.hit);
   activeResult=-1;box.hidden=false;input.setAttribute('aria-expanded','true');input.removeAttribute('aria-activedescendant');
   box.innerHTML=`<div class="result-caption small-label">${t('searchResults')} · ${queryResults.length}</div>${queryResults.length?queryResults.map((hit,i)=>{
-    const name=hit.type==='entry'?title(hit.entry):hit.type==='deity'?hit.entry.name[lang]:hit.entry.title[lang],typeLabel=hit.type==='entry'?kindTitle(lang,hit.entry):hit.type==='story'?narrativePhrase(lang,'stories'):hit.type==='deity'?pantheonCopy[lang].title:t('codex'),glyph=hit.type==='entry'?iconFor(hit.entry):hit.type==='story'?'book':hit.type==='deity'?'compass':'scroll';
-    const english=hit.type==='entry'?hit.entry.names.en:hit.type==='deity'?hit.entry.name.en:hit.entry.title.en;
+    const name=hit.type==='entry'?title(hit.entry):(hit.type==='deity'||hit.type==='person')?hit.entry.name[lang]:hit.entry.title[lang],typeLabel=hit.type==='entry'?kindTitle(lang,hit.entry):hit.type==='story'?narrativePhrase(lang,'stories'):hit.type==='deity'?pantheonCopy[lang].title:hit.type==='person'?personWords[lang].title:t('codex'),glyph=hit.type==='entry'?iconFor(hit.entry):hit.type==='story'?'book':hit.type==='deity'?'compass':'scroll';
+    const english=hit.type==='entry'?hit.entry.names.en:(hit.type==='deity'||hit.type==='person')?hit.entry.name.en:hit.entry.title.en;
     return `<button class="search-result" id="sr-${i}" type="button" role="option" aria-selected="false" data-search-index="${i}">${icon(glyph)}<span><strong>${e(name)}</strong><small>${e(typeLabel)}${english!==name?' · '+e(english):''}</small></span>${icon('chevr')}</button>`;
   }).join(''):`<p class="empty-results">${t('noMatches')}</p>`}`;
 }
 function chooseResult(i:number){
   const hit=queryResults[i];if(!hit)return;
-  if(hit.type==='entry')selectEntry(hit.entry);else if(hit.type==='codex')selectCodex(hit.entry);else if(hit.type==='deity'){if(journey?.playing)setJourneyPlaying(false);divineUI.open(hit.entry.id)}else{chronicleView='stories';setTab('chronicles');narrative?.open(hit.entry.id);}
-  $<HTMLInputElement>('searchInput').value=hit.type==='entry'?title(hit.entry):hit.type==='deity'?hit.entry.name[lang]:hit.entry.title[lang];$('searchResults').hidden=true;$('clearSearch').hidden=false;$('searchInput').setAttribute('aria-expanded','false');$('searchInput').removeAttribute('aria-activedescendant');
+  if(hit.type==='entry')selectEntry(hit.entry);else if(hit.type==='codex')selectCodex(hit.entry);else if(hit.type==='deity'){if(journey?.playing)setJourneyPlaying(false);divineUI.open(hit.entry.id)}else if(hit.type==='person'){if(journey?.playing)setJourneyPlaying(false);chronologyUI.open(hit.entry.id)}else{chronicleView='stories';setTab('chronicles');narrative?.open(hit.entry.id);}
+  $<HTMLInputElement>('searchInput').value=hit.type==='entry'?title(hit.entry):(hit.type==='deity'||hit.type==='person')?hit.entry.name[lang]:hit.entry.title[lang];$('searchResults').hidden=true;$('clearSearch').hidden=false;$('searchInput').setAttribute('aria-expanded','false');$('searchInput').removeAttribute('aria-activedescendant');
 }
 function searchKeyboard(event:KeyboardEvent){
   if(event.key==='Escape'){$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false');return;}
@@ -715,9 +719,10 @@ function bind(){
   $('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void $('mapSection').requestFullscreen().catch(()=>{})});
   $('mobileOpen').addEventListener('click',()=>{if(drawerOpen)closeDrawer();else openDrawer()});$('mobileClose').addEventListener('click',closeDrawer);
   app.addEventListener('click',ev=>{
-    const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action],[data-journey-start],[data-tour-action],[data-tour-stop],[data-codex],[data-chronicle-view],[data-narrative-open],[data-art-open]');
+    const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action],[data-journey-start],[data-tour-action],[data-tour-stop],[data-codex],[data-chronicle-view],[data-narrative-open],[data-art-open],[data-person]');
     if(!el)return;
     if(el.dataset.artOpen){const item=byId.get(el.dataset.artOpen);if(item&&canReveal(item)){if(journey?.playing)setJourneyPlaying(false);artGallery.open(item)}}
+    else if(el.dataset.person){if(journey?.playing)setJourneyPlaying(false);chronologyUI.open(el.dataset.person)}
     else if(el.dataset.narrativeOpen){narrative?.open(el.dataset.narrativeOpen);}
     else if(el.dataset.lang){const search=$<HTMLInputElement>('searchInput');const oldName=activeCodex?.title[lang]??(selected?title(selected):null);const updateSearch=oldName!==null&&search.value===oldName;lang=el.dataset.lang as Lang;storage.set('wend-atlas-language',lang);if(updateSearch)search.value=activeCodex?.title[lang]??(selected?title(selected):'');applyLocale();}
     else if(el.dataset.tab)setTab(el.dataset.tab as typeof tab);

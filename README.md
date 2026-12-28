@@ -85,8 +85,9 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - Four guided geographic journeys with 24 stops, cinematic camera movement, pause/resume and route overlays in both 3D and 2D.
 - A trilingual Pantheon of all 18 High Ones, with the approved divine portraits, three allegiances, documented relationship links, related map places, and spoiler-protected history.
 - A world codex of 13 illustrated thematic dossiers in all three languages, with linked locations and spoiler protection.
+- Animated, dissipating three-dimensional foam wakes aligned to the ocean, independent of hull roll; and anatomically refined wildlife models with sculpted muscles, coats, jointed hooves and individually shaded antlers.
 - A full illustrated gallery of 53 environment concepts, including every city and capital, with localized search, realm/city/landscape filters and full-size art previews.
-- The Archive of Ages groups all 20 canonical historical records into six evidence-based sections, keeping uncertain sequences and map variants distinct, and documents seven figures from the WEND bestiary with related locations and spoiler controls.
+- The Archive of Ages groups all 20 canonical historical records into six evidence-based sections, keeping uncertain sequences and map variants distinct, and documents seven figures from the WEND bestiary with related locations and spoiler controls. Historical figures are searchable and link back from every associated map record.
 - Optional atmospheric original score and regional soundscapes that follow the camera; independent controls for music and nature.
 - Desktop and touch-friendly layouts, zoom, pan, orbit, keyboard navigation and world reset.
 
@@ -122,6 +123,7 @@ python -m pip install -r scripts/requirements-smoke.txt
 python -m playwright install chromium
 python scripts/smoke-browser.py
 python scripts/smoke-architecture.py
+python scripts/smoke-life.py
 ```
 
 The gate checks actual WebGL, the separate 2D mode, lighting, model inspection, an animated landmark, dialogue conditions, the mobile art viewer, the Pantheon and its spoiler gate, and no-WebGL fallback. It rejects shader, JavaScript and missing-resource errors; the deliberate disabled-WebGL context error is expected only in the fallback test.

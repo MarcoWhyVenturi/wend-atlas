@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {createWake} from './scene-wake'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 /* Anatomically continuous, sculpted map miniatures.
@@ -44,7 +45,7 @@ function materialTexture(kind:Surface){
     x.fillStyle=g;x.fillRect(0,0,256,256)
     for(let i=0;i<550;i++){x.fillStyle='rgba(82,72,46,'+(.012+rand()*.043)+')';x.fillRect(rand()*256,rand()*256,.6+rand(),.7+rand()*4)}
   }else if(kind==='fur'){
-    for(let i=0;i<8500;i++){const p=rand();x.strokeStyle=p>.5?'rgba(255,251,235,.11)':'rgba(66,54,39,.065)';x.lineWidth=.3+rand()*.55;const xx=rand()*256,yy=rand()*256;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+2+rand()*5,yy+.5+rand()*1.3);x.stroke()}
+    for(let i=0;i<11500;i++){const p=rand();x.strokeStyle=p>.5?'rgba(255,251,235,.20)':'rgba(66,54,39,.14)';x.lineWidth=.27+rand()*.62;const xx=rand()*256,yy=rand()*256;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+2+rand()*5,yy+.5+rand()*1.3);x.stroke()}
   }else{
     for(let i=0;i<2000;i++){const v=115+Math.floor(rand()*100);x.fillStyle='rgba('+v+','+v+','+(v-8)+',.08)';x.fillRect(rand()*256,rand()*256,2+rand()*7,1+rand()*3)}
   }
@@ -56,7 +57,7 @@ function mat(color:string,surface:Surface='none',vertex=false,double=false){
  if(!m){
     const tex=materialTexture(surface)
     m=new THREE.MeshStandardMaterial({color,map:tex??null,vertexColors:vertex,side:double?THREE.DoubleSide:THREE.FrontSide,roughness:surface==='metal'?.55:surface==='wood'?.78:.92,metalness:surface==='metal'?.42:.015,flatShading:false})
-    if(tex&&(surface==='wood'||surface==='linen'||surface==='fur')){m.bumpMap=tex;m.bumpScale=surface==='wood'?.011:surface==='fur'?.0023:.005}
+    if(tex&&(surface==='wood'||surface==='linen'||surface==='fur')){m.bumpMap=tex;m.bumpScale=surface==='wood'?.011:surface==='fur'?.0049:.005}
     mats.set(key,m)
  }
  return m
@@ -142,22 +143,22 @@ function coatColor(base:string,belly:string,dorsal:string,rump=false):Pigment{
     v.multiplyScalar(.985+.018*Math.sin(u*71+Math.cos(a*5)*2));return v
  }
 }
-const coat=mat('#fff','fur',true)
-function tapered(points:THREE.Vector3[],radii:number[],material:THREE.Material){
+const coat=mat('#fff','fur',true);coat.roughness=.77
+function tapered(points:THREE.Vector3[],radii:number[],material:THREE.Material,pigment?:Pigment){
  const s=points.map((p,i)=>[p.x,p.y,p.z,radii[i],radii[i]] as Profile)
- return loft(s,material,undefined,Math.max(10,s.length*5),12)
+ return loft(s,material,pigment,Math.max(10,s.length*5),12)
 }
 function hoof(m:THREE.Material,deer:boolean){
  // Smooth, wedge-shaped keratin. Small tapered foot with broad rounded toe
  // and narrow coronet, scaled to the actual fetlock (not a square block).
- const w=deer?.011:.017,d=deer?.015:.021,h=deer?.018:.021
+ const w=deer?.012:.020,d=deer?.016:.024,h=deer?.018:.023
  return loft([[0,-h*.53,.006,.002,.003],[0,-h*.46,.009,w*.94,d],[0,-h*.15,.008,w,d*.95],[0,h*.18,.005,w*.86,d*.81],[0,h*.55,.001,w*.64,d*.65],[0,h*.58,.001,.001,.002]],m,undefined,15,18)
 }
 function buildLeg(color:string,belly:string,dark:string,x:number,z:number,base:number,front:boolean,deer:boolean){
  const upperLength=deer?.152:.139,lowerLength=deer?.145:.134
  const pivot=new THREE.Group();pivot.position.set(x,base,z)
- const m=coatColor(color,belly,color),w=deer?.0145:.022
- const muscle=front?(deer?.023:.034):(deer?.033:.050)
+ const m=coatColor(color,belly,dark),w=deer?.016:.026
+ const muscle=front?(deer?.026:.044):(deer?.037:.058)
  const upper=new THREE.Group()
  upper.add(loft([
     [0,.063,front?-.008:-.014,.007,.014],
@@ -174,8 +175,8 @@ function buildLeg(color:string,belly:string,dark:string,x:number,z:number,base:n
  lower.add(loft([
   [0,.012,0,w*.56,w*.59],
   [0,-.012,.001,w*.68,w*.72],
-  [0,-.049,-.002,w*.37,w*.43],
-  [0,-.085,.007,w*.37,w*.43],
+  [0,-.049,-.002,w*.43,w*.49],
+  [0,-.085,.007,w*.44,w*.50],
   [0,-lowerLength+.025,.012,w*.51,w*.58],
   [0,-lowerLength+.005,.015,w*.61,w*.63]
  ],coat,m,22,15))
@@ -187,19 +188,19 @@ function buildLeg(color:string,belly:string,dark:string,x:number,z:number,base:n
 function ear(sign:number,width:number,length:number,location:THREE.Vector3,color:string,inner:string){
  const g=new THREE.Group(),c=mat(color,'fur'),i=mat(inner,'fur')
  // Closed, elongated pinna with a shallow inner bowl; deliberately not cone ears.
- const p=loft([[0,0,0,width*.5,width*.34],[0,.014,0,width,width*.45],[sign*.010,length*.55,-.004,width*.76,width*.36],[sign*.017,length,-.008,.002,.002]],c,undefined,18,16)
+ const p=loft([[0,0,0,width*.5,width*.34],[0,.014,0,width,width*.45],[sign*.006,length*.48,-.004,width*.94,width*.42],[sign*.012,length*.80,-.007,width*.64,width*.26],[sign*.016,length,-.008,width*.12,width*.13]],c,undefined,18,16)
  const bowl=loft([[0,.012,width*.31,width*.24,.002],[sign*.006,length*.43,width*.34,width*.56,.004],[sign*.015,length*.85,width*.22,width*.19,.002]],i,undefined,14,12)
  g.add(p,bowl);g.position.copy(location);g.rotation.z=-sign*.22;g.rotation.x=-.18;return g
 }
 function antlers(group:THREE.Group,y:number,z:number,index:number){
- const bone=mat('#b4aa91','none'),tip=mat('#d2cbb5','none'),shade=mat('#918168','none')
+ const bone=mat('#fff','none',true),shade=mat('#7b644e','wood'),baseColor=new THREE.Color('#7e6b54'),endColor=new THREE.Color('#bdb49b');const grain:Pigment=(v,a,p)=>baseColor.clone().lerp(endColor,THREE.MathUtils.clamp((p.y-y)/.255,0,1)).multiplyScalar(.91+.075*Math.sin(a*7+p.y*67)+.025*Math.sin(v*51))
  for(const s of [-1,1]){
  const base=V(s*.029,y,z),p1=V(s*.040,y+.045,z-.021),p2=V(s*.066,y+.101,z-.040),p3=V(s*.108,y+.149,z-.060),p4=V(s*.135,y+.208,z-.028),end=V(s*.145,y+.251,z+.003)
- group.add(tapered([base,p1,p2,p3,p4,end],[.010,.012,.010,.008,.0055,.0013],bone))
- group.add(tapered([p1,V(s*.037,y+.081,z+.022),V(s*.056,y+.138,z+.060),V(s*.063,y+.175,z+.066)],[.008,.006,.0035,.001],bone))
- group.add(tapered([p2,V(s*.092,y+.137,z+.003),V(s*.111,y+.198,z+.037)],[.007,.004,.001],tip))
- group.add(tapered([p3,V(s*.150,y+.171,z-.077),V(s*.172,y+.209,z-.058)],[.006,.0034,.001],bone))
- if(index%2===0)group.add(tapered([p4,V(s*.163,y+.222,z-.015),V(s*.181,y+.249,z+.007)],[.0045,.003,.0007],tip))
+ group.add(tapered([base,p1,p2,p3,p4,end],[.010,.012,.010,.008,.0055,.0013],bone,grain))
+ group.add(tapered([p1,V(s*.037,y+.081,z+.022),V(s*.056,y+.138,z+.060),V(s*.063,y+.175,z+.066)],[.008,.006,.0035,.001],bone,grain))
+ group.add(tapered([p2,V(s*.092,y+.137,z+.003),V(s*.111,y+.198,z+.037)],[.007,.004,.001],bone,grain))
+ group.add(tapered([p3,V(s*.150,y+.171,z-.077),V(s*.172,y+.209,z-.058)],[.006,.0034,.001],bone,grain))
+ if(index%2===0)group.add(tapered([p4,V(s*.163,y+.222,z-.015),V(s*.181,y+.249,z+.007)],[.0045,.003,.0007],bone,grain))
  group.add(sphere(shade,base.x,base.y+.005,base.z,.013,.011,.012))
  }
 }
@@ -211,16 +212,22 @@ function sculptedBody(deer:boolean,color:string,belly:string,dark:string){
  // Sculpted surface from smoothly merged anatomical masses. The final mesh
  // contains no intersections or sphere seams, not even at the bent shoulder.
  const masses:Mass[]=deer?[
-   [0,.345,-.042,.065,.077,.182,0],
+   [0,.349,-.038,.067,.069,.174,0],
+   [-.029,.350,-.164,.050,.071,.073,.11],[.029,.350,-.164,.050,.071,.073,.11],
+   [-.029,.352,.112,.044,.075,.064,-.14],[.029,.352,.112,.044,.075,.064,-.14],
    [0,.357,-.176,.074,.083,.083,0],
    [0,.354,.115,.067,.091,.085,0],
    [0,.393,.143,.047,.075,.065,.23],
    [0,.463,.177,.039,.119,.042,.23],
    [0,.547,.201,.026,.059,.032,.25]
  ]:[
-   [0,.331,-.040,.103,.109,.200,0],
-   [0,.345,-.187,.109,.106,.111,-.06],
-   [0,.351,.142,.093,.112,.106,0],
+   [0,.348,-.040,.096,.094,.198,0],
+   [0,.354,-.187,.101,.100,.110,-.06],
+   [-.047,.346,-.182,.066,.092,.093,-.13],[.047,.346,-.182,.066,.092,.093,-.13],
+   [0,.350,.142,.085,.111,.100,0],
+   [-.043,.356,.139,.060,.091,.087,.20],[.043,.356,.139,.060,.091,.087,.20],
+   [0,.423,.025,.064,.034,.144,.03],
+   [0,.382,.176,.065,.084,.074,.30],
    [0,.401,.159,.074,.098,.079,.32],
    [0,.478,.218,.060,.138,.061,.48],
    [0,.568,.282,.036,.072,.045,.48]
@@ -236,7 +243,7 @@ function sculptedBody(deer:boolean,color:string,belly:string,dark:string){
    }
    return total
  }
- const lo=deer?[-.137,.210,-.300]:[-.177,.176,-.340],hi=deer?[.137,.645,.270]:[.177,.701,.384],N=deer?[19,28,30]:[22,30,33]
+ const lo=deer?[-.137,.210,-.300]:[-.177,.176,-.340],hi=deer?[.137,.645,.270]:[.177,.701,.384],N=deer?[22,30,34]:[26,35,39]
  const [nx,ny,nz]=N,[dx,dy,dz]=N.map((n,i)=>(hi[i]-lo[i])/n)
  const size=(nx+1)*(ny+1)*(nz+1),values=new Float32Array(size),gridPos=new Float32Array(size*3)
  const ix=(x:number,y:number,z:number)=>(z*(ny+1)+y)*(nx+1)+x
@@ -253,9 +260,12 @@ function sculptedBody(deer:boolean,color:string,belly:string,dark:string){
    const x=THREE.MathUtils.lerp(gridPos[a*3],gridPos[b*3],t),y=THREE.MathUtils.lerp(gridPos[a*3+1],gridPos[b*3+1],t),z=THREE.MathUtils.lerp(gridPos[a*3+2],gridPos[b*3+2],t),e=.0015
    const n=V(field(x+e,y,z)-field(x-e,y,z),field(x,y+e,z)-field(x,y-e,z),field(x,y,z+e)-field(x,y,z-e)).normalize()
    const p=col.clone().lerp(cream,Math.max(0,Math.min(.72,(.345-y)*(deer?6.5:5.1)))*(.6+.4*Math.max(0,-n.y)))
-   p.lerp(shade,Math.max(0,n.y)*Math.max(0,.17-((y-.44)*.1)))
+   p.lerp(shade,Math.max(0,n.y)*Math.max(0,(deer?.37:.24)-((y-.44)*.1)))
    if(deer&&z<-.145)p.lerp(cream,Math.min(.80,(-z-.145)*6.5)*Math.max(0,1-Math.abs(x)*8))
-   p.multiplyScalar(.985+.019*Math.sin(z*73+x*39))
+   const shoulder=Math.exp(-Math.pow((z-.135)/.105,2)-Math.pow((y-.371)/.092,2))
+   const haunch=Math.exp(-Math.pow((z+.18)/.10,2)-Math.pow((y-.371)/.093,2))
+   const dorsal=Math.max(0,n.y)*Math.max(0,1-Math.abs(x)*9)
+   p.multiplyScalar(.91+.105*Math.max(0,n.y)+.105*(shoulder+haunch)*Math.abs(n.x)-.08*dorsal+.032*Math.sin(z*73+x*39))
    const id=pos.length/3;pos.push(x,y,z);normal.push(n.x,n.y,n.z);uv.push((z-lo[2])/(hi[2]-lo[2]),Math.atan2(y-.34,x)/TAU+.5);pigment.push(p.r,p.g,p.b);edges.set(key,id);return id
  }
  function tri(a:number,b:number,c:number){const u=V(pos[b*3]-pos[a*3],pos[b*3+1]-pos[a*3+1],pos[b*3+2]-pos[a*3+2]),v=V(pos[c*3]-pos[a*3],pos[c*3+1]-pos[a*3+1],pos[c*3+2]-pos[a*3+2])
@@ -282,23 +292,23 @@ export function animalModel(deer:boolean,index:number){
  if(saved)return instanceAnimal(saved,deer,index)
  const g=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group(),tail=new THREE.Group()
  const palette=deer?[
-   ['#96754a','#d9c5a1','#5f4732'],['#b18c59','#e4d0ac','#654f39'],['#785939','#c5ab84','#4d3c2e']
+   ['#805b3d','#d1b18a','#52382c'],['#a27a50','#d3b896','#634d3d'],['#785939','#c5ab84','#4d3c2e']
  ]:[
    ['#684126','#a17c56','#3c291c'],['#b48c64','#d8c4a4','#635344'],['#554a40','#9b9181','#302a25'],['#a86b3e','#cfa57f','#59412d']
  ]
  const [color,belly,dark]=palette[index%palette.length],pig=coatColor(color,belly,dark,deer)
- const skin=mat(color,'fur'),darkFur=mat(dark,'fur'),eye=mat('#201c18','metal'),nose=mat(deer?'#352f29':'#3f322c','fur')
+ const skin=mat(color,'fur'),darkFur=mat(dark,'fur'),eye=mat('#211c18','none'),nose=mat(deer?'#352f29':'#3f322c','fur');eye.roughness=.22;nose.roughness=.69
  const bodyY=deer?.35:.335,front=deer?.131:.164,neckBase=bodyY+.014,anchorY=deer?.204:.231,anchorZ=deer?.078:.124
  body.add(sculptedBody(deer,color,belly,dark))
  if(!deer){
    // A dark mane on the dorsal spine meets the independent neck mane.
    body.add(loft([[0,.446,-.026,.001,.003],[0,.445,.034,.014,.009],[0,.455,.105,.017,.025],[0,.464,.140,.027,.035],[0,.502,.172,.024,.034],[0,.551,.211,.021,.035],[0,.595,.257,.017,.026],[0,.622,.267,.004,.006]],darkFur,undefined,30,16))
-   for(let k=0;k<5;k++){
-     const t=k/4,yy=.467+t*.135,zz=.130+t*.118,s=index%2?1:-1
-     body.add(loft([[s*.014,yy+.015,zz,.003,.004],[s*.030,yy-.015,zz+.005,.012,.009],[s*.035,yy-.051,zz-.020,.009,.007],[s*.043,yy-.075,zz-.037,.001,.001]],darkFur,undefined,13,10))
+   for(let k=0;k<15;k++){
+     const t=k/14,yy=.464+t*.14,zz=.126+t*.125,s=index%2?1:-1
+     body.add(loft([[s*.014,yy+.015,zz,.003,.004],[s*.030,yy-.015,zz+.005,.009,.007],[s*(.045+.006*Math.sin(k)),yy-.050-(k%3)*.012,zz-.020,.007,.005],[s*.050,yy-.077-(k%2)*.018,zz-.036,.001,.001]],k%3===0?mat(new THREE.Color(dark).multiplyScalar(1.13).getStyle(),'fur'):darkFur,undefined,14,12))
    }
  }
- g.add(batch(body))
+ const bodyMesh=batch(body);bodyMesh.name='life-body';g.add(bodyMesh)
  // Neck root is on the withers. The neck and cranial meshes overlap below
  // the sculpted skin line and move together as one articulated object.
  head.position.set(0,neckBase+anchorY,front+anchorZ)
@@ -307,25 +317,27 @@ export function animalModel(deer:boolean,index:number){
    neck.add(loft([[0,.192,.043,.018,.021],[0,.214,.074,.038,.040],[0,.205,.112,.038,.032],[0,.184,.156,.027,.026],[0,.169,.193,.020,.019],[0,.168,.205,.012,.010]],coat,neckPig,30,24))
    neck.add(loft([[0,.180,.177,.019,.014],[0,.169,.198,.022,.016],[0,.169,.209,.015,.011]],nose,undefined,10,14))
  }else{
-   neck.add(loft([[0,.223,.095,.019,.025],[0,.254,.133,.044,.039],[0,.247,.176,.043,.038],[0,.209,.218,.043,.038],[0,.166,.249,.032,.028],[0,.133,.284,.025,.024],[0,.135,.304,.025,.016]],coat,neckPig,37,24))
-   neck.add(loft([[0,.159,.273,.023,.018],[0,.134,.291,.029,.020],[0,.128,.311,.023,.015]],nose,undefined,15,18))
+   neck.add(loft([[0,.222,.094,.020,.026],[0,.247,.130,.052,.052],[0,.240,.170,.053,.055],[0,.211,.212,.044,.043],[0,.178,.250,.038,.031],[0,.147,.281,.034,.028],[0,.132,.303,.028,.023],[0,.131,.313,.025,.018]],coat,neckPig,40,26))
+   neck.add(loft([[0,.159,.271,.031,.024],[0,.145,.290,.036,.026],[0,.130,.309,.032,.023],[0,.129,.318,.023,.014]],nose,undefined,18,22))
    neck.add(loft([[0,.270,.134,.013,.007],[0,.269,.169,.019,.011],[0,.239,.199,.015,.008],[0,.217,.217,.002,.002]],darkFur,undefined,18,14))
    // Some individuals have a narrow star/blaze on the face, flush coat, not a bulb.
    if(index%4===1)neck.add(loft([[0,.264,.180,.002,.002],[0,.246,.199,.012,.004],[0,.210,.227,.010,.004],[0,.173,.257,.006,.003],[0,.145,.280,.001,.001]],mat('#d0bea7','fur'),undefined,20,14))
  }
  for(const sign of [-1,1]){
     if(deer){
-      neck.add(sphere(eye,sign*.0345,.216,.103,.008,.006,.006,0,sign*.12))
-      neck.add(sphere(mat('#ad987c'),sign*.0375,.219,.105,.0019,.0018,.0018))
+      neck.add(sphere(eye,sign*.0355,.216,.103,.0048,.0072,.0092,0,sign*.12))
+      neck.add(sphere(mat('#d5c9b0'),sign*.039,.219,.106,.0017,.0015,.0017))
       neck.add(sphere(eye,sign*.017,.172,.201,.0042,.003,.004))
       const e=ear(sign,.017,.074,V(sign*.026,.240,.056),color,'#765f45');e.rotation.z=-sign*.67;neck.add(e)
     }else{
-      neck.add(sphere(eye,sign*.041,.250,.185,.008,.007,.008,0,sign*.20))
-      neck.add(sphere(mat('#bea98e'),sign*.044,.253,.188,.002,.002,.002))
-      neck.add(sphere(eye,sign*.020,.145,.307,.0065,.0035,.0042,0,sign*.33))
-      neck.add(ear(sign,.013,.070,V(sign*.028,.281,.125),color,dark))
+      // Lateral eyes sit in sculpted almond-shaped lids; the muzzle has paired nostrils.
+      neck.add(sphere(mat(new THREE.Color(color).multiplyScalar(.73).getStyle(),'fur'),sign*.050,.246,.179,.007,.011,.017,0,sign*.17))
+      neck.add(sphere(eye,sign*.055,.247,.184,.0044,.0065,.0100,0,sign*.18))
+      neck.add(sphere(mat('#d8cebb'),sign*.058,.250,.188,.0017,.0015,.0018))
+      neck.add(sphere(mat('#302923'),sign*.031,.145,.309,.0053,.0066,.0092,0,sign*.24,.11))
+      neck.add(ear(sign,.018,.071,V(sign*.028,.282,.123),color,dark))
       // Mouth line joining the nostril plane.
-      neck.add(tube([V(sign*.024,.122,.306),V(sign*.025,.122,.288),V(sign*.024,.128,.270)],.0012,mat('#403028'),5))
+      neck.add(tube([V(sign*.026,.121,.315),V(sign*.030,.119,.294),V(sign*.030,.128,.273)],.0013,mat('#403028'),6))
     }
  }
  if(deer&&index%3!==1)antlers(neck,.232,.066,index)
@@ -336,7 +348,7 @@ export function animalModel(deer:boolean,index:number){
    tailModel.add(loft([[0,0,0,.007,.009],[0,-.008,-.019,.015,.018],[0,-.028,-.041,.011,.014],[0,-.042,-.052,.001,.001]],mat(belly,'fur'),undefined,16,16))
  }else{
    tailModel.add(loft([[0,.001,0,.010,.013],[0,-.026,-.036,.020,.018],[0,-.083,-.071,.024,.025],[0,-.146,-.095,.022,.029],[0,-.202,-.111,.017,.021],[0,-.242,-.145,.002,.003]],darkFur,undefined,33,20))
-   for(let i=0;i<4;i++){const x=(i-1.5)*.010;tailModel.add(loft([[x,-.067,-.063,.010,.010],[x*1.25,-.126,-.094,.011,.011],[x*1.5,-.189,-.121,.006,.007],[x*1.7,-.238-(i%2)*.008,-.147,.001,.001]],darkFur,undefined,19,10))}
+   for(let i=0;i<8;i++){const x=(i-3.5)*.006;tailModel.add(loft([[x,-.067,-.063,.006,.007],[x*1.17,-.126,-.094,.007,.008],[x*1.50,-.189,-.122,.005,.006],[x*1.72,-.237-(i%3)*.009,-.147-(i%2)*.008,.001,.001]],i%3===0?mat(new THREE.Color(dark).multiplyScalar(1.12).getStyle(),'fur'):darkFur,undefined,20,10))}
  }
  tail.add(batch(tailModel));g.add(tail)
  const legBase=deer?.325:.30,x=deer?.037:.053,frontZ=deer?.126:.162,hindZ=deer?-.172:-.198
@@ -348,7 +360,7 @@ export function animalModel(deer:boolean,index:number){
  return instanceAnimal(g,deer,index)
 }
 function instanceAnimal(template:THREE.Group,deer:boolean,index:number){
- const g=template.clone(true),head=g.getObjectByName('life-head') as THREE.Group,tail=g.getObjectByName('life-tail') as THREE.Group,legBase=deer?.325:.30
+ const g=template.clone(true),head=g.getObjectByName('life-head') as THREE.Group,tail=g.getObjectByName('life-tail') as THREE.Group,body=g.getObjectByName('life-body') as THREE.Group,legBase=deer?.325:.30
  const legs=Array.from({length:4},(_,i)=>({pivot:g.getObjectByName('life-leg-'+i) as THREE.Group,shin:g.getObjectByName('life-shin-'+i) as THREE.Group,upperLength:deer?.152:.139,lowerLength:deer?.145:.134,foot:deer?.012:.015}))
  // Diagonal two-beat trot with two-bone inverse kinematics. Unlike sinusoidal
  // hinge toy motion, the foot follows a planted stance and a lifted swing.
@@ -364,6 +376,7 @@ function instanceAnimal(template:THREE.Group,deer:boolean,index:number){
       const bend=PI-Math.acos(THREE.MathUtils.clamp((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1))
       l.pivot.rotation.x=dir-sign*a;l.shin.rotation.x=sign*bend
    })
+   body.scale.x=1+.009*Math.sin(gait*.75+.2)
    head.rotation.x=Math.sin(gait*2+.2)*(deer?.042:.032)-.012
    head.rotation.y=Math.sin(t*.67+phase)*.031
    tail.rotation.x=Math.sin(gait+.4)*(deer?.12:.17)+.05
@@ -569,26 +582,6 @@ function oar(side:number,z:number,y:number,w:number,index:number){
  const sh=tapered([stem,stem.clone().lerp(end,.35),stem.clone().lerp(end,.80),end],[.005,.021,.022,.003],blade)
  sh.scale.y=.51;group.add(sh);group.position.set(side*w,y,z);group.userData.side=side;group.userData.row=index;return group
 }
-function wakeMesh(length:number){
- // Two smooth feathered converging wake ribbons; vertex opacity via pigment,
- // a thin broken central trail, and world wave animation on top of hull motion.
- const pos:number[]=[],col:number[]=[],idx:number[]=[],n=28
- for(const sign of [-1,1]){
-   const offset=pos.length/3
-   for(let i=0;i<=n;i++){
-      const v=i/n,z=-length*.53-v*1.42,w=.105+v*.43,thick=.012+.024*v
-      for(let j=0;j<3;j++){
-        pos.push(sign*w+(j-1)*thick,-.045+Math.sin(v*19)*.002,z)
-        const opacity=(1-v)**1.65*(j===1?.92:.12)*(0.78+.22*Math.sin(v*42+sign))
-        col.push(.53*opacity,.76*opacity,.77*opacity)
-      }
-      if(i<n)for(let k=0;k<2;k++){const a=offset+i*3+k,b=a+1,c=a+3,d=c+1;idx.push(a,c,b,b,c,d)}
-   }
- }
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx)
- const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#c9e5df',vertexColors:true,transparent:true,opacity:.57,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));mesh.renderOrder=4
- return mesh
-}
 export function shipModel(index:number){
  const kind:ShipKind=(['longship','cog','carrack','ketch'] as const)[index%4]
  const long=kind==='longship',large=kind==='carrack',cog=kind==='cog',h=buildHull(kind),g=new THREE.Group(),fixed=new THREE.Group()
@@ -687,13 +680,12 @@ export function shipModel(index:number){
    }
  }
  g.add(batch(fixed));sails.forEach(s=>g.add(s.root));flags.forEach(f=>g.add(f.root))
- const wake=wakeMesh(last[0]-first[0]);g.add(wake)
+ const wake=createWake(last[0]-first[0]);g.add(wake)
  let lastTick=-1
  function animate(t:number,phase=0){
    const k=Math.floor(t*24);if(k===lastTick)return;lastTick=k
    sails.forEach((p,i)=>p.animate(t,phase+i*.43));flags.forEach((p,i)=>p.animate(t,phase+i*.7))
    for(const o of oars){const a=t*2.7+phase+o.userData.row*.095;o.rotation.y=Math.sin(a)*.32*o.userData.side;o.rotation.z=(Math.cos(a)*.115-.035)*o.userData.side}
-   wake.material.opacity=.49+.08*Math.sin(t*1.6+phase)
  }
  animate(0,index*.31);g.userData.atlasShipType=kind
  return {root:g,sails:sails.map(s=>s.root),wake,animate}

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {createWake} from './scene-wake'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const box=new THREE.BoxGeometry(1,1,1), sphere=new THREE.SphereGeometry(1,8,5), cylinder=new THREE.CylinderGeometry(1,1,1,8),
@@ -245,17 +246,7 @@ export function shipModel(index:number){
  }
  // The static hull and detail meshes are merged by material (well under one draw per detail).
  g.add(grouped(fixed));for(const part of sails)g.add(part.root);for(const part of flags)g.add(part.root)
- const pos:number[]=[],colors:number[]=[]
- const addWake=(x:number,z:number,strength:number)=>{pos.push(x,-.036,z);colors.push(.46*strength,.71*strength,.65*strength)}
- const stern=h.sections[0].z
- for(const sign of [-1,1])for(let n=0;n<12;n++){
-   const t=n/12,z=stern-.10-t*1.53,x=sign*(.14+t*.44),f=Math.pow(1-t,.72),w=.018*(1+t)
-   addWake(x-w,z,f*.55);addWake(x+w,z,f);addWake(x+sign*.035,z-.145,f*.35)
- }
- const centerZ=stern-.10
- for(let n=0;n<8;n++){const t=n/8,z=centerZ-t*.97,w=.077*(1-t);addWake(-w,z,(1-t)*.30);addWake(w,z,(1-t)*.43);addWake(0,z-.125,(1-t)*.08)}
- const wakeGeom=new THREE.BufferGeometry();wakeGeom.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wakeGeom.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
- const wake=new THREE.Mesh(wakeGeom,new THREE.MeshBasicMaterial({color:'#c2e1d8',vertexColors:true,transparent:true,opacity:.44,side:THREE.DoubleSide,depthWrite:false}));g.add(wake)
+ const wake=createWake(h.sections[h.sections.length-1].z-h.sections[0].z);g.add(wake)
  let lastTick=-1
  function animate(t:number,phase=0){
   const tick=Math.floor(t*30);if(tick===lastTick)return;lastTick=tick
