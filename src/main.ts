@@ -2,7 +2,7 @@ import './style.css';
 import './navigator.css';
 import './atlas-refinement.css';
 import {createNavigator} from './navigator';
-import {createAtlasScene,createFlatAtlasScene,graphicsModes,type AtlasGraphics,type AtlasLoadingPhase} from './scene';
+import {createAtlasScene,createFlatAtlasScene,graphicsModes,MAX_3D_ZOOM,type AtlasGraphics,type AtlasLoadingPhase} from './scene';
 import {lightingModes,type AtlasLight} from './scene-lighting';
 import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
@@ -202,8 +202,8 @@ function updateStatus(){
   $('mobileOpen').querySelector('span')!.textContent=t(journey?'journeys':'index');
   $('coordsText').textContent=`X ${(view.x*100).toFixed(1)} · Y ${(view.y*100).toFixed(1)}`;
   $('zoomText').textContent=`${Math.round(view.zoom*100)}%`;
-  $('zoomIn').toggleAttribute('disabled',view.zoom>=12);
-  $('zoomOut').toggleAttribute('disabled',view.zoom<=1.01);
+  $('zoomIn').toggleAttribute('disabled',view.zoom>=(mode==='3d'&&!fallback?MAX_3D_ZOOM:14));
+  $('zoomOut').toggleAttribute('disabled',view.zoom<=(fallback?.801:.721));
 }
 function updateRegionLabel(){
   const key=region==='city'?'cityBiome':region;
@@ -659,7 +659,7 @@ function restoreSharedView(){
   if(initialViewSet)return false;
   const raw=sharedParams.get('view'),entryId=sharedParams.get('entry'),entry=entryId?byId.get(entryId):undefined;
   const parts=raw?.split(',').map(Number);
-  const valid=parts?.length===3&&parts.every(Number.isFinite)&&parts[0]>=0&&parts[0]<=1&&parts[1]>=0&&parts[1]<=1&&parts[2]>=.72&&parts[2]<=24;
+  const valid=parts?.length===3&&parts.every(Number.isFinite)&&parts[0]>=0&&parts[0]<=1&&parts[1]>=0&&parts[1]<=1&&parts[2]>=.72&&parts[2]<=(sharedParams.get('mode')==='2d'?14:MAX_3D_ZOOM);
   if(!valid&&!entry)return false;
   initialViewSet=true;
   setMode(!fallback&&sharedParams.get('mode')==='3d'?'3d':sharedParams.get('mode')==='2d'||fallback?'2d':mode);
@@ -684,7 +684,7 @@ function updateCameraUI(){
   lock.innerHTML=metalIcon(locked?'lock':'orbit')+ '<span>'+e(t(locked?'cameraLocked':'cameraFree'))+'</span>';
   $('gestureHint').textContent=t(mode==='3d'?(locked?'angle3dLocked':'angle3d'):'angle2d');
 }
-function toggleScenic(){if(fallback||mode!=='3d'||!scene)return;const v=scene.getView?.(),a=scene.getAngle?.();if(!v||!a)return;if(journey?.playing)setJourneyPlaying(false);if(scenicFrom){const old=scenicFrom;scenicFrom=null;setOrbit(old.orbit);scene.setAngle?.(old.angle.phi,old.angle.theta,850);scene.focus(old.view.x,old.view.y,old.view.zoom,850)}else{scenicFrom={view:v,angle:a,orbit:orbitEnabled};setOrbit(true);scene.setAngle?.(1.08,-.38,950);scene.focus(v.x,v.y,Math.max(v.zoom,17),950)}updateCameraUI()}
+function toggleScenic(){if(fallback||mode!=='3d'||!scene)return;const v=scene.getView?.(),a=scene.getAngle?.();if(!v||!a)return;if(journey?.playing)setJourneyPlaying(false);if(scenicFrom){const old=scenicFrom;scenicFrom=null;setOrbit(old.orbit);scene.setAngle?.(old.angle.phi,old.angle.theta,850);scene.focus(old.view.x,old.view.y,old.view.zoom,850)}else{scenicFrom={view:v,angle:a,orbit:orbitEnabled};setOrbit(true);scene.setAngle?.(1.08,-.38,950);scene.focus(v.x,v.y,Math.max(v.zoom,24),950)}updateCameraUI()}
 function setOrbit(enabled:boolean){
   if(fallback||mode!=='3d')return;
   if(journey?.playing)setJourneyPlaying(false);

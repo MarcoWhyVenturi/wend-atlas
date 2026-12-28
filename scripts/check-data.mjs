@@ -235,4 +235,9 @@ for(const item of habitatDetails){
  const model=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
  assert.ok(model.asset.copyright.includes('Poly Haven')&&model.asset.copyright.includes('CC0'));
 }
+const districtKit=readFileSync('public/map/3d/landmarks/wend-district-modules.glb');
+assert.equal(districtKit.length,1424356);assert.equal(createHash('sha256').update(districtKit).digest('hex'),'0741bc8361c92b3c34ad1f91d8f80f6e3e23545b05f54a889cf0f23c648ad7ba');
+assert.equal(districtKit.subarray(0,4).toString(),'glTF');assert.equal(districtKit.readUInt32LE(8),districtKit.length);
+const districtGLB=JSON.parse(districtKit.subarray(20,20+districtKit.readUInt32LE(12)).toString());const districtTriangles=districtGLB.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+districtGLB.accessors[p.indices].count/3,0);
+assert.equal(districtTriangles,10930);assert.ok(districtGLB.asset.copyright.includes('WEND Living Atlas original'));
 console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');

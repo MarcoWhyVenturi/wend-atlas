@@ -39,6 +39,7 @@ export interface AtlasScene {
  cancelMotion?():void;getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setLayers?(patch:Record<string,boolean>):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getFootprint?():AtlasRoutePoint[];getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number,duration?:number):void;reset():void;dispose():void
 }
 type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
+export const MAX_3D_ZOOM=36
 const W=120,H=W*2411/4608, MAX_ELEVATION=4.5
 const DEFAULT_PHI=Math.PI*32/180,DEFAULT_THETA=-Math.PI*7/180
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
@@ -323,7 +324,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    const active=mode==='3d'&&quality==='high'&&camera.zoom>=9.0&&layerStates.terrain!==false
    if(active!==modelShadowActive){modelShadowActive=active;sun.castShadow=active;renderer.shadowMap.needsUpdate=active;modelShadowTime=-1000}
    if(!active){strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off';return}
-   const target=controls.target,content=(root.dataset.treeShadowCasters??'0')+':'+String(layerStates.vegetation)+':'+String(layerStates.labels)
+   const target=controls.target,content=(root.dataset.treeShadowCasters??'0')+':'+String(layerStates.vegetation)+':'+String(layerStates.labels)+':'+(root.dataset.districtModuleBuildings??'0')
    if(now-modelShadowTime>160&&(modelShadowTime<0||shadowContent!==content||shadowTarget.distanceTo(target)>.12||Math.abs(camera.zoom-shadowZoom)>.10||shadowDirection.distanceTo(lighting.state.sun)>.012)){
      shadowContent=content;shadowDirection.copy(lighting.state.sun);shadowZoom=camera.zoom;shadowTarget.copy(target);const half=Math.max(3.5,W/camera.zoom*.68)
      sun.shadow.camera.left=-half;sun.shadow.camera.right=half;sun.shadow.camera.top=half;sun.shadow.camera.bottom=-half;sun.shadow.camera.updateProjectionMatrix()
@@ -339,7 +340,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.14;controls.enablePan=true;controls.screenSpacePanning=true
  controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE}
  controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}
- controls.minZoom=.72;controls.maxZoom=24
+ controls.minZoom=.72;controls.maxZoom=MAX_3D_ZOOM
  const reliefBounds={minPhi:Math.PI*12/180,maxPhi:Math.PI*66/180,minTheta:-Math.PI/3,maxTheta:Math.PI/3}
  let orbitEnabled=false;controls.enableRotate=false
  const applyOrbitLimits=(flat:boolean)=>{
@@ -513,7 +514,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  let transition:Transition|null=null;let angleTransition:{start:number;duration:number;fromPhi:number;fromTheta:number;phi:number;theta:number}|null=null
  function focus(x:number,y:number,z?:number,durationMs=550){
    if(fallback){fallback.focus(x,y,z,durationMs);return}
-   const to=new THREE.Vector3(worldX(clamp(x,0,1)),mode==='3d'?elevation(x,y)*THREE.MathUtils.smoothstep(z??camera.zoom,7,13):0,worldZ(clamp(y,0,1))),endZoom=clamp(z??camera.zoom,.72,mode==='3d'?24:14),longFlight=mode==='3d'&&durationMs>=1900&&to.distanceTo(controls.target)>W*.12;transition={start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp(durationMs,1,4500),from:controls.target.clone(),to,fromZoom:camera.zoom,toZoom:endZoom,viaZoom:longFlight?Math.min(2.7,camera.zoom,endZoom):undefined}
+   const to=new THREE.Vector3(worldX(clamp(x,0,1)),mode==='3d'?elevation(x,y)*THREE.MathUtils.smoothstep(z??camera.zoom,7,13):0,worldZ(clamp(y,0,1))),endZoom=clamp(z??camera.zoom,.72,mode==='3d'?MAX_3D_ZOOM:14),longFlight=mode==='3d'&&durationMs>=1900&&to.distanceTo(controls.target)>W*.12;transition={start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp(durationMs,1,4500),from:controls.target.clone(),to,fromZoom:camera.zoom,toZoom:endZoom,viaZoom:longFlight?Math.min(2.7,camera.zoom,endZoom):undefined}
  }
  function updateTransition(now:number){
    if(!transition)return
@@ -537,7 +538,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    }else{applyOrbitLimits(false)
      const d=Math.max(90,camera.position.distanceTo(controls.target));const v=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,savedAngle.phi,savedAngle.theta));camera.position.copy(controls.target).add(v)
    }
-   mode=m;clearLifeHover();if(m==='2d'){modelShadowActive=false;sun.castShadow=false;strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off'}controls.maxZoom=m==='3d'?24:14;if(camera.zoom>controls.maxZoom){camera.zoom=controls.maxZoom;camera.updateProjectionMatrix()}syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
+   mode=m;clearLifeHover();if(m==='2d'){modelShadowActive=false;sun.castShadow=false;strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off'}controls.maxZoom=m==='3d'?MAX_3D_ZOOM:14;if(camera.zoom>controls.maxZoom){camera.zoom=controls.maxZoom;camera.updateProjectionMatrix()}syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
  }
  type LODEntry<M extends {root:THREE.Group}>={model:M;far:M;detail?:M;index:number;size:number}
  type ShipModel=ReturnType<typeof shipModel>|ReturnType<typeof farShipModel>
@@ -604,7 +605,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
     if(terrainTiles&&active)root.dataset.fineTerrainTiles=String(terrainTiles.update(v,quality));else root.dataset.fineTerrainTiles='0'
     root.dataset.fineWaterTiles=String(active&&strategy?strategy.waterTiles.update(v,quality):0)
-    if(districts){const d=districts.update(v,active&&layerStates.terrain!==false&&layerStates.labels!==false,lighting.state.sky);root.dataset.districtBuildings=String(d.total);root.dataset.visibleDistricts=String(d.active);root.dataset.districtLights=String(d.lit);root.dataset.districtLanes=String(d.lanes);root.dataset.districtStalls=String(d.stalls);root.dataset.districtRoofNormals=districts.roofNormalsOutward?'outward':'invalid'}
+    if(districts){const d=districts.update(v,active&&layerStates.terrain!==false&&layerStates.labels!==false,lighting.state.sky);root.dataset.districtBuildings=String(d.total);root.dataset.visibleDistricts=String(d.active);root.dataset.districtLights=String(d.lit);root.dataset.districtLanes=String(d.lanes);root.dataset.districtStalls=String(d.stalls);root.dataset.districtRoofNormals=districts.roofNormalsOutward?'outward':'invalid';root.dataset.districtModuleBuildings=String(d.modules);root.dataset.districtModuleTriangles=String(d.moduleTriangles)}
     bridges?.update(v,active&&layerStates.terrain!==false&&layerStates.roads!==false)
     if(farmland){farmland.group.visible=active&&v.zoom>=2.1;root.dataset.visibleFields=String(farmland.group.visible?farmland.count:0)}
     if(bridges)root.dataset.visibleBridges=String(bridges.world.visible?bridges.world.children.filter(b=>b.visible).length:0)

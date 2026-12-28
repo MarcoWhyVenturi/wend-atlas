@@ -129,6 +129,8 @@ jobs:
         run: python scripts/smoke-region.py
       - name: Verify living districts, true animated banners and night light
         run: python scripts/smoke-settlement-life.py
+      - name: Verify original Blender architectural modules and close zoom
+        run: python scripts/smoke-district-modules.py
       - name: Verify Okaime ash woodland and independent 2D
         run: python scripts/smoke-ashwood.py
   photography:
