@@ -6,55 +6,58 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 [Explore the live atlas](https://marcowhyventuri.github.io/wend-atlas/).
 
-![Actual strategy-map relief with volumetric clouds](docs/v09-world-final.webp)
+## Explore the living world
 
-![Actual locally exported WEND atlas picture, dusk](docs/v15-photo-export.webp)
+[Open the interactive atlas](https://marcowhyventuri.github.io/wend-atlas/) · [Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/)
 
-![Long shadows from the actual sculpted mountains at dusk](docs/v17-shadow-dusk.webp)
+![Actual WebGL terrain and animated world](docs/latest-world-relief.webp)
 
-![Moonlit relief and visible settlement fires without map labels](docs/v17-shadow-night.webp)
+![The independent original 2D map and illustrated destinations](docs/latest-welcome-2d.webp)
 
-![Cartographer’s photography studio](docs/v15-photo-studio.webp)
+### The cartographic experience
 
-![The living relief at dusk](docs/v05-dusk-final.webp)
+![Honar: live geography, ships, roads, cultivated fields, real settlements and navigator](docs/latest-rural-coast.webp)
 
-![Moonlit seas and settlement lights](docs/v05-night-final.webp)
+![Snow over the northern realm; actual 3D map and navigator](docs/latest-snow-and-navigator.webp)
 
-![Full-size concept painting in the atlas](docs/v07-vigerval-lightbox.webp)
+### Worldbuilding and illustration
 
-![The Pantheon of the High Ones](docs/v11-dark-grid-final.webp)
+![Sixteen individual remastered environment paintings](docs/latest-art-remasters.webp)
 
-![Interactive illustrated deity dossier](docs/v11-harmaront-uk.webp)
+![The complete illustrated gallery](docs/latest-art-gallery.webp)
 
-![Interactive relationships of the High Ones](docs/v16-divine-web.webp)
+![Historical archive with people and documented relations](docs/latest-archive-people.webp)
 
-![Interactive illustrated dialogue at Shtirn](docs/v08-shtirn-opening.webp)
+![Pantheon relationships and approved portraits](docs/v16-divine-web.webp)
 
-![Gothic fortress in the live 3D landmark inspector](docs/v10-vigerval-latest.webp)
+### The model gallery
 
-![Eskop’s animated riverside mill](docs/v10-eskop-latest.webp)
+![Nine unique capital miniatures rendered directly from the atlas](docs/latest-capitals.webp)
 
-![Close-up of the animated ocean](docs/v09-water-fine-final.webp)
+![The full gallery of actual model studies and heraldry](docs/latest-model-gallery.webp)
 
-![The Great Shira and its tributaries in the 3D relief](docs/v12-great-shira.webp)
+### Narrative design
 
-![Stone and timber bridges over the interpreted road network](docs/v13-bridges.webp)
+![The session-local drafting desk: trilingual node and choice editing, destinations and flags](docs/latest-narrative-drafting.webp)
 
-![Live covered merchant wagon mesh](docs/v14-covered-wagon.webp)
+![An edited local draft tested in the live branch simulator](docs/latest-draft-preview.webp)
 
-![Live open cargo wagon mesh](docs/v14-cargo-wagon.webp)
+<details>
+<summary>More actual screenshots from the development process</summary>
 
-![Animated ship in the living collection](docs/v06-gallery-carrack-final.webp)
+The following screenshots record earlier implementation milestones.
 
-![Articulated horse in the living collection](docs/v06-gallery-horse-final.webp)
+![Volumetric cloud development](docs/v09-world-final.webp)
+![Locally exported photo](docs/v15-photo-export.webp)
+![Moonlit relief](docs/v17-shadow-night.webp)
+![Original illustrated scene](docs/v07-vigerval-lightbox.webp)
+![The approved High Ones](docs/v11-dark-grid-final.webp)
+![Story preview](docs/v08-shtirn-opening.webp)
+![Eskop mill](docs/v10-eskop-latest.webp)
+![Bridges](docs/v13-bridges.webp)
+![Merchant wagon](docs/v14-covered-wagon.webp)
 
-![Dialogue graph and playable preview](docs/v08-flow-synthesis-fit.webp)
-
-![A close-up of Asaliy in the living relief](docs/v03-city.webp)
-
-![Actual rendered regional architecture](docs/v03-architecture.webp)
-
-![Actual ship model meshes](docs/v03-ships.webp)
+</details>
 
 World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 
@@ -64,6 +67,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 53 original environment concepts.
 - An illustrated index with 53 distinct full-size environment paintings (including unique artwork for every city and capital), lightweight preview cards, keyboard navigation, and links back to the relevant geographic record.
 - Four map-lens presets (Living, Political, Chronicle and Nature), with individually adjustable layers and preserved source geography.
+- Illustrated atlas destinations, a localized wordmark and genuine staged loading with a progress indicator. Gallery toolbars remain accessible while browsing long collections.
 - A world navigator derived from exact registered map layers, with the actual camera footprint, direct map navigation, keyboard panning, and compact mobile support.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with multidirectional geometric swell, wind ripples, coastal foam and reflections, dense instanced woods, eight ray-marched volumetric cloud banks with internal light and parallax, and articulated ship, animal and bird models.

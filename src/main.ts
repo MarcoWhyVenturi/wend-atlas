@@ -1,7 +1,7 @@
 import './style.css';
 import './navigator.css';
 import {createNavigator} from './navigator';
-import {createAtlasScene,createFlatAtlasScene,graphicsModes,type AtlasGraphics} from './scene';
+import {createAtlasScene,createFlatAtlasScene,graphicsModes,type AtlasGraphics,type AtlasLoadingPhase} from './scene';
 import {lightingModes,type AtlasLight} from './scene-lighting';
 import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
@@ -52,7 +52,7 @@ let activeResult=-1;
 let markerSignature='';
 let scene:ReturnType<typeof createAtlasScene>|null=null;
 let audio:ReturnType<typeof createAtlasAudio>|null=null;
-let fallback=false;let initialViewSet=false;
+let fallback=false;let initialViewSet=false;let loadingPhase:AtlasLoadingPhase='source';
 let narrative:ReturnType<typeof createNarrativeUI>|null=null;
 const t=(k:string)=>journeyPhrase(lang,k)??tr(lang,k);
 const escapeHtml=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -63,13 +63,13 @@ const canRevealCodex=(entry:CodexEntry)=>!entry.spoiler||layers.spoilers;
 const featured=['temple-amligelme','great-yanden-crossing','battlefield-staden'];
 const groups:Record<string,Layer[]>={mapLayers:['roads','borders','occupation','labels','lore','details','spoilers'],lifeLayers:['water','ships','caravans','wildlife','birds','vegetation','mist','weather']};
 const iconFor=(entry:Entry)=>entry.type==='chronicle'?'battle':entry.kind==='country-heraldry'?'shield':isCity(entry)?'castle':['ocean','major-water','minor-water'].includes(entry.kind)?'wave':isLand(entry)?'mountain':'location';
-const storageLocale=()=>{document.documentElement.lang=lang;document.title=`WEND — ${t('atlas')}`};
+const storageLocale=()=>{document.documentElement.lang=lang;document.title=`${t('worldName')} — ${t('atlas')}`};
 
 app.innerHTML=`
   <header class="masthead">
     <a href="#" class="wordmark" id="brand" aria-label="WEND · The Living Atlas">
       <span class="brand-mark">${icon('compass')}</span>
-      <span class="brand-text"><strong>WEND</strong><small data-t="atlas"></small></span>
+      <span class="brand-text"><strong data-t="worldName">WEND</strong><small data-t="atlas"></small></span>
     </a>
     <div class="masthead-title"><div data-t="banner" class="small-label"></div><div class="heading-diamond"><span></span><b>◆</b><span></span></div></div>
     <div class="masthead-tools">
@@ -86,9 +86,9 @@ app.innerHTML=`
       <div class="map-border-top"></div>
       <div class="map-window" id="mapFrame">
         <div id="atlasScene" class="scene-root" aria-label="Interactive world map" tabindex="0"></div>
-        <div class="scene-loading" id="sceneLoading" role="status"><div class="loading-compass">${icon('compass')}</div><span data-t="loading"></span><small data-t="loadingNote"></small><button type="button" id="loadingFlat" hidden data-t="loadingFlat"></button></div>
+        <div class="scene-loading" id="sceneLoading" role="status"><div class="loading-compass">${icon('compass')}</div><span data-t="loading"></span><small data-t="loadingNote"></small><div class="loading-steps" id="loadingSteps" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span></span><span></span><span></span><span></span></div><button type="button" id="loadingFlat" hidden data-t="loadingFlat"></button></div>
         <div class="stage-top">
-          <div class="small-map-title"><span class="map-kicker">WEND</span><span class="map-local-title" data-t="atlas"></span><i></i></div>
+          <div class="small-map-title"><span class="map-kicker" data-t="worldName">WEND</span><span class="map-local-title" data-t="atlas"></span><i></i></div>
           <div class="view-tools"><div class="view-switch" role="group" aria-label="Map mode">
             <button id="mode3d" class="view-button" data-title="relief" type="button" aria-pressed="true">${icon('mountain')}<span><small>3D</small><b data-t="relief"></b></span></button>
             <button id="mode2d" class="view-button" data-title="flat" type="button" aria-pressed="false">${icon('map')}<span><small>2D</small><b data-t="flat"></b></span></button>
@@ -116,7 +116,7 @@ app.innerHTML=`
           <p class="photo-hint" id="photoHint" role="status" data-t="photoHint"></p>
           <input id="photoLink" type="text" readonly hidden aria-label="Shareable map link">
         </aside>
-        <div id="photoPreviewFrame" class="photo-preview-frame" hidden aria-hidden="true"><div><b>WEND</b><span data-t="atlas"></span></div></div>
+        <div id="photoPreviewFrame" class="photo-preview-frame" hidden aria-hidden="true"><div><b data-t="worldName">WEND</b><span data-t="atlas"></span></div></div>
         <div id="journeyHud" class="journey-hud decorative-panel" hidden aria-label="Guided journey"></div>
         <div class="stage-bottom">
           <div class="region-indicator"><span class="region-pulse"></span><span class="small-label" data-t="scene"></span><span class="region-name" id="regionText"></span></div>
@@ -223,17 +223,23 @@ function renderCard(entry:Entry,compact=false) {
   return `<button type="button" data-entry="${e(entry.id)}" class="list-card ${compact?'compact':''} ${selected?.id===entry.id?'is-selected':''}"><img loading="lazy" src="${e(src(entry.art??entry.image))}" alt=""><span class="list-card-info"><span class="list-card-tag">${icon(iconFor(entry))}${e(kindTitle(lang,entry))}</span><strong>${e(title(entry))}</strong></span>${icon('chevr','list-chevron')}</button>`;
 }
 const matchingChronicles=(entry:Entry)=>chronicles.filter(c=>c.id!==entry.id && canReveal(c) && Math.hypot(c.xy[0]-entry.xy[0],c.xy[1]-entry.xy[1])<.038).sort((a,b)=>Math.hypot(a.xy[0]-entry.xy[0],a.xy[1]-entry.xy[1])-Math.hypot(b.xy[0]-entry.xy[0],b.xy[1]-entry.xy[1])).slice(0,3);
+function destinationCard(action:string, art:string, heading:string, subtitle:string, glyph:string, wide=false){
+  return `<button type="button" class="atlas-destination ${wide?'destination-wide':''}" data-action="${e(action)}"><img src="${e(src(art))}" alt="" loading="lazy"><span class="destination-content"><span class="destination-icon">${icon(glyph)}</span><strong>${e(heading)}</strong><small>${e(subtitle)}</small></span>${icon('chevr','destination-arrow')}</button>`;
+}
 function renderWelcome(){
   return `<div class="welcome-head"><div class="small-label accent"><b>◆</b> ${t('overviewLabel')}</div><h1>${t('introTitle')}</h1><p>${t('intro')}</p></div>
-    <div class="overview-art"><img src="${src('map/illustrations/union.webp')}" alt=""/><span class="overview-art-caption">${icon('compass')} <span>WEND · ${t('atlas')}</span></span></div>
+    <div class="overview-art"><img src="${src('map/illustrations/union.webp')}" alt=""/><span class="overview-art-caption">${icon('compass')} <span>${({en:'WEND',ru:'ВЭНД',uk:'ВЕНД'})[lang]} · ${t('atlas')}</span></span></div>
     <div class="atlas-numbers"><div><strong>${places.length}</strong><small>${t('places')}</small></div><div><strong>${chronicles.length}</strong><small>${t('stories')}</small></div></div>
-    <button type="button" class="journey-invite" data-action="journeys"><span class="journey-invite-icon">${icon('route')}</span><span><strong>${t('tourTitle')}</strong><small>${routes.length} · ${t('journeys')}</small></span>${icon('chevr')}</button>
-    ${narrative?.renderWelcomeButton()??''}
+    <div class="section-heading"><span>${({en:'Discover the atlas',ru:'Исследуйте атлас',uk:'Дослідіть атлас'})[lang]}</span><b>◆</b></div>
+    <div class="atlas-destinations">
+    ${destinationCard('journeys','map/illustrations/thumbs/eskop.webp',t('tourTitle'),routes.length+' · '+t('journeys'),'route',true)}
+    ${narrative?destinationCard('stories','map/illustrations/thumbs/shtirn.webp',({en:'Voices of Wend',ru:'Голоса Вэнда',uk:'Голоси Венда'})[lang],({en:'18 branching dialogues',ru:'18 разветвленных диалогов',uk:'18 розгалужених діалогів'})[lang],'book',true):''}
+    ${destinationCard('illustrated','map/illustrations/thumbs/helziver.webp',artWords[lang].title,illustratedPlaces(places,canReveal).length+' · '+({en:'Paintings',ru:'Иллюстрации',uk:'Ілюстрації'})[lang],'maximize')}
+    ${destinationCard('pantheon','map/pantheon/safir.webp',pantheonCopy[lang].title,({en:'18 High Ones',ru:'18 Высших',uk:'18 Вищих'})[lang],'compass')}
+    ${!fallback?destinationCard('model-gallery','map/3d/landmarks/psd-131.webp',({en:'3D model gallery',ru:'Галерея 3D-моделей',uk:'Галерея 3D-моделей'})[lang],({en:'34 exhibits',ru:'34 экспоната',uk:'34 експонати'})[lang],'shape'):''}
+    ${destinationCard('chronology','map/illustrations/thumbs/kerrot.webp',archiveWords[lang].open,({en:'History & lore',ru:'История и лор',uk:'Історія та лор'})[lang],'book')}
+    </div>
     ${!fallback?`<button type="button" class="journey-invite collection-invite" data-action="collection"><span class="journey-invite-icon">${icon('shape')}</span><span><strong>${collectionWords[lang].title}</strong><small>${collectionWords[lang].sub}</small></span>${icon('chevr')}</button>`:''}
-    ${!fallback?'<button type="button" class="journey-invite collection-invite" data-action="model-gallery"><span class="journey-invite-icon">'+icon('shape')+'</span><span><strong>'+({en:'3D model gallery',ru:'Галерея 3D-моделей',uk:'Галерея 3D-моделей'})[lang]+'</strong><small>34 · '+({en:'Cities, life and heraldry',ru:'Города, живой мир и геральдика',uk:'Міста, живий світ та геральдика'})[lang]+'</small></span>'+icon('chevr')+'</button>':''}
-    <button type="button" class="journey-invite art-invite" data-action="illustrated"><span class="journey-invite-icon">${icon('maximize')}</span><span><strong>${artWords[lang].title}</strong><small>${illustratedPlaces(places,canReveal).length} · ${artWords[lang].sub}</small></span>${icon('chevr')}</button>
-    <button type="button" class="journey-invite divine-invite" data-action="pantheon"><span class="journey-invite-icon">${icon('compass')}</span><span><strong>${pantheonCopy[lang].title}</strong><small>${pantheonCopy[lang].sub}</small></span>${icon('chevr')}</button>
-    <button type="button" class="journey-invite" data-action="chronology"><span class="journey-invite-icon">${icon('book')}</span><span><strong>${archiveWords[lang].open}</strong><small>${archiveWords[lang].sub}</small></span>${icon('chevr')}</button>
     <div class="section-heading"><span>${t('discover')}</span><b>◆</b></div>
     <div class="entry-list featured-list">${featured.map(id=>byId.get(id)).filter((x):x is Entry=>!!x).map(x=>renderCard(x,true)).join('')}</div>
     <button type="button" class="primary-button browse-button" data-action="index">${t('browse')}${icon('arrow')}</button>`;
@@ -626,7 +632,7 @@ async function exportPhoto(){
   if(photoBusy||!scene?.captureFrame)return;
   photoBusy=true;updatePhotoUI();$('photoHint').textContent=t('photoSaving');
   try{
-    const blob=await scene.captureFrame({labels:layers.labels,frame:photoFrame,title:'WEND',subtitle:t('atlas')});
+    const blob=await scene.captureFrame({labels:layers.labels,frame:photoFrame,title:t('worldName'),subtitle:t('atlas')});
     if(!blob)throw Error('Capture unavailable');
     const href=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=href;a.download='WEND-Atlas-'+mode+'-'+new Date().toISOString().slice(0,10)+'.png';a.click();
@@ -786,7 +792,13 @@ function bind(){
 }
 bind();
 applyLocale();
-const sceneCallbacks={onSelect:handleSceneSelect,onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();if(!restoreSharedView())initialMobileView();updatePhotoUI();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}};
+const loadingCopy={
+ en:{source:'Reading the original cartographic layers',relief:'Sculpting mountains, rivers and roads',life:'Preparing settlements, woodland and living models',labels:'Registering map labels and historical sites',ready:'The map is ready'},
+ ru:{source:'Загружаем исходные картографические слои',relief:'Формируем горы, реки и дороги',life:'Готовим поселения, леса и живые модели',labels:'Наносим названия и исторические места',ready:'Карта готова'},
+ uk:{source:'Завантажуємо вихідні картографічні шари',relief:'Формуємо гори, річки й дороги',life:'Готуємо поселення, ліси та живі моделі',labels:'Наносимо назви й історичні місця',ready:'Мапа готова'}
+} as const;
+function reportLoading(phase:AtlasLoadingPhase){loadingPhase=phase;const i=['source','relief','life','labels','ready'].indexOf(phase);const box=$('loadingSteps');box.setAttribute('aria-valuenow',String(i));box.setAttribute('aria-label',loadingCopy[lang][phase]);box.querySelectorAll('span').forEach((e,k)=>e.classList.toggle('done',k<i));$('sceneLoading').querySelector<HTMLElement>('[data-t=loadingNote]')!.textContent=loadingCopy[lang][phase]}
+const sceneCallbacks={onSelect:handleSceneSelect,onView,onProgress:reportLoading,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();if(!restoreSharedView())initialMobileView();updatePhotoUI();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}};
 function activateFlatLoading(){
  if($('sceneLoading').hidden)return;scene?.dispose();scene=createFlatAtlasScene($('atlasScene'),sceneCallbacks);scene.setLocale?.(lang);syncSceneMode();for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);setMode('2d');refreshMarkers(true);
 }
@@ -796,6 +808,6 @@ try{
   scene.setLocale?.(lang);scene.setLighting?.(atlasLight);scene.setGraphics?.(atlasGraphics);
   syncSceneMode();refreshMarkers(true);for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);
   setMode(fallback?'2d':'3d');
-  window.setTimeout(()=>{if(!$('sceneLoading').hidden){$('sceneLoading').querySelector<HTMLElement>('[data-t=loadingNote]')!.textContent=t('loadingSlow');$('loadingFlat').hidden=false}},8000);
+  window.setTimeout(()=>{if(!$('sceneLoading').hidden){$('loadingFlat').hidden=false;$('loadingFlat').title=t('loadingSlow')}},8000);
 }catch(err){console.warn('Relief unavailable, using original map',err);installFallback()}
 window.addEventListener('pagehide',()=>{stopJourneyTimer();scene?.dispose();audio?.dispose()});

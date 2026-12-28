@@ -47,7 +47,7 @@ const unlocked=c=>requirements(c).every(f=>flags.has(f))
 function resetStory(s){q('#graphScroll').scrollTop=0;story=s;node=s.nodes.find(n=>n.id===s.startNodeId);inspection=null;visited=new Set([node.id]);flags=new Set;path=new Set;discoveries=new Map;history=[];collect(node);renderStory()}
 function collect(n){for(const d of n.discoveries??[])discoveries.set(d.id,d)}
 function locale(){
- document.documentElement.lang=lang;document.title='WEND — '+t('title')
+ document.documentElement.lang=lang;const brand=({en:'WEND',ru:'ВЭНД',uk:'ВЕНД'})[lang];document.title=brand+' — '+t('title');q('.brand strong').textContent=brand
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))
  document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===lang)))
  q('#search').placeholder=t('search');for(const [action,key] of [['out','zoomOut'],['in','zoomIn']]){const b=q('[data-graph-zoom='+action+']');b.title=t(key);b.setAttribute('aria-label',t(key))}

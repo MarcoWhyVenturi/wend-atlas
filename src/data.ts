@@ -18,7 +18,7 @@ export const initialLayers={roads:true,borders:true,occupation:true,labels:true,
 export type Layer = keyof typeof initialLayers;
 type Copy = Record<string,string>;
 const en:Copy = {
-  atlas:'The living atlas',world:'World',chronicles:'Chronicles',index:'Index',search:'Search the world',searchPlaceholder:'Search cities, lands, stories…',
+  worldName:'WEND',atlas:'The living atlas',world:'World',chronicles:'Chronicles',index:'Index',search:'Search the world',searchPlaceholder:'Search cities, lands, stories…',
   loading:'Unfolding the atlas…',loadingNote:'Preparing the painted world',loadingFlat:'Explore the illustrated 2D map now',loadingSlow:'The first 3D visit may take a little longer.',onward:'Explore the world',over:'World overview',explore:'Choose a point on the map',
   introTitle:'A world shaped by centuries of battle',intro:'Cross the oceans, follow the roads and discover the lands, settlements and historical traces of WEND.',
   banner:'THE AGE OF BATTLES AND KINGS',worldTitle:'World of WEND',discover:'Discover the chronicle',numbers:'THE ATLAS',places:'Places',stories:'Historical sites',countries:'States & lands',
@@ -47,7 +47,7 @@ const en:Copy = {
   soundHint:'Sound begins only when you enable it.',loadingSafety:'The original map will stay available while relief is prepared.',
 };
 const ru:Copy = {
-  atlas:'Живой атлас',world:'Мир',chronicles:'Хроники',index:'Указатель',search:'Поиск по миру',searchPlaceholder:'Города, земли, истории…',
+  worldName:'ВЭНД',atlas:'Живой атлас',world:'Мир',chronicles:'Хроники',index:'Указатель',search:'Поиск по миру',searchPlaceholder:'Города, земли, истории…',
   loading:'Разворачиваем атлас…',loadingNote:'Оживляем авторскую карту',loadingFlat:'Открыть иллюстрированную 2D-карту',loadingSlow:'Первая загрузка 3D может занять немного больше времени.',onward:'Исследовать мир',over:'Обзор мира',explore:'Выберите точку на карте',
   introTitle:'Мир, выкованный веками сражений',intro:'Пересекайте океаны, следуйте по дорогам и открывайте земли, поселения и свидетельства истории Вэнда.',
   banner:'ЭПОХА СРАЖЕНИЙ И КОРОЛЕЙ',worldTitle:'Мир Вэнда',discover:'Откройте хронику',numbers:'АТЛАС МИРА',places:'Места',stories:'Исторические места',countries:'Державы и земли',
@@ -76,7 +76,7 @@ const ru:Copy = {
   soundHint:'Звук начнется после включения.',loadingSafety:'Пока рельеф готовится, доступна исходная карта.',
 };
 const uk:Copy = {
-  atlas:'Живий атлас',world:'Світ',chronicles:'Хроніки',index:'Покажчик',search:'Пошук світом',searchPlaceholder:'Міста, землі, історії…',
+  worldName:'ВЕНД',atlas:'Живий атлас',world:'Світ',chronicles:'Хроніки',index:'Покажчик',search:'Пошук світом',searchPlaceholder:'Міста, землі, історії…',
   loading:'Розгортаємо атлас…',loadingNote:'Оживлюємо авторську мапу',loadingFlat:'Відкрити ілюстровану 2D-мапу',loadingSlow:'Перше завантаження 3D може тривати трохи довше.',onward:'Досліджувати світ',over:'Огляд світу',explore:'Оберіть точку на мапі',
   introTitle:'Світ, викарбуваний віками битв',intro:'Перетинайте океани, прямуйте дорогами та відкривайте землі, поселення і свідчення історії Венду.',
   banner:'ЕПОХА БИТВ І КОРОЛІВ',worldTitle:'Світ Венду',discover:'Відкрийте хроніку',numbers:'АТЛАС СВІТУ',places:'Місця',stories:'Історичні місця',countries:'Держави й землі',

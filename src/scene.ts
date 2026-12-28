@@ -26,7 +26,8 @@ export type AtlasLocale='en'|'ru'|'uk'
 export type AtlasRegion='sea'|'forest'|'plains'|'mountain'
 export type AtlasRoutePoint={x:number;y:number}
 export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion}
-export type AtlasCallbacks={onSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void}
+export type AtlasLoadingPhase='source'|'relief'|'life'|'labels'|'ready'
+export type AtlasCallbacks={onSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void;onProgress?:(phase:AtlasLoadingPhase)=>void}
 export interface AtlasScene {
  setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
  getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setLayers?(patch:Record<string,boolean>):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getFootprint?():AtlasRoutePoint[];getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number):void;reset():void;dispose():void
@@ -619,10 +620,19 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    renderer.render(scene,camera);framesRendered++
    if(now-statsStart>=1000){root.dataset.renderFps=(framesRendered*1000/(now-statsStart)).toFixed(1);root.dataset.renderTriangles=String(renderer.info.render.triangles);root.dataset.renderCalls=String(renderer.info.render.calls);framesRendered=0;statsStart=now}
  }
+ const phase=(p:AtlasLoadingPhase)=>{root.dataset.loadingPhase=p;callbacks.onProgress?.(p)}
+ const yieldPaint=()=>new Promise<void>(resolve=>setTimeout(resolve,0))
  async function init(){
    try{
-      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,detailMaps]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),loadLayerManifest(),loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),Promise.all(['meadow','granite','dry-earth'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+'.webp')).catch(()=>null)))])
+      phase('source');
+      // Fetch original label layers concurrently with core relief assets.
+      // Defer compositing them until terrain initialization is finished.
+      const manifestPromise=loadLayerManifest()
+      const optionalOverlayLoads=manifestPromise.then(ls=>Promise.all(ls.filter(l=>!['terrain','roads'].includes(l.id)).map(async l=>{try{return [l.id,await loadImg(l.src)] as const}catch{return null}}))).catch(()=>[])
+
+      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,detailMaps]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),Promise.all(['meadow','granite','dry-earth'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+'.webp')).catch(()=>null)))])
       if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
+      phase('relief');await yieldPaint();if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       flatTexture=configureMap(mapTex)
       const canvas=document.createElement('canvas');canvas.width=maskIm.width;canvas.height=maskIm.height
       const c=canvas.getContext('2d',{willReadFrequently:true})!;c.drawImage(maskIm,0,0);mapDataWidth=canvas.width;mapDataHeight=canvas.height
@@ -647,13 +657,15 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       overlayMesh=new THREE.Mesh(overlayGeo,overlayMat);overlayMesh.renderOrder=3;scene.add(overlayMesh)
       flatOverlayMesh=new THREE.Mesh(flatGeo.clone(),overlayMat.clone());flatOverlayMesh.position.y=.028;flatOverlayMesh.renderOrder=3;scene.add(flatOverlayMesh)
       syncWorldMode()
-       makeLife()
+      phase('life');await yieldPaint();if(disposed)return
+      makeLife()
       ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>p.xy as [number,number])})
       scene.add(ecology.vegetation,ecology.mist,ecology.outcrops);root.dataset.rockOutcrops=String(ecology.rockCount);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
       if(routePoints.length)setRoute(routePoints,routeActive)
-      await Promise.all(manifest.filter(l=>l.id!=='terrain'&&!overlayImages.has(l.id)).map(async l=>{try{overlayImages.set(l.id,await loadImg(l.src))}catch{/* Optional layer unavailable */}}))
+      phase('labels');await yieldPaint();if(disposed)return
+      const overlays=await optionalOverlayLoads;for(const pair of overlays)if(pair)overlayImages.set(pair[0],pair[1]);if(!overlayImages.has('roads')&&roadLayer){try{overlayImages.set('roads',await loadImg(roadLayer.src))}catch{/* Optional layer unavailable */}}
       if(disposed)return
-      renderer.render(scene,camera);ready=true;root.dataset.sceneMode=mode;root.dataset.orbit=orbitEnabled?'unlocked':'locked';root.dataset.terrain3d='sculpted';root.dataset.crests=String(atlasSource.labels.filter(e=>e.kind==='country-heraldry').length);root.dataset.ships=String(ships.length);root.dataset.animals=String(herds.length);root.dataset.birds=String(birds.length);lastDrawState='';composite();layoutMarkers();callbacks.onReady?.();notify(true)
+      renderer.render(scene,camera);ready=true;root.dataset.sceneMode=mode;root.dataset.orbit=orbitEnabled?'unlocked':'locked';root.dataset.terrain3d='sculpted';root.dataset.crests=String(atlasSource.labels.filter(e=>e.kind==='country-heraldry').length);root.dataset.ships=String(ships.length);root.dataset.animals=String(herds.length);root.dataset.birds=String(birds.length);lastDrawState='';composite();layoutMarkers();phase('ready');callbacks.onReady?.();notify(true)
    }catch(error){
       console.warn('Terrain renderer switched to 2D fallback:',error);if(disposed)return
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove()

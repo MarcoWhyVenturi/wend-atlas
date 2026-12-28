@@ -681,3 +681,34 @@ input[type=range]{width:100%;accent-color:#b78f52}
 #loadingFlat{pointer-events:auto;margin-top:10px;border:1px solid #bf9b61;color:#f0d8a6;background:linear-gradient(#624041,#342c30);font:14px Georgia,serif;padding:12px 20px;box-shadow:0 3px 12px #0006}
 
 .lens-options h3{display:flex;justify-content:space-between;gap:6px;align-items:center}.lens-options h3>small{color:#c9af7d;font:9px Arial,sans-serif;letter-spacing:0;text-transform:none}.lens-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.lens-grid button{display:flex;align-items:center;gap:6px;min-width:0;text-align:left;border:1px solid #886f47;background:linear-gradient(#243431,#132429);padding:8px 6px;min-height:46px;color:#d7c39f}.lens-grid button[aria-pressed=true]{border-color:#d6ae71;background:linear-gradient(#624043,#382e32);color:#f5dbaa}.lens-grid button .icon{width:17px;height:17px}.lens-grid button span{min-width:0;display:flex;flex-direction:column;gap:3px}.lens-grid strong{font:12px Georgia,serif;line-height:1.1;overflow-wrap:anywhere}.lens-grid button small{font:9px/1.25 Arial,sans-serif;color:#ada38c}.lens-grid button:hover{border-color:#ebc990}
+
+.loading-steps{width:180px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 0}.loading-steps span{height:3px;background:#8a73494f;border:1px solid #91784c;border-radius:1px}.loading-steps span.done{background:#d0ab6a;box-shadow:0 0 8px #c4a16a4d}
+
+/* Reading comfort in the actual atlas panels, not rasterized text. */
+.welcome-head p,.index-head p,.record-text p{font-size:14px;line-height:1.6}
+.record-text p{color:#d6cdb9}
+.journey-invite strong{font-size:14px;line-height:1.35}
+@media(max-width:800px){.welcome-head p,.index-head p,.record-text p{font-size:14px;line-height:1.58}.search-box input{font-size:14px}.list-card strong{font-size:14px}}
+
+/* Illustrated atlas destinations: distinct visual identities instead of a wall of buttons. */
+.atlas-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 13px}
+.atlas-destination{position:relative;min-width:0;min-height:136px;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;text-align:left;border:1px solid #87734e;background:#162326;color:#f4e5c3;padding:0;box-shadow:inset 0 0 0 2px #1c1b17,0 3px 10px #0004}
+.atlas-destination>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .25s ease,filter .25s ease;filter:saturate(.85)}
+.atlas-destination::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0b1419f5 0%,#0a1319d2 28%,#0a13192b 80%,transparent);pointer-events:none}
+.atlas-destination:hover,.atlas-destination:focus-visible{border-color:#e6c17f;box-shadow:0 0 0 1px #e6c17f,0 4px 14px #0008;outline:none}
+.atlas-destination:hover>img{transform:scale(1.035);filter:saturate(1)}
+.destination-content{min-width:0;width:100%;padding:11px 20px 10px 10px;display:grid;gap:4px}
+.destination-content strong{font:15px/1.14 Georgia,serif;font-weight:400;text-shadow:0 1px 3px #000;overflow-wrap:anywhere}
+.destination-content small{font:10px/1.35 Arial,sans-serif;color:#ddc59d}
+.destination-icon{color:#e5c387;display:block;line-height:1}
+.destination-icon .icon{width:19px;height:19px}
+.destination-arrow{position:absolute;bottom:10px;right:7px;width:11px;height:13px;color:#dfbf86}
+.destination-wide{grid-column:1/-1;min-height:104px}
+.destination-wide>img{object-position:50% 45%}
+.destination-wide::after{background:linear-gradient(90deg,#0b1419e8 0%,#0b1419b5 32%,#0b141922 82%),linear-gradient(0deg,#0b1419ce,transparent 58%)}
+.destination-wide .destination-content{max-width:88%;padding:11px 23px 11px 13px}
+.destination-wide .destination-content strong{font-size:17px}
+.atlas-destination[data-action="pantheon"]>img{object-position:center 22%}
+.atlas-destination[data-action="model-gallery"]>img{object-fit:contain;background:#102023;object-position:center 0}
+@media(prefers-reduced-motion:reduce){.atlas-destination>img{transition:none}.atlas-destination:hover>img{transform:none}}
+.atlas-destination:last-child:nth-child(odd){grid-column:1/-1;min-height:116px}
