@@ -181,3 +181,9 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - Three fully skinned bird species, with independently selectable flight and gliding animations, geographical flock placement, banking and separate map/study LODs. Third-party source models by Vinish.dev are CC BY 4.0; embedded GLB attribution and original source links are retained.
 - Redesigned Vigerval as a three-precinct cathedral city: tiered walls, distinctive Gothic spires, dark slate, small merchant courtyards, and detailed processional stairs. The registered geographic point is unchanged.
 - Close-range instanced crowns have genuine individual foliage/needle volumes; they share the original instance placement with the far LOD. Freshwater shader adds shallow banks and finer flowing highlights.
+
+### Close landscape and interface refinement
+
+- The original WEND UI artwork supplies subtle leather insets and engraved corner pieces; the redesigned brass compass, navigation states and map controls remain fully localized, selectable browser UI.
+- A second deterministic mountain-interior pass adds narrow rocky spines only inside the recorded highland mask; rivers and coastlines remain registered. Near terrain uses more precise normals and actual slope-aligned crag instancing.
+- Terrain-view wildlife casts dynamic soft contact and flight shadows; ocean surf and the multi-directional wind ripple shader move independently of the separate illustrated map. Economy graphics omits the more expensive near details.

@@ -228,7 +228,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float sediment=fbm(vec2(p.x*2.4,pWorld.y*4.2+p.y*.68));
       float fissures=1.-abs(noise2(vec2(p.x*3.7+p.y*1.4,pWorld.y*7.2+p.y*.82))*2.-1.);
       float cliff=smoothstep(.23,.66,slope);
-      vec3 stone=mix(vec3(.13,.18,.22),vec3(.47,.47,.43),smoothstep(.12,.90,grain*.48+sediment*.52));
+      vec3 stone=mix(vec3(.12,.17,.20),vec3(.43,.43,.40),smoothstep(.10,.93,grain*.38+sediment*.62));
       float mineral=fbm(vec2(p.x*1.6+p.y*.6,alt*2.2+p.y*.32));
       stone=mix(stone,vec3(.29,.35,.36),smoothstep(.33,.75,mineral)*cliff*.27);
       stone*=1.-smoothstep(.67,.96,fissures)*cliff*.31*microFade;
@@ -242,7 +242,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       stone*=1.-seam*.22*microFade;
       stone+=vec3(.037,.034,.025)*smoothstep(.36,.75,-strata)*microFade;
       base=mix(base,stone,rock);
-      float snowline=2.26+mapUV.y*1.12+(coarse-.5)*.81-cold*1.17;
+      float snowline=2.60+mapUV.y*1.12+(coarse-.5)*.93-cold*1.29;
       float snow=smoothstep(snowline,snowline+.64,alt)*(1.-smoothstep(.45,.83,slope))*.96;
       snow=max(snow,smoothstep(snowline+.65,snowline+1.3,alt)*.48);
       snow=max(snow,features.g*(1.-smoothstep(.60,.90,slope)*.32));
@@ -265,7 +265,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         float granite=(luma(texture2D(materialGranite,pWorld.zy*.91).rgb)*weights.x+luma(texture2D(materialGranite,pWorld.xz*.91).rgb)*weights.y+luma(texture2D(materialGranite,pWorld.xy*.91).rgb)*weights.z)/.3095;
         float sampleValue=mix(mix(meadow,earth,dry),granite,rock);
         float detailFade=(1.-smoothstep(.055,.22,pixelWorld))*microDetail;
-        base*=mix(1.,clamp(sampleValue,.50,1.65),detailFade*.40*(1.-snow*.80));
+        base*=mix(1.,clamp(sampleValue,.47,1.70),detailFade*(.34+.22*rock)*(1.-snow*.73));
         materialBump=(sampleValue-1.)*.007*detailFade;
       }
 
@@ -287,7 +287,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float lit=max(0.,dot(n,sun));
       float shadow=terrainShadow(mapUV,alt,sun,worldSize);
       float ao=shadowSteps>=6?valleyShade(mapUV,alt,worldSize):0.;
-      float shade=lightAmbient*(1.-ao*.19)+lightDirect*lit*(1.-shadow*.82);
+      float shade=lightAmbient*(1.-ao*.31)+lightDirect*lit*(1.-shadow*.88);
       base*=shade;
       float cloudShadow=0.;
       for(int i=0;i<8;i++){
@@ -340,8 +340,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float d=(s.r>.5?0.:s.a)*255.,near=1.-smoothstep(1.,28.,d),shelf=1.-smoothstep(16.,84.,d);
     float lake=smoothstep(.72,.97,s.g)*(1.-smoothstep(.3,.55,s.r));
     float clouds=fbm(p*.095),small=fbm(p*1.8);
-    vec3 col=mix(vec3(.025,.10,.14),vec3(.065,.23,.24),shelf*.9);
-    col=mix(col,vec3(.15,.39,.37),near*.86);
+    vec3 col=mix(vec3(.018,.071,.105),vec3(.052,.183,.217),shelf*.92);
+    col=mix(col,vec3(.13,.35,.34),near*.85);
     col*=.86+.25*clouds;
     col=mix(col,mix(vec3(.055,.18,.20),vec3(.13,.29,.26),near*.65),lake*.75);
     // Isotropic moving capillary fields replace the old long diagonal stripes.
@@ -384,7 +384,16 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float wave2=sin(dot(p,vec2(-1.1,2.4))-waveWarp*.71+time*.44*waves);
     float comb=smoothstep(.77,.98,wave1*.73+wave2*.27);
     float openWave=comb*smoothstep(.37,.78,fbm(p*.39+drift*.15))*(1.-lake)*closeWater;
-    col+=reflectionTint*openWave*.105*waves;
+    col+=reflectionTint*openWave*.118*waves;
+    // Elongated ripples follow the local wind rather than circular noise spots.
+    // Two oblique swell trains break up under irregular lower-frequency gusts.
+    vec2 windAxis=vec2(.88,.475),crossWind=vec2(-windAxis.y,windAxis.x);
+    float longitudinal=dot(p,windAxis),crossing=dot(p,crossWind);
+    float windPhase=fbm(p*.34+drift*.31)*5.5;
+    float ripple=sin(crossing*15.7+longitudinal*.53+windPhase-time*1.45*waves);
+    float ripple2=sin(crossing*8.9-longitudinal*.86+windPhase*.62-time*.86*waves);
+    float streak=smoothstep(.74,.98,ripple*.66+ripple2*.34)*smoothstep(.37,.71,noise2(vec2(longitudinal*.8,crossing*3.1)+drift));
+    col+=reflectionTint*streak*closeWater*(.045+.045*near)*(1.-lake*.86)*waves;
     // Foam clusters follow the recorded shoreline, not a global wave grid.
     float shoreBreak=noise2(p*2.9+vec2(time*.15,-time*.12)*waves);
     float foam=(1.-smoothstep(.4,2.4,d))*smoothstep(.20,.73,noise2(p*9.+time*.19*waves));
@@ -393,7 +402,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float rollingFoam=(1.-smoothstep(1.,7.0,d))*smoothstep(.48,.76,noise2(p*3.9+vec2(time*.20,time*-.14)));
     float breakLine=1.-smoothstep(.07,.33,abs(sin(d*1.45-time*1.0+fbm(p*.45)*3.8)));
     rollingFoam*=breakLine*closeWater*(1.-lake)*waves;
-    col=mix(col,vec3(.58,.66,.58),foam*.39+rollingFoam*.15);
+    col=mix(col,vec3(.64,.71,.65),foam*.50+rollingFoam*.21);
     float marginX=max(0.,abs(mapUV.x-.5)-.5)/.14,marginY=max(0.,abs(mapUV.y-.5)-.5)/.20;
     float edgeFade=1.-smoothstep(0.,1.,length(vec2(marginX,marginY)));
     // Seamless falloff beyond the canonical extent; no land or coastline changes.

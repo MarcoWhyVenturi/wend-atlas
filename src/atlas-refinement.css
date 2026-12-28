@@ -1,0 +1,53 @@
+/* Refined WEND cartographic workstation.
+   Leather from the project's own existing B-card UI, restrained aged brass,
+   distinct controls. The map stays the primary artwork; nothing is raster text. */
+:root{--atlas-leather: url('../public/ui/atlas-leather.webp');--atlas-brass:#bc9e63;--atlas-ink:#0d171b}
+body{background:radial-gradient(ellipse at 48% -35%,#354144 0,#101b20 49%,#080d12 100%)}
+.masthead{border-bottom-color:#ad935348}
+.masthead::after{background:linear-gradient(90deg,transparent 2%,#655334 25%,#b8995b 50%,#655334 75%,transparent 98%)}
+.wordmark{gap:15px}
+.brand-mark{border-radius:50%;transform:none;width:52px;height:52px;border-color:#c0a16c;background:radial-gradient(circle at 34% 28%,#80704445,#241e1b84 46%,#090f14 78%),var(--atlas-leather) center/150px;outline:1px solid #947747;outline-offset:3px;box-shadow:inset 0 0 0 3px #0e1416,inset 0 0 0 4px #866c44,inset 0 -7px 8px #0008,0 4px 13px #0008}
+.brand-mark svg{width:30px;height:30px;transform:none;color:#edce82;filter:drop-shadow(0 2px 1px #000)}
+.brand-text strong{font-size:34px;letter-spacing:.14em;color:#efd9a5}
+.brand-text small{color:#c2b090}
+.search-box{background:linear-gradient(0deg,#102026e8,#26353bdd),var(--atlas-leather) center/270px;box-shadow:inset 0 0 0 2px #080e12,inset 0 0 0 3px #7261404d,0 4px 12px #0005;border-color:#967b4f}
+.language-picker{padding:4px;background:linear-gradient(#151e23e8,#0d171bed),var(--atlas-leather) center/180px;border-color:#776241;box-shadow:inset 0 1px #b1985940}
+.language-picker button{font-size:11px;min-width:32px}
+.language-picker button[aria-pressed=true]{background:linear-gradient(#68353bda,#331d24e5),var(--atlas-leather) center/110px;border:1px solid #b3935c;border-radius:2px;box-shadow:inset 0 1px #e5c38a37,0 2px 4px #0007}
+.map-section{border-color:#ad915e;box-shadow:0 0 0 2px #13191e,0 0 0 3px #645034,0 18px 32px #0008}
+.map-section::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:11;border:11px solid transparent;border-image:url('../public/ui/B-card.png') 72 stretch;opacity:.78}
+.map-foot{background:linear-gradient(90deg,#20292ee8,#111b21f5),var(--atlas-leather) center/250px;border-top-color:#8c754d}
+.inspector,.map-popover,.guide-dialog{background:linear-gradient(160deg,#26333bd6,#121d26e9 46%,#10191fef),var(--atlas-leather) top center/300px}
+.inspector::before{opacity:1;filter:brightness(.98)}
+.inspector-nav{background:linear-gradient(#17232adf,#0e171ded),var(--atlas-leather) center/220px;border:1px solid #957b4b77;border-bottom-color:#ab915a;padding:3px;gap:2px;box-shadow:0 3px 6px #0006;position:relative}
+.inspector-nav button[data-tab]{border-radius:1px;position:relative;gap:5px;min-height:42px;font-size:10.5px;color:#d2c3a4;box-shadow:inset 1px 0 #b69a5c14}
+.inspector-nav button[data-tab] .icon{width:19px;height:19px;color:#c9ab71;filter:drop-shadow(0 1px 1px #000)}
+.inspector-nav button[data-tab][aria-pressed=true]{background:linear-gradient(#6a3233d9,#342328f3),var(--atlas-leather) center/160px;border-color:#a9894f;border-bottom:2px solid #e0c081;color:#f8e7c4;box-shadow:inset 0 1px #cdb27a46,0 1px 5px #0006}
+.inspector-nav button[data-tab][aria-pressed=true] .icon{color:#f6d78c}
+.inspector-content{scrollbar-color:#a58a56 #131b22}
+.inspector-footer{background:linear-gradient(#111a23d9,#0e161cea),var(--atlas-leather) center/200px;border-top-color:#8f74485a}
+.detail-head h1,.index-head h1,.welcome-head h1{font-weight:400;color:#f4dca5;text-shadow:0 2px 2px #000;letter-spacing:.012em}
+.detail-head .small-label,.record-kind{color:#c5a66f}
+.record-figure{border-color:#c3a36b;box-shadow:0 0 0 2px #10181d,0 0 0 3px #766245,0 6px 14px #0008}
+.record-figure figcaption{background:linear-gradient(#233037ed,#141c23ed),var(--atlas-leather) center/200px;color:#d9c8a0}
+.record-text p{color:#e2dac8}
+.primary-button{background:linear-gradient(#783c41e5,#45242de8),var(--atlas-leather) center/250px;border-color:#caab6e;box-shadow:inset 0 0 0 2px #341e25,inset 0 0 0 3px #98774e7d,0 3px 9px #0008}
+.primary-button:hover{background:linear-gradient(#9a5657df,#552b33e8),var(--atlas-leather) center/250px}
+.primary-button.focus-button{background:linear-gradient(#1f343bec,#142127ec),var(--atlas-leather) center/220px;border-color:#9b8256;box-shadow:inset 0 1px #c5a7713d,0 2px 7px #0007}
+.detail-facts{background:#0b151bc7;border-color:#9d835249}
+.detail-facts dt{color:#c2a976}.detail-facts dd{color:#e8d3ab}
+.view-switch{gap:3px;padding:4px;background:linear-gradient(#182b31e8,#0d1a21ed),var(--atlas-leather) center/190px;border-color:#b19762;box-shadow:0 5px 12px #000b,inset 0 0 0 2px #081114}
+.view-switch .view-button{border:1px solid #8f7b5144;border-radius:2px}
+.view-switch .view-button[aria-pressed=true]{background:linear-gradient(#6e4e34ee,#33352bee),var(--atlas-leather) center/170px;border-color:#d0ae70;box-shadow:inset 0 1px #edcc913a,inset 0 -2px #c1a66b}
+.camera-control,.light-switch{background:linear-gradient(#27353be6,#102025ee),var(--atlas-leather) center/140px;border-color:#ab905d}
+.camera-control[aria-pressed=false]{background:linear-gradient(#514433e7,#262727ef),var(--atlas-leather) center/120px}
+.stage-controls{background:linear-gradient(#25333ae9,#0d1a22ed),var(--atlas-leather) center/130px;padding:3px;border-color:#b39764;box-shadow:inset 0 0 0 1px #080e12,0 5px 12px #000b}
+.stage-controls .tool-button{color:#ecd9ae;border-top-color:#b59b6829;box-shadow:inset 0 1px #ffffff07}
+.stage-controls .tool-button:hover,.stage-controls .tool-button[aria-expanded=true]{background:linear-gradient(#5b4937e0,#2d3132ed),var(--atlas-leather) center/120px;border-color:#d4b277}
+.region-indicator,.zoom-readout{background:linear-gradient(#25323bd9,#111d25ec),var(--atlas-leather) center/160px;border-color:#9e8559;color:#e2d4b6}
+.region-pulse{box-shadow:0 0 8px #d7ac6b94}
+.atlas-photo-mode .map-section::before{display:none}
+@media(max-width:800px){
+  .brand-mark{width:36px;height:36px;outline-offset:2px}.brand-mark svg{width:22px;height:22px}.wordmark{gap:7px}.brand-text strong{font-size:24px}
+  .map-section::before{border-width:7px}.language-picker button{min-width:26px;font-size:10px}.inspector-nav button[data-tab]{font-size:10px}
+}

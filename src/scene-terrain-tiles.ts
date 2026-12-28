@@ -16,7 +16,7 @@ export function createTerrainTiles(options:{geometry:THREE.BufferGeometry;materi
    const local=new Uint8Array((i1-i0)*(j1-j0));for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++)local[(j-j0)*(i1-i0)+i-i0]=active[j*sx+i];tiles.push({i0,i1,j0,j1,cx:(i0+i1)/sx*.5,cy:(j0+j1)/sy*.5,low,active:local})
  }
  function baseSurface(x:number,y:number){const gx=THREE.MathUtils.clamp(x,0,1)*sx,gz=THREE.MathUtils.clamp(y,0,1)*sy,i=Math.min(sx-1,Math.floor(gx)),j=Math.min(sy-1,Math.floor(gz)),u=gx-i,v=gz-j,a=position.getY(j*span+i),b=position.getY((j+1)*span+i),e=position.getY(j*span+i+1),c=position.getY((j+1)*span+i+1);return u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)}
- function makeHigh(t:Tile){const factor=3,nx=(t.i1-t.i0)*factor,ny=(t.j1-t.j0)*factor,p:number[]=[],n:number[]=[],u:number[]=[],ix:number[]=[],eps=.0009,vec=new THREE.Vector3();
+ function makeHigh(t:Tile){const factor=3,nx=(t.i1-t.i0)*factor,ny=(t.j1-t.j0)*factor,p:number[]=[],n:number[]=[],u:number[]=[],ix:number[]=[],eps=.00042,vec=new THREE.Vector3();
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
     const x=(t.i0+i/factor)/sx,y=(t.j0+j/factor)/sy,edge=i===0||i===nx||j===0||j===ny;const h=edge||clearSurface(x,y)?baseSurface(x,y):elevation(x,y);
     p.push((x-.5)*width,h,(y-.5)*height);u.push(x,1-y)

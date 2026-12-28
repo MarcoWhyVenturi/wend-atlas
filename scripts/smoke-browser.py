@@ -100,6 +100,7 @@ try:
         check(int(root.get_attribute("data-render-triangles") or 0)>10000 and int(root.get_attribute("data-render-calls") or 0)>0, "Frame pacing exposes measured renderer statistics")
         check(int(root.get_attribute("data-field-plots") or 0)>15 and int(root.get_attribute("data-rock-outcrops") or 0)>30, "Cultivated landscape plots and mountain outcrops are actual 3D detail")
         check(int(root.get_attribute("data-rivers") or 0) > 0, "Sparse animated river geometry uses the source geography")
+        check(int(root.get_attribute("data-crag-outcrops") or 0)>20, "Near mountain crag batches are actual slope-aligned geometry")
         page.locator("#openLayers").click()
         page.locator("button[data-graphics=low]").click()
         check(root.get_attribute("data-graphics") == "low" and float(root.get_attribute("data-pixel-ratio")) <= .75 and root.get_attribute("data-terrain-shadow-steps")=="4", "Economy graphics selects a lower actual renderer resolution")

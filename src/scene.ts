@@ -8,6 +8,7 @@ import localizedNames from './places-names.json'
 import settlementGlyphs from './settlement-glyphs.json'
 import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShipModel, animalModel as farAnimalModel, birdModel as farBirdModel } from './scene-models'
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
+import {createFaunaShadows} from './scene-fauna-shadows'
 import {createRiggedFauna,preloadFauna,faunaReady,faunaFailed,type FaunaSpecies} from './scene-fauna'
 import { createEcology } from './scene-ecology'
 import { createBridges } from './scene-bridges'
@@ -352,6 +353,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  let boundaries:ReturnType<typeof createBoundaryLines>|null=null,farmland:ReturnType<typeof createFarmland>|null=null,districts:ReturnType<typeof createDistricts>|null=null
  const weather=createWeather();scene.add(weather.points)
  const settlementContacts=createSettlementContacts(W,H,(x,y)=>elevation(x,y));scene.add(settlementContacts.group)
+ const faunaShadows=createFaunaShadows(W,H,(x,y)=>elevation(x,y),(x,y)=>land(x,y));scene.add(faunaShadows.group)
  let strategy:ReturnType<typeof createStrategyTerrain>|null=null,strategyMesh:THREE.Group|null=null,terrainTiles:ReturnType<typeof createTerrainTiles>|null=null,flatOverlayMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null,flatTexture:THREE.Texture|null=null
  let terrainMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null, overlayMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null
  let locale:AtlasLocale='en';const loadingLocale=new Set<AtlasLocale>();
@@ -563,7 +565,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     birds.push({model,far:model,index,size,cx,cy,rx:.033+(i%3)*.013,ry:.044+(i%3)*.01,phase:i*1.1,speed:.22+(i%3)*.028,offsetX:(n-2)*.0035,offsetY:Math.abs(n-2)*.0085,species:i===0||i===1||i===5||i===7?'gull':i===3||i===6?'hawk':'raven'})}})
  }
  function updateLife(t:number){
-    const active=mode==='3d';detailBudget=2
+    const active=mode==='3d';detailBudget=2;faunaShadows.begin(active&&camera.zoom>=5.4&&quality!=='low')
     shipGroup.visible=active&&layerStates.ships!==false
     birdGroup.visible=active&&layerStates.birds!==false&&camera.zoom>=1.75
     herdGroup.visible=active&&layerStates.wildlife!==false&&camera.zoom>=2.05
@@ -594,7 +596,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        chooseLOD(h,wanted,visible,herdGroup,()=>createRiggedFauna(h.species,h.index,'map')??animalModel(h.deer,h.index));if(!visible)continue
        if(h.species==='wolf'&&!h.model.root.userData.riggedFauna){h.model.root.visible=false;continue}
        const stride=t*(h.deer?9.0:7.7)+h.phase,rigged=Boolean(h.model.root.userData.riggedFauna)
-       h.model.root.position.set(worldX(x),elevation(x,y)+(rigged?.013:.04+Math.abs(Math.sin(stride))*.022),worldZ(y));h.model.root.rotation.y=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H)
+       h.model.root.position.set(worldX(x),elevation(x,y)+(rigged?.013:.04+Math.abs(Math.sin(stride))*.022),worldZ(y));h.model.root.rotation.y=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H);if(rigged)faunaShadows.animal(x,y,h.model.root.rotation.y,h.size)
        if(rigged&&'setClip' in h.model){const clip=activity<.095?(h.index%3===0?'idle':h.species==='wolf'?'sniff':'browse'):activity>.76?'run':'walk';h.model.animate(t,h.phase,clip);riggedCount++;if(clip==='idle')restingCount++}
        else{h.model.legs.forEach((l,i)=>{const p=stride+([0,2.1,3.1,5.2][i]);l.pivot.rotation.x=Math.sin(p)*.73;l.shin.rotation.x=Math.max(0,Math.sin(p-.8))*.55});h.model.tail.rotation.x=Math.sin(stride*.6)*.24;h.model.animate?.(t,h.phase)}
     }
@@ -606,10 +608,10 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        if(b.detail&&!b.detail.root.userData.riggedFauna&&faunaReady(b.species,'map')){b.detail.root.removeFromParent();b.detail=undefined}
        chooseLOD(b,close&&(faunaReady(b.species,'map')||faunaFailed(b.species,'map')),visible,birdGroup,()=>createRiggedFauna(b.species,b.index,'map')??birdModel(b.index));if(!visible)continue
        b.model.root.position.set(worldX(x),elevation(x,y)+1.7+Math.sin(t*.8+b.phase)*.18,worldZ(y));b.model.root.rotation.y=Math.atan2(-Math.sin(a)*b.rx*W,Math.cos(a)*b.ry*H)
-       if('setClip' in b.model){const soaring=Math.sin(t*.64+b.phase+b.index*.27)>.15;b.model.root.rotation.z=-.16-Math.sin(t*.8+b.phase)*.08;b.model.animate(t,b.phase,soaring?'glide':'fly');riggedBirds++}
+       if('setClip' in b.model){const soaring=Math.sin(t*.64+b.phase+b.index*.27)>.15;b.model.root.rotation.z=-.16-Math.sin(t*.8+b.phase)*.08;b.model.animate(t,b.phase,soaring?'glide':'fly');faunaShadows.bird(x,y,b.model.root.rotation.y,1.7,b.size,lighting.state.sun);riggedBirds++}
        else{const f=Math.sin(t*5.4+b.offsetX*180+b.phase)*.60;b.model.left.rotation.z=f;b.model.right.rotation.z=-f;b.model.animate?.(t,b.phase)}
     }
-    root.dataset.riggedBirds=String(riggedBirds)
+    root.dataset.riggedBirds=String(riggedBirds);root.dataset.faunaShadows=String(faunaShadows.end())
  }
  function alignHarbor(model:THREE.Group,m:AtlasMarker){
    if(!mapData||!model.userData.harborFacing||model.userData.harborAligned)return
@@ -705,7 +707,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const manifestPromise=loadLayerManifest()
       const optionalOverlayLoads=manifestPromise.then(ls=>Promise.all(ls.filter(l=>!['terrain','roads'].includes(l.id)).map(async l=>{try{return [l.id,await loadImg(l.src)] as const}catch{return null}}))).catch(()=>[])
 
-      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,bakedReliefIm,detailMaps]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),loadImg('map/3d/eroded-relief-v2.png').catch(()=>null),Promise.all(['meadow','granite','dry-earth'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+'.webp')).catch(()=>null)))])
+      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,bakedReliefIm,detailMaps]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),loadImg('map/3d/eroded-relief-v3.png').catch(()=>loadImg('map/3d/eroded-relief-v2.png').catch(()=>null)),Promise.all(['meadow','granite','dry-earth'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+'.webp')).catch(()=>null)))])
       if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       phase('relief');await yieldPaint();if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       flatTexture=configureMap(mapTex)
@@ -736,7 +738,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       phase('life');await yieldPaint();if(disposed)return
       makeLife()
       ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>{const a=cityKind(p.kind)?settlementAnchor(p.xy[0],p.xy[1]):{x:p.xy[0],y:p.xy[1]};return [a.x,a.y] as [number,number]})})
-      scene.add(ecology.vegetation,ecology.mist,ecology.outcrops);root.dataset.rockOutcrops=String(ecology.rockCount);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
+      scene.add(ecology.vegetation,ecology.mist,ecology.outcrops);root.dataset.rockOutcrops=String(ecology.rockCount);root.dataset.cragOutcrops=String(ecology.cragCount);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
       if(routePoints.length)setRoute(routePoints,routeActive)
       phase('labels');await yieldPaint();if(disposed)return
       const overlays=await optionalOverlayLoads;for(const pair of overlays)if(pair)overlayImages.set(pair[0],pair[1]);if(!overlayImages.has('roads')&&roadLayer){try{overlayImages.set('roads',await loadImg(roadLayer.src))}catch{/* Optional layer unavailable */}}
@@ -786,7 +788,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     dispose(){
       if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
-      settlementContacts.dispose();weather.dispose();ecology?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();districts?.dispose();terrainTiles?.dispose();strategy?.dispose();settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();renderer.dispose();root.remove()
+      settlementContacts.dispose();faunaShadows.dispose();weather.dispose();ecology?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();districts?.dispose();terrainTiles?.dispose();strategy?.dispose();settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();renderer.dispose();root.remove()
     }
  }
 }

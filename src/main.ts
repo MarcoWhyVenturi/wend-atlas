@@ -1,5 +1,6 @@
 import './style.css';
 import './navigator.css';
+import './atlas-refinement.css';
 import {createNavigator} from './navigator';
 import {createAtlasScene,createFlatAtlasScene,graphicsModes,type AtlasGraphics,type AtlasLoadingPhase} from './scene';
 import {lightingModes,type AtlasLight} from './scene-lighting';
@@ -123,7 +124,7 @@ app.innerHTML=`
           <div class="zoom-readout"><span id="coordsText"></span><span class="zoom-divider"></span><span id="zoomText">100%</span></div>
         </div>
         <aside id="layersPanel" class="map-popover decorative-panel" hidden>
-          <div class="popover-head"><div><small class="small-label">ATLAS</small><h2 data-t="layerTitle"></h2></div><button id="closeLayers" class="icon-control" data-title="close">${icon('cross')}</button></div>
+          <div class="popover-head"><div><small class="small-label" data-t="atlas"></small><h2 data-t="layerTitle"></h2></div><button id="closeLayers" class="icon-control" data-title="close">${icon('cross')}</button></div>
           <section id="lensOptions" class="layer-list lens-options"></section><section id="graphicsOptions" class="layer-list graphics-options"><h3 data-t="graphicsTitle"></h3><div class="graphics-switch" role="group" aria-label="Graphics quality">${graphicsModes.map(k=>`<button type="button" data-graphics="${k}" aria-pressed="false" data-t="graphics-${k}"></button>`).join('')}</div><p class="layer-caption" id="graphicsHint"></p></section><div id="layerOptions"></div>
           <p class="layer-caption relief-only-note" id="reliefNote" data-t="reliefEffects" hidden></p>
           <p class="layer-caption" data-t="layerInfo"></p>
