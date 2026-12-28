@@ -41,7 +41,7 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
  let renderer:THREE.WebGLRenderer|null=null,scene:THREE.Scene|null=null,camera:THREE.PerspectiveCamera|null=null,controls:OrbitControls|null=null
  let model:THREE.Group|null=null,ro:ResizeObserver|null=null,frame=0,environment:THREE.WebGLRenderTarget|null=null,room:RoomEnvironment|null=null,pmrem:THREE.PMREMGenerator|null=null
  let plane:THREE.Mesh<THREE.CircleGeometry,THREE.Material>|null=null,groundTexture:THREE.CanvasTexture|null=null,auto=false,lastFocus:HTMLElement|null=null,entry:ModelEntry|null=null
- let target=new THREE.Vector3(),initial=new THREE.Vector3();let motion=false,motionTime=0,animateLife:((t:number)=>void)|null=null
+ let target=new THREE.Vector3(),initial=new THREE.Vector3(),studySize:THREE.Vector3|null=null,studyFitPoints:THREE.Vector3[]=[],initialPolar=1,initialAzimuth=0,fittedDistance=0,lastAspect=0;let motion=false,motionTime=0,animateLife:((t:number)=>void)|null=null
  const txt=()=>words[options.getLang()];const ct=()=>collectionWords[options.getLang()];const motionButton=q<HTMLButtonElement>('[data-model-action=motion]')
  function updateLocale(){
   const t=txt();dialog.querySelectorAll<HTMLButtonElement>('[data-model-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modelLang===options.getLang())));if(entry&&!entry.collection){const name=options.localizedTitle(entry.id)??entry.title;q<HTMLElement>('#modelTitle').textContent=name;q<HTMLImageElement>('.model-concept img').alt=name}
@@ -56,14 +56,62 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
  function renderCatalog(id:string){const l=options.getLang(),catalog=q<HTMLElement>('.model-catalog'),w=ct();catalog.innerHTML=(['ship','animal','bird','wagon'] as const).map(k=>'<section><h3>'+w[k]+'</h3><div>'+collectionEntries.filter(e=>e.category===k).map(e=>'<button type="button" data-life-id="'+e.id+'" aria-pressed="'+(e.id===id)+'">'+'<img alt="" src="'+asset('map/3d/collection/'+e.id+'.webp')+'"><span>'+e.title[l]+'</span>'+'</button>').join('')+'</div></section>').join('')}
  function setMotion(enabled:boolean){motion=enabled;updateLocale()}
  function setSpin(enabled:boolean){auto=enabled;if(controls)controls.autoRotate=enabled;spin.innerHTML=(enabled?icon('pause'):icon('play'))+'<span></span>';updateLocale()}
+ /** A tall, narrow spire has empty top corners in its full bounding box.
+  * Slice static architecture into conservative horizontal envelopes of the
+  * actual vertices instead, so the camera allows closer scrutiny without
+  * cropping the roof, base, or spire. Animated studies keep their full box. */
+ function silhouetteFitPoints(size:THREE.Vector3,detail:boolean){
+  const box=()=>{const points:THREE.Vector3[]=[];for(const x of [-size.x/2,size.x/2])for(const y of [0,size.y])for(const z of [-size.z/2,size.z/2])points.push(new THREE.Vector3(x,y,z));return points}
+  if(!detail||!model||size.y<.01)return box()
+  const bands=18,spans=Array.from({length:bands},()=>({minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity})),point=new THREE.Vector3()
+  model.updateMatrixWorld(true)
+  model.traverse(o=>{if(!(o instanceof THREE.Mesh))return;const pos=o.geometry.getAttribute('position');if(!pos)return
+   for(let i=0;i<pos.count;i++){point.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);const slice=spans[Math.min(bands-1,Math.max(0,Math.floor(point.y/size.y*bands)))];slice.minX=Math.min(slice.minX,point.x);slice.minY=Math.min(slice.minY,point.y);slice.minZ=Math.min(slice.minZ,point.z);slice.maxX=Math.max(slice.maxX,point.x);slice.maxY=Math.max(slice.maxY,point.y);slice.maxZ=Math.max(slice.maxZ,point.z)}
+  })
+  const points:THREE.Vector3[]=[]
+  for(const slice of spans){if(!Number.isFinite(slice.minX))continue;for(const x of [slice.minX,slice.maxX])for(const y of [slice.minY,slice.maxY])for(const z of [slice.minZ,slice.maxZ])points.push(new THREE.Vector3(x,y,z))}
+  return points.length?points:box()
+ }
+ /** Frame the actual model bounds, in both axes of the real viewing area.
+  * A dozen azimuth samples reserve enough room for normal studio rotation.
+  * The bounds are already centered horizontally and grounded at local y=0. */
+ function studyFitDistance(aspect:number){
+  if(!studySize||!camera)return initial.distanceTo(target)
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),fill=entry?.collection?.species?.77:.85
+  let distance=studyRadius*.95
+  const directions=[initialAzimuth,...Array.from({length:16},(_,i)=>i*Math.PI*2/16)]
+  for(const angle of directions){
+   const forward=new THREE.Vector3().setFromSpherical(new THREE.Spherical(1,initialPolar,angle)),right=new THREE.Vector3(0,1,0).cross(forward).normalize(),up=forward.clone().cross(right).normalize()
+   for(const point of studyFitPoints){
+    const v=point.clone().sub(target),extent=Math.max(Math.abs(v.dot(right))/(tan*Math.max(.18,aspect)*fill),Math.abs(v.dot(up))/(tan*fill))
+    distance=Math.max(distance,v.dot(forward)+extent)
+   }
+  }
+  return distance
+ }
+ function recordFit(){
+  if(!renderer||!camera||!studySize)return
+  camera.updateMatrixWorld(true)
+  const projected=studyFitPoints.map(p=>p.clone().project(camera!))
+  renderer.domElement.dataset.fitCoverage=Math.max((Math.max(...projected.map(p=>p.x))-Math.min(...projected.map(p=>p.x)))/2,(Math.max(...projected.map(p=>p.y))-Math.min(...projected.map(p=>p.y)))/2).toFixed(3)
+  renderer.domElement.dataset.fitEdge=Math.max(...projected.flatMap(p=>[Math.abs(p.x),Math.abs(p.y)])).toFixed(3)
+  renderer.domElement.dataset.fitDistance=fittedDistance.toFixed(3);renderer.domElement.dataset.fitAspect=camera.aspect.toFixed(3);renderer.domElement.dataset.fitEnvelope=String(studyFitPoints.length)
+ }
  function fit(){
   if(!renderer||!camera)return
-  const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1)
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+  const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1),aspect=w/h
+  renderer.setSize(w,h,false);camera.aspect=aspect;camera.updateProjectionMatrix()
+  if(studySize&&controls&&Math.abs(lastAspect-aspect)>.001){
+   const old=fittedDistance||initial.distanceTo(target),next=studyFitDistance(aspect),ratio=next/Math.max(.001,old),direction=new THREE.Vector3().setFromSpherical(new THREE.Spherical(next,initialPolar,initialAzimuth))
+   initial=direction.add(target);fittedDistance=next;lastAspect=aspect
+   // Preserve intentional user zoom/rotation on a resize or language update.
+   if(!habitatStage){camera.position.sub(target).multiplyScalar(ratio).add(target);controls.minDistance=Math.max(studyRadius*.8,next*.50);controls.maxDistance=Math.max(studyRadius*5.2,next*2.35)}
+   controls.update();recordFit()
+  }
  }
  function reset(){
   if(!camera||!controls)return
-  camera.position.copy(initial);if(habitatStage)camera.position.sub(target).multiplyScalar(.83).add(target);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update()
+  camera.position.copy(initial);if(habitatStage)camera.position.sub(target).multiplyScalar(1.10).add(target);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update();recordFit()
  }
  let habitatStage:Awaited<ReturnType<typeof createWildlifeHabitat>>|null=null,habitatRequested=false,habitatToken=0,studyRadius=1;let habitatLights:{key:THREE.DirectionalLight;hemi:THREE.HemisphereLight;fill:THREE.DirectionalLight;rim:THREE.DirectionalLight;base:number[];keyPos:THREE.Vector3}|null=null;const habitatButton=q<HTMLButtonElement>('[data-model-action=habitat]');
  let activeFauna:FaunaSpecies|null=null,riggedStudy:ReturnType<typeof createRiggedFauna>=null,faunaClip='walk';const faunaControls=q<HTMLElement>('.model-fauna-controls'),faunaSelect=q<HTMLSelectElement>('[data-fauna-clip]');
@@ -149,15 +197,16 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
    model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;triangles+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3}})
    renderer.domElement.dataset.archetype=String(model.userData.modelArchetype??'study');renderer.domElement.dataset.signatureCathedral=String(!!model.userData.signatureCathedral);renderer.domElement.dataset.signatureArkheitGate=String(!!model.userData.signatureArkheitGate);if(model.userData.heraldicRelief)renderer.domElement.dataset.heraldicRelief=String(model.userData.heraldicRelief)
    renderer.domElement.dataset.triangles=String(Math.round(triangles));if(activeFauna&&riggedStudy){renderer.domElement.dataset.riggedFauna=activeFauna;renderer.domElement.dataset.joints=String(riggedStudy.bones.length);renderer.domElement.dataset.clips=riggedStudy.clips.join(',')}scene.add(model)
-   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2);studyRadius=radius;renderer.domElement.dataset.habitat='studio'
+   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2);studyRadius=radius;studySize=size.clone();fittedDistance=0;lastAspect=0;renderer.domElement.dataset.habitat='studio'
    model.position.sub(center);model.position.y-=bounds.min.y-center.y
+   studyFitPoints=silhouetteFitPoints(size,!next.collection)
    target=new THREE.Vector3(0,size.y*(signatureCity?.44:.51),0)
    key.position.copy(new THREE.Vector3(-radius*3,radius*5,radius*3));key.target.position.copy(target);scene.add(key.target);key.castShadow=true
    key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius;if(activeFauna&&!isAvian(activeFauna))habitatLights={key,hemi,fill,rim,base:[key.intensity,hemi.intensity,fill.intensity,rim.intensity],keyPos:key.position.clone()}
    if(activeFauna&&!isAvian(activeFauna)){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d')!,gradient=ctx.createRadialGradient(128,128,40,128,128,128);gradient.addColorStop(0,'rgba(83,94,77,1)');gradient.addColorStop(.67,'rgba(62,76,64,.88)');gradient.addColorStop(1,'rgba(34,49,44,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,256,256);let seed=2001;for(let i=0;i<1800;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed/4294967296*256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed/4294967296*256;const r=Math.hypot(x-128,y-128);if(r>100)continue;ctx.fillStyle=i%3===0?'rgba(198,183,143,.16)':'rgba(18,30,21,.10)';ctx.fillRect(x,y,1.5,1.5)}groundTexture=new THREE.CanvasTexture(c);groundTexture.colorSpace=THREE.SRGBColorSpace;plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.40,72),new THREE.MeshStandardMaterial({map:groundTexture,roughness:1,transparent:true,depthWrite:false,side:THREE.DoubleSide}));plane.rotation.x=-Math.PI/2;plane.position.y=-.004;plane.receiveShadow=true;scene.add(plane)}else{plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:next.collection?.category==='bird'?.13:next.collection?.category==='animal'?.19:.25}));plane.rotation.x=-Math.PI/2;plane.position.y=next.collection?.category==='bird'?-radius*.34:-.012;plane.receiveShadow=true;scene.add(plane)}
    camera=new THREE.PerspectiveCamera(36,1,.01,Math.max(20,radius*35))
    const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='wagon'?1.15:next.collection?.category==='animal'?1.14:next.collection?.category==='ship'?1.1:next.collection?.category==='bird'?.45:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='wagon'?1.08:next.collection?.category==='animal'?1.39:next.collection?.category==='bird'?1.18:next.collection?.category==='ship'?1.0:signatureCity?1.02:.84,d=radius*(next.collection?.category==='animal'?2.75:next.collection?.category==='bird'?1.92:next.collection?1.92:signatureCity?(next.id==='psd-137'&&host.clientWidth>600?2.17:2.52):2.06)
-   initial=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,polar,ang)).add(target);camera.position.copy(initial)
+   initialPolar=polar;initialAzimuth=ang;initial=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,polar,ang)).add(target);camera.position.copy(initial)
    controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=true;controls.dampingFactor=.09;controls.enablePan=false;controls.minDistance=radius*1.55;controls.maxDistance=radius*5.2;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI*.53;controls.autoRotateSpeed=.44;controls.addEventListener('start',()=>setSpin(false));controls.update()
    setSpin(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    ro=new ResizeObserver(fit);ro.observe(host);fit()

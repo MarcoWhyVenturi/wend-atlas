@@ -23,6 +23,7 @@ import {createPantheonUI} from './pantheon-ui';
 import {pantheon,pantheonCopy,type Deity} from './pantheon';
 import './ui-edition.css';
 import './ui-edition-dialogs.css';
+import './ui-edition-journeys.css';
 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const app=$('app');
