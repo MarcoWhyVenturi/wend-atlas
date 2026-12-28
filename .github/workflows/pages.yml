@@ -107,6 +107,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify natural habitat scenes and pace-matched herds
         run: python scripts/smoke-habitat.py
+      - name: Verify natural grazing and stationary rest without sliding
+        run: python scripts/smoke-fauna-rest.py
   regional:
     name: Verify interactive regions and settlement life
     runs-on: ubuntu-latest

@@ -52,11 +52,15 @@ try:
   page=b.new_page(viewport={'width':1250,'height':800},reduced_motion='no-preference')
   page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda e:errors.append(e.text) if e.type=='error' and 'favicon' not in e.text else None)
   page.goto(base+'?mode=3d&lang=en&view=.71,.465,17&angle=.72,-.25',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden');root=page.locator('.wend-world-render')
-  page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.riggedFauna)>0&&Number(document.querySelector('.wend-world-render').dataset.gaitMax)>=.52",timeout=120000)
+  page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.riggedFauna)>0&&Number(document.querySelector('.wend-world-render').dataset.gaitMax)>=.10",timeout=120000)
   seen=set();samples=[];start=time.monotonic()
   while time.monotonic()-start<35 and len(seen)<2:
    gait=json.loads(root.get_attribute('data-map-gaits'));lo=float(root.get_attribute('data-gait-min'));hi=float(root.get_attribute('data-gait-max'))
-   assert .519<=lo<=hi<=1.421,(lo,hi)
+   # A true stop now decelerates toward the deliberate 0.10 playback
+   # floor, rather than sliding at the old 0.52 minimum. Keep the actual
+   # bounded rate and require multiple observed gaits below; the dedicated
+   # stationary check additionally compares positions across rendered frames.
+   assert .099<=lo<=hi<=1.421,(gait,lo,hi)
    seen.update(k for k,v in gait.items() if v);samples.append((gait,lo,hi))
    page.wait_for_timeout(1100)
   assert len(seen)>=2,samples
