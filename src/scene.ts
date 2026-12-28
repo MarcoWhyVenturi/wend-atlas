@@ -795,7 +795,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    lifeTooltip.textContent=entry.title[locale]+' · '+({en:'Inspect 3D',ru:'Осмотреть 3D',uk:'Оглянути 3D'}[locale]);lifeTooltip.hidden=false;lifeTooltip.style.left=Math.max(6,Math.min(rect.width-180,x+13))+'px';lifeTooltip.style.top=Math.max(6,y-30)+'px';renderer.domElement.style.cursor='pointer'
  }
  renderer.domElement.addEventListener('pointerdown',pointer);renderer.domElement.addEventListener('pointerup',pointerUp);renderer.domElement.addEventListener('pointermove',hoverLife);renderer.domElement.addEventListener('pointerleave',clearLifeHover);renderer.domElement.addEventListener('pointercancel',()=>{pointerDown=null;clearLifeHover()});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault())
- const start=performance.now();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');let lastFrame=0,lastLayout=0,statsStart=performance.now(),framesRendered=0
+ const start=performance.now();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');let lastFrame=0,lastLayout=0,statsStart=performance.now(),framesRendered=0,smokeRenderTick=0
  function animate(now:number){
    if(disposed||fallback)return
    frame=requestAnimationFrame(animate)
@@ -833,8 +833,8 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(nx!==controls.target.x||nz!==controls.target.z){camera.position.x+=nx-controls.target.x;camera.position.z+=nz-controls.target.z;controls.target.x=nx;controls.target.z=nz}
    updateAtmosphere();updateLife(t);composite()
    if(now-lastLayout>34){layoutMarkers();sampleLife();notify();root.dataset.detailedLife=String([...ships,...herds,...birds].filter(e=>e.detail&&e.model===e.detail&&e.model.root.visible).length);lastLayout=now}
-   const smoke=townSmoke.update(t,camera.zoom>=12&&mode==='3d'?[...markerRecords.values()].filter(e=>e.model&&cityKind(e.data.kind||'')).map(e=>({model:e.model!,selected:e.button.dataset.selected==='true'})):[],controls.target,camera.zoom,renderer.domElement.height,l.sky,mode==='3d'&&quality!=='low'&&layerStates.mist!==false&&layerStates.labels!==false&&layerStates.terrain!==false,reducedMotion.matches);root.dataset.chimneyCount=String(smoke.chimneys);root.dataset.smokePuffs=String(smoke.puffs);root.dataset.smokeDrift=smoke.drift.toFixed(4);
-   updateTownLanterns(t,l.sky);updateModelShadows(now);renderer.render(scene,camera);framesRendered++
+   const smoke=townSmoke.update(t,camera.zoom>=12&&mode==='3d'?[...markerRecords.values()].filter(e=>e.model&&cityKind(e.data.kind||'')).map(e=>({model:e.model!,selected:e.button.dataset.selected==='true'})):[],controls.target,camera.zoom,renderer.domElement.height,l.sky,mode==='3d'&&quality!=='low'&&layerStates.mist!==false&&layerStates.labels!==false&&layerStates.terrain!==false,reducedMotion.matches);root.dataset.chimneyCount=String(smoke.chimneys);root.dataset.smokePuffs=String(smoke.puffs);root.dataset.smokeDrift=smoke.drift.toFixed(4);root.dataset.smokeStatic=String(reducedMotion.matches);
+   updateTownLanterns(t,l.sky);updateModelShadows(now);renderer.render(scene,camera);framesRendered++;root.dataset.smokeRenderTick=String(++smokeRenderTick)
    if(now-statsStart>=1000){root.dataset.renderFps=(framesRendered*1000/(now-statsStart)).toFixed(1);root.dataset.renderTriangles=String(renderer.info.render.triangles);root.dataset.renderCalls=String(renderer.info.render.calls);framesRendered=0;statsStart=now}
  }
  const atmosphereFog=new THREE.Fog('#889da2',125,140),atmosphereSRGB=new THREE.Color(),atmosphereVector=new THREE.Vector3()

@@ -33,7 +33,12 @@ with sync_playwright() as p:
  page.locator('#openLayers').click();page.locator('[data-layer=mist]').click();page.wait_for_function("document.querySelector('.wend-world-render').dataset.smokePuffs==='0'");ck(True,'Mist layer disables town smoke')
  page.locator('[data-layer=mist]').click();page.locator('#closeLayers').click();page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.smokePuffs)>0");ck(True,'Atmosphere layer restores town smoke')
  page.emulate_media(reduced_motion='reduce')
- page.wait_for_timeout(500);stable=r.get_attribute('data-smoke-drift');page.wait_for_timeout(1000)
- ck(r.get_attribute('data-smoke-drift')==stable,'Reduced-motion preference freezes the smoke simulation')
+ # Slow CI GPU frames can take more than the old fixed 500 ms wait.
+ # Observe the actual simulation's reduced-motion frame, then require several
+ # newly rendered frames and verify the smoke still has the same positions.
+ page.wait_for_function("""()=>{const d=document.querySelector('.wend-world-render').dataset;return d.smokeStatic==='true'&&Number(d.smokePuffs)>0&&Number(d.smokeRenderTick)>0}""")
+ tick=int(r.get_attribute('data-smoke-render-tick'));stable=r.get_attribute('data-smoke-drift');count=r.get_attribute('data-smoke-puffs')
+ page.wait_for_function("(tick)=>Number(document.querySelector('.wend-world-render').dataset.smokeRenderTick)>=tick+3",arg=tick)
+ ck(r.get_attribute('data-smoke-static')=='true' and r.get_attribute('data-smoke-puffs')==count and r.get_attribute('data-smoke-drift')==stable,'Reduced-motion preference freezes smoke across three genuinely rendered frames')
  ck(not errs,'No browser or shader errors: '+repr(errs));b.close()
 s.shutdown();print('ALL 9 LIVING CHIMNEY CHECKS PASSED')
