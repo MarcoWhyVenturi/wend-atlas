@@ -1,0 +1,169 @@
+{
+  "models": [
+    {
+      "source": "boulder_01",
+      "node": "boulder",
+      "triangles": 1100,
+      "sourceTriangles": 66122,
+      "bounds": [
+        1.272135615348816,
+        1.830334186553955,
+        1.0038301944732666
+      ],
+      "kind": "rock"
+    },
+    {
+      "source": "rock_moss_set_01",
+      "node": "moss-rock-01",
+      "triangles": 580,
+      "sourceTriangles": 11000,
+      "bounds": [
+        2.2376322746276855,
+        3.368804454803467,
+        1.4726980924606323
+      ],
+      "kind": "rock"
+    },
+    {
+      "source": "rock_moss_set_01",
+      "node": "moss-rock-02",
+      "triangles": 580,
+      "sourceTriangles": 10996,
+      "bounds": [
+        2.6553807258605957,
+        3.2637205123901367,
+        1.2619911432266235
+      ],
+      "kind": "rock"
+    },
+    {
+      "source": "rock_moss_set_01",
+      "node": "moss-rock-03",
+      "triangles": 579,
+      "sourceTriangles": 5000,
+      "bounds": [
+        2.1085824966430664,
+        2.079585552215576,
+        1.0996944904327393
+      ],
+      "kind": "rock"
+    },
+    {
+      "source": "rock_moss_set_01",
+      "node": "moss-rock-04",
+      "triangles": 580,
+      "sourceTriangles": 10589,
+      "bounds": [
+        2.127629280090332,
+        1.9647413492202759,
+        1.768319845199585
+      ],
+      "kind": "rock"
+    },
+    {
+      "source": "rock_moss_set_01",
+      "node": "moss-rock-05",
+      "triangles": 580,
+      "sourceTriangles": 16548,
+      "bounds": [
+        1.8173227310180664,
+        2.998663902282715,
+        1.2054507732391357
+      ],
+      "kind": "rock"
+    },
+    {
+      "source": "rock_moss_set_01",
+      "node": "moss-rock-06",
+      "triangles": 580,
+      "sourceTriangles": 8994,
+      "bounds": [
+        2.1259822845458984,
+        2.757303237915039,
+        1.261852741241455
+      ],
+      "kind": "rock"
+    },
+    {
+      "source": "coastal_cliff_01",
+      "node": "cliff",
+      "triangles": 3799,
+      "sourceTriangles": 461824,
+      "bounds": [
+        91.97994995117188,
+        10.96670913696289,
+        10.325531005859375
+      ],
+      "kind": "cliff"
+    },
+    {
+      "source": "pine_sapling_small",
+      "node": "pine-01",
+      "triangles": 4300,
+      "sourceTriangles": 142506,
+      "bounds": [
+        0.7876735925674438,
+        0.7274212837219238,
+        1.2989574670791626
+      ],
+      "kind": "tree",
+      "needlesTriangles": 4764,
+      "totalRuntimeTriangles": 9064
+    },
+    {
+      "source": "pine_sapling_small",
+      "node": "pine-02",
+      "triangles": 4286,
+      "sourceTriangles": 122235,
+      "bounds": [
+        0.5287612676620483,
+        0.7303465604782104,
+        1.0456082820892334
+      ],
+      "kind": "tree",
+      "needlesTriangles": 4508,
+      "totalRuntimeTriangles": 8794
+    },
+    {
+      "source": "pine_sapling_small",
+      "node": "pine-03",
+      "triangles": 4300,
+      "sourceTriangles": 133403,
+      "bounds": [
+        0.5127860307693481,
+        0.5799655318260193,
+        0.9613255858421326
+      ],
+      "kind": "tree",
+      "needlesTriangles": 4308,
+      "totalRuntimeTriangles": 8608
+    }
+  ],
+  "files": [
+    {
+      "name": "nature-boulder.glb",
+      "bytes": 473892,
+      "sha256": "753aa7af365969e3d7c4668633610a1a174e42107197abfddf156bd2c8d44f73"
+    },
+    {
+      "name": "nature-cliff.glb",
+      "bytes": 399572,
+      "sha256": "e03e6449387f764c1882805b50fa33e7abeaf495e064d4e81ad037b4bfde216c"
+    },
+    {
+      "name": "nature-moss.glb",
+      "bytes": 315540,
+      "sha256": "28780b108dc51712644b6bbff7207f52fd9417860d01ec4e2b57c172f70ad878"
+    },
+    {
+      "name": "nature-needles.glb",
+      "bytes": 663160,
+      "sha256": "72dbdf1b92e241ae7d21e250c28377384bf085eacc02606dd625f42f49730bf2"
+    },
+    {
+      "name": "nature-pines.glb",
+      "bytes": 1991492,
+      "sha256": "4604882f5dd69fc6d2fa3dc57ce751dcf063b1fd2b2be646ea2b86e3d9f63569"
+    }
+  ]
+}

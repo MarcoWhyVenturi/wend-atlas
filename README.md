@@ -207,3 +207,9 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - Hover and click map ships, birds and wildlife to inspect the matching full animated model. The three-language guide and hover labels explain this interaction.
 - The independent 2D chart is not tone-mapped or shadowed; a same-view comparison against v0.35 produced identical canvas RGB pixels.
 - Five additional production-browser regional checks cover grass, live picking, lighting and the independent 2D mode.
+
+### v0.37 — Scanned natural surfaces
+
+- Eleven adapted CC0 Poly Haven nature variants, including six moss rocks, three pine forms, a boulder and a coastal cliff, optimized in Blender for nearby terrain. Full source UVs and normalized geometry, with 3D needle clusters and source foliage motion.
+- Real map rock and cliff detail follows the original relief and coastal land samples, preserving original geography. Heavy near forests have a bounded LOD budget and original fallback; source models never appear in the illustrated 2D chart.
+- Verified source attribution, geometry counts and binary hashes are recorded in [natural model provenance](docs/NATURAL-MODELS.md).

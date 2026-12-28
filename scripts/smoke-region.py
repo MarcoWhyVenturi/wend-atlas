@@ -31,6 +31,9 @@ try:
                 page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.groundPlants)>50")
                 assert int(root.get_attribute('data-ground-plants'))>50
                 print('PASS: lazy actual near-region meadow and woodland understory',flush=True)
+                page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.scannedTrees)>5&&Number(document.querySelector('.wend-world-render').dataset.scannedRocks)>5")
+                assert int(root.get_attribute('data-scanned-trees'))<=260
+                print('PASS: actual textured scanned forest and rocks with bounded tree LOD',flush=True)
             page.wait_for_function("document.querySelector('.wend-world-render').dataset.lifePickSample!==undefined")
             sample=json.loads(root.get_attribute('data-life-pick-sample'));bbox=root.bounding_box()
             page.mouse.move(bbox['x']+sample['x'],bbox['y']+sample['y'])
@@ -42,6 +45,10 @@ try:
             assert dialog.locator('[data-life-id='+sample['id']+']').get_attribute('aria-pressed')=='true'
             dialog.locator('.model-close').click();dialog.wait_for(state='hidden')
             print('PASS: actual '+region+' model hover and direct inspection',flush=True)
+        page.goto(base+'?mode=3d&lang=en&view=.5417,.2143,17&angle=1.11,-.4',wait_until='domcontentloaded')
+        page.locator('#sceneLoading').wait_for(state='hidden');root=page.locator('.wend-world-render')
+        page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.scannedCliffs)>5")
+        print('PASS: actual source-mask aligned scanned coastal cliff strips',flush=True)
         page.goto(base+'?mode=3d&lang=en&view=0.6976,0.6318,5.60&angle=0.92,-0.42&entry=psd-131&light=dusk',wait_until='domcontentloaded')
         page.locator('#sceneLoading').wait_for(state='hidden');page.locator('#scenicToggle').click()
         root=page.locator('.wend-world-render')
@@ -57,9 +64,11 @@ try:
         page.locator('#mode2d').click()
         page.wait_for_function("document.querySelector('.wend-world-render').dataset.modelShadows==='off'")
         assert root.get_attribute('data-scene-mode')=='2d'
+        page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.scannedTrees)===0&&Number(document.querySelector('.wend-world-render').dataset.scannedRocks)===0&&Number(document.querySelector('.wend-world-render').dataset.scannedCliffs)===0")
+        print('PASS: scanned natural models never project into illustrated 2D',flush=True)
         assert not errors,errors
         print('PASS: illustrated 2D remains separate from local shadows and 3D life',flush=True)
         browser.close()
 finally:
     server.shutdown()
-print('ALL 5 REGIONAL SHADOW, GROUND COVER AND DIRECT INSPECTION CHECKS PASSED',flush=True)
+print('ALL 8 REGIONAL SHADOW, GROUND COVER, SCANNED NATURE AND DIRECT INSPECTION CHECKS PASSED',flush=True)

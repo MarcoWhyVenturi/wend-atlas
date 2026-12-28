@@ -205,4 +205,16 @@ for(const species of ['hawk','gull','raven'])for(const lod of ['map','study']){
  const tris=j.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+j.accessors[p.indices].count/3,0),0);assert.ok(tris<=(lod==='map'?9500:51000));
 }
 for(const id of heraldicIds){hasAsset('map/3d/crest-relief/'+id+'.png');hasAsset('map/3d/crest-enamel/'+id+'.webp');hasAsset('map/3d/crest-preview/'+id+'.webp')}
+const nature=json('public/map/3d/nature/manifest.json');
+assert.equal(nature.models.length,11);assert.equal(nature.files.length,5);
+const natureStats={};
+for(const r of nature.files){
+ const bytes=readFileSync('public/map/3d/nature/'+r.name);assert.equal(bytes.length,r.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),r.sha256);
+ assert.equal(bytes.subarray(0,4).toString(),'glTF');assert.equal(bytes.readUInt32LE(8),bytes.length);
+ const j=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+ assert.ok(j.asset.copyright.includes('Poly Haven')&&j.asset.copyright.includes('CC0'));
+ natureStats[r.name]=j.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+j.accessors[p.indices].count/3,0),0);
+ if(r.name==='nature-pines.glb')assert.ok(j.materials.some(m=>m.alphaMode==='MASK'));
+}
+assert.ok(natureStats['nature-boulder.glb']<=1200&&natureStats['nature-moss.glb']<=3600&&natureStats['nature-cliff.glb']<=4000&&natureStats['nature-pines.glb']<13000&&natureStats['nature-needles.glb']<14500);
 console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');

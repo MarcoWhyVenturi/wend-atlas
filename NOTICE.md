@@ -20,3 +20,6 @@ The three architecture albedo/height pairs in public/map/3d/materials/architectu
 
 ### Ecosystem and heraldic surface assets
 The newly generated woodland, shoreline, snow and bark surfaces are original WEND-specific material studies. The 13 heraldic relief and enamel assets derive exclusively from the exact existing WEND crest images. [Ecosystem material source](docs/ECOSYSTEM-MATERIALS.md) and [heraldic relief derivation](docs/HERALDIC-RELIEFS.md).
+
+### Scanned natural models (CC0)
+Four separately sourced CC0 Poly Haven assets, including three pine variants and six moss rock variants, were optimized for WEND in Blender. Their original creator credits and modifications are recorded in [natural model provenance](docs/NATURAL-MODELS.md); the identified CC0 asset rights are not restricted by WEND's separate world and project notice.
