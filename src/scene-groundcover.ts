@@ -1,14 +1,14 @@
 import * as THREE from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 type Climate={dry:number;ash:number;cold:number}
-type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>'sea'|'mountain'|'forest'|'plains';climate?:(x:number,y:number)=>Climate;clearSurface?:(x:number,y:number)=>boolean;excluded:[number,number][]}
+type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>'sea'|'mountain'|'forest'|'plains';climate?:(x:number,y:number)=>Climate;clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
 const rng=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 /** Native 3D meadow and understory, created lazily only in visible fine regions. */
 export function createGroundcover(o:Options){
  const group=new THREE.Group();group.name='Natural meadow and woodland understory'
  const rand=rng(51190),P:number[]=[],C:number[]=[]
  for(let i=0;i<12;i++){
-  const a=rand()*Math.PI*2,r=.015+rand()*.07,h=.04+rand()*.07,w=.006+rand()*.008,dr=.018+rand()*.042
+  const a=rand()*Math.PI*2,r=.015+rand()*.07,h=.035+rand()*.061,w=.004+rand()*.006,dr=.018+rand()*.037
   const bx=Math.cos(a)*r*.6,bz=Math.sin(a)*r*.6,dx=Math.cos(a)*dr,dz=Math.sin(a)*dr,wx=-Math.sin(a)*w,wz=Math.cos(a)*w
   const base1=[bx+wx,0,bz+wz],base2=[bx-wx,0,bz-wz],mid1=[bx+dx*.25+wx*.65,h*.56,bz+dz*.25+wz*.65],mid2=[bx+dx*.25-wx*.65,h*.56,bz+dz*.25-wz*.65],tip=[bx+dx,h,bz+dz]
   for(const [v,t] of [[base1,.51],[base2,.49],[mid1,.77],[base2,.49],[mid2,.75],[mid1,.77],[mid1,.77],[mid2,.75],[tip,1]] as [number[],number][]){P.push(...v);C.push(t*.98,t,t*.83)}
@@ -25,14 +25,14 @@ export function createGroundcover(o:Options){
  #endif`)}
  const shrubMat=new THREE.MeshStandardMaterial({vertexColors:true,color:'#e3e6d5',roughness:1})
  type Plant={x:number;y:number;s:number;a:number;c:THREE.Color};type Tile={id:string;cx:number;cy:number;group:THREE.Group;count:number;stamp:number}
- const tiles=new Map<string,Tile>(),NX=24,NY=13,dummy=new THREE.Object3D(),pals=['#667b40','#83905a','#71864e','#9c9c58','#536d43']
+ const tiles=new Map<string,Tile>(),NX=24,NY=13,dummy=new THREE.Object3D(),pals=['#66764a','#83875c','#758052','#948f61','#596c4b']
  const sx=800,sy=Math.round(sx*o.height/o.width)
  function surface(x:number,y:number){const gx=x*sx,gz=y*sy,i=Math.min(sx-1,Math.floor(gx)),j=Math.min(sy-1,Math.floor(gz)),u=gx-i,v=gz-j,a=o.elevation(i/sx,j/sy),b=o.elevation(i/sx,(j+1)/sy),c=o.elevation((i+1)/sx,(j+1)/sy),e=o.elevation((i+1)/sx,j/sy);return u+v<1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)}
  function populate(tx:number,ty:number,stamp:number){
   const r=rng(9817+tx*7193+ty*4177),plants:Plant[]=[],shrubs:Plant[]=[],step=44
   const excluded=o.excluded.filter(([x,y])=>Math.abs(x-(tx+.5)/NX)<1/NX&&Math.abs(y-(ty+.5)/NY)<1/NY)
   for(let j=0;j<step;j++)for(let i=0;i<step;i++){
-   const x=(tx+(i+r())/step)/NX,y=(ty+(j+r())/step)/NY,reg=o.region(x,y);if(reg==='sea'||o.clearSurface?.(x,y))continue
+   const x=(tx+(i+r())/step)/NX,y=(ty+(j+r())/step)/NY,reg=o.region(x,y);if(reg==='sea'||o.clearSurface?.(x,y)||o.urbanGround?.(x,y))continue
    const c=o.climate?.(x,y)??{dry:0,ash:0,cold:0};if(c.ash>.44||c.cold>.75)continue
    const alt=o.elevation(x,y),slope=Math.hypot((o.elevation(x+.0005,y)-o.elevation(x-.0005,y))/(.001*o.width),(o.elevation(x,y+.0005)-o.elevation(x,y-.0005))/(.001*o.height));if(alt>1.6||slope>.6)continue
    if(excluded.some(([cx,cy])=>Math.hypot((x-cx)*o.width,(y-cy)*o.height)<.73))continue

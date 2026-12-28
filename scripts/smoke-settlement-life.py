@@ -24,6 +24,7 @@ try:
         page.locator('#sceneLoading').wait_for(state='hidden');root=page.locator('.wend-world-render')
         page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.districtBuildings)>5")
         page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.districtLanes)>0&&Number(document.querySelector('.wend-world-render').dataset.districtStalls)>0")
+        assert root.get_attribute('data-district-roof-normals')=='outward'
         print('PASS: actual courtyard lanes, varied market stalls and detailed outskirts',root.get_attribute('data-district-lanes'),root.get_attribute('data-district-stalls'),flush=True)
         if os.getenv('WEND_QA_SCREENSHOTS'):
             out=Path(os.environ['WEND_QA_SCREENSHOTS']);out.mkdir(exist_ok=True);page.screenshot(path=str(out/'seismit-day.png'))

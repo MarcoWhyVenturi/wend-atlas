@@ -76,6 +76,35 @@ function branchCrown(kind:number){
  }
  const result=mergeGeometries(parts)!;parts.forEach(g=>g.dispose());return result
 }
+/** Detailed broadleaf crowns use layered individual leaf surfaces woven
+ * into irregular clusters. They share the far-tree footprint / LOD matrices;
+ * no billboard or separate world positions are introduced. */
+function leafyBroadleaf(willow=false){
+ const r=mulberry(willow?69301:38521),p:number[]=[],c:number[]=[],idx:number[]=[],tau=Math.PI*2
+ const addLeaf=(cx:number,cy:number,cz:number,a:number,b:number,l:number,w:number,tint:number)=>{
+   const axis=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)),side=new THREE.Vector3(-Math.sin(a),0,Math.cos(a)),normal=new THREE.Vector3().crossVectors(axis,side).normalize(),o=new THREE.Vector3(cx,cy,cz),n=p.length/3
+   const points=[o.clone().addScaledVector(axis,-l*.5),o.clone().addScaledVector(side,w*.53),o.clone().addScaledVector(axis,l*.5),o.clone().addScaledVector(side,-w*.53),o.clone().addScaledVector(normal,w*.17)]
+   points.forEach((v,j)=>{p.push(v.x,v.y,v.z);let f=tint*(j===4?1.06:.95);c.push(f*.96,f*1.04,f*.84)});idx.push(n,n+1,n+4,n+1,n+2,n+4,n+2,n+3,n+4,n+3,n,n+4)
+ }
+ // Outer branch clusters have leaf-distributed volume instead of octahedral
+ // foliage lumps. Inner leaves are shaded and smaller, upper leaves catch sun.
+ for(let level=0;level<5;level++){
+  const h=.31+level*.103,rad=(willow?.22:.19)*Math.sin((level+.86)/5.9*Math.PI),branches=level===4?4:6
+  for(let j=0;j<branches;j++){
+   const a=j*tau/branches+level*1.8+r()*.25,d=rad*(.66+r()*.44),x=Math.cos(a)*d,z=Math.sin(a)*d,y=h+(r()-.5)*.08
+   for(let k=0;k<24;k++){
+    let u=r()*tau,vertical=(r()-.5)*2,edge=Math.sqrt(1-vertical*vertical),rr=.026+r()*.049,xx=x+Math.cos(u)*edge*rr,zz=z+Math.sin(u)*edge*rr,yy=y+vertical*rr*(willow?1.7:1.0)
+    const l=.029+r()*.048,w=l*(willow?.31:.61);addLeaf(xx,yy,zz,u+r()*.8,(r()-.5)*1.6,l,w,.53+level*.065+r()*.22)
+   }
+  }
+ }
+ // Crown heart: low-poly soft interior preserves opaque shade and avoids
+ // a hollow wire-frame when silhouetted against the sea.
+ const inner=deciduousGeometry(willow),ip=inner.attributes.position,ic=inner.attributes.color
+ for(let i=0;i<ip.count;i++){ip.setXYZ(i,ip.getX(i)*.67,.09+ip.getY(i)*.84,ip.getZ(i)*.67);ic.setXYZ(i,ic.getX(i)*.82,ic.getY(i)*.85,ic.getZ(i)*.83)}inner.computeVertexNormals()
+ const leaves=new THREE.BufferGeometry();leaves.setAttribute('position',new THREE.Float32BufferAttribute(p,3));leaves.setAttribute('color',new THREE.Float32BufferAttribute(c,3));leaves.setIndex(idx);leaves.computeVertexNormals()
+ inner.deleteAttribute('uv');const expanded=leaves.toNonIndexed(),merged=mergeGeometries([inner,expanded])!;leaves.dispose();inner.dispose();expanded.dispose();return merged
+}
 function detailedStem(kind:number){
  const conifer=kind===0||kind===2,alpine=kind===2,willow=kind===3,r=mulberry(4286+kind*941),parts:THREE.BufferGeometry[]=[]
  const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
@@ -131,7 +160,7 @@ export function createEcology(coords:AtlasCoords){
    const a=coords.elevation(i/gx,j/gz),b=coords.elevation(i/gx,(j+1)/gz),e=coords.elevation((i+1)/gx,j/gz),c=coords.elevation((i+1)/gx,(j+1)/gz)
    const coarse=u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v);return Math.min(coarse,coords.elevation(x,y))
  }
- const palettes=[['#456343','#4a6243','#39563c','#57734a','#416448'],['#6a8146','#54783e','#74934f','#4b653d','#85964e'],['#395448','#3c6554','#476459','#506d5e','#607971'],['#6e8d46','#89a356','#607e3e','#79935c','#5a713d']]
+ const palettes=[['#456343','#4a6243','#39563c','#57734a','#416448'],['#61764a','#4e6c43','#6b8150','#465c3e','#818b58'],['#395448','#3c6554','#476459','#506d5e','#607971'],['#63794a','#7f905e','#566f45','#71835f','#526746']]
  const gridsX=650,gridsY=Math.round(gridsX*coords.height/coords.width)
  const treeGroups=new Map<string,Tree[]>(),dummy=new THREE.Object3D(),tileCountX=12,tileCountY=7
  let treeCount=0
@@ -158,11 +187,11 @@ export function createEcology(coords:AtlasCoords){
    const tx=Math.floor(x*tileCountX),ty=Math.floor(y*tileCountY),key=tx+','+ty+','+kind
    const batch=treeGroups.get(key)??[];batch.push({x,y,scale,angle,kind,tint});treeGroups.set(key,batch);treeCount++
  }
- const leafGeos=[pineGeometry(),deciduousGeometry(),pineGeometry(true),deciduousGeometry(true)],nearLeafGeos=[0,1,2,3].map(branchCrown),nearStemGeos=[0,1,2,3].map(detailedStem),stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
+ const leafGeos=[pineGeometry(),deciduousGeometry(),pineGeometry(true),deciduousGeometry(true)],nearLeafGeos=[branchCrown(0),leafyBroadleaf(false),branchCrown(2),leafyBroadleaf(true)],nearStemGeos=[0,1,2,3].map(detailedStem),stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
  const canopyTexture=canopyShadow(),canopyGeo=new THREE.PlaneGeometry(.75,.75);canopyGeo.rotateX(-Math.PI/2)
  const depthProxyMaterial=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.FrontSide});
  const canopyMat=new THREE.MeshBasicMaterial({map:canopyTexture,transparent:true,opacity:.52,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
- const leafMaterial=new THREE.MeshStandardMaterial({color:'#b9c7a0',roughness:1,metalness:0,vertexColors:true})
+ const leafMaterial=new THREE.MeshStandardMaterial({color:'#b9c7a0',roughness:1,metalness:0,vertexColors:true,side:THREE.DoubleSide})
  const trunkMaterial=new THREE.MeshStandardMaterial({color:coords.bark?'#b19e82':'#61553c',map:coords.bark??null,bumpMap:coords.barkHeight??coords.bark??null,bumpScale:coords.bark?.004:0,roughness:1,flatShading:false})
  const wind={value:0}
  leafMaterial.onBeforeCompile=shader=>{

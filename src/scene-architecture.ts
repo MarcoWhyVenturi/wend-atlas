@@ -72,7 +72,36 @@ export function setArchitectureWind(t:number){bannerTime.value=t}
 function mat(s:Surface){
  let m=mats.get(s);if(m)return m
  const textured=['stone','slate','wood','paving','plaster'].includes(s),t=textured?surfaceTexture(s):null
- m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,map:t?.map,bumpMap:t?.bumpMap,bumpScale:s==='stone'?.0031:s==='slate'?.0022:.0017,roughness:s==='metal'?.65:s==='glass'?.5:.91,metalness:s==='metal'?.22:.015,emissive:s==='glass'?'#f9af50':'#000',emissiveIntensity:s==='glass'?.15:0,side:s==='banner'?THREE.DoubleSide:THREE.FrontSide})
+ m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,map:t?.map,bumpMap:t?.bumpMap,bumpScale:s==='stone'?.0046:s==='slate'?.0032:.0021,roughness:s==='metal'?.65:s==='glass'?.5:.91,metalness:s==='metal'?.22:.015,emissive:s==='glass'?'#f9af50':'#000',emissiveIntensity:s==='glass'?.15:0,side:s==='banner'?THREE.DoubleSide:THREE.FrontSide})
+ if(textured){
+  m.customProgramCacheKey=()=> 'wend-weathered-'+s
+  m.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 wendArchitecturePos;\n'+shader.vertexShader
+   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+       wendArchitecturePos=position;`)
+   shader.fragmentShader=`varying vec3 wendArchitecturePos;
+    float wendMaterialHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453123);}
+    float wendMaterialNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(mix(wendMaterialHash(i),wendMaterialHash(i+vec3(1,0,0)),f.x),mix(wendMaterialHash(i+vec3(0,1,0)),wendMaterialHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(wendMaterialHash(i+vec3(0,0,1)),wendMaterialHash(i+vec3(1,0,1)),f.x),mix(wendMaterialHash(i+vec3(0,1,1)),wendMaterialHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+   `+shader.fragmentShader
+   const kind=s==='stone'||s==='paving'?0:s==='slate'?1:s==='wood'?2:3
+   const stain=kind===0?`float moss=(1.-smoothstep(.04,.48,ap.y))*smoothstep(.56,.82,wendMaterialNoise(ap*vec3(24.,14.,24.)))*grainFade;
+       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.45,.70,.43),moss*.37);
+       float runoff=wendMaterialNoise(ap*vec3(91.,7.,91.));
+       diffuseColor.rgb *= 1.-smoothstep(.56,.89,runoff)*(.09+.13*grainFade);`:
+    kind===1?`float slateBand=wendMaterialNoise(ap*vec3(36.,24.,36.));
+       diffuseColor.rgb *= .88+.19*slateBand;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.70,.83,.93),smoothstep(.62,.86,slateBand)*.20);`:
+    kind===2?`diffuseColor.rgb*=.87+.21*wendMaterialNoise(ap*vec3(60.,8.,60.));`:
+     `float patina=wendMaterialNoise(ap*vec3(36.,10.,36.));diffuseColor.rgb*=.90+.20*patina;`
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+       vec3 ap=wendArchitecturePos;
+       float grainFade=1.-smoothstep(.007,.040,length(fwidth(ap)));
+       float macro=wendMaterialNoise(ap*13.5),fine=wendMaterialNoise(ap*86.);
+       diffuseColor.rgb *= .90+.18*macro+grainFade*(fine-.5)*.15;
+       ${stain}
+   `)
+  }
+ }
  if(s==='banner')m.onBeforeCompile=shader=>{
    shader.uniforms.bannerTime=bannerTime;shader.vertexShader='uniform float bannerTime;attribute float bannerBend;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -132,7 +161,7 @@ function bake(root:THREE.Group){
   for(let i=0;i<(ix?ix.count:p.count);i++){const j=ix?ix.getX(i):i;l.fromBufferAttribute(p,j);a.copy(l).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(norm,j).applyMatrix3(tm).normalize()
     q.pos.push(a.x,a.y,a.z);q.nor.push(n.x,n.y,n.z)
     if(scale&&uv)q.uv.push(uv.getX(j)*scale[0],uv.getY(j)*scale[1]);else if(Math.abs(n.y)>.65)q.uv.push(a.x/t,a.z/t);else if(Math.abs(n.x)>Math.abs(n.z))q.uv.push(a.z/t,a.y/t);else q.uv.push(a.x/t,a.y/t)
-    const f=THREE.MathUtils.clamp((l.y-bounds.min.y)/dy,0,1),ao=s==='stone'?.84+f*.16:s==='glass'||s==='snow'?1:.93+f*.07
+    const f=THREE.MathUtils.clamp((l.y-bounds.min.y)/dy,0,1),ao=s==='stone'?(.78+f*.22)*(.92+.08*THREE.MathUtils.smoothstep(a.y,.02,.22)):s==='glass'||s==='snow'?1:.91+f*.09
     color.copy(pig).multiplyScalar(ao);q.col.push(color.r,color.g,color.b);if(s==='banner')q.bend.push(1-f)
   }
  })
@@ -352,6 +381,15 @@ function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number,rich=false){
     a.mesh(quad(pt(r0,t0),pt(r1,t0),pt(r1,t1),pt(r0,t1),false),'glass',j%3===0?'#ba8255':j%3===1?'#587b87':'#87704c')
    }
    a.add(disk,'glass','#d9ac65',center.x,center.y,center.z+.002,.008,.008,1)
+   // Raised stone coping, small pinnacles, and a delicate roof crest
+   // strengthen the cathedral's Gothic silhouette on the distant strategic map.
+   for(const side of [-1,1])for(let j=0;j<4;j++){
+     const zz=-.23+j*.145,xx=side*.145
+     a.b('stone',p.shadow,xx,b+h+.007,zz,.034,.021,.040)
+     a.add(smallCone,'stone',p.trim,xx,b+h+.052,zz,.020,.07,.020)
+     a.c('stone',p.shadow,xx,b+h+.093,zz,.006,.012)
+   }
+   for(let j=0;j<9;j++){const zz=-.28+j*.07;a.rod('metal',p.metal,V(0,b+h+.194,zz),V(0,b+h+.216,zz),.003);if(j<8)a.rod('metal',p.metal,V(0,b+h+.211,zz),V(0,b+h+.211,zz+.07),.0022)}
    // Carved stone frieze, each tiny arch is geometry rather than an icon.
    for(let j=0;j<7;j++){
     const xx=(j-3)*.034;const o=a.at(xx,b+h+.014,d*.505)

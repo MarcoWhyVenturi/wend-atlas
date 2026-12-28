@@ -604,7 +604,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
     if(terrainTiles&&active)root.dataset.fineTerrainTiles=String(terrainTiles.update(v,quality));else root.dataset.fineTerrainTiles='0'
     root.dataset.fineWaterTiles=String(active&&strategy?strategy.waterTiles.update(v,quality):0)
-    if(districts){const d=districts.update(v,active&&layerStates.terrain!==false&&layerStates.labels!==false,lighting.state.sky);root.dataset.districtBuildings=String(d.total);root.dataset.visibleDistricts=String(d.active);root.dataset.districtLights=String(d.lit);root.dataset.districtLanes=String(d.lanes);root.dataset.districtStalls=String(d.stalls)}
+    if(districts){const d=districts.update(v,active&&layerStates.terrain!==false&&layerStates.labels!==false,lighting.state.sky);root.dataset.districtBuildings=String(d.total);root.dataset.visibleDistricts=String(d.active);root.dataset.districtLights=String(d.lit);root.dataset.districtLanes=String(d.lanes);root.dataset.districtStalls=String(d.stalls);root.dataset.districtRoofNormals=districts.roofNormalsOutward?'outward':'invalid'}
     bridges?.update(v,active&&layerStates.terrain!==false&&layerStates.roads!==false)
     if(farmland){farmland.group.visible=active&&v.zoom>=2.1;root.dataset.visibleFields=String(farmland.group.visible?farmland.count:0)}
     if(bridges)root.dataset.visibleBridges=String(bridges.world.visible?bridges.world.children.filter(b=>b.visible).length:0)

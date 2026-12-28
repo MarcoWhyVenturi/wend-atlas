@@ -232,19 +232,21 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       ash=clamp(ash*(.80+.36*patches),0.,1.);
 
       float wood=smoothstep(.19,.64,sampleMap.b);
-      vec3 grassy=mix(vec3(.16,.29,.13),vec3(.43,.48,.25),smoothstep(.14,.84,coarse));
-      grassy=mix(grassy,mix(vec3(.16,.32,.18),vec3(.49,.49,.27),smoothstep(.22,.76,broadPatch)),.28);
+      vec3 grassy=mix(vec3(.165,.257,.127),vec3(.43,.455,.26),smoothstep(.14,.84,coarse));
+      grassy=mix(grassy,mix(vec3(.168,.294,.168),vec3(.49,.462,.278),smoothstep(.22,.76,broadPatch)),.28);
       // Wet meadows and different annual growth on the same source biome.
       float meadowBands=smoothstep(.30,.73,fbm(p*.56+warp*2.1));
       float wetMeadow=(1.-dry)*(1.-ash)*(1.-cold*.6)*(1.-smoothstep(.5,1.4,alt));
       grassy=mix(grassy,vec3(.21,.39,.20)*(.86+.27*coarse),wetMeadow*meadowBands*.24);
-      grassy*=.93+.15*meadowPatch;
+      grassy*=.92+.18*meadowPatch;
+      float exposedSoil=smoothstep(.63,.83,fbm(p*1.15+warp*2.3))*(1.-wood)*(1.-wetMeadow*.35)*(1.-cold*.45);
+      grassy=mix(grassy,mix(vec3(.30,.255,.17),vec3(.43,.38,.25),coarse),exposedSoil*.24);
       vec3 drySoil=mix(vec3(.43,.33,.19),vec3(.66,.51,.29),coarse);
       vec3 ashSoil=mix(vec3(.19,.18,.17),vec3(.36,.31,.27),coarse);
       grassy=mix(grassy,drySoil,dry*.93);
       grassy=mix(grassy,ashSoil,ash*.94);
       grassy=mix(grassy,vec3(.45,.48,.41),cold*.36);
-      vec3 deepWood=mix(vec3(.075,.18,.145),vec3(.28,.35,.205),smoothstep(.15,.82,coarse));
+      vec3 deepWood=mix(vec3(.087,.163,.130),vec3(.275,.326,.205),smoothstep(.15,.82,coarse));
       deepWood=mix(deepWood,vec3(.37,.32,.18),dry*.70);
       deepWood=mix(deepWood,vec3(.22,.215,.18),ash*.77);
       deepWood=mix(deepWood,vec3(.31,.37,.32),cold*.60);
@@ -296,7 +298,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         vec3 weights=pow(abs(n),vec3(3.0));weights/=max(.001,weights.x+weights.y+weights.z);
         float granite=(luma(texture2D(materialGranite,pWorld.zy*.91).rgb)*weights.x+luma(texture2D(materialGranite,pWorld.xz*.91).rgb)*weights.y+luma(texture2D(materialGranite,pWorld.xy*.91).rgb)*weights.z)/.3095;
         float sampleValue=mix(mix(meadow,earth,dry),granite,rock);
-        float detailFade=(1.-smoothstep(.055,.22,pixelWorld))*microDetail;
+        float detailFade=(1.-smoothstep(.040,.21,pixelWorld))*microDetail;
         if(ecosystemDetail>.5&&pixelWorld<.13){
           float forest=mix(luma(texture2D(materialForest,uv0*.75).rgb),luma(texture2D(materialForest,uv1*.90).rgb),.44)/.2094;
           float shore=mix(luma(texture2D(materialShore,uv0*.92).rgb),luma(texture2D(materialShore,uv1*.78).rgb),.40)/.4217;
@@ -307,14 +309,14 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
           sampleValue=mix(sampleValue,shore,coast*eco*.85);
           sampleValue=mix(sampleValue,crust,snow*eco*.82);
         }
-        base*=mix(1.,clamp(sampleValue,.47,1.70),detailFade*(.36+.34*rock)*(1.-snow*.52));
-        materialBump=(sampleValue-1.)*.007*detailFade;
+        base*=mix(1.,clamp(sampleValue,.47,1.70),detailFade*(.45+.40*rock)*(1.-snow*.48));
+        materialBump=(sampleValue-1.)*.010*detailFade;
 
       }
 
       float beach=1.-smoothstep(.006,.022,sampleMap.a);base=mix(base,vec3(.56,.50,.34),beach*.73);
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
-      base*=.92+.15*grain+.13*(fine-.5)*fineFade;
+      base*=.91+.18*grain+.17*(fine-.5)*fineFade;
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry));
       // Screen-space bump derivative: geometry supplies the main slope,
       // micro relief is bounded and fades at distant map scales.
@@ -330,7 +332,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float lit=max(0.,dot(n,sun));
       float shadow=terrainShadow(mapUV,alt,sun,worldSize);
       float ao=shadowSteps>=6?valleyShade(mapUV,alt,worldSize):0.;
-      float shade=lightAmbient*(1.-ao*.31)+lightDirect*lit*(1.-shadow*.88);
+      float shade=lightAmbient*(1.-ao*.38)+lightDirect*lit*(1.-shadow*.88);
       base*=shade;
       base*=1.-structureOcclusion(pWorld)*(.28+.18*lit);
       float cloudShadow=0.;
@@ -391,8 +393,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float d=(s.r>.5?0.:s.a)*255.,near=1.-smoothstep(1.,28.,d),shelf=1.-smoothstep(16.,84.,d);
     float lake=smoothstep(.72,.97,s.g)*(1.-smoothstep(.3,.55,s.r));
     float clouds=fbm(p*.095),small=fbm(p*1.8);
-    vec3 col=mix(vec3(.018,.071,.105),vec3(.052,.183,.217),shelf*.92);
-    col=mix(col,vec3(.11,.31,.29),near*.85);
+    vec3 col=mix(vec3(.022,.067,.108),vec3(.064,.157,.197),shelf*.92);
+    col=mix(col,vec3(.13,.289,.276),near*.85);
     // A shallow, geography-derived sea floor tint (not a claim about the
     // unknown underwater canon) and rippling refracted sun near the beach.
     float shallow=(1.-smoothstep(.3,7.2,d))*(1.-lake*.55);
@@ -400,7 +402,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     vec3 seabed=mix(vec3(.19,.28,.23),vec3(.36,.39,.26),smoothstep(.2,.83,sandPatch));
     col=mix(col,seabed,shallow*.24);
     col*=.86+.25*clouds;
-    col=mix(col,mix(vec3(.055,.18,.20),vec3(.13,.29,.26),near*.65),lake*.75);
+    col=mix(col,mix(vec3(.063,.174,.209),vec3(.145,.281,.266),near*.65),lake*.75);
     // Isotropic moving capillary fields replace the old long diagonal stripes.
     // A subpixel fade suppresses shimmer and aliasing in the world overview.
     vec2 drift=vec2(time*.13,-time*.08)*waves;
@@ -417,14 +419,17 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     vec2 swellGradient=swellDir1*cos(dot(p,swellDir1)+time*.58+swellPhase)*.065+swellDir2*cos(dot(p,swellDir2)-time*.45+swellPhase*.7)*.06;
     vec2 rippleDir=normalize(vec2(.46,.89));float ripplePhase=fbm(p*.53+drift*.31)*4.8;
     vec2 orientedRipples=rippleDir*cos(dot(p,rippleDir)*9.4+ripplePhase-time*1.02*waves)*.035+vec2(-rippleDir.y,rippleDir.x)*cos(dot(p,vec2(-.8,.4))*6.2-ripplePhase+time*.70*waves)*.017;
-    gradient=(gradient*.48+microGrad*.63+orientedRipples)*(.18+.82*closeWater)*waves*(1.-lake*.73)+swellGradient*closeWater*waves*(1.-lake*.82);
+    gradient=(gradient*.70+microGrad*.88+orientedRipples*1.22)*(.28+.72*closeWater)*waves*(1.-lake*.52)+swellGradient*closeWater*waves*(1.-lake*.76);
     vec3 normal=normalize(vec3(-gradient.x,1.,-gradient.y));
+    vec3 geometricNormal=normalize(cross(dFdx(pWorld),dFdy(pWorld)));
+    geometricNormal*=geometricNormal.y<0.?-1.:1.;
+    normal=normalize(mix(normal,geometricNormal,.27*closeWater));
     vec3 eye=normalize(vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z)),sun=lightDirection;
-    float fresnel=.027+.62*pow(1.-max(0.,dot(normal,eye)),4.);
-    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),52.);
-    float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),9.);
+    float fresnel=.041+.72*pow(1.-max(0.,dot(normal,eye)),4.);
+    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),43.);
+    float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),7.);
     float windPatches=smoothstep(.28,.77,fbm(p*.15+drift*.12));
-    col=mix(col,vec3(.31,.42,.46),fresnel*.75);
+    col=mix(col,vec3(.39,.48,.53),fresnel*.85);
     // The same drifting cloud-bank coordinates shade land and reflect in
     // actual displaced water. Trace the reflection ray to the cloud layer.
     float reflectedCloud=0.;
@@ -437,14 +442,14 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         reflectedCloud=max(reflectedCloud,(1.-smoothstep(.14,1.06,dot(q,q)))*(.62+.38*fbm(projected*.38+bank.w)));
       }
     }
-    col=mix(col,mix(vec3(.25,.34,.37),reflectionTint,.34),reflectedCloud*fresnel*.36);
+    col=mix(col,mix(vec3(.25,.34,.37),reflectionTint,.34),reflectedCloud*(.12+fresnel*.48));
     vec2 causticWarp=vec2(fbm(p*.93+7.2),fbm(p*1.21-3.1))*3.6;
     vec2 causticUV=p*5.2+causticWarp+vec2(time*.16,-time*.12)*waves;
     float causticField=smoothstep(.65,.87,fbm(causticUV))*smoothstep(.23,.77,noise2(p*2.8+causticWarp));
     col+=vec3(.09,.12,.075)*causticField*shallow*closeWater*(.45+.55*waves);
     float shimmerStreak=smoothstep(.2,.85,sin(dot(p,vec2(2.9,.9))+fbm(p*.62)*5.8-time*.60*waves)*.5+.5);
-    col+=glint*reflectionTint*reflectionPower*(.004+.016*windPatches)*(.35+.65*closeWater)*(.18+.82*shimmerStreak);
-    col+=softGlint*reflectionTint*.006*reflectionPower;
+    col+=glint*reflectionTint*reflectionPower*(.016+.040*windPatches)*(.35+.65*closeWater)*(.18+.82*shimmerStreak);
+    col+=softGlint*reflectionTint*.019*reflectionPower;
     col+=(baseWave-.5)*vec3(.014,.030,.035)*(.18+.82*closeWater);
     // Fine capillaries and broken wind patches only emerge when the visitor
     // approaches the sea. Their irregular phase prevents repeated diagonal bars.
@@ -454,7 +459,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float surfaceDetail=(ripples-.5)*.028+(baseWave-.5)*.014;
     float fineWater=closeWater*(1.-smoothstep(.055,.16,pixelWorld));
     col+=vec3(.55,1.,1.10)*surfaceDetail*fineWater*(1.-lake*.72);
-    col+=reflectionTint*shimmer*ripplePatch*.028*fineWater*waves*(1.-lake*.80);
+    col+=reflectionTint*shimmer*ripplePatch*.036*fineWater*waves*(1.-lake*.52);
     // Slowly moving, broken wave crests at geographic rather than pixel scale.
     float waveWarp=fbm(p*.24+drift*.28)*4.4;
     float wave1=sin(dot(p,vec2(2.9,.9))+waveWarp-time*.62*waves);
@@ -470,7 +475,11 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float ripple=sin(crossing*15.7+longitudinal*.53+windPhase-time*1.45*waves);
     float ripple2=sin(crossing*8.9-longitudinal*.86+windPhase*.62-time*.86*waves);
     float streak=smoothstep(.74,.98,ripple*.66+ripple2*.34)*smoothstep(.53,.84,noise2(vec2(longitudinal*1.8,crossing*3.1)+drift));
-    col+=reflectionTint*streak*closeWater*(.027+.031*near)*(1.-lake*.86)*waves;
+    col+=reflectionTint*streak*closeWater*(.032+.038*near)*(1.-lake*.54)*waves;
+    // Inland water has fine reflected sky bands too, without ocean surf.
+    float lakeRipple=sin(dot(p,vec2(3.7,9.4))+fbm(p*.70)*5.2-time*.61*waves);
+    float lakeGlints=smoothstep(.63,.98,lakeRipple)*smoothstep(.30,.76,noise2(p*2.6))*lake*closeWater*waves;
+    col+=vec3(.10,.15,.17)*lakeGlints*(.39+.61*fresnel);
     // Foam clusters follow the recorded shoreline, not a global wave grid.
     float shoreBreak=noise2(p*2.9+vec2(time*.15,-time*.12)*waves);
     float foam=(1.-smoothstep(.4,2.4,d))*smoothstep(.20,.73,noise2(p*9.+time*.19*waves));

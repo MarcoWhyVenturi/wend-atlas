@@ -7,9 +7,18 @@ const hash=(s:string)=>{let a=2166136261;for(const c of s)a=Math.imul(a^c.charCo
 const random=(s:number)=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}
 const cube=new THREE.BoxGeometry(1,1,1)
 function roofGeometry(){
- const p=[-.5,0,-.5,.5,0,-.5,0,.75,-.5,-.5,0,.5,.5,0,.5,0,.75,.5],ids=[0,1,2,3,5,4,0,2,3,2,5,3,1,4,2,2,4,5,0,3,1,1,3,4];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ids);g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,.5,0,0,1,1,1,.5,1],2));g.computeVertexNormals();return g
+ // All cap and slope windings face outward. The earlier shared-vertex
+ // roof could display its back faces and look like an open, flat box.
+ const p=[-.5,0,-.5,.5,0,-.5,0,.75,-.5,-.5,0,.5,.5,0,.5,0,.75,.5],ids=[0,2,1,3,4,5,0,3,2,2,3,5,1,2,4,2,5,4,0,1,3,1,4,3];
+ const g=new THREE.BufferGeometry(),pos:number[]=[],uv:number[]=[];
+ for(let j=0;j<ids.length;j+=3){
+  const face=ids.slice(j,j+3),wall=j<6;
+  for(const i of face){const x=p[i*3],y=p[i*3+1],z=p[i*3+2];pos.push(x,y,z);uv.push(wall?x+.5:z+.5,wall?y/.75:Math.abs(x)*2)}
+ }
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g
 }
 const roofGeo=roofGeometry()
+const roofNormalsOutward=(()=>{const p=roofGeo.attributes.position,n=roofGeo.attributes.normal;for(let i=0;i<p.count;i+=3){const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3-.23,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3;if(x*n.getX(i)+y*n.getY(i)+z*n.getZ(i)<=0)return false}return true})()
 const tiles=new Map<boolean,THREE.CanvasTexture>()
 function surfaceTile(roof:boolean){const old=tiles.get(roof);if(old)return old;const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const c=canvas.getContext('2d')!,rng=random(roof?3073:1941);c.fillStyle='#d5d0c5';c.fillRect(0,0,128,128);const band=roof?14:22
  for(let y=0;y<128;y+=band){let shift=(Math.floor(y/band)%2)*13;for(let x=-28;x<128;x+=roof?26:32){const v=180+Math.floor(rng()*58),xx=x+shift;c.fillStyle='rgb('+v+','+v+','+(v-4)+')';c.fillRect(xx,y,roof?25:31,band-1);c.fillStyle='rgba(60,55,49,.42)';c.fillRect(xx,y+band-2,roof?25:31,1);c.fillStyle='rgba(255,250,232,.22)';c.fillRect(xx,y+1,roof?25:31,1)}}
@@ -102,5 +111,5 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
  function update(v:{x:number;y:number;zoom:number},show:boolean,sky=0){g.visible=show&&v.zoom>=4.1;let total=0,active=0,lit=0,lanes=0,stalls=0;if(!g.visible)return {total,active,lit,lanes,stalls};const rangeX=.45/v.zoom+.045,rangeY=.55/v.zoom+.067;let budget=1;for(const c of squads){const visible=Math.abs(c.xy.x-v.x)<rangeX&&Math.abs(c.xy.y-v.y)<rangeY;if(visible&&!c.model&&budget){budget--;c.model=build(c)}if(c.model){c.model.group.visible=visible;if(visible){c.model.setLight(sky);if(sky>.3)lit+=c.model.lightCount;total+=c.houses;lanes+=c.lanes;stalls+=c.stalls;active++}}}return {total,active,lit,lanes,stalls}}
  const reserve=squads.map(c=>({x:c.xy.x,y:c.xy.y,capital:c.kind==='capital',sector:random(hash(c.id))()*Math.PI*2}))
  function isClearance(x:number,y:number){for(const c of reserve){const dx=(x-c.x)*terrain.width,dz=(y-c.y)*terrain.height,d=Math.hypot(dx,dz),core=c.capital?.89:.76;if(d<core)return true;if(d>(c.capital?2.10:1.79))continue;const a=Math.atan2(dz,dx);for(let j=0;j<3;j++){const off=a-(c.sector+j*2.1);if(Math.abs(Math.atan2(Math.sin(off),Math.cos(off)))<.52)return true}}return false}
- return {group:g,update,isClearance,dispose:()=>{squads.forEach(c=>c.model?.dispose());g.removeFromParent()}}
+ return {group:g,update,isClearance,roofNormalsOutward,dispose:()=>{squads.forEach(c=>c.model?.dispose());g.removeFromParent()}}
 }
