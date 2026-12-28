@@ -1,0 +1,63 @@
+import * as THREE from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+type Climate={dry:number;ash:number;cold:number}
+type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>'sea'|'mountain'|'forest'|'plains';climate?:(x:number,y:number)=>Climate;clearSurface?:(x:number,y:number)=>boolean;excluded:[number,number][]}
+const rng=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
+/** Native 3D meadow and understory, created lazily only in visible fine regions. */
+export function createGroundcover(o:Options){
+ const group=new THREE.Group();group.name='Natural meadow and woodland understory'
+ const rand=rng(51190),P:number[]=[],C:number[]=[]
+ for(let i=0;i<12;i++){
+  const a=rand()*Math.PI*2,r=.015+rand()*.07,h=.04+rand()*.07,w=.006+rand()*.008,dr=.018+rand()*.042
+  const bx=Math.cos(a)*r*.6,bz=Math.sin(a)*r*.6,dx=Math.cos(a)*dr,dz=Math.sin(a)*dr,wx=-Math.sin(a)*w,wz=Math.cos(a)*w
+  const base1=[bx+wx,0,bz+wz],base2=[bx-wx,0,bz-wz],mid1=[bx+dx*.25+wx*.65,h*.56,bz+dz*.25+wz*.65],mid2=[bx+dx*.25-wx*.65,h*.56,bz+dz*.25-wz*.65],tip=[bx+dx,h,bz+dz]
+  for(const [v,t] of [[base1,.51],[base2,.49],[mid1,.77],[base2,.49],[mid2,.75],[mid1,.77],[mid1,.77],[mid2,.75],[tip,1]] as [number[],number][]){P.push(...v);C.push(t*.98,t,t*.83)}
+ }
+ const grass=new THREE.BufferGeometry();grass.setAttribute('position',new THREE.Float32BufferAttribute(P,3));grass.setAttribute('color',new THREE.Float32BufferAttribute(C,3));grass.computeVertexNormals()
+ const leaves:THREE.BufferGeometry[]=[]
+ for(let i=0;i<7;i++){const a=i*2.399,l=i===0?0:.057+rand()*.032,g=new THREE.IcosahedronGeometry(1,0);g.scale(.042+rand()*.02,.035+rand()*.025,.041+rand()*.02);g.translate(Math.cos(a)*l,.055+rand()*.03,Math.sin(a)*l);const c:number[]=[];for(let j=0;j<g.attributes.position.count;j++){const b=.64+rand()*.22;c.push(b*.91,b,b*.84)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));leaves.push(g)}
+ const shrub=mergeGeometries(leaves)!;leaves.forEach(g=>g.dispose())
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,color:'#ffffff',roughness:1,side:THREE.DoubleSide})
+ const wind={value:0};mat.onBeforeCompile=sh=>{sh.uniforms.windTime=wind;sh.vertexShader='uniform float windTime;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ #ifdef USE_INSTANCING
+ float phase=instanceMatrix[3].x*1.12+instanceMatrix[3].z*.71;
+ transformed.x+=sin(windTime*1.45+phase)*position.y*.12;transformed.z+=cos(windTime*1.13+phase)*position.y*.06;
+ #endif`)}
+ const shrubMat=new THREE.MeshStandardMaterial({vertexColors:true,color:'#e3e6d5',roughness:1})
+ type Plant={x:number;y:number;s:number;a:number;c:THREE.Color};type Tile={id:string;cx:number;cy:number;group:THREE.Group;count:number;stamp:number}
+ const tiles=new Map<string,Tile>(),NX=24,NY=13,dummy=new THREE.Object3D(),pals=['#667b40','#83905a','#71864e','#9c9c58','#536d43']
+ const sx=800,sy=Math.round(sx*o.height/o.width)
+ function surface(x:number,y:number){const gx=x*sx,gz=y*sy,i=Math.min(sx-1,Math.floor(gx)),j=Math.min(sy-1,Math.floor(gz)),u=gx-i,v=gz-j,a=o.elevation(i/sx,j/sy),b=o.elevation(i/sx,(j+1)/sy),c=o.elevation((i+1)/sx,(j+1)/sy),e=o.elevation((i+1)/sx,j/sy);return u+v<1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)}
+ function populate(tx:number,ty:number,stamp:number){
+  const r=rng(9817+tx*7193+ty*4177),plants:Plant[]=[],shrubs:Plant[]=[],step=44
+  const excluded=o.excluded.filter(([x,y])=>Math.abs(x-(tx+.5)/NX)<1/NX&&Math.abs(y-(ty+.5)/NY)<1/NY)
+  for(let j=0;j<step;j++)for(let i=0;i<step;i++){
+   const x=(tx+(i+r())/step)/NX,y=(ty+(j+r())/step)/NY,reg=o.region(x,y);if(reg==='sea'||o.clearSurface?.(x,y))continue
+   const c=o.climate?.(x,y)??{dry:0,ash:0,cold:0};if(c.ash>.44||c.cold>.75)continue
+   const alt=o.elevation(x,y),slope=Math.hypot((o.elevation(x+.0005,y)-o.elevation(x-.0005,y))/(.001*o.width),(o.elevation(x,y+.0005)-o.elevation(x,y-.0005))/(.001*o.height));if(alt>1.6||slope>.6)continue
+   if(excluded.some(([cx,cy])=>Math.hypot((x-cx)*o.width,(y-cy)*o.height)<.73))continue
+   // Broken patches, with open ground in mountain valleys and forest glades.
+   const f=.5+.22*Math.sin(x*237+y*197)+.18*Math.sin(x*643-y*571)+.10*Math.sin(x*1349+y*1049)
+   const density=(reg==='plains'?.76:reg==='forest'?.35:.17)*Math.max(0,f)*(1-c.ash)*(1-c.cold*.6)*(1-c.dry*.56)
+   if(r()>density)continue
+   const color=new THREE.Color(pals[Math.floor(r()*pals.length)]).lerp(new THREE.Color('#a28b59'),c.dry*.75).lerp(new THREE.Color('#85917c'),c.cold*.4)
+   const p={x,y,s:.39+r()*.55,a:r()*Math.PI*2,c:color};plants.push(p)
+   if(reg!=='mountain'&&r()<.09&&slope<.4)shrubs.push({...p,s:.63+r()*.45,c:new THREE.Color('#4f7446').lerp(color,.45)})
+  }
+  const tileGroup=new THREE.Group()
+  const make=(list:Plant[],geo:THREE.BufferGeometry,material:THREE.Material)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,material,list.length);list.forEach((a,i)=>{dummy.position.set((a.x-.5)*o.width,surface(a.x,a.y)+.005,(a.y-.5)*o.height);dummy.rotation.set(0,a.a,0);dummy.scale.setScalar(a.s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,a.c)});m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();tileGroup.add(m)}
+  make(plants,grass,mat);make(shrubs,shrub,shrubMat);group.add(tileGroup)
+  return {id:tx+','+ty,cx:(tx+.5)/NX,cy:(ty+.5)/NY,group:tileGroup,count:plants.length+shrubs.length,stamp}
+ }
+ let counter=0
+ function disposeTile(tile:Tile){for(const m of tile.group.children)if(m instanceof THREE.InstancedMesh)m.dispose();tile.group.removeFromParent();tiles.delete(tile.id)}
+ function update(t:number,view:{x:number;y:number;zoom:number},enabled:boolean,quality:number){group.visible=enabled&&view.zoom>=12.4&&quality>=.75;wind.value=t;if(!group.visible)return 0;counter++;const dx=.46/view.zoom+.013,dy=.63/view.zoom+.014
+  let count=0,budget=1;const active:{x:number;y:number;d:number}[]=[]
+  for(let ty=0;ty<NY;ty++)for(let tx=0;tx<NX;tx++){const x=(tx+.5)/NX,y=(ty+.5)/NY;if(Math.abs(x-view.x)<dx+.5/NX&&Math.abs(y-view.y)<dy+.5/NY)active.push({x:tx,y:ty,d:Math.hypot(x-view.x,y-view.y)})}
+  active.sort((a,b)=>a.d-b.d);for(const tile of tiles.values())tile.group.visible=false
+  for(const a of active){const id=a.x+','+a.y;let tile=tiles.get(id);if(!tile&&budget>0){budget--;tile=populate(a.x,a.y,counter);tiles.set(id,tile)}if(tile){tile.group.visible=true;tile.stamp=counter;count+=tile.count}}
+  if(tiles.size>24){const oldest=[...tiles.values()].filter(v=>!v.group.visible).sort((a,b)=>a.stamp-b.stamp);while(tiles.size>24&&oldest.length)disposeTile(oldest.shift()!)}
+  return count
+ }
+ return {group,update,dispose(){for(const tile of [...tiles.values()])disposeTile(tile);grass.dispose();shrub.dispose();mat.dispose();shrubMat.dispose();group.removeFromParent()}}
+}

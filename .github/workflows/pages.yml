@@ -83,6 +83,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify native sculpted wildlife and independent pose animation
         run: python scripts/smoke-life.py
+      - name: Verify interactive regional models and near terrain
+        run: python scripts/smoke-region.py
   photography:
     name: Verify photo exports and deep links
     runs-on: ubuntu-latest

@@ -800,7 +800,7 @@ const loadingCopy={
  uk:{source:'Завантажуємо вихідні картографічні шари',relief:'Формуємо гори, річки й дороги',life:'Готуємо поселення, ліси та живі моделі',labels:'Наносимо назви й історичні місця',ready:'Мапа готова'}
 } as const;
 function reportLoading(phase:AtlasLoadingPhase){loadingPhase=phase;const i=['source','relief','life','labels','ready'].indexOf(phase);const box=$('loadingSteps');box.setAttribute('aria-valuenow',String(i));box.setAttribute('aria-label',loadingCopy[lang][phase]);box.querySelectorAll('span').forEach((e,k)=>e.classList.toggle('done',k<i));$('sceneLoading').querySelector<HTMLElement>('[data-t=loadingNote]')!.textContent=loadingCopy[lang][phase]}
-const sceneCallbacks={onSelect:handleSceneSelect,onView,onProgress:reportLoading,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();if(!restoreSharedView())initialMobileView();updatePhotoUI();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}};
+const sceneCallbacks={onSelect:handleSceneSelect,onLifeSelect:(id:string)=>{if(journey?.playing)setJourneyPlaying(false);modelInspector.openCollection(id)},onView,onProgress:reportLoading,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();if(!restoreSharedView())initialMobileView();updatePhotoUI();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}};
 function activateFlatLoading(){
  if($('sceneLoading').hidden)return;scene?.dispose();scene=createFlatAtlasScene($('atlasScene'),sceneCallbacks);scene.setLocale?.(lang);syncSceneMode();for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);setMode('2d');refreshMarkers(true);
 }

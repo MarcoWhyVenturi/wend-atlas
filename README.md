@@ -199,3 +199,11 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - Four near-view tree forms now have real branching bark geometry, six terrain-detail albedos, a bark albedo/height pair and small 3D reeds following the original waterways. [Original material prompt and derivation](docs/ECOSYSTEM-MATERIALS.md).
 - Far and studio wildlife remain independent of scenery scale. Close-map deer, horses and wolves are proportionate to the trees, with independent drift, ground-tested pauses, and species-specific pacing; solitary raptors and rotating gull/raven formations alternate flight and glide.
 - All 13 exact original heraldic motifs now have tessellated physical embossing and improved sampling, and their original authored image hashes are unmodified. [Heraldic technical notes](docs/HERALDIC-RELIEFS.md).
+
+### v0.36 — Regional light and living detail
+
+- True local directional-light depth shadows from regional settlements in high-quality close views; soft fill and lit cathedral glass retain readable day, dusk and night architecture. Cached depth capture refreshes as the view and light change.
+- Deterministic 3D grass and understory in near regions, with bounded tile caching and original road, water and settlement clearings respected.
+- Hover and click map ships, birds and wildlife to inspect the matching full animated model. The three-language guide and hover labels explain this interaction.
+- The independent 2D chart is not tone-mapped or shadowed; a same-view comparison against v0.35 produced identical canvas RGB pixels.
+- Five additional production-browser regional checks cover grass, live picking, lighting and the independent 2D mode.

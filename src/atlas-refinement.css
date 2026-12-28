@@ -51,3 +51,7 @@ body{background:radial-gradient(ellipse at 48% -35%,#354144 0,#101b20 49%,#080d1
   .brand-mark{width:36px;height:36px;outline-offset:2px}.brand-mark svg{width:22px;height:22px}.wordmark{gap:7px}.brand-text strong{font-size:24px}
   .map-section::before{border-width:7px}.language-picker button{min-width:26px;font-size:10px}.inspector-nav button[data-tab]{font-size:10px}
 }
+
+/* The actual animated map object is inspectable; no persistent marker clutter. */
+.atlas-life-tooltip{position:absolute;z-index:5;pointer-events:none;max-width:175px;padding:5px 9px;color:#f3d49b;background:linear-gradient(140deg,#252a27,#10191a);border:1px solid #987446;box-shadow:0 3px 10px #0b100dbc;font:12px/1.35 var(--font-serif,Georgia,serif);border-radius:2px;white-space:nowrap}
+.atlas-life-tooltip[hidden]{display:none}

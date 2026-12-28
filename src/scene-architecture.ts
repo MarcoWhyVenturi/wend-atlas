@@ -69,9 +69,11 @@ const mats=new Map<Surface,THREE.MeshStandardMaterial>()
 function mat(s:Surface){
  let m=mats.get(s);if(m)return m
  const textured=['stone','slate','wood','paving','plaster'].includes(s),t=textured?surfaceTexture(s):null
- m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,map:t?.map,bumpMap:t?.bumpMap,bumpScale:s==='stone'?.0031:s==='slate'?.0022:.0017,roughness:s==='metal'?.65:s==='glass'?.5:.91,metalness:s==='metal'?.22:.015,emissive:s==='glass'?'#614323':'#000',emissiveIntensity:s==='glass'?.35:0})
+ m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,map:t?.map,bumpMap:t?.bumpMap,bumpScale:s==='stone'?.0031:s==='slate'?.0022:.0017,roughness:s==='metal'?.65:s==='glass'?.5:.91,metalness:s==='metal'?.22:.015,emissive:s==='glass'?'#f9af50':'#000',emissiveIntensity:s==='glass'?.15:0})
  mats.set(s,m);return m
 }
+/** Only existing glazed/lantern geometry emits; stone, dark openings and roofs stay unlit. */
+export function setArchitectureLight(sky:number){const glass=mat('glass');glass.emissiveIntensity=.12+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*1.7}
 class Sculpt{
  root=new THREE.Group()
  constructor(readonly g:THREE.Group=new THREE.Group()){this.root=g}
@@ -141,7 +143,7 @@ function windowArch(g:Sculpt,p:Palette,x:number,y:number,z:number,w:number,h:num
  a.add(stoneFrame,'stone',p.trim,0,0,.004,w,h,.11)
  if(isDoor){a.b('metal',p.metal,0,h*.31,.012,w*.033,h*.58,.005);a.b('wood',p.shadow,0,h*.31,.014,w*.70,.009,.007)}
  else{
-  for(const s of [-1,1])a.b(lit?'glass':'dark',lit?'#bd985b':'#56666a',s*w*.144,h*.34,.011,w*.23,h*.40,.004)
+  for(const s of [-1,1])a.b(lit?'glass':'dark',lit?'#bd985b':'#56666a',s*w*.144,h*.34,.017,w*.23,h*.40,.004)
   a.b('stone',p.shadow,0,h*.36,.016,w*.06,h*.65,.005)
   a.b('metal',p.metal,0,h*.39,.019,w*.54,.004,.004)
  }
@@ -280,7 +282,7 @@ function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number,rich=false){
  }
  door(a,p,0,b,d*.504,.106,.19)
  const disk=new THREE.CircleGeometry(1,24),rim=new THREE.RingGeometry(.73,1,24)
- a.add(disk,'dark','#3d5659',0,b+h-.013,d*.504,.047,.047,1)
+ a.add(disk,rich?'glass':'dark',rich?'#b9a273':'#3d5659',0,b+h-.013,d*.509,.047,.047,1)
  a.add(rim,'stone',p.trim,0,b+h-.013,d*.53,.055,.055,1)
  for(let i=0;i<8;i++){const t=i*TAU/8;a.rod('stone',p.trim,V(0,b+h-.013,d*.533),V(Math.cos(t)*.045,b+h-.013+Math.sin(t)*.045,d*.533),.004)}
  squareTower(a,p,-.215,.177,.145,.412,true,k);squareTower(a,p,.215,.177,.145,.412,true,k+1)
