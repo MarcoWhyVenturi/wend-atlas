@@ -677,3 +677,5 @@ input[type=range]{width:100%;accent-color:#b78f52}
 }
 
 .atlas-photo-mode.atlas-photo-labels-off #atlasScene .wend-map-markers{display:none!important}
+
+#loadingFlat{pointer-events:auto;margin-top:10px;border:1px solid #bf9b61;color:#f0d8a6;background:linear-gradient(#624041,#342c30);font:14px Georgia,serif;padding:12px 20px;box-shadow:0 3px 12px #0006}

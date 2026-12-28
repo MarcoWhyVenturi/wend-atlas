@@ -16,6 +16,7 @@ const words={
  ru:{heading:'КОЛЛЕКЦИЯ КАРТОГРАФА',subtitle:'Объемная достопримечательность',interpretation:'Художественная интерпретация по авторскому атласу',help:'Перетаскивание — поворот · колесо — масштаб',auto:'Пауза вращения',stopped:'Вращать модель',reset:'Сбросить вид',close:'Вернуться к атласу',coords:'КООРДИНАТЫ АТЛАСА',reference:'Концепт окружения',warning:'3D-просмотр недоступен на этом устройстве.',geometry:'Живая 3D-модель'},
  uk:{heading:'КОЛЕКЦІЯ КАРТОГРАФА',subtitle:'Об’ємна пам’ятка',interpretation:'Художня інтерпретація за авторським атласом',help:'Перетягування — поворот · колесо — масштаб',auto:'Пауза обертання',stopped:'Обертати модель',reset:'Скинути вигляд',close:'Повернутися до атласу',coords:'КООРДИНАТИ АТЛАСУ',reference:'Концепт середовища',warning:'3D-перегляд недоступний на цьому пристрої.',geometry:'Жива 3D-модель'},
 }
+const exportWords={en:{download:'Download 3D model · GLB',hint:'Portable geometry and materials. Joint movement is baked when available; procedural cloth stays in a static pose.',busy:'Exporting actual model…',done:'GLB downloaded.',channels:'animation channels',error:'The model could not be exported.'},ru:{download:'Скачать 3D-модель · GLB',hint:'Геометрия и материалы для Blender. Суставная анимация записывается, если доступна; процедурная ткань остается в статической позе.',busy:'Экспортируем настоящую модель…',done:'GLB скачан.',channels:'каналов анимации',error:'Не удалось экспортировать модель.'},uk:{download:'Завантажити 3D-модель · GLB',hint:'Геометрія й матеріали для Blender. Суглобову анімацію записано, якщо доступна; процедурна тканина залишається у статичній позі.',busy:'Експортуємо справжню модель…',done:'GLB завантажено.',channels:'каналів анімації',error:'Не вдалося експортувати модель.'}} as const
 const asset=(path:string)=>new URL(path,document.baseURI).href
 export function createModelInspector(options:{getLang:()=>Lang}){
  const dialog=document.createElement('dialog');dialog.className='model-viewer';dialog.setAttribute('aria-labelledby','modelTitle')
@@ -29,7 +30,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
     <aside class="model-side"><p class="model-disclaimer" data-model-word="interpretation"></p>
       <figure class="model-concept" hidden><img alt=""><figcaption data-model-word="reference"></figcaption></figure>
       <nav class="model-catalog" hidden></nav><p class="model-life-description" hidden></p><div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
-      <button class="model-return" type="button" data-model-action="close">${icon('chevr')}<span data-model-word="close"></span></button>
+      <div class="model-export-box"><button type="button" data-model-action="export">${icon('download')}<span></span></button><p class="model-export-note" aria-live="polite"></p></div><button class="model-return" type="button" data-model-action="close">${icon('chevr')}<span data-model-word="close"></span></button>
     </aside>
   </div>`
  document.body.append(dialog)
@@ -45,6 +46,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   const close=q<HTMLButtonElement>('.model-close');close.title=t.close;close.setAttribute('aria-label',t.close)
   spin.querySelector('span')!.textContent=auto?t.auto:t.stopped;spin.setAttribute('aria-pressed',String(auto))
   if(!motionButton.hidden){motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
+  const ew=exportWords[options.getLang()];exportButton.querySelector('span')!.textContent=ew.download;if(!exporting)exportNote.textContent=ew.hint;
   if(entry?.collection){q<HTMLElement>('#modelTitle').textContent=entry.collection.title[options.getLang()];q<HTMLElement>('[data-model-word=subtitle]').textContent=ct().motion;q<HTMLElement>('.model-disclaimer').textContent=ct().note;q<HTMLElement>('.model-life-description').textContent=entry.collection.description[options.getLang()];renderCatalog(entry.collection.id);motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+ (motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
 
  }
@@ -60,7 +62,14 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   if(!camera||!controls)return
   camera.position.copy(initial);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update()
  }
+ let exporting=false;const exportButton=q<HTMLButtonElement>('[data-model-action=export]');const exportNote=q<HTMLElement>('.model-export-note');
  let disposeStudy:(()=>void)|null=null
+ async function downloadModel(){
+   if(!model||exporting||!entry)return;exporting=true;exportButton.disabled=true;const w=exportWords[options.getLang()],id=entry.id,source=model,anim=animateLife,t=motionTime;exportNote.textContent=w.busy;
+   try{const {exportStudy}=await import('./scene-export');const exported=await exportStudy(source,anim,t);const href=URL.createObjectURL(new Blob([exported.buffer],{type:'model/gltf-binary'})),a=document.createElement('a');a.href=href;a.download='WEND-'+id+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(href),10000);if(entry?.id===id)exportNote.textContent=w.done+(exported.tracks?' · '+exported.tracks+' '+w.channels:'');}
+   catch(err){console.warn('WEND model export unavailable',err);if(entry?.id===id)exportNote.textContent=w.error}
+   finally{exporting=false;exportButton.disabled=false}
+ }
  function stop(){
   disposeStudy?.();disposeStudy=null;
   if(frame)cancelAnimationFrame(frame);frame=0
@@ -76,7 +85,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
  dialog.addEventListener('click',e=>{
   const action=(e.target as HTMLElement).closest<HTMLElement>('[data-model-action]')?.dataset.modelAction
   const life=(e.target as HTMLElement).closest<HTMLElement>('[data-life-id]')?.dataset.lifeId;if(life){openCollection(life);return}
-  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='motion')setMotion(!motion);else if(action==='reset')reset()
+  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='motion')setMotion(!motion);else if(action==='reset')reset();else if(action==='export')void downloadModel()
  })
  function openCollection(id='longship'){const item=collectionEntries.find(e=>e.id===id)??collectionEntries[0];return open({id:item.id,kind:'collection',title:item.title[options.getLang()],xy:[0,0],collection:item})}
  function open(next:ModelEntry){
@@ -88,7 +97,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   const fig=q<HTMLElement>('.model-concept');fig.hidden=!next.art
   if(next.art){const img=fig.querySelector('img')!;img.src=asset(next.art);img.alt=next.title}
   q<HTMLElement>('.model-coordinates strong').textContent=next.xy.map(n=>(n*100).toFixed(2)).join(' · ')
-  error.hidden=true;q<HTMLElement>('.model-viewer-tools').hidden=false
+  error.hidden=true;exportButton.hidden=false;q<HTMLElement>('.model-viewer-tools').hidden=false
   updateLocale()
   if(!dialog.open)dialog.showModal();document.body.classList.add('model-inspector-open')
   try{
@@ -120,7 +129,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    let prev=performance.now()
    function render(now:number){if(!dialog.open||!renderer||!scene||!camera||!controls)return;frame=requestAnimationFrame(render);const dt=Math.min(.1,(now-prev)/1000);prev=now;if(motion&&animateLife){motionTime+=dt;animateLife(motionTime)}controls.update(dt);renderer.render(scene,camera)}
    frame=requestAnimationFrame(render)
-  }catch(e){console.warn('Model-inspection relief unavailable:',e);stop();error.hidden=false;q<HTMLElement>('.model-viewer-tools').hidden=true}
+  }catch(e){console.warn('Model-inspection relief unavailable:',e);stop();error.hidden=false;exportButton.hidden=true;q<HTMLElement>('.model-viewer-tools').hidden=true}
   q<HTMLButtonElement>('.model-close').focus({preventScroll:true});return true
  }
  return {open,openCollection,close,isOpen:()=>dialog.open,updateLocale}

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {createWeather} from './scene-weather'
 import {updateWake} from './scene-wake'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import atlasSource from './atlas-public.json'
@@ -27,7 +28,7 @@ export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion}
 export type AtlasCallbacks={onSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void}
 export interface AtlasScene {
  setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
- getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number):void;reset():void;dispose():void
+ getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getFootprint?():AtlasRoutePoint[];getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number):void;reset():void;dispose():void
 }
 type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
 const W=120,H=W*2411/4608, MAX_ELEVATION=4.5
@@ -255,7 +256,7 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
    paintMarkers(root,shot,options.labels);decorateCapture(shot,options);return captureBlob(shot)
  }
  const api:AtlasScene={
- captureFrame,getView:()=>({...view}),is3dSupported:()=>false,getRegionAt:regionAt,setRoute:routeSet,
+ captureFrame,getView:()=>({...view}),getFootprint:()=>{const w=width/(4608*fit*view.zoom)*.5,h=height/(2411*fit*view.zoom)*.5;return [{x:view.x-w,y:view.y-h},{x:view.x+w,y:view.y-h},{x:view.x+w,y:view.y+h},{x:view.x-w,y:view.y+h}]},is3dSupported:()=>false,getRegionAt:regionAt,setRoute:routeSet,
  setLocale(lang){locale=lang;root.dataset.locale=lang;note.textContent=lang==='ru'?'2D · WebGL недоступен':lang==='uk'?'2D · WebGL недоступний':'2D · WebGL unavailable';const h=images.get('heraldry');if(h)h.src=asset(lang==='en'?'map/heraldry.png':'map/3d/heraldry-'+lang+'.png');lastLocalized='';apply()},
  setMarkers(ms){const ids=new Set(ms.map(m=>m.id));for(const [id,e]of elements)if(!ids.has(id)){e.button.remove();elements.delete(id)}
  for(const m of ms){let e=elements.get(m.id);if(!e){const button=markerButton(m,callbacks);markerLayer.append(button);e={data:m,button};elements.set(m.id,e)}else{e.data=m;updateMarkerButton(e.button,m)}}apply()},
@@ -269,6 +270,8 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
  };apply();return api
 }
 function xset(el:HTMLElement,k:'left'|'top',value:number){el.style[k]=value.toFixed(1)+'px'}
+
+export function createFlatAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks={}):AtlasScene{return fallbackScene(container,callbacks)}
 
 export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks={}):AtlasScene {
  const {root,markerLayer}=createRoot(container)
@@ -325,6 +328,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    points.forEach((p,k)=>{const ring=new THREE.Mesh(new THREE.RingGeometry(k===activeIndex?.20:.13,k===activeIndex?.32:.21,32),new THREE.MeshBasicMaterial({color:k===activeIndex?'#fcdb91':'#b99862',side:THREE.DoubleSide,transparent:true,opacity:.92,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.position.set(worldX(p.x),(mode==='3d'?elevation(p.x,p.y):0)+.3,worldZ(p.y));ring.renderOrder=10;routeGroup.add(ring)})
  }
  let boundaries:ReturnType<typeof createBoundaryLines>|null=null,farmland:ReturnType<typeof createFarmland>|null=null
+ const weather=createWeather();scene.add(weather.points)
  let strategy:ReturnType<typeof createStrategyTerrain>|null=null,strategyMesh:THREE.Mesh|null=null,flatOverlayMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null,flatTexture:THREE.Texture|null=null
  let terrainMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null, overlayMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null
  let locale:AtlasLocale='en';const loadingLocale=new Set<AtlasLocale>();
@@ -433,6 +437,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    return 'plains'
  }
  function currentView():AtlasView{const x=clamp(controls.target.x/W+.5,0,1),y=clamp(controls.target.z/H+.5,0,1);return {x,y,zoom:camera.zoom,region:getRegionAt(x,y)}}
+ function footprint():AtlasRoutePoint[]{if(fallback)return fallback.getFootprint?.()??[];camera.updateMatrixWorld();const ndc=[[-1,1],[1,1],[1,-1],[-1,-1]];return ndc.map(([x,y])=>{const near=new THREE.Vector3(x,y,-1).unproject(camera),far=new THREE.Vector3(x,y,1).unproject(camera),d=far.sub(near),t=Math.abs(d.y)>1e-6?-near.y/d.y:0;const pt=near.addScaledVector(d,t);return {x:pt.x/W+.5,y:pt.z/H+.5}})}
  function notify(force=false){
    const now=performance.now(),v=currentView()
    if(!force&&lastView&&Math.abs(lastView.x-v.x)<.0005&&Math.abs(lastView.y-v.y)<.0005&&Math.abs(lastView.zoom-v.zoom)<.008&&lastView.region===v.region)return
@@ -522,6 +527,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     if(bridges)root.dataset.visibleBridges=String(bridges.world.visible?bridges.world.children.filter(b=>b.visible).length:0)
     if(caravans){root.dataset.visibleCaravans=String(caravans.update(t,v,active&&layerStates.caravans!==false&&layerStates.roads!==false&&layerStates.terrain!==false));root.dataset.caravanSample=caravans.getSample()}
     ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1)
+    const localWeather=weather.update({t,active:active&&layerStates.weather&&!!strategy,zoom:v.zoom,x:worldX(v.x),z:worldZ(v.y),height:elevation(v.x,v.y),climate:strategy?.climate(v.x,v.y)??{cold:0,ash:0,dry:0},region:v.region??'plains',quality,tint:lighting.state.tint,pixelRatio:renderer.getPixelRatio(),light:undefined});root.dataset.weather=localWeather.kind;root.dataset.weatherParticles=String(localWeather.count)
     if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(s,camera.zoom>=2.05,visible,shipGroup,()=>shipModel(s.index));if(!visible)continue
        s.model.root.position.set(worldX(x),.068+Math.sin(t*1.2+s.phase)*.034,worldZ(y));s.model.root.rotation.y=Math.atan2(-Math.sin(a)*s.rx*W,Math.cos(a)*s.ry*H)
@@ -679,7 +685,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       }
       layoutMarkers()
     },
-    focus,setRoute,getRegionAt,setLocale,setGraphics,captureFrame,getView:()=>fallback?.getView?.()??currentView(),getAngle:()=>({phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()}),setAngle(phi,theta){if(fallback||mode!=='3d'||!Number.isFinite(phi+theta))return;const r=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(r,clamp(phi,reliefBounds.minPhi,reliefBounds.maxPhi),clamp(theta,reliefBounds.minTheta,reliefBounds.maxTheta))));controls.update();fitStamp='';fitProjection();notify(true)},setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
+    focus,setRoute,getRegionAt,setLocale,setGraphics,captureFrame,getView:()=>fallback?.getView?.()??currentView(),getFootprint:footprint,getAngle:()=>({phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()}),setAngle(phi,theta){if(fallback||mode!=='3d'||!Number.isFinite(phi+theta))return;const r=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(r,clamp(phi,reliefBounds.minPhi,reliefBounds.maxPhi),clamp(theta,reliefBounds.minTheta,reliefBounds.maxTheta))));controls.update();fitStamp='';fitProjection();notify(true)},setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
     zoomBy(factor){if(fallback){fallback.zoomBy(factor);return}const v=currentView();focus(v.x,v.y,(transition?.toZoom??v.zoom)*factor)},
     panBy(dx,dy){if(fallback){fallback.panBy(dx,dy);return}const v=currentView();focus(v.x+dx,v.y+dy,v.zoom)},
     setLayer(id,visible){layerStates[id]=visible;if(fallback){fallback.setLayer(id,visible);return}if(id==='terrain'||id==='roads'||id==='borders')syncWorldMode();lastDrawState='';composite();layoutMarkers()},
@@ -688,7 +694,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     dispose(){
       if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
-      ecology?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();strategy?.dispose();settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();renderer.dispose();root.remove()
+      weather.dispose();ecology?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();strategy?.dispose();settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();renderer.dispose();root.remove()
     }
  }
 }

@@ -1,3 +1,4 @@
+import {createDraftEditor,draftWords} from './draft-editor.js';
 const q=s=>document.querySelector(s);
 const copy={
  en:{fit:'Fit graph',zoomOut:'Zoom out',zoomIn:'Zoom in',return:'Back to the living atlas',workshop:'NARRATIVE WORKSHOP',title:'Dialogue Flow Explorer',authored:'AUTHORED CONVERSATIONS',library:'Story library',spoilers:'Reveal story spoilers',json:'Export JSON',csv:'Export CSV',provenance:'Articy:draft-inspired flow design. Neutral, portable data, not a native .articy project.',graph:'BRANCHING GRAPH',current:'Current',visited:'Visited',conditional:'Condition',graphHint:'Select a node to inspect authored text; play through choices in the simulator to see the actual reachable path.',simulator:'PLAYABLE PREVIEW',footer:'WEND · Authored world, interpretive dialogue',search:'Find a conversation',stories:'stories',nodes:'nodes',findings:'discoveries',terminal:'Ending',fork:'Branch',open:'Entry',continuation:'Dialogue',flag:'Flag',locked:'Requires another choice',choice:'Choose a reply',restart:'Restart conversation',completed:'Conversation complete',inspected:'INSPECTED NODE',journal:'DISCOVERY JOURNAL',nothing:'No discoveries in this playthrough yet.',flags:'Conditions met',noFlags:'None yet',link:'Related map entries',sp:'Spoiler',dramatic:'Fictional editorial dialogue; established lore, interpretive voices.',loading:'Reading dialogue graph…',error:'The dialogue graph could not be loaded.',empty:'No matching stories.',condition:'IF',grant:'SETS',inspectHint:'Select any node in the graph to examine its content.'},
@@ -11,13 +12,36 @@ const qaCopy={
 }
 let lang='en';try{const chosen=localStorage.getItem('wend-atlas-language');if(copy[chosen])lang=chosen}catch{}
 const query=new URLSearchParams(location.search);if(copy[query.get('lang')])lang=query.get('lang');
-let graph=null,story=null,node=null,inspection=null,visited=new Set,flags=new Set,path=new Set,discoveries=new Map
+let graph=null,authoredGraph=null,story=null,node=null,inspection=null,visited=new Set,flags=new Set,path=new Set,discoveries=new Map
+const drafts=new Map();
 let graphWidth=720,graphHeight=615,graphScale=1,fitActive=false,casePanelOpen=false,history=[]
 const t=k=>copy[lang][k]??qaCopy[lang][k]??k
 const local=x=>x?.[lang]??x?.en??''
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const slug=s=>String(s).toLocaleLowerCase().normalize('NFKD').replace(/\p{M}/gu,'')
 const safeStory=s=>!s.spoiler||q('#spoilers').checked
+const draftEditor=createDraftEditor({getLang:()=>lang,getSpeakers:()=>graph.speakers,onApply:(next,selected)=>{
+ drafts.set(next.id,next);graph.conversations=graph.conversations.map(s=>s.id===next.id?next:s);
+ fitActive=true;resetStory(next);inspection=selected;renderStory();q('#status').textContent=draftWords[lang].applied;
+}});
+function renderDraftCommands(){
+ const w=draftWords[lang],active=!!story&&drafts.has(story.id),bar=q('#draftCommands');
+ bar.classList.toggle('is-draft',active);q('#draftStatus').textContent=active?w.active:w.inactive;
+ q('#openDraft').textContent=w.edit;q('#downloadDraft').textContent=w.export;q('#discardDraft').textContent=w.reset;
+ q('#downloadDraft').hidden=!active;q('#discardDraft').hidden=!active;q('#openDraft').disabled=!story;
+}
+function discardDraft(){
+ if(!story||!drafts.has(story.id))return;
+ const original=structuredClone(authoredGraph.conversations.find(s=>s.id===story.id));
+ drafts.delete(story.id);graph.conversations=graph.conversations.map(s=>s.id===original.id?original:s);
+ resetStory(original);q('#status').textContent=draftWords[lang].discarded;
+}
+function exportDraft(){
+ if(!story||!drafts.has(story.id))return;const {cases,truncated}=enumerateCases(story);
+ const data={format:'WEND-local-dialogue-draft',version:1,provenance:draftWords.en.draftOnly,locales:authoredGraph.locales,speakers:authoredGraph.speakers,conversation:story,qa:{cases,truncated}};
+ download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'wend-'+story.id+'-LOCAL-DRAFT.json');
+}
+
 const requirements=c=>[...(c.requiresFlag?[c.requiresFlag]:[]),...(c.requiresFlags??[])]
 const unlocked=c=>requirements(c).every(f=>flags.has(f))
 function resetStory(s){q('#graphScroll').scrollTop=0;story=s;node=s.nodes.find(n=>n.id===s.startNodeId);inspection=null;visited=new Set([node.id]);flags=new Set;path=new Set;discoveries=new Map;history=[];collect(node);renderStory()}
@@ -27,7 +51,7 @@ function locale(){
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))
  document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===lang)))
  q('#search').placeholder=t('search');for(const [action,key] of [['out','zoomOut'],['in','zoomIn']]){const b=q('[data-graph-zoom='+action+']');b.title=t(key);b.setAttribute('aria-label',t(key))}
- if(graph){renderList();if(story)renderStory()}
+ renderDraftCommands();if(graph){renderList();if(story)renderStory()}
 }
 function renderList(){
  const term=slug(q('#search').value.trim())
@@ -100,7 +124,7 @@ function renderSim(){
  q('#discoveries').innerHTML='<section class="sim-block"><h3>'+t('journal')+' · '+discoveries.size+'</h3>'+(discoveries.size?'<ul>'+[...discoveries.values()].map(d=>'<li>'+esc(local(d.title))+'<small>'+esc(local(d.description))+'</small></li>').join('')+'</ul>':'<p>'+t('nothing')+'</p>')+'<h3>'+t('flags')+'</h3>'+(flags.size?[...flags].map(f=>'<span class="flag">'+esc(f)+'</span>').join(''):'<p>'+t('noFlags')+'</p>')+'<p class="footnote">'+t('dramatic')+'</p></section>'
  q('#status').textContent=story.id+' · '+node.id
 }
-function renderStory(){q('#graphTitle').textContent=local(story.title);q('#graphSummary').textContent=local(story.description);renderList();renderGraph();renderSim();renderCases()}
+function renderStory(){q('#graphTitle').textContent=local(story.title);q('#graphSummary').textContent=local(story.description);renderList();renderGraph();renderSim();renderCases();renderDraftCommands()}
 function choice(id){const c=node.choices.find(x=>x.id===id);if(!c||!unlocked(c))return;history.push({node:node.id,choice:id});path.add(node.id+':'+id);if(c.grantsFlag)flags.add(c.grantsFlag);node=story.nodes.find(n=>n.id===c.next);visited.add(node.id);collect(node);inspection=null;renderStory()}
 // A real test matrix is derived from the same node/flag rules as the simulator.
 // Each row is a complete, playable sequence rather than an invented edge.
@@ -148,7 +172,7 @@ function renderCases(){
 }
 function matrixCsv(){
  const rows=[['conversation_id','case_id','expected_ending','choice_sequence','expected_flags','expected_discoveries']]
- for(const s of graph.conversations.filter(s=>safeStory(s))){
+ for(const s of authoredGraph.conversations.filter(s=>safeStory(s))){
    const {cases}=enumerateCases(s)
    for(const [i,c] of cases.entries())rows.push([s.id,String(i+1),c.ending,c.steps.map(a=>a.node+':'+a.choice).join(' > '),c.flags.join(';'),c.discoveries.join(';')])
  }
@@ -157,7 +181,7 @@ function matrixCsv(){
 
 function csv(){
  const rows=[['conversation_id','node_id','speaker','body_en','body_uk','body_ru','choice_id','next_node','requires_flags_all','grants_flag','choice_en','choice_uk','choice_ru','discovery_ids','map_entry_ids','codex_ids']]
- for(const c of graph.conversations.filter(s=>safeStory(s)))for(const n of c.nodes)for(const a of n.choices.length?n.choices:[{}]){
+ for(const c of authoredGraph.conversations.filter(s=>safeStory(s)))for(const n of c.nodes)for(const a of n.choices.length?n.choices:[{}]){
   rows.push([c.id,n.id,n.speaker,n.body.en,n.body.uk,n.body.ru,a.id??'',a.next??'',requirements(a).join(';'),a.grantsFlag??'',a.label?.en??'',a.label?.uk??'',a.label?.ru??'',(n.discoveries??[]).map(d=>d.id).join(';'),(n.discoveries??[]).flatMap(d=>d.entryIds).join(';'),(n.discoveries??[]).flatMap(d=>d.codexIds).join(';')])
  }
  return '\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
@@ -172,15 +196,18 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('button');if(!
  else if('restart'in el.dataset)resetStory(story)
  else if('undoChoice'in el.dataset)restoreSequence(history.slice(0,-1))
  else if('testCase'in el.dataset){const c=enumerateCases(story).cases[Number(el.dataset.testCase)];if(c)restoreSequence(c.steps)}
+ else if(el.id==='openDraft'){draftEditor.open(story,inspection??node.id)}
+ else if(el.id==='discardDraft')discardDraft()
+ else if(el.id==='downloadDraft')exportDraft()
  else if(el.id==='downloadMatrix')download(new Blob([matrixCsv()],{type:'text/csv;charset=utf-8'}),'wend-dialogue-test-matrix.csv')
- else if(el.id==='downloadGraph'){const data={...graph,conversations:graph.conversations.filter(s=>safeStory(s))};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'wend-dialogue-graph.json')}
+ else if(el.id==='downloadGraph'){const data={...authoredGraph,conversations:authoredGraph.conversations.filter(s=>safeStory(s))};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'wend-dialogue-graph.json')}
  else if(el.id==='downloadCsv')download(new Blob([csv()],{type:'text/csv;charset=utf-8'}),'wend-dialogue-nodes.csv')
 })
 q('#spoilers').addEventListener('change',()=>{if(story&&!safeStory(story))resetStory(graph.conversations.find(s=>safeStory(s)));else renderList()})
 q('#search').addEventListener('input',()=>{if(graph)renderList()})
 locale();q('#status').textContent=t('loading')
 try{
- const res=await fetch('graph.json');if(!res.ok)throw Error(res.status);graph=await res.json()
+ const res=await fetch('graph.json');if(!res.ok)throw Error(res.status);authoredGraph=await res.json();graph=structuredClone(authoredGraph)
  if(query.get('spoilers')==='1')q('#spoilers').checked=true
  const first=graph.conversations.find(s=>s.id===query.get('story')&&safeStory(s))??graph.conversations.find(s=>safeStory(s));resetStory(first)
 }catch(err){q('#status').textContent=t('error');console.error('Dialogue graph unavailable',err)}

@@ -38,3 +38,5 @@
 @media(max-width:650px){.model-viewer:not(.living-collection) .model-render-host{inset:15px 0 84px}}
 
 @media(min-width:900px){.signature-city{width:min(1240px,94vw)}.signature-city .model-viewer-main{grid-template-columns:minmax(0,2.6fr) minmax(255px,1fr)}.signature-city .model-stage{min-height:min(580px,59vh)}.signature-city .model-render-host{inset:24px 0 93px}.signature-city .model-viewer-tools{bottom:42px}.signature-city .model-side{padding:24px}}
+
+.model-export-box{display:flex;flex-direction:column;gap:6px;margin-top:9px}.model-export-box button{padding:10px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #a78c5e;background:linear-gradient(#293b36,#19292d);color:#ead2a2;font:12px Georgia,serif;cursor:pointer}.model-export-box button:hover{border-color:#edc98a}.model-export-box button:disabled{opacity:.6}.model-export-box button .icon{width:15px;height:15px}.model-export-note{font:11px/1.4 Georgia,serif;color:#ad9f86;margin:0}

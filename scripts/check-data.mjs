@@ -10,6 +10,13 @@ for(const monitor of [60,75,90,120,144,165])for(const target of [30,60]){
  for(let i=1;i<=monitor*5;i++){const next=pacedFrame(i*1000/monitor,previous,1000/target);if(next!==null){previous=next;rendered++}}
  assert.ok(Math.abs(rendered-target*5)<=1,'Frame pacing '+monitor+' Hz -> '+target+' FPS: '+rendered);
 }
+const {validateDraft}=await import('../public/flow/draft-editor.js');
+const flowGraph=json('public/flow/graph.json');
+for(const story of flowGraph.conversations){const result=validateDraft(story,flowGraph.speakers);assert.deepEqual(result.errors,[],story.id);assert.equal(result.reachable,story.nodes.length,story.id);}
+const invalid=structuredClone(flowGraph.conversations[0]);invalid.nodes[0].choices[0].next=invalid.startNodeId;
+assert.ok(validateDraft(invalid,flowGraph.speakers).errors.includes('cycle'),'Draft validator rejects cycles');
+invalid.nodes[0].choices[0].next='missing-target';
+assert.ok(validateDraft(invalid,flowGraph.speakers).errors.includes('missing'),'Draft validator rejects broken branch destinations');
 const data = json('src/atlas-public.json');
 const localizedNames = json('src/places-names.json');
 const placeLore = json('src/places-lore.json');
@@ -58,6 +65,7 @@ for(const a of bridgeData.anchors){assert.ok(a.xy.every(v=>Number.isFinite(v)&&v
 const heraldicIds=labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id);
 assert.equal(heraldicIds.length,13);
 for(const id of heraldicIds)hasAsset('map/3d/crests/'+id+'.png');
+hasAsset('map/navigator.webp');
 hasAsset('map/3d/geography.png');hasAsset('map/3d/celestial-sky.webp');
 for(const name of ['meadow','granite','dry-earth'])hasAsset('map/3d/materials/'+name+'.webp');
 const conceptArt=readdirSync('public/map/illustrations').filter(f=>f.endsWith('.webp'));

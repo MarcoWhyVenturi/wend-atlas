@@ -1,5 +1,7 @@
 import './style.css';
-import {createAtlasScene,graphicsModes,type AtlasGraphics} from './scene';
+import './navigator.css';
+import {createNavigator} from './navigator';
+import {createAtlasScene,createFlatAtlasScene,graphicsModes,type AtlasGraphics} from './scene';
 import {lightingModes,type AtlasLight} from './scene-lighting';
 import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
@@ -57,7 +59,7 @@ const title=(entry:Entry)=>titleFor(entry,lang);
 const canReveal=(entry:Entry)=>entry.spoiler!=='high'||layers.spoilers;
 const canRevealCodex=(entry:CodexEntry)=>!entry.spoiler||layers.spoilers;
 const featured=['temple-amligelme','great-yanden-crossing','battlefield-staden'];
-const groups:Record<string,Layer[]>={mapLayers:['roads','borders','occupation','labels','lore','details','spoilers'],lifeLayers:['water','ships','caravans','wildlife','birds','vegetation','mist']};
+const groups:Record<string,Layer[]>={mapLayers:['roads','borders','occupation','labels','lore','details','spoilers'],lifeLayers:['water','ships','caravans','wildlife','birds','vegetation','mist','weather']};
 const iconFor=(entry:Entry)=>entry.type==='chronicle'?'battle':entry.kind==='country-heraldry'?'shield':isCity(entry)?'castle':['ocean','major-water','minor-water'].includes(entry.kind)?'wave':isLand(entry)?'mountain':'location';
 const storageLocale=()=>{document.documentElement.lang=lang;document.title=`WEND — ${t('atlas')}`};
 
@@ -82,7 +84,7 @@ app.innerHTML=`
       <div class="map-border-top"></div>
       <div class="map-window" id="mapFrame">
         <div id="atlasScene" class="scene-root" aria-label="Interactive world map" tabindex="0"></div>
-        <div class="scene-loading" id="sceneLoading" role="status"><div class="loading-compass">${icon('compass')}</div><span data-t="loading"></span><small data-t="loadingNote"></small></div>
+        <div class="scene-loading" id="sceneLoading" role="status"><div class="loading-compass">${icon('compass')}</div><span data-t="loading"></span><small data-t="loadingNote"></small><button type="button" id="loadingFlat" hidden data-t="loadingFlat"></button></div>
         <div class="stage-top">
           <div class="small-map-title"><span class="map-kicker">WEND</span><span class="map-local-title" data-t="atlas"></span><i></i></div>
           <div class="view-tools"><div class="view-switch" role="group" aria-label="Map mode">
@@ -160,6 +162,7 @@ app.innerHTML=`
 `;
 const modelInspector=createModelInspector({getLang:()=>lang});
 const divineUI=createPantheonUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getSpoilers:()=>layers.spoilers,lookup:id=>byId.get(id),onPlace:entry=>selectEntry(entry)});
+const worldNavigator=createNavigator({host:$('mapFrame'),getLang:()=>lang,getView:()=>view,getFootprint:()=>scene?.getFootprint?.()??[],initial:storage.get('atlas-navigator')==='open'||(storage.get('atlas-navigator')===null&&matchMedia('(min-width: 1200px)').matches),onOpen:open=>storage.set('atlas-navigator',open?'open':'closed'),onTravel:(x,y)=>{if(journey?.playing)setJourneyPlaying(false);scene?.focus(x,y,Math.max(2.2,view.zoom));}});
 const chronologyUI=createChronologyUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,getSpoilers:()=>layers.spoilers,setSpoilers:v=>toggleLayer('spoilers',v),onPlace:entry=>selectEntry(entry)});
 const artGallery=createArtGallery({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getEntries:()=>illustratedPlaces(places,canReveal).sort((a,b)=>title(a).localeCompare(title(b),lang)),onPlace:entry=>selectEntry(entry)});
 narrative=createNarrativeUI({
@@ -188,7 +191,7 @@ function applyLocale(){
   renderPanel();
   renderSearch();
   refreshMarkers(true);
-  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();artGallery.refresh();divineUI.refresh();chronologyUI.refresh();
+  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();artGallery.refresh();divineUI.refresh();chronologyUI.refresh();worldNavigator.refresh();
 }
 function updateStatus(){
   $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:t('over');
@@ -627,7 +630,7 @@ async function shareView(){
   url.searchParams.set('lang',lang);url.searchParams.set('mode',mode);
   if(mode==='3d'){url.searchParams.set('light',atlasLight);const angle=scene?.getAngle?.();if(angle)url.searchParams.set('angle',[angle.phi.toFixed(4),angle.theta.toFixed(4)].join(','));}
   if(selected&&canReveal(selected))url.searchParams.set('entry',selected.id);
-  if(!layers.labels)url.searchParams.set('labels','0');
+  if(!layers.labels)url.searchParams.set('labels','0');if(layers.weather&&mode==='3d')url.searchParams.set('weather','1');
   const input=$<HTMLInputElement>('photoLink');input.value=url.href;input.hidden=false;
   try{await navigator.clipboard.writeText(url.href);$('photoHint').textContent=t('viewCopied')}
   catch{input.focus();input.select();$('photoHint').textContent=t('viewCopyManual')}
@@ -640,6 +643,7 @@ function restoreSharedView(){
   if(!valid&&!entry)return false;
   initialViewSet=true;
   setMode(!fallback&&sharedParams.get('mode')==='3d'?'3d':sharedParams.get('mode')==='2d'||fallback?'2d':mode);
+  if(sharedParams.get('weather')==='1'&&mode==='3d'){layers.weather=true;scene?.setLayer('weather',true);renderLayers()}
   if(sharedParams.get('labels')==='0'){layers.labels=false;scene?.setLayer('labels',false);renderLayers();refreshMarkers(true)}
   if(entry)selectEntry(entry,!valid);
   if(valid&&parts)scene?.focus(parts[0],parts[1],parts[2],1);
@@ -769,11 +773,16 @@ function bind(){
 }
 bind();
 applyLocale();
+const sceneCallbacks={onSelect:handleSceneSelect,onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();if(!restoreSharedView())initialMobileView();updatePhotoUI();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}};
+function activateFlatLoading(){
+ if($('sceneLoading').hidden)return;scene?.dispose();scene=createFlatAtlasScene($('atlasScene'),sceneCallbacks);scene.setLocale?.(lang);syncSceneMode();for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);setMode('2d');refreshMarkers(true);
+}
+$('loadingFlat').addEventListener('click',activateFlatLoading);
 try{
-  scene=createAtlasScene($('atlasScene'),{onSelect:handleSceneSelect,onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();if(!restoreSharedView())initialMobileView();updatePhotoUI();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}});
+  scene=createAtlasScene($('atlasScene'),sceneCallbacks);
   scene.setLocale?.(lang);scene.setLighting?.(atlasLight);scene.setGraphics?.(atlasGraphics);
   syncSceneMode();refreshMarkers(true);for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);
   setMode(fallback?'2d':'3d');
-  window.setTimeout(()=>{$('sceneLoading').hidden=true;if(!restoreSharedView())initialMobileView();updatePhotoUI()},6500);
+  window.setTimeout(()=>{if(!$('sceneLoading').hidden){$('sceneLoading').querySelector<HTMLElement>('[data-t=loadingNote]')!.textContent=t('loadingSlow');$('loadingFlat').hidden=false}},8000);
 }catch(err){console.warn('Relief unavailable, using original map',err);installFallback()}
 window.addEventListener('pagehide',()=>{stopJourneyTimer();scene?.dispose();audio?.dispose()});
