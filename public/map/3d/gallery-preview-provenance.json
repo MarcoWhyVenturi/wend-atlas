@@ -198,17 +198,17 @@
     },
     "psd-145": {
       "file": "landmarks/psd-145.webp",
-      "sha256": "2ee739ccd3d35761aabf48dd020593ce7f0ba44329fd637ca5652e92acdb6e82",
+      "sha256": "6adeeb7e00430c95bb1854d449d7888b52b1f3d50683dc178f6570467de79ba4",
       "sourceCapture": "psd-145-studio.png",
-      "crop": [
-        205,
-        41,
-        1147,
-        601
-      ],
       "captureSize": [
-        1352,
-        624
+        856,
+        462
+      ],
+      "crop": [
+        87,
+        32,
+        769,
+        438
       ]
     },
     "psd-146": {
@@ -273,17 +273,17 @@
     },
     "psd-173": {
       "file": "landmarks/psd-173.webp",
-      "sha256": "837f32b7e8cfbf6621b74def740dd255af29eba70a6b7d130b2e90903530d287",
+      "sha256": "5924413b120138fa6721f5a508358f0297bf6041baea22141db9a0692c7aedd1",
       "sourceCapture": "psd-173-studio.png",
-      "crop": [
-        205,
-        41,
-        1147,
-        601
-      ],
       "captureSize": [
-        1352,
-        624
+        856,
+        462
+      ],
+      "crop": [
+        87,
+        32,
+        769,
+        438
       ]
     },
     "psd-181": {

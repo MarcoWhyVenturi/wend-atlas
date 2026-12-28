@@ -5,7 +5,7 @@ historical claims. The rendered scenes interpret the established map and
 Marco Venturi's full-color painted world. The original illustrated 2D chart
 remains a separate mode.
 
-## Five native signature landmarks
+## Seven native signature landmarks
 
 | City | Original modeled component | Authored geometry |
 |---|---|---|
@@ -14,6 +14,8 @@ remains a separate mode.
 | Seismit | Merchant arcade | 27,618 triangles; real open arches, guild textiles, dormers, market stalls and ivy |
 | Metronus | Domed civic palace | 26,266 triangles; sandstone, terracotta, gold ellipsoid dome with smooth normals |
 | Fer | Military citadel keep | 19,543 triangles; battered bastions, recessed vault, stone parapets and moving red standards |
+| Asaliy | Civic council hall | 23,208 triangles; open Gothic arches, rose tracery, blue slate and golden sandstone |
+| Karve | Winter hall | 20,322 triangles; irregular rooftop snow, dark masonry, defensive towers and timber market stalls |
 
 The optional landmark components are loaded only when a visitor approaches
 their city in the 3D map or inspects them in the studio. Every city retains
@@ -26,6 +28,8 @@ rather than a screenshot or an invented reconstruction.
 ![Native Seismit model](v60-seismit-blender.webp)
 ![Native Metronus model](v62-metronus-blender.webp)
 ![Native Fer model](v63-fer-blender.webp)
+![Native Asaliy model](v67-asaliy-studio.webp)
+![Native Karve model](v67-karve-studio.webp)
 
 ## Distinct regional landscape
 
@@ -44,6 +48,7 @@ budget of contour-aligned native fracture shelves.
 The detailed horses in merchant wagons use the existing skinned horse asset
 and visible harness traces anchored to the moving neck/chest joints. The
 source model attribution remains in [FAUNA-ASSET-PROVENANCE.md](FAUNA-ASSET-PROVENANCE.md).
+Small cargo vessels now respect regional map scale at close zoom, track the animated water surface through pitch and roll, and produce foam wakes at the waterline.
 Native merchant textiles use a shared, wind-deformed per-vertex motion field
 while rods remain fixed; reduced motion uses a frozen state.
 
@@ -71,3 +76,7 @@ manifest. The browser test suites exercise actual shaders, optional-asset
 fallback, localized and resized views, real GLB export, real route motion,
 and the independent canonical 2D map. See `scripts/smoke-*.py` and the CI
 workflow for exact checks.
+
+## Real hardware verification
+
+On the RTX 3070, ANGLE Direct3D11, 1440×900, high quality, five settled frames-per-second samples in each of Metronus, Seismit, Fer, Asaliy, and Karve reported 60 FPS. Geometry ranged from approximately 0.63 to 2.32 million visible triangles. This is a measured test of the v0.67 runtime, not a performance guarantee for other machines. Six authored landmark and district GLBs were imported and reopened with packed images in Blender 3.0.0.

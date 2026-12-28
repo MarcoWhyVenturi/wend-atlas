@@ -66,7 +66,7 @@ Explore the [original Gothic cathedral](docs/VIGERVAL-CATHEDRAL.md) and [modular
 
 ### Regional art edition
 
-The [regional art edition](docs/REGIONAL-ATLAS-ART-EDITION.md) brings together five native landmark models, fully local Honar architecture and vegetation, articulated harness horses, close-inspection views, original mountain strata, and the unified cartographer interface.
+The [regional art edition](docs/REGIONAL-ATLAS-ART-EDITION.md) brings together seven native landmark models, fully local Honar architecture and vegetation, articulated harness horses, close-inspection views, original mountain strata, and the unified cartographer interface.
 
 ![Metronus in the actual 3D atlas, with its own landscape and architectural vocabulary](docs/v65-honar-city-day.webp)
 
