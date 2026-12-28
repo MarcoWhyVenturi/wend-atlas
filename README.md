@@ -226,3 +226,10 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - The 16-bit interpretive height source is now 2400×1256, twice the sample density along each axis. Fine mountain crags are real geometry, with exposed stone strata under steep snow; the registered coast, river and original 2D layers are unchanged.
 - Near forest instance buffers compact against a conservative actual camera frustum; only off-camera crowns, shadows and trunks are omitted, retaining the original source matrices, far fallback and bounded scanned nature LOD.
 - Matched regional QA renders showed approximately 24–26% fewer triangles in two scenes, not a frame-rate claim. Exact source geography and relief provenance: [Relief v4](docs/RELIEF-V4.md).
+
+### v0.40 — Living settlements and the dead woodland
+
+- Real vertex-deformed cloth standards are attached to settlement geometry; ten confirmed cities carry the corresponding existing authorial realm crest, derived from the exact atlas enamel. Inspector movement has independent pause and play, and the map retains reduced-motion behavior.
+- Regional outskirts have terrain-checked courtyard lanes, timber market stalls, steps, chimneys, distinct stone/slate materials and actual glowing window geometry after dusk. These are illustrative local structures, not new map locations or canonical roads.
+- The chronicle explicitly records the dead woodland of Okaime. Four real branching snag forms, broken trees, roots and fallen wood now appear only in the registered Okaime ash biome. Gray ash changes the local atmospheric particle color without asserting an active eruption or the cause of the catastrophe.
+- Six additional production-browser checks verify these features, separate 2D, and unchanged unburnt settlement scenery. Regional browser checks run independently from wildlife tests to shorten continuous integration.

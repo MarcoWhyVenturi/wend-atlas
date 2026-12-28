@@ -58,6 +58,7 @@ export function preloadHeraldicReliefs(ids:string[]){
  })).then(()=>undefined);return preloadPromise
 }
 export const countHeraldicReliefs=()=>reliefGeos.size
+export const getHeraldicEnamel=(id:string)=>textures.get(id)
 function material(id:string){
  let m=mats.get(id);if(m)return m
  const tex=textures.get(id)??loader.load(new URL('map/3d/crests/'+id+'.png',document.baseURI).href)

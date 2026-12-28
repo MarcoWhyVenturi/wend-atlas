@@ -1,7 +1,8 @@
 /** Procedural, regionally varied architecture. Real geometry, world-scale masonry and batched surfaces. */
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-type Surface='stone'|'slate'|'wood'|'plaster'|'paving'|'metal'|'glass'|'dark'|'cloth'|'snow'|'leaf'
+import {getHeraldicEnamel} from './scene-heraldry'
+type Surface='stone'|'slate'|'wood'|'plaster'|'paving'|'metal'|'glass'|'dark'|'cloth'|'banner'|'snow'|'leaf'
 type Palette={wall:string;trim:string;shadow:string;roof:string;wood:string;plaster:string;metal:string;cloth:string;floor:string;snow:boolean}
 const TAU=Math.PI*2
 const box=new THREE.BoxGeometry(1,1,1),chamfer=new RoundedBoxGeometry(1,1,1,1,.045),cyl=new THREE.CylinderGeometry(1,1,1,16),cyl8=new THREE.CylinderGeometry(1,1,1,8),smallCone=new THREE.ConeGeometry(1,1,12)
@@ -13,6 +14,7 @@ function texture(c:HTMLCanvasElement,srgb:boolean){const t=new THREE.CanvasTextu
 const authoredSurfaces=new Map<Surface,{map:THREE.Texture;bumpMap:THREE.Texture}>()
 let authoredPromise:Promise<void>|null=null
 export const countArchitecturalSurfaces=()=>authoredSurfaces.size
+export const getArchitecturalSurface=(s:'stone'|'slate'|'paving')=>authoredSurfaces.get(s)
 /** Original generated WEND material sheet, normalized for regional pigments.
  * The deterministic procedural texture remains available if an asset fails. */
 export function preloadArchitecturalSurfaces(){
@@ -65,12 +67,39 @@ function surfaceTexture(kind:Surface){
  for(let i=0;i<6800;i++){const x=r()*N,y=r()*N,d=.5+r()*2.2;ctx.fillStyle=tone(r()>.5?45:250,.02+r()*.065);ctx.fillRect(x,y,d,d*(kind==='wood'?3:1));if(kind!=='wood'){bump.fillStyle=tone(r()>.5?114:205,.06);bump.fillRect(x,y,d,d)}}
  return {map:texture(c,true),bumpMap:texture(b,false)}
 }
-const mats=new Map<Surface,THREE.MeshStandardMaterial>()
+const mats=new Map<Surface,THREE.MeshStandardMaterial>(),bannerTime={value:0}
+export function setArchitectureWind(t:number){bannerTime.value=t}
 function mat(s:Surface){
  let m=mats.get(s);if(m)return m
  const textured=['stone','slate','wood','paving','plaster'].includes(s),t=textured?surfaceTexture(s):null
- m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,map:t?.map,bumpMap:t?.bumpMap,bumpScale:s==='stone'?.0031:s==='slate'?.0022:.0017,roughness:s==='metal'?.65:s==='glass'?.5:.91,metalness:s==='metal'?.22:.015,emissive:s==='glass'?'#f9af50':'#000',emissiveIntensity:s==='glass'?.15:0})
+ m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,map:t?.map,bumpMap:t?.bumpMap,bumpScale:s==='stone'?.0031:s==='slate'?.0022:.0017,roughness:s==='metal'?.65:s==='glass'?.5:.91,metalness:s==='metal'?.22:.015,emissive:s==='glass'?'#f9af50':'#000',emissiveIntensity:s==='glass'?.15:0,side:s==='banner'?THREE.DoubleSide:THREE.FrontSide})
+ if(s==='banner')m.onBeforeCompile=shader=>{
+   shader.uniforms.bannerTime=bannerTime;shader.vertexShader='uniform float bannerTime;attribute float bannerBend;\n'+shader.vertexShader;
+   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+     float phase=position.x*19.2+position.z*17.6;
+     transformed.z+=sin(bannerTime*2.0+phase+bannerBend*2.6)*.012*bannerBend*bannerBend;
+     transformed.x+=cos(bannerTime*1.5+phase)*.004*bannerBend;
+   `)
+  }
  mats.set(s,m);return m
+}
+// Only confirmed cities receive a realm standard; no guessed sovereignty.
+const bannerRealms:Record<string,string>={'psd-131':'psd-76','psd-137':'psd-67','psd-141':'psd-66','psd-145':'psd-65','psd-146':'psd-65','psd-147':'psd-65','psd-162':'psd-74','psd-168':'psd-70','psd-173':'psd-68','psd-181':'psd-73'}
+const bannerMaterials=new Map<string,THREE.MeshStandardMaterial>()
+function realmBanner(realm:string,col:string){
+ const key=realm+':'+col,existing=bannerMaterials.get(key);if(existing)return existing
+ const source=getHeraldicEnamel(realm)?.image as HTMLImageElement|undefined;if(!source?.width)return mat('banner')
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=384;const ctx=canvas.getContext('2d')!
+ ctx.fillStyle=col;ctx.fillRect(0,0,256,384)
+ const fold=ctx.createLinearGradient(0,0,256,0);fold.addColorStop(0,'#160c0888');fold.addColorStop(.34,'#e7c18b13');fold.addColorStop(.64,'#190c0833');fold.addColorStop(1,'#160c0865');ctx.fillStyle=fold;ctx.fillRect(0,0,256,384)
+ ctx.strokeStyle='#cba065';ctx.lineWidth=4;ctx.strokeRect(11,7,234,368);ctx.strokeStyle='#685031';ctx.lineWidth=2;ctx.strokeRect(17,13,222,357)
+ // Clip only the existing shield, not the title parchment. The source
+ // enamel design is never redrawn or replaced with a made-up coat of arms.
+ ctx.save();ctx.translate(128,165);ctx.beginPath();ctx.moveTo(-80,-57);ctx.quadraticCurveTo(0,-93,80,-57);ctx.quadraticCurveTo(76,39,0,97);ctx.quadraticCurveTo(-76,39,-80,-57);ctx.closePath();ctx.clip()
+ ctx.drawImage(source,source.width*.165,source.height*.246,source.width*.67,source.height*.739,-82,-84,164,184);ctx.restore()
+ ctx.strokeStyle='#e4ba73';ctx.lineWidth=4;ctx.save();ctx.translate(128,165);ctx.beginPath();ctx.moveTo(-80,-57);ctx.quadraticCurveTo(0,-93,80,-57);ctx.quadraticCurveTo(76,39,0,97);ctx.quadraticCurveTo(-76,39,-80,-57);ctx.closePath();ctx.stroke();ctx.restore()
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4
+ const base=mat('banner'),m=base.clone();m.onBeforeCompile=base.onBeforeCompile;m.vertexColors=false;m.color.set('#ffffff');m.map=tex;m.roughness=.94;m.needsUpdate=true;bannerMaterials.set(key,m);return m
 }
 /** Only existing glazed/lantern geometry emits; stone, dark openings and roofs stay unlit. */
 export function setArchitectureLight(sky:number){const glass=mat('glass');glass.emissiveIntensity=.12+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*1.7}
@@ -89,13 +118,13 @@ class Sculpt{
 function geom(points:number[],uv?:number[]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
 function quad(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,d:THREE.Vector3,reverse=false){return geom((reverse?[a,c,b,a,d,c]:[a,b,c,a,c,d]).flatMap(v=>v.toArray()),reverse?[0,0,1,1,1,0,0,0,0,1,1,1]:[0,0,1,0,1,1,0,0,1,1,0,1])}
 function bake(root:THREE.Group){
- const batches=new Map<Surface,{pos:number[];nor:number[];uv:number[];col:number[]}>()
+ const batches=new Map<Surface,{pos:number[];nor:number[];uv:number[];col:number[];bend:number[]}>()
  const a=new THREE.Vector3(),n=a.clone(),l=a.clone(),tm=new THREE.Matrix3(),color=new THREE.Color(),pig=new THREE.Color()
  root.updateMatrixWorld(true)
  root.traverse(o=>{
   if(!(o instanceof THREE.Mesh))return
   const {s,color:hex,uv:scale}=o.userData as {s:Surface;color:string;uv?:[number,number]};if(!s)return
-  let q=batches.get(s);if(!q){q={pos:[],nor:[],uv:[],col:[]};batches.set(s,q)}
+  let q=batches.get(s);if(!q){q={pos:[],nor:[],uv:[],col:[],bend:[]};batches.set(s,q)}
   const g=o.geometry,p=g.getAttribute('position'),norm=g.getAttribute('normal'),uv=g.getAttribute('uv'),ix=g.index
   if(!g.boundingBox)g.computeBoundingBox();const bounds=g.boundingBox!,dy=Math.max(.001,bounds.max.y-bounds.min.y)
   tm.getNormalMatrix(o.matrixWorld);pig.set(hex)
@@ -104,11 +133,11 @@ function bake(root:THREE.Group){
     q.pos.push(a.x,a.y,a.z);q.nor.push(n.x,n.y,n.z)
     if(scale&&uv)q.uv.push(uv.getX(j)*scale[0],uv.getY(j)*scale[1]);else if(Math.abs(n.y)>.65)q.uv.push(a.x/t,a.z/t);else if(Math.abs(n.x)>Math.abs(n.z))q.uv.push(a.z/t,a.y/t);else q.uv.push(a.x/t,a.y/t)
     const f=THREE.MathUtils.clamp((l.y-bounds.min.y)/dy,0,1),ao=s==='stone'?.84+f*.16:s==='glass'||s==='snow'?1:.93+f*.07
-    color.copy(pig).multiplyScalar(ao);q.col.push(color.r,color.g,color.b)
+    color.copy(pig).multiplyScalar(ao);q.col.push(color.r,color.g,color.b);if(s==='banner')q.bend.push(1-f)
   }
  })
  const out=new THREE.Group()
- for(const [s,q]of batches){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.col,3));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat(s));m.name='Wend architecture · '+s;out.add(m)}
+ for(const [s,q]of batches){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.col,3));if(s==='banner')g.setAttribute('bannerBend',new THREE.Float32BufferAttribute(q.bend,1));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat(s));m.name='Wend architecture · '+s;out.add(m)}
  return out
 }
 const P:Palette[]=[
@@ -263,7 +292,7 @@ function step(g:Sculpt,p:Palette,x:number,z:number,w:number){
  const a=g.at(x,0,z);for(let i=0;i<3;i++)a.b('stone',p.trim,0,(i+1)*.008,-i*.018,w*(1-i*.055),(i+1)*.016,.076-i*.014)
 }
 function flag(g:Sculpt,p:Palette,x:number,y:number,z:number,w=.04,h=.12){
- const a=g.at(x,y,z);const shape=geom([-w*.5,0,0,w*.5,-h*.72,.008,w*.5,0,0,-w*.5,0,0,0,-h,.005,w*.5,-h*.72,.008,-w*.5,0,0,-w*.5,-h*.72,.004,0,-h,.005]);a.mesh(shape,'cloth',p.cloth)
+ const a=g.at(x,y,z);const shape=geom([-w*.5,0,0,w*.5,-h*.72,.008,w*.5,0,0,-w*.5,0,0,0,-h,.005,w*.5,-h*.72,.008,-w*.5,0,0,-w*.5,-h*.72,.004,0,-h,.005]);const uv:number[]=[];for(let i=0;i<shape.attributes.position.count;i++)uv.push(shape.attributes.position.getX(i)/w+.5,shape.attributes.position.getY(i)/h+1);shape.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));a.mesh(shape,'banner',p.cloth,0,0,0,0,[1,1])
  a.rod('metal',p.metal,V(-w*.64,.004,.005),V(w*.64,.004,.005),.004)
 }
 function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number,rich=false){
@@ -875,7 +904,7 @@ const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id=''){
- const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')
  if(!templates.has(key)){
   const g=new Sculpt()
   if(arch==='asaliy-council')civicCapital(g,p,k)
@@ -909,7 +938,7 @@ export function settlementModel(kind:string,id=''){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
+  const baked=bake(g.root);const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

@@ -8,7 +8,7 @@ import localizedNames from './places-names.json'
 import settlementGlyphs from './settlement-glyphs.json'
 import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShipModel, animalModel as farAnimalModel, birdModel as farBirdModel } from './scene-models'
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
-import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight} from './scene-architecture'
+import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind} from './scene-architecture'
 import {createFaunaShadows} from './scene-fauna-shadows'
 import {createRiggedFauna,preloadFauna,faunaReady,faunaFailed,type FaunaSpecies} from './scene-fauna'
 import { createEcology } from './scene-ecology'
@@ -604,13 +604,13 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
     if(terrainTiles&&active)root.dataset.fineTerrainTiles=String(terrainTiles.update(v,quality));else root.dataset.fineTerrainTiles='0'
     root.dataset.fineWaterTiles=String(active&&strategy?strategy.waterTiles.update(v,quality):0)
-    if(districts){const d=districts.update(v,active&&layerStates.terrain!==false&&layerStates.labels!==false);root.dataset.districtBuildings=String(d.total);root.dataset.visibleDistricts=String(d.active)}
+    if(districts){const d=districts.update(v,active&&layerStates.terrain!==false&&layerStates.labels!==false,lighting.state.sky);root.dataset.districtBuildings=String(d.total);root.dataset.visibleDistricts=String(d.active);root.dataset.districtLights=String(d.lit);root.dataset.districtLanes=String(d.lanes);root.dataset.districtStalls=String(d.stalls)}
     bridges?.update(v,active&&layerStates.terrain!==false&&layerStates.roads!==false)
     if(farmland){farmland.group.visible=active&&v.zoom>=2.1;root.dataset.visibleFields=String(farmland.group.visible?farmland.count:0)}
     if(bridges)root.dataset.visibleBridges=String(bridges.world.visible?bridges.world.children.filter(b=>b.visible).length:0)
     if(caravans){root.dataset.visibleCaravans=String(caravans.update(t,v,active&&layerStates.caravans!==false&&layerStates.roads!==false&&layerStates.terrain!==false));root.dataset.caravanSample=caravans.getSample()}
     let treeFrustum:THREE.Frustum|undefined;let treeStamp='';if(active&&v.zoom>=7.1){camera.updateMatrixWorld();groveFrustum.setFromProjectionMatrix(groveProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));treeFrustum=groveFrustum;treeStamp=[Math.round(v.x*6500),Math.round(v.y*6500),Math.round(v.zoom*80),Math.round(controls.getPolarAngle()*850),Math.round(controls.getAzimuthalAngle()*850),Math.round(controls.target.y*85),width(),height()].join(':')}
-    const forest=ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1,treeFrustum,treeStamp);root.dataset.nearTrees=String(forest?.nearTrees??0);root.dataset.branchedTrees=String(forest?.branchedTrees??0);root.dataset.groundPlants=String(forest?.groundPlants??0);root.dataset.scannedTrees=String(forest?.scannedTrees??0);root.dataset.scannedRocks=String(forest?.scannedRocks??0);root.dataset.scannedCliffs=String(forest?.scannedCliffs??0);root.dataset.culledTrees=String(forest?.culledTrees??0)
+    const forest=ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1,treeFrustum,treeStamp);root.dataset.nearTrees=String(forest?.nearTrees??0);root.dataset.branchedTrees=String(forest?.branchedTrees??0);root.dataset.groundPlants=String(forest?.groundPlants??0);root.dataset.scannedTrees=String(forest?.scannedTrees??0);root.dataset.scannedRocks=String(forest?.scannedRocks??0);root.dataset.scannedCliffs=String(forest?.scannedCliffs??0);root.dataset.culledTrees=String(forest?.culledTrees??0);root.dataset.deadTrees=String(forest?.deadTrees??0)
     const localWeather=weather.update({t,active:active&&layerStates.weather&&!!strategy,zoom:v.zoom,x:worldX(v.x),z:worldZ(v.y),height:elevation(v.x,v.y),climate:strategy?.climate(v.x,v.y)??{cold:0,ash:0,dry:0},region:v.region??'plains',quality,tint:lighting.state.tint,pixelRatio:renderer.getPixelRatio(),light:undefined});root.dataset.weather=localWeather.kind;root.dataset.weatherParticles=String(localWeather.count)
     if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(s,camera.zoom>=2.05,visible,shipGroup,()=>shipModel(s.index));if(!visible)continue
@@ -681,7 +681,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}
        else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});if(strategy&&!e.contact)e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
      }
-     e.button.dataset.model=e.model?.visible?'true':'false'
+     if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
      const lift=mode==='3d'&&e.model?.visible?(typeof e.model.userData.atlasLift==='number'?e.model.userData.atlasLift:((k==='capital'||k==='fortress')?.91:.49)):.09
      const anchor=mode==='2d'?glyphAnchor(m,zoom):visual;viewV.set(worldX(anchor.x),(mode==='3d'?elevation(anchor.x,anchor.y):0)+lift,worldZ(anchor.y)).project(camera)
@@ -699,7 +699,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       b.dataset.labels=layerStates.labels===false?'off':'on';b.dataset.showname=mode==='3d'?(layerStates.labels===false?'0':'1'):((zoom>=2.3&&markerPriority(e.data.kind??'')>=7)||(zoom<1.6&&markerPriority(e.data.kind??'')===10)?'1':'0')
       b.style.zIndex=String(2+priority)
    }
-   root.dataset.settlementContacts=String(settlementContacts.group.children.filter(m=>m.visible).length)
+   root.dataset.settlementContacts=String(settlementContacts.group.children.filter(m=>m.visible).length);root.dataset.animatedBanners=String([...markerRecords.values()].reduce((n,e)=>n+(e.model?.visible?(e.model.userData.bannerCount??0):0),0))
    if(mapData){
      root.dataset.activeCorrectedSettlements=String(groundedCorrections);root.dataset.waterAnchoredSettlements=String(waterAnchored)
      if(root.dataset.groundedSettlementCorrections===undefined){
@@ -743,7 +743,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    const l=lighting.step(Math.min(1,Math.max(0,(now-lastLightTime)/1000)),reducedMotion.matches);lastLightTime=now
    if(mode==='3d'){hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower;sun.color.copy(l.sunColor);sun.intensity=l.sunPower;sun.position.copy(l.sun).multiplyScalar(70).add(controls.target);sun.target.position.copy(controls.target);sun.target.updateMatrixWorld(true);strategy?.setLighting(l);setArchitectureLight(l.sky);sun.shadow.intensity=THREE.MathUtils.lerp(.66,.48,l.sky/2);fill.intensity=.72+l.sky*.22;fill.target.position.copy(controls.target);fill.target.updateMatrixWorld(true);fill.position.copy(controls.target).add(fillOffset);ambientFill.intensity=.44+l.sky*.28;settlementContacts.update(l.sun,l.sky)}
    if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92);root.dataset.settlementLights=settlementLights.visible?'on':'off'}
-   const t=reducedMotion.matches?0:(now-start)/1000;strategy?.update(t,layerStates.water!==false,mode==='3d'&&layerStates.mist!==false)
+   const t=reducedMotion.matches?0:(now-start)/1000;setArchitectureWind(t);strategy?.update(t,layerStates.water!==false,mode==='3d'&&layerStates.mist!==false)
    updateTransition(now);updateAngleTransition(now);controls.update();const targetLevel=mode==='3d'&&camera.zoom>7?elevation(controls.target.x/W+.5,controls.target.z/H+.5)*THREE.MathUtils.smoothstep(camera.zoom,7,13):0;const lift=(targetLevel-controls.target.y)*.12;if(Math.abs(lift)>.0005){controls.target.y+=lift;camera.position.y+=lift;controls.update()}fitProjection()
    // Bound the pan target in canonical chart coordinates, not in arbitrary screen pixels.
    const nx=clamp(controls.target.x,-W*.53,W*.53),nz=clamp(controls.target.z,-H*.57,H*.57)
@@ -797,7 +797,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       phase('life');await yieldPaint();if(disposed)return
       makeLife()
       ecology=createEcology({width:W,height:H,bark:treeBark??undefined,barkHeight:treeBarkHeight??undefined,riverBank:strategy.riverBank,shoreBank:strategy.shoreBank,roadDistance:strategy.roadDistance,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>{const a=cityKind(p.kind)?settlementAnchor(p.xy[0],p.xy[1]):{x:p.xy[0],y:p.xy[1]};return [a.x,a.y] as [number,number]})})
-      scene.add(ecology.vegetation,ecology.mist,ecology.outcrops);root.dataset.rockOutcrops=String(ecology.rockCount);root.dataset.cragOutcrops=String(ecology.cragCount);root.dataset.riparianClumps=String(ecology.bankClumps);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
+      scene.add(ecology.vegetation,ecology.mist,ecology.outcrops);root.dataset.rockOutcrops=String(ecology.rockCount);root.dataset.cragOutcrops=String(ecology.cragCount);root.dataset.riparianClumps=String(ecology.bankClumps);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.deadTreeCount=String(ecology.deadTreeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
       if(routePoints.length)setRoute(routePoints,routeActive)
       phase('labels');await yieldPaint();if(disposed)return
       const overlays=await optionalOverlayLoads;for(const pair of overlays)if(pair)overlayImages.set(pair[0],pair[1]);if(!overlayImages.has('roads')&&roadLayer){try{overlayImages.set('roads',await loadImg(roadLayer.src))}catch{/* Optional layer unavailable */}}
