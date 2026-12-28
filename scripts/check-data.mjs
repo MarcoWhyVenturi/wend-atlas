@@ -132,6 +132,11 @@ const keepBytes=readFileSync('public/map/3d/landmarks/'+keepManifest.file);asser
 assert.equal(createHash('sha256').update(readFileSync('public/'+keepManifest.sourceArtwork)).digest('hex'),keepManifest.sourceArtworkSha256);
 const keepModel=JSON.parse(keepBytes.subarray(20,20+keepBytes.readUInt32LE(12)).toString());assert.equal(keepModel.meshes.length,keepManifest.surfaces);
 assert.equal(keepModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+keepModel.accessors[p.indices].count/3,0),0),keepManifest.triangles);assert.ok(keepModel.asset.copyright.includes('WEND')&&keepModel.materials.some(m=>m.name==='cloth-red')&&keepModel.materials.some(m=>m.name==='brazier-glow'));
+const honarManifest=json('public/map/3d/landmarks/wend-honar-district-modules-manifest.json');
+const honarBytes=readFileSync('public/map/3d/landmarks/'+honarManifest.file);assert.equal(honarBytes.length,honarManifest.bytes);assert.equal(createHash('sha256').update(honarBytes).digest('hex'),honarManifest.sha256);assert.equal(createHash('sha256').update(readFileSync('public/'+honarManifest.sourceArtwork)).digest('hex'),honarManifest.sourceArtworkSha256);
+const honarModel=JSON.parse(honarBytes.subarray(20,20+honarBytes.readUInt32LE(12)).toString());assert.equal(honarModel.meshes.length,honarManifest.surfaces);assert.equal(honarModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+honarModel.accessors[p.indices].count/3,0),0),honarManifest.triangles);assert.ok(honarManifest.triangles<12500&&honarModel.asset.copyright.includes('WEND'));
+const galleryProvenance=json('public/map/3d/gallery-preview-provenance.json');assert.equal(Object.keys(galleryProvenance.entries).length,23);
+for(const item of Object.values(galleryProvenance.entries)){const content=readFileSync('public/map/3d/'+item.file);assert.equal(createHash('sha256').update(content).digest('hex'),item.sha256)}
 const cities=labels.filter(e=>e.kind==='city'||e.kind==='capital');
 assert.equal(cities.length,34);
 assert.ok(cities.every(e=>art[e.id]),'Every city and capital has a dedicated painting');

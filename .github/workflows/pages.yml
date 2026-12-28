@@ -180,6 +180,12 @@ jobs:
             script: smoke-metronus-palace.py
           - name: Fer citadel keep and native standards
             script: smoke-fer-keep.py
+          - name: Honar regional ecology and architecture
+            script: smoke-mediterranean.py
+          - name: contour mountain strata
+            script: smoke-mountain-strata.py
+          - name: proportional vessels and waterline
+            script: smoke-vessels-waterline.py
           - name: native landmark studio
             script: smoke-landmark-focus.py
           - name: projected close-view borders

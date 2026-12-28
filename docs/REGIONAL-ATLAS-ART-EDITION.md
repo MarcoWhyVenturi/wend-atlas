@@ -1,0 +1,73 @@
+# Regional art edition: living models, local landscapes, and a unified interface
+
+The atlas does not introduce new kingdoms, geographic coordinates or canonical
+historical claims. The rendered scenes interpret the established map and
+Marco Venturi's full-color painted world. The original illustrated 2D chart
+remains a separate mode.
+
+## Five native signature landmarks
+
+| City | Original modeled component | Authored geometry |
+|---|---|---|
+| Vigerval | Gothic cathedral | 38,222 triangles |
+| Arkheit | Fortified river gate | 20,962 triangles |
+| Seismit | Merchant arcade | 27,618 triangles; real open arches, guild textiles, dormers, market stalls and ivy |
+| Metronus | Domed civic palace | 26,266 triangles; sandstone, terracotta, gold ellipsoid dome with smooth normals |
+| Fer | Military citadel keep | 19,543 triangles; battered bastions, recessed vault, stone parapets and moving red standards |
+
+The optional landmark components are loaded only when a visitor approaches
+their city in the 3D map or inspects them in the studio. Every city retains
+its regular geometry if an optional model is unavailable. The original
+paintings remain linked as visual references, with SHA-256 manifests beside
+the model assets. The native studio also has a separate close-inspection
+control for each authored landmark. It can download the exact original GLB
+rather than a screenshot or an invented reconstruction.
+
+![Native Seismit model](v60-seismit-blender.webp)
+![Native Metronus model](v62-metronus-blender.webp)
+![Native Fer model](v63-fer-blender.webp)
+
+## Distinct regional landscape
+
+Metronus and the illustrated Honar region have original olive and cypress
+silhouettes, sculpted at two levels of detail, and two native stone/terracotta
+district modules inspired by the existing colored artwork. These replace the
+northern timber houses only in the appropriate existing settlements. The
+registered forest and road data are preserved. Close mountains have a small
+budget of contour-aligned native fracture shelves.
+
+![Actual Honar WebGL scene](v65-honar-city-day.webp)
+![Authored Honar houses](v65-honar-district-modules.webp)
+
+## Interactive living collection
+
+The detailed horses in merchant wagons use the existing skinned horse asset
+and visible harness traces anchored to the moving neck/chest joints. The
+source model attribution remains in [FAUNA-ASSET-PROVENANCE.md](FAUNA-ASSET-PROVENANCE.md).
+Native merchant textiles use a shared, wind-deformed per-vertex motion field
+while rods remain fixed; reduced motion uses a frozen state.
+
+![Native WebGL cargo wagon](v61-cargo-wagon-studio.webp)
+
+## Consistent visual language
+
+The interface uses a restrained brass, dark slate and burgundy palette,
+locally hosted Latin/Cyrillic fonts, illustrated folios and accessible
+real-text labels. Layout covers the main map, three levels of galleries,
+historical records, pantheon, dialogue chapters, model studio, guided
+journeys and the independent dialogue/draft workshop. Screenshots are real
+browser captures of the implementation, not generated interface mockups.
+
+![Actual atlas](v56-desktop-atlas.webp)
+![Actual model collection](v57-model-gallery.webp)
+![Actual narrative workshop](v58-flow-desktop.webp)
+
+## Reproduction
+
+Native asset build scripts are in `scripts/signature-architecture/` and
+`scripts/modular-architecture/`. Each uses the existing project's materials,
+exports the true editable geometry, and includes a source/artwork provenance
+manifest. The browser test suites exercise actual shaders, optional-asset
+fallback, localized and resized views, real GLB export, real route motion,
+and the independent canonical 2D map. See `scripts/smoke-*.py` and the CI
+workflow for exact checks.

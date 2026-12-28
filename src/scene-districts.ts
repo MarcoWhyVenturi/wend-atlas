@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import {getArchitecturalSurface} from './scene-architecture'
-import {preloadDistrictModules,districtModulesReady,createDistrictModuleBatches,type DistrictModulePlace} from './scene-district-modules'
+import {preloadDistrictModules,districtModulesReady,preloadWarmDistrictModules,warmDistrictModulesReady,createDistrictModuleBatches,type DistrictModulePlace} from './scene-district-modules'
 
 type GridPoint={x:number;y:number}
-type Terrain={width:number;height:number;land:(x:number,y:number)=>boolean;elevation:(x:number,y:number)=>number;clearSurface:(x:number,y:number)=>boolean;anchor:(x:number,y:number)=>GridPoint;climate:(x:number,y:number)=>{cold:number;ash:number;dry:number}}
+type Terrain={width:number;height:number;land:(x:number,y:number)=>boolean;elevation:(x:number,y:number)=>number;clearSurface:(x:number,y:number)=>boolean;roadDistance?:(x:number,y:number)=>number;anchor:(x:number,y:number)=>GridPoint;climate:(x:number,y:number)=>{cold:number;ash:number;dry:number}}
 const hash=(s:string)=>{let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619);return a>>>0}
 const random=(s:number)=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}
 const cube=new THREE.BoxGeometry(1,1,1)
@@ -47,27 +47,27 @@ function batches(pieces:Piece[]){const group=new THREE.Group(),mats:THREE.MeshSt
  * territorial claims or changes to the 2D chart. Shared material batches per
  * visible district, built only at close zoom. */
 export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],terrain:Terrain){
- const g=new THREE.Group();g.name='Terrain-aware illustrated city outskirts';const eligible=entries.filter(e=>['city','capital'].includes(e.kind));const squads=eligible.map(e=>({id:e.id,kind:e.kind,xy:terrain.anchor(e.xy[0],e.xy[1]),model:null as DistrictModel|null,houses:0,lanes:0,stalls:0}));
- function build(c:(typeof squads)[number]){const rng=random(hash(c.id)),pieces:Piece[]=[],housePieces:Piece[]=[],placements:DistrictModulePlace[]=[],capital=c.kind==='capital',climate=terrain.climate(c.xy.x,c.xy.y),cold=climate.cold>.25,dry=climate.dry>.35,ash=climate.ash>.35,center=new THREE.Vector3((c.xy.x-.5)*terrain.width,0,(c.xy.y-.5)*terrain.height);const radius=capital?1.11:.99,centerLevel=terrain.elevation(c.xy.x,c.xy.y);const stone=palette.stone.clone().lerp(new THREE.Color('#b6b9b6'),climate.cold*.7).lerp(new THREE.Color('#a79072'),climate.dry*.6).lerp(new THREE.Color('#6f6863'),climate.ash*.55),roof=palette.roof.clone().lerp(new THREE.Color('#7e543a'),dry?.83:.05).lerp(new THREE.Color('#554e48'),ash?.67:.02);
+ const g=new THREE.Group();g.name='Terrain-aware illustrated city outskirts';const eligible=entries.filter(e=>['city','capital'].includes(e.kind));const warmIds=new Set(['psd-179','psd-180','psd-181','psd-182']);const squads=eligible.map(e=>({id:e.id,kind:e.kind,warm:warmIds.has(e.id),xy:terrain.anchor(e.xy[0],e.xy[1]),model:null as DistrictModel|null,houses:0,lanes:0,stalls:0,links:0}));
+ function build(c:(typeof squads)[number]){const rng=random(hash(c.id)),pieces:Piece[]=[],housePieces:Piece[]=[],placements:DistrictModulePlace[]=[],capital=c.kind==='capital',warm=c.warm,climate=terrain.climate(c.xy.x,c.xy.y),cold=climate.cold>.25,dry=climate.dry>.35,ash=climate.ash>.35,center=new THREE.Vector3((c.xy.x-.5)*terrain.width,0,(c.xy.y-.5)*terrain.height);const radius=capital?1.11:.99,centerLevel=terrain.elevation(c.xy.x,c.xy.y);const stone=(warm?new THREE.Color('#b9a785'):palette.stone.clone()).lerp(new THREE.Color('#b6b9b6'),climate.cold*.7).lerp(new THREE.Color('#a79072'),climate.dry*.6).lerp(new THREE.Color('#6f6863'),climate.ash*.55),roof=(warm?new THREE.Color('#945c36'):palette.roof.clone()).lerp(new THREE.Color('#7e543a'),dry?.83:.05).lerp(new THREE.Color('#554e48'),ash?.67:.02);
   const used:THREE.Vector2[]=[];let count=0;const sector=rng()*Math.PI*2;const groupCounts=[0,0,0];const groups:Piece[][]=[[],[],[]],supports:Piece[][]=[[],[],[]],positions:DistrictModulePlace[][]=[[],[],[]],locations:THREE.Vector2[][]=[[],[],[]];
   for(let attempt=0;attempt<126&&count<(capital?32:19);attempt++){
    // Three irregular groups, not a ring of identical evenly spaced houses.
    const group=attempt%3,angle=sector+group*2.1+(rng()-.5)*.76,r=radius+.10+rng()*(capital?.72:.52),wx=center.x+Math.cos(angle)*r,wz=center.z+Math.sin(angle)*r,x=wx/terrain.width+.5,y=wz/terrain.height+.5;
    if(x<.005||x>.995||y<.005||y>.995||!terrain.land(x,y)||terrain.clearSurface(x,y))continue;const pos=new THREE.Vector2(wx,wz);if(used.some(p=>p.distanceTo(pos)<.19))continue;
-   const form=Math.floor(rng()*4),ww=.115+rng()*.076,dd=.13+rng()*.09,hh=(form===0&&capital?.18:form===2?.075:.11)+rng()*.065,rr=(form===1?.105:.063)+rng()*.042,rot=angle+Math.PI*.5+(rng()-.5)*.26;const level=terrain.elevation(x,y),edge=[[-ww/2,-dd/2],[ww/2,-dd/2],[-ww/2,dd/2],[ww/2,dd/2]].map(([ax,az])=>terrain.elevation((wx+ax*Math.cos(rot)+az*Math.sin(rot))/terrain.width+.5,(wz-ax*Math.sin(rot)+az*Math.cos(rot))/terrain.height+.5));if(Math.max(...edge)-Math.min(...edge)>.085||Math.abs(level-centerLevel)>.54)continue;
+   const form=Math.floor(rng()*4),ww=.115+rng()*.076,dd=.13+rng()*.09,hh=(form===0&&capital?.18:form===2?.075:.11)+rng()*.065,rr=(warm?.041:form===1?.105:.063)+rng()*(warm?.018:.042),rot=angle+Math.PI*.5+(rng()-.5)*.26;const level=terrain.elevation(x,y),edge=[[-ww/2,-dd/2],[ww/2,-dd/2],[-ww/2,dd/2],[ww/2,dd/2]].map(([ax,az])=>terrain.elevation((wx+ax*Math.cos(rot)+az*Math.sin(rot))/terrain.width+.5,(wz-ax*Math.sin(rot)+az*Math.cos(rot))/terrain.height+.5));if(Math.max(...edge)-Math.min(...edge)>.085||Math.abs(level-centerLevel)>.54)continue;
    used.push(pos);locations[group].push(pos.clone());count++;groupCounts[group]++;const base=Math.max(level,...edge),foundation=Math.max(.025,base-Math.min(...edge)+.01),cos=Math.cos(rot),sin=Math.sin(rot),tone=.85+rng()*.28;
-   if(!dry&&!ash){positions[group].push({kind:cold?'Northern stone lodge':form===2||form===1?'Merchant workshop':'Gothic townhouse',x:wx,y:base,z:wz,w:ww*1.15,h:hh+rr,d:dd*1.16,turn:rot,tint:new THREE.Color('#ffffff').lerp(new THREE.Color('#c5b79c'),((hash(c.id)+attempt*97)%31)/155)})}
+   if(warm||!dry&&!ash){positions[group].push({kind:warm?(form===1||form===0?'Honar terracotta lodge':'Honar courtyard house'):cold?'Northern stone lodge':form===2||form===1?'Merchant workshop':'Gothic townhouse',x:wx,y:base,z:wz,w:ww*1.15,h:hh+rr,d:dd*1.16,turn:rot,tint:new THREE.Color('#ffffff').lerp(new THREE.Color('#c5b79c'),((hash(c.id)+attempt*97)%31)/155)})}
    const add=(ax:number,ay:number,az:number,sx:number,sy:number,sz:number,col:THREE.Color,roof=false)=>groups[group].push({pos:new THREE.Vector3(wx+ax*cos+az*sin,base+ay,wz-ax*sin+az*cos),scale:new THREE.Vector3(sx,sy,sz),rotation:rot,color:col,roof,glass:col===palette.glass,timber:col===palette.timber});
    supports[group].push({pos:new THREE.Vector3(wx,base-foundation/2,wz),scale:new THREE.Vector3(ww*1.07,foundation,dd*1.07),rotation:rot,color:palette.ground,roof:false});add(0,hh/2,0,ww,hh,dd,stone.clone().multiplyScalar(tone));add(0,hh,0,ww*1.22,rr,dd*1.15,roof.clone().multiplyScalar(.82+rng()*.32),true);for(const s of [-1,1]){add(s*ww*.57,hh-.004,0,.012,.014,dd*1.16,palette.timber);add(0,hh*.34,s*dd*.51,ww*1.03,.009,.006,palette.timber)}
    // Timber floors and visible window/door proportions, exact roof overhang.
-   if(!dry&&!ash){for(const s of [-1,1]){for(const z of [-.43,0,.43])add(s*ww*.507,hh*.47,dd*z,.008,hh,.011,palette.timber);add(0,hh*.81,s*dd*.508,ww,.008,.008,palette.timber);for(const x of [-.43,.43])add(x*ww,hh*.47,s*dd*.508,.009,hh,.008,palette.timber)}}
+   if(!warm&&!dry&&!ash){for(const s of [-1,1]){for(const z of [-.43,0,.43])add(s*ww*.507,hh*.47,dd*z,.008,hh,.011,palette.timber);add(0,hh*.81,s*dd*.508,ww,.008,.008,palette.timber);for(const x of [-.43,.43])add(x*ww,hh*.47,s*dd*.508,.009,hh,.008,palette.timber)}}
    for(const side of [-1,1])for(const s of [-1,1]){add(s*ww*.25,hh*.59,side*dd*.507,.023,.032,.006,palette.dark);add(s*ww*.25,hh*.59,side*dd*.514,.010,.019,.004,palette.glass);add(s*ww*.25-.015,hh*.59,side*dd*.513,.006,.034,.006,palette.timber);add(s*ww*.25+.015,hh*.59,side*dd*.513,.006,.034,.006,palette.timber)}
    add(0,.034,dd*.51,.029,.065,.007,palette.timber);add(0,.071,dd*.517,.041,.011,.011,stone.clone().multiplyScalar(.83));add(0,.011,dd*.565,.052,.021,.041,palette.ground)
    add(ww*.26,hh+rr*.49,-dd*.19,.025,.07,.028,stone.clone().multiplyScalar(.8));add(ww*.26,hh+rr*.49+.037,-dd*.19,.033,.010,.036,roof.clone().multiplyScalar(.74))
    if(rng()<.45){const side=rng()<.5?-1:1;for(let j=0;j<3;j++)add(side*ww*.61,.022+j*.008,-dd*.32+j*.035,.016,.044,.025,palette.timber);add(side*ww*.67,.040,-dd*.25,.059,.012,.13,palette.timber)}
    // Genuine geometric variation: urban workshop awnings, dormer roofs,
    // gable timber braces and taller merchant houses, not just recolours.
-   if(form===0&&capital){for(const z of [-1,1]){add(0,hh*.86,z*dd*.515,ww*.72,.012,.010,palette.timber);add(-ww*.17,hh*.84,z*dd*.52,.023,.037,.008,palette.dark);add(ww*.17,hh*.84,z*dd*.52,.023,.037,.008,palette.dark);add(-ww*.17,hh*.84,z*dd*.527,.009,.023,.004,palette.glass);add(ww*.17,hh*.84,z*dd*.527,.009,.023,.004,palette.glass)}}
+   if(form===0&&capital&&!warm){for(const z of [-1,1]){add(0,hh*.86,z*dd*.515,ww*.72,.012,.010,palette.timber);add(-ww*.17,hh*.84,z*dd*.52,.023,.037,.008,palette.dark);add(ww*.17,hh*.84,z*dd*.52,.023,.037,.008,palette.dark);add(-ww*.17,hh*.84,z*dd*.527,.009,.023,.004,palette.glass);add(ww*.17,hh*.84,z*dd*.527,.009,.023,.004,palette.glass)}}
    if(form===1&&!ash){add(0,hh+rr*.22,dd*.19,ww*.43,.024,dd*.33,stone.clone().multiplyScalar(tone));add(0,hh+rr*.28,dd*.19,ww*.51,rr*.43,dd*.40,roof.clone().multiplyScalar(.87),true);add(0,hh+rr*.25,dd*.36,.019,.026,.004,palette.dark)}
    if(form===2&&!ash){const z=dd*.68;add(0,hh*.56,z,ww*1.12,.032,.069,new THREE.Color(dry?'#a17b4c':'#815745'),true);for(const side of [-1,1])add(ww*.46*side,hh*.31,z+.028,.008,hh*.57,.008,palette.timber);add(0,.027,z,ww*.92,.019,.049,palette.timber)}
    if(form===3&&rng()<.75){const side=rng()<.5?-1:1;add(side*ww*.54,.045,-dd*.18,ww*.33,.09,dd*.60,stone.clone().multiplyScalar(.8));add(side*ww*.54,.09,-dd*.18,ww*.44,.052,dd*.68,roof.clone().multiplyScalar(.82),true)}
@@ -76,7 +76,7 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
 
    if(cold&&rng()<.7)add(0,hh+rr*.38,0,ww*1.14,rr*.10,dd*1.08,new THREE.Color('#a4aba9'),true);
   }
-  c.houses=0;c.lanes=0;c.stalls=0;const laneP:number[]=[],laneUV:number[]=[];
+  c.houses=0;c.lanes=0;c.stalls=0;c.links=0;const laneP:number[]=[],laneUV:number[]=[];
   const at=(wx:number,wz:number)=>{const x=wx/terrain.width+.5,y=wz/terrain.height+.5;return [wx,terrain.elevation(x,y)+.024,wz]}
   const viable=(p:THREE.Vector2)=>{const x=p.x/terrain.width+.5,y=p.y/terrain.height+.5;return terrain.land(x,y)&&!terrain.clearSurface(x,y)}
   // A tiny connected network of illustrative courtyard paths, never new atlas
@@ -88,11 +88,36 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
    for(let k=0;k<steps;k++){const s=a.clone().lerp(b,k/steps),t=a.clone().lerp(b,(k+1)/steps);const p=at(s.x+side.x,s.y+side.y),q=at(s.x-side.x,s.y-side.y),r=at(t.x+side.x,t.y+side.y),u=at(t.x-side.x,t.y-side.y);laneP.push(...p,...q,...r,...q,...u,...r);laneUV.push(0,0,1,0,0,1,1,0,1,1,0,1)}
    c.lanes++
   }
+  // Local pedestrian lanes gently meet the existing road network. The
+  // source routes stay untouched: stop before the registered road shoulder,
+  // avoid terrain exclusions and do not cross through another building.
+  function connectToRoad(cluster:THREE.Vector2[]){
+   if(!terrain.roadDistance||cluster.length===0)return
+   const roadAt=(p:THREE.Vector2)=>terrain.roadDistance!(p.x/terrain.width+.5,p.y/terrain.height+.5)
+   let best:{a:THREE.Vector2;b:THREE.Vector2;score:number}|null=null
+   for(const home of cluster){
+    const old=roadAt(home);if(old<.17||old>.95)continue
+    for(let j=0;j<18;j++){
+     const angle=j*Math.PI/9,dir=new THREE.Vector2(Math.cos(angle),Math.sin(angle));let last:THREE.Vector2|null=null
+     for(let d=.10;d<=.72;d+=.045){
+      const q=home.clone().addScaledVector(dir,d)
+      if(!viable(q)||used.some(h=>h.distanceTo(home)>.05&&h.distanceTo(q)<.10))break
+      last=q
+      const distance=roadAt(q)
+      if(distance<.25&&old-distance>.10){
+       const score=distance+d*.20;if(!best||score<best.score)best={a:home,b:q,score};break
+      }
+     }
+    }
+   }
+   if(best){const before=c.lanes;lane(best.a,best.b);if(c.lanes>before)c.links++}
+  }
   for(let j=0;j<3;j++)if(groupCounts[j]>=3){c.houses+=groupCounts[j];housePieces.push(...groups[j]);pieces.push(...supports[j]);placements.push(...positions[j]);const cluster=locations[j],done=new Set<number>([0])
    // Minimum-distance links maintain the existing irregular clusters.
    while(done.size<cluster.length){let best=Infinity,a=-1,b=-1;for(const i of done)for(let k=0;k<cluster.length;k++)if(!done.has(k)){const d=cluster[i].distanceTo(cluster[k]);if(d<best){best=d;a=i;b=k}}
     if(a<0||b<0)break;lane(cluster[a],cluster[b]);done.add(b)
    }
+   connectToRoad(cluster)
    if(!ash&&cluster.length>=3){const centre=cluster.reduce((a,v)=>a.add(v),new THREE.Vector2()).divideScalar(cluster.length)
     for(let k=0;k<7;k++){const angle=sector+j*2.1+k*.9,p=centre.clone().add(new THREE.Vector2(Math.cos(angle),Math.sin(angle)).multiplyScalar(.20+k*.015));if(!viable(p)||used.some(v=>v.distanceTo(p)<.19))continue
      const x=p.x/terrain.width+.5,y=p.y/terrain.height+.5,base=terrain.elevation(x,y),rot=angle+Math.PI/2,cos=Math.cos(rot),sin=Math.sin(rot)
@@ -104,14 +129,14 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
     }
    }
   }
-  const model=batches(pieces) as DistrictModel;const fallback=batches(housePieces);model.group.add(fallback.group);let detail:ReturnType<typeof createDistrictModuleBatches>=null;const setBaseLight=model.setLight,disposeBase=model.dispose;model.lightCount+=fallback.lightCount;model.setLight=(sky)=>{setBaseLight(sky);fallback.setLight(sky);detail?.setLight(sky)};model.setDetail=(active)=>{if(active&&!detail&&districtModulesReady()&&placements.length){detail=createDistrictModuleBatches(placements);if(detail)model.group.add(detail.group)}const shown=!!detail&&active;fallback.group.visible=!shown;if(detail)detail.group.visible=shown;return {count:shown?detail!.count:0,triangles:shown?detail!.triangles:0,lights:shown?detail!.lightCount:fallback.lightCount}};model.dispose=()=>{detail?.dispose();fallback.dispose();disposeBase()};model.group.name='WEND '+c.id+' illustrative outskirts';
+  const model=batches(pieces) as DistrictModel;const fallback=batches(housePieces);model.group.add(fallback.group);let detail:ReturnType<typeof createDistrictModuleBatches>=null;const setBaseLight=model.setLight,disposeBase=model.dispose;model.lightCount+=fallback.lightCount;model.setLight=(sky)=>{setBaseLight(sky);fallback.setLight(sky);detail?.setLight(sky)};model.setDetail=(active)=>{if(active&&!detail&&(warm?warmDistrictModulesReady():districtModulesReady())&&placements.length){detail=createDistrictModuleBatches(placements);if(detail)model.group.add(detail.group)}const shown=!!detail&&active;fallback.group.visible=!shown;if(detail)detail.group.visible=shown;return {count:shown?detail!.count:0,triangles:shown?detail!.triangles:0,lights:shown?detail!.lightCount:fallback.lightCount}};model.dispose=()=>{detail?.dispose();fallback.dispose();disposeBase()};model.group.name='WEND '+c.id+' illustrative outskirts';
   if(laneP.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(laneP,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(laneUV,2));geo.computeVertexNormals();geo.computeBoundingSphere()
    const paving=getArchitecturalSurface('paving'),material=new THREE.MeshStandardMaterial({color:'#7b6a51',map:paving?.map??null,bumpMap:paving?.bumpMap??null,bumpScale:.0018,roughness:1,side:THREE.DoubleSide});const mesh=new THREE.Mesh(geo,material);mesh.name='Illustrative settlement lane';model.group.add(mesh)
    const originalDispose=model.dispose;model.dispose=()=>{geo.dispose();material.dispose();originalDispose()}
   }
   g.add(model.group);return model
  }
- function update(v:{x:number;y:number;zoom:number},show:boolean,sky=0){g.visible=show&&v.zoom>=4.1;let total=0,active=0,lit=0,lanes=0,stalls=0,modules=0,moduleTriangles=0;if(!g.visible)return {total,active,lit,lanes,stalls,modules,moduleTriangles};const hd=v.zoom>=12.4;if(hd)void preloadDistrictModules();const rangeX=.45/v.zoom+.045,rangeY=.55/v.zoom+.067;let budget=1;const ordered=[...squads].sort((a,b)=>Math.hypot(a.xy.x-v.x,a.xy.y-v.y)-Math.hypot(b.xy.x-v.x,b.xy.y-v.y));for(const c of ordered){const visible=Math.abs(c.xy.x-v.x)<rangeX&&Math.abs(c.xy.y-v.y)<rangeY;if(visible&&!c.model&&budget){budget--;c.model=build(c)}if(c.model){c.model.group.visible=visible;if(visible){const d=c.model.setDetail(hd&&modules+c.houses<=56);c.model.setLight(sky);if(sky>.3)lit+=d.lights||c.model.lightCount;modules+=d.count;moduleTriangles+=d.triangles;total+=c.houses;lanes+=c.lanes;stalls+=c.stalls;active++}}}return {total,active,lit,lanes,stalls,modules,moduleTriangles}}
+ function update(v:{x:number;y:number;zoom:number},show:boolean,sky=0){g.visible=show&&v.zoom>=4.1;let total=0,active=0,lit=0,lanes=0,stalls=0,modules=0,moduleTriangles=0,warmModules=0,links=0;if(!g.visible)return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,links};const hd=v.zoom>=12.4;const rangeX=.45/v.zoom+.045,rangeY=.55/v.zoom+.067;let budget=1;const ordered=[...squads].sort((a,b)=>Math.hypot(a.xy.x-v.x,a.xy.y-v.y)-Math.hypot(b.xy.x-v.x,b.xy.y-v.y));for(const c of ordered){const visible=Math.abs(c.xy.x-v.x)<rangeX&&Math.abs(c.xy.y-v.y)<rangeY;if(visible&&!c.model&&budget){budget--;c.model=build(c)}if(c.model){c.model.group.visible=visible;if(visible){if(hd){if(c.warm)void preloadWarmDistrictModules();else void preloadDistrictModules()}const d=c.model.setDetail(hd&&modules+c.houses<=56);c.model.setLight(sky);if(sky>.3)lit+=d.lights||c.model.lightCount;modules+=d.count;if(c.warm)warmModules+=d.count;moduleTriangles+=d.triangles;total+=c.houses;lanes+=c.lanes;stalls+=c.stalls;links+=c.links;active++}}}return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,links}}
  const reserve=squads.map(c=>({x:c.xy.x,y:c.xy.y,capital:c.kind==='capital',sector:random(hash(c.id))()*Math.PI*2}))
  function isClearance(x:number,y:number){for(const c of reserve){const dx=(x-c.x)*terrain.width,dz=(y-c.y)*terrain.height,d=Math.hypot(dx,dz),core=c.capital?.89:.76;if(d<core)return true;if(d>(c.capital?2.10:1.79))continue;const a=Math.atan2(dz,dx);for(let j=0;j<3;j++){const off=a-(c.sector+j*2.1);if(Math.abs(Math.atan2(Math.sin(off),Math.cos(off)))<.52)return true}}return false}
  return {group:g,update,isClearance,roofNormalsOutward,dispose:()=>{squads.forEach(c=>c.model?.dispose());g.removeFromParent()}}

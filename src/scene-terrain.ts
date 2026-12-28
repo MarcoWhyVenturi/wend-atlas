@@ -374,9 +374,9 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         // on pale rock and dark forest soil without resembling a road.
         float margin=smoothstep(.04,.86,line.r)*boundaryOpacity;
         float core=smoothstep(.05,.87,line.g)*boundaryOpacity;
-        painted=mix(painted,painted*.51+vec3(.065,.042,.026),margin*.72);
+        painted=mix(painted,painted*.51+vec3(.065,.042,.026),margin*.54);
         vec3 ink=mix(vec3(.53,.37,.24),vec3(.72,.55,.34),smoothstep(.10,.46,luma(painted)));
-        painted=mix(painted,ink*landTint,core*.64);
+        painted=mix(painted,ink*landTint,core*.52);
       }
       float cameraRange=length(cameraPosition-pWorld);float haze=smoothstep(26.,140.,cameraRange)*.075;painted=mix(painted,vec3(.43,.48,.47)*landTint,haze);gl_FragColor=vec4(atmosphericColor(painted,pWorld),1.);
       // The palette above is authored in display-space for a muted, tactile atlas.
@@ -665,6 +665,19 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  })
  const roads=new THREE.Mesh(roadGeometry,roadMaterial);roads.name='Weathered terrain-following roads traced from reconstructed linework';roads.renderOrder=2
  const clearSurface=(x:number,y:number)=>{const k=idx(x,y);return (roadDistance?.[k]??1e6)<2.8||(riverDistance?.[k]??1e6)<2.8}
+ const waveHash=(x:number,z:number)=>{const a=Math.sin(x*127.1+z*311.7)*43758.5453;return a-Math.floor(a)}
+ const waveNoise=(x:number,z:number)=>{const ix=Math.floor(x),iz=Math.floor(z);let u=x-ix,v=z-iz;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(waveHash(ix,iz),waveHash(ix+1,iz),u),mix(waveHash(ix,iz+1),waveHash(ix+1,iz+1),u),v)}
+ const waveFbm=(x:number,z:number)=>waveNoise(x,z)*.57+waveNoise(x*2.11+11.4,z*2.11+11.4)*.29+waveNoise(x*4.18-6.1,z*4.18-6.1)*.14
+ const guideSample=(x:number,y:number,c:number)=>{const a=clamp(x)*(w-1),b=clamp(y)*(h-1),i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,k=Math.min(w-1,i+1),l=Math.min(h-1,j+1);return mix(mix(surface[(j*w+i)*4+c],surface[(j*w+k)*4+c],u),mix(surface[(l*w+i)*4+c],surface[(l*w+k)*4+c],u),v)/255}
+ const waterSurface=(x:number,y:number,time:number,waves:boolean)=>{
+  if(!waves)return -.09
+  const px=(x-.5)*width,pz=(y-.5)*height,r=guideSample(x,y,0),green=guideSample(x,y,1),alpha=guideSample(x,y,3)
+  const lake=smooth(.72,.97,green)*(1-smooth(.3,.55,r)),phase=waveFbm(px*.095,pz*.095)*4.2
+  const swell=Math.sin(px*.86+pz*.35+time*.58+phase)*.041+Math.sin(-px*.22+pz*.74-time*.45+phase*.7)*.031
+  const small=Math.sin(px*2.22+pz*3.33+time*1.34+phase*.9)*.011+Math.sin(-px*3.32+pz*1.11-time*1.04+phase*.7)*.008
+  const wet=1-smooth(.28,.66,r),off=alpha*255*wet,shoreAmplitude=mix(.035,1,smooth(.25,9.5,off))*wet
+  return -.09+(swell+small+.052*(waveFbm(px*.73+time*.13,pz*.73-time*.08)-.5))*(1-lake*.82)*shoreAmplitude
+ }
  const setCloudBanks=(banks:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(8,banks.length);for(let i=0;i<uniforms.cloudCount.value;i++)uniforms.cloudBanks.value[i].copy(banks[i])}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
  const setAtmosphere=(color:THREE.Vector3,near:number,far:number,active:boolean)=>{uniforms.atmosphereColor.value.copy(color);uniforms.atmosphereNear.value=near;uniforms.atmosphereFar.value=far;uniforms.atmosphereOn.value=active?1:0}
@@ -673,5 +686,5 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const setStructureShadow=(map:THREE.Texture|null,matrix:THREE.Matrix4,active:boolean)=>{uniforms.structureMap.value=map??neutralMaterial;uniforms.structureMatrix.value=matrix;uniforms.structureShadow.value=active&&map?1:0}
  const setQuality=(q:'low'|'balanced'|'high')=>{uniforms.shadowSteps.value=q==='low'?4:q==='balanced'?6:8;uniforms.microDetail.value=materials?(q==='low'?0:q==='balanced'?.72:1):0;return uniforms.shadowSteps.value}
  const dispose=()=>{neutralMaterial.dispose();if(materials)Object.values(materials).forEach(t=>t?.dispose());geometry.dispose();reliefTex.dispose();material.dispose();waterTiles.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();profileTexture.dispose();roads.removeFromParent()}
- return {geometry,material,water,waterTiles,riverBank:(x:number,y:number)=>(riverDistance?.[idx(x,y)]??1e6)*width/w,shoreBank:(x:number,y:number)=>land[idx(x,y)]?inland[idx(x,y)]*width/w:0,roadDistance:(x:number,y:number)=>(roadDistance?.[idx(x,y)]??1e6)*width/w,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setAtmosphere,setLighting,setQuality,setCloudBanks,setStructureShadow,setBoundaryProjection,dispose}
+ return {geometry,material,water,waterTiles,riverBank:(x:number,y:number)=>(riverDistance?.[idx(x,y)]??1e6)*width/w,shoreBank:(x:number,y:number)=>land[idx(x,y)]?inland[idx(x,y)]*width/w:0,roadDistance:(x:number,y:number)=>(roadDistance?.[idx(x,y)]??1e6)*width/w,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setAtmosphere,setLighting,setQuality,setCloudBanks,setStructureShadow,setBoundaryProjection,waterSurface,dispose}
 }

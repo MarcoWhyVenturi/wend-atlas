@@ -3,11 +3,12 @@ import {createCloudVolume} from './scene-clouds'
 import {createGroundcover} from './scene-groundcover'
 import {createAshwood} from './scene-ashwood'
 import {createMediterraneanTrees} from './scene-mediterranean'
+import {createMountainStrata} from './scene-strata'
 import {getNaturalAssets,preloadNaturalAssets,naturalAssetsFailed,type NaturalAssets} from './scene-nature-assets'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {LightingState} from './scene-lighting'
 type Region='sea'|'plains'|'forest'|'mountain'
-type AtlasCoords={width:number;height:number;bark?:THREE.Texture;barkHeight?:THREE.Texture;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
+type AtlasCoords={width:number;height:number;bark?:THREE.Texture;barkHeight?:THREE.Texture;granite?:THREE.Texture;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
 const mulberry=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 const tau=2*Math.PI
 // Compact natural silhouettes, not oversized game props. Alternate ragged
@@ -157,6 +158,7 @@ function mistTexture(){
 type Tree={x:number;y:number;scale:number;angle:number;kind:number;tint:THREE.Color}
 export function createEcology(coords:AtlasCoords){
  const vegetation=new THREE.Group(),mist=new THREE.Group(),outcrops=new THREE.Group();outcrops.name='Small natural rock outcrops aligned to the relief';vegetation.name='Dense instanced natural woodland';mist.name='Fine drifting terrain haze'
+ const strata=createMountainStrata(coords);outcrops.add(strata.group)
  const rng=mulberry(149213),wx=(x:number)=>(x-.5)*coords.width,wz=(y:number)=>(y-.5)*coords.height
  const gx=800,gz=Math.round(gx*coords.height/coords.width)
  const surface=(x:number,y:number)=>{
@@ -432,9 +434,9 @@ export function createEcology(coords:AtlasCoords){
      const mesh=c.volume.mesh;mesh.visible=Math.abs(x-view.x)<.91/view.zoom+.14&&Math.abs(y-view.y)<.95/view.zoom+.15
      if(mesh.visible){mesh.position.set(wx(x),c.alt+.075*Math.sin(time*.21+c.phase),wz(y));c.volume.update(time,c.opacity*(.90+.1*Math.sin(time*.23+c.phase))*(view.zoom<1.5?.68:view.zoom<2.5?.84:1),lighting,quality>=1?24:quality>=.7?16:10)}
    }
-   const groundPlants=groundcover.update(time,view,vegetation.visible,quality),deadTrees=ashwood.update(view,vegetation.visible,quality);return {nearTrees,branchedTrees,groundPlants,detailedShrubs:groundcover.detailCount(),scannedTrees,broadleafTrees,mediumPines,mediumBroadleaf,scannedRocks,scannedCliffs,culledTrees,deadTrees,shadowCasters,mediterraneanVisible,mediterraneanNear}
+   const groundPlants=groundcover.update(time,view,vegetation.visible,quality),deadTrees=ashwood.update(view,vegetation.visible,quality),shelves=strata.update(view,outcrops.visible,quality);return {nearTrees,branchedTrees,groundPlants,detailedShrubs:groundcover.detailCount(),scannedTrees,broadleafTrees,mediumPines,mediumBroadleaf,scannedRocks,scannedCliffs,culledTrees,deadTrees,shadowCasters,mediterraneanVisible,mediterraneanNear,strataVisible:shelves.count,strataTriangles:shelves.triangles}
  }
- function dispose(){groundcover.dispose();ashwood.dispose();[...rockDetailBatches,...cliffBatches].forEach(b=>b.mesh.dispose());naturalRocks.removeFromParent();naturalCliffs.removeFromParent();leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());nearStemGeos.forEach(g=>g.dispose());coords.bark?.dispose();coords.barkHeight?.dispose();stemGeo.dispose();mediterranean.forEach(t=>t.stem.dispose());leafMaterial.dispose();trunkMaterial.dispose();depthProxyMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose();b.twig?.dispose();b.depthProxy?.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();rockGeo.dispose();rockMat.dispose();rockMesh.dispose();cragGeo.dispose();cragMat.dispose();cragBatches.forEach(c=>c.mesh.dispose());bankBatches.forEach(c=>c.mesh.dispose());reedGeo.dispose();reedMaterial.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
+ function dispose(){strata.dispose();groundcover.dispose();ashwood.dispose();[...rockDetailBatches,...cliffBatches].forEach(b=>b.mesh.dispose());naturalRocks.removeFromParent();naturalCliffs.removeFromParent();leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());nearStemGeos.forEach(g=>g.dispose());coords.bark?.dispose();coords.barkHeight?.dispose();stemGeo.dispose();mediterranean.forEach(t=>t.stem.dispose());leafMaterial.dispose();trunkMaterial.dispose();depthProxyMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose();b.twig?.dispose();b.depthProxy?.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();rockGeo.dispose();rockMat.dispose();rockMesh.dispose();cragGeo.dispose();cragMat.dispose();cragBatches.forEach(c=>c.mesh.dispose());bankBatches.forEach(c=>c.mesh.dispose());reedGeo.dispose();reedMaterial.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
  const cloudBanks=volumes.map(c=>new THREE.Vector4(wx(c.x),wz(c.y),c.size,c.phase))
- return {vegetation,mist,outcrops,rockCount:rocks.length,cragCount:[...cragGroups.values()].reduce((n,g)=>n+g.length,0),bankClumps,treeCount,mediterraneanTotal,deadTreeCount:ashwood.total,mistCount:clouds.length+volumes.length,volumetricCloudCount:volumes.length,cloudBanks,update,dispose}
+ return {vegetation,mist,outcrops,rockCount:rocks.length,cragCount:[...cragGroups.values()].reduce((n,g)=>n+g.length,0),bankClumps,treeCount,mediterraneanTotal,strataTotal:strata.total,deadTreeCount:ashwood.total,mistCount:clouds.length+volumes.length,volumetricCloudCount:volumes.length,cloudBanks,update,dispose}
 }

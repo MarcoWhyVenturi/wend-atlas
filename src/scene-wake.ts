@@ -46,10 +46,10 @@ export function createWake(length:number){
  return mesh
 }
 export type WakeMesh=ReturnType<typeof createWake>
-export function updateWake(mesh:WakeMesh,t:number,phase:number,tint:THREE.Vector3,root:THREE.Group){
+export function updateWake(mesh:WakeMesh,t:number,phase:number,tint:THREE.Vector3,root:THREE.Group,waterY=-.09){
  mesh.material.uniforms.time.value=t;mesh.material.uniforms.phase.value=phase;mesh.material.uniforms.tint.value.copy(tint)
  const inv=root.quaternion.clone().invert(),yaw=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),root.rotation.y)
  mesh.quaternion.copy(inv).multiply(yaw)
- mesh.position.set(0,.012-root.position.y,0).applyQuaternion(inv).divide(root.scale)
+ mesh.position.set(0,waterY+.009-root.position.y,0).applyQuaternion(inv).divide(root.scale)
  mesh.scale.set(1,1,.94+.06*Math.sin(t*.8+phase))
 }

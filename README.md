@@ -64,6 +64,16 @@ The [geological city shelf, chimney smoke and freshwater current](docs/VIGERVAL-
 
 Explore the [original Gothic cathedral](docs/VIGERVAL-CATHEDRAL.md) and [modular architecture](docs/MODULAR-ARCHITECTURE.md) at the new 36× close zoom. The model inspector offers live, optional natural habitats for three land animals. Explore three distinct biomes (meadow, forest, and boreal snow), including individually modeled spruce needles and textured terrain. View the rigged animal in context or return to the neutral studio; the original model export remains independent. See [habitat provenance and motion notes](docs/HABITATS.md).
 
+### Regional art edition
+
+The [regional art edition](docs/REGIONAL-ATLAS-ART-EDITION.md) brings together five native landmark models, fully local Honar architecture and vegetation, articulated harness horses, close-inspection views, original mountain strata, and the unified cartographer interface.
+
+![Metronus in the actual 3D atlas, with its own landscape and architectural vocabulary](docs/v65-honar-city-day.webp)
+
+![The native landmark studio, rendered directly from the model](docs/v62-psd-181-landmark.webp)
+
+![New original Fer citadel keep, rendered in Blender](docs/v63-fer-blender.webp)
+
 ### Narrative design
 
 ![The session-local drafting desk: trilingual node and choice editing, destinations and flags](docs/latest-narrative-drafting.webp)

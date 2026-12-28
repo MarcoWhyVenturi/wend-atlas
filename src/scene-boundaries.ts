@@ -48,7 +48,7 @@ export function createBoundaryLines(width:number,height:number,elevation:(x:numb
   for(const [ia,ib] of edges){const a=points[ia],b=points[ib];ctx.moveTo(a[0]*canvas.width,a[1]*canvas.height);ctx.lineTo(b[0]*canvas.width,b[1]*canvas.height)}
   ctx.stroke()
  }
- draw('#ff0000',3.5);draw('#ffff00',1.45)
+ draw('#ff0000',2.25);draw('#ffff00',1.05)
  const projection=new THREE.CanvasTexture(canvas);projection.flipY=false;projection.colorSpace=THREE.NoColorSpace;projection.minFilter=THREE.LinearMipmapLinearFilter;projection.magFilter=THREE.LinearFilter;projection.anisotropy=4
  function setZoom(zoom:number,enabled:boolean){
   const blend=THREE.MathUtils.smoothstep(zoom,6.5,10.5)

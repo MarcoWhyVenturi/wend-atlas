@@ -213,17 +213,17 @@
     },
     "psd-146": {
       "file": "landmarks/psd-146.webp",
-      "sha256": "de98598a5b7b39ead2e1fb17a415a68d3f53cc5499508cd7b11f3582250481a5",
+      "sha256": "3b61e82fe5dfd1baf982e3c706dd8be63d14babc1624d39b5a4e3f31ecd25019",
       "sourceCapture": "psd-146-studio.png",
-      "crop": [
-        205,
-        41,
-        1147,
-        601
-      ],
       "captureSize": [
-        1352,
-        624
+        856,
+        462
+      ],
+      "crop": [
+        80,
+        28,
+        776,
+        442
       ]
     },
     "psd-147": {

@@ -1,0 +1,13 @@
+{
+  "file": "wend-honar-district-modules.glb",
+  "bytes": 1243224,
+  "sha256": "45e5e5e34a45a6c993a148f2b4648f56e2126b4966b16cbd7a279665ff1052d1",
+  "triangles": 9408,
+  "surfaces": 18,
+  "moduleNames": [
+    "Honar courtyard house",
+    "Honar terracotta lodge"
+  ],
+  "sourceArtwork": "map/illustrations/metronus.webp",
+  "sourceArtworkSha256": "b45146a61def5c513d1a3e3034f031eb1c1c7bf64178d432c3d2c586abb4fcb5"
+}
