@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {getNaturalAssets,preloadNaturalAssets,type NaturalMesh} from './scene-nature-assets'
 import {createHabitatTrees} from './scene-habitat-trees'
+import {createHabitatUnderstory} from './scene-habitat-understory'
 import type {FaunaSpecies} from './scene-fauna'
 const asset=(path:string)=>new URL(path,document.baseURI).href
 const randFor=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -97,6 +98,32 @@ export async function createWildlifeHabitat(radius:number,species:FaunaSpecies){
 #include <colorspace_fragment>
 }`})
  ownedMat.push(skyMat);const sky=new THREE.Mesh(skyGeo,skyMat);sky.renderOrder=-100;group.add(sky)
+ // Small world-space atmospheric particles, not an overlay: the depth
+ // buffer hides them behind the animal and terrain. They share the study
+ // playback clock, so reduced motion/pause also freezes the weather.
+ const atmosphereN=snow?540:meadow?120:92,pPos:number[]=[],pSeed:number[]=[],airTime={value:0}
+ for(let i=0;i<atmosphereN;i++){pPos.push((rng()-.5)*r*11,rng()*r*4.6,(rng()-.5)*r*11);pSeed.push(rng(),rng(),rng())}
+ const airGeo=new THREE.BufferGeometry();airGeo.setAttribute('position',new THREE.Float32BufferAttribute(pPos,3));airGeo.setAttribute('seed',new THREE.Float32BufferAttribute(pSeed,3));airGeo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,r*2.3,0),r*9);ownedGeo.push(airGeo)
+ const airMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,uniforms:{time:airTime,radius:{value:r},winter:{value:snow?1:0},forest:{value:!meadow&&!snow?1:0}},vertexShader:`
+  attribute vec3 seed;uniform float time,radius,winter,forest;varying float opacity;varying vec3 particle;varying float rotation;
+  void main(){
+   vec3 p=position;
+   float fall=mix(.10,.34,winter)+seed.x*.22;
+   p.y=mod(p.y-time*radius*fall,radius*4.6);
+   p.x=mod(p.x+radius*5.5+time*radius*(.12+seed.y*.09)+sin(time*.9+seed.x*6.28)*radius*.17,radius*11.)-radius*5.5;
+   p.z+=cos(time*.64+seed.y*6.28)*radius*.13;
+   vec4 mv=modelViewMatrix*vec4(p,1.);float depth=max(.12*radius,-mv.z);
+   float ground=smoothstep(.02,.23,p.y/radius);
+   float fade=smoothstep(.40,1.1,depth/radius)*(1.-smoothstep(4.6,9.4,depth/radius));
+   opacity=ground*fade*mix(.26,.58,winter)*(.48+.52*seed.z);
+   particle=mix(vec3(.79,.65,.38),vec3(.89,.94,1.),winter);
+   rotation=seed.x*6.28+time*(.6+seed.y);
+   gl_Position=projectionMatrix*mv;gl_PointSize=clamp((.80+seed.z*1.35)*radius/depth*4.*mix(.8,1.25,winter),.65,4.6);
+  }`,fragmentShader:`
+   varying float opacity;varying vec3 particle;varying float rotation;uniform float forest;void main(){vec2 p=gl_PointCoord-.5;float c=cos(rotation),s=sin(rotation);p=mat2(c,-s,s,c)*p;float d=length(vec2(p.x*(1.+forest*.9),p.y));float m=1.-smoothstep(.16,.49,d);if(m<.015)discard;gl_FragColor=vec4(particle,opacity*m);}
+  `})
+ ownedMat.push(airMat);const air=new THREE.Points(airGeo,airMat);air.name='Habitat · windborne local atmosphere';group.add(air)
+ const understory=createHabitatUnderstory(r,meadow?'meadow':snow?'boreal-winter':'woodland',height);group.add(understory.group)
  const background=new THREE.Color(meadow?'#a1aaaa':'#879691'),fog=new THREE.Fog(background,r*4.45,r*11.0)
- return {group,background,fog,biome:meadow?'meadow':snow?'boreal-winter':'woodland',props,trees,detailTrees:detail.pine?(meadow?6:8):0,grass:count,update(t:number){wind.value=t},dispose(){group.removeFromParent();grass.dispose();debris.dispose();spruceInstances.forEach(m=>m.dispose());spruce.dispose();ownedGeo.forEach(g=>g.dispose());ownedMat.forEach(m=>m.dispose());textures.forEach(t=>t.dispose())}}
+ return {group,background,fog,biome:meadow?'meadow':snow?'boreal-winter':'woodland',props,trees,detailTrees:detail.pine?(meadow?6:8):0,grass:count,atmosphere:atmosphereN,understory:understory.count,update(t:number){wind.value=t;airTime.value=t;understory.update(t)},dispose(){group.removeFromParent();understory.dispose();grass.dispose();debris.dispose();spruceInstances.forEach(m=>m.dispose());spruce.dispose();ownedGeo.forEach(g=>g.dispose());ownedMat.forEach(m=>m.dispose());textures.forEach(t=>t.dispose())}}
 }

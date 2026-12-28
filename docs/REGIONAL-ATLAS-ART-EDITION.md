@@ -78,6 +78,16 @@ body lean is bounded, and fallback motion stops during stationary grazing
 windows. The real WebGL test observed eight skinned animals with nonzero
 terrain tilt while preserving their bounded sole-contact error.
 
+The close wildlife habitat employs small native 3D understory plants:
+235 meadow flower instances, 132 woodland fern and mushroom instances, or
+72 winter twig clumps. Separate depth-tested atmospheric particles express
+pollen, subdued woodland motes or snow. The vegetation and atmosphere share
+the study animation clock; pausing the animation also pauses the habitat.
+The exported original skinned GLB remains isolated from the scenery.
+
+![Actual meadow habitat](v73-horse-habitat.webp)
+![Actual woodland habitat](v73-deer-habitat.webp)
+
 ## Consistent visual language
 
 The interface uses a restrained brass, dark slate and burgundy palette,
@@ -86,6 +96,14 @@ real-text labels. Layout covers the main map, three levels of galleries,
 historical records, pantheon, dialogue chapters, model studio, guided
 journeys and the independent dialogue/draft workshop. Screenshots are real
 browser captures of the implementation, not generated interface mockups.
+
+The sound panel now gives independent stored music and nature levels plus
+a master level, localized accessible labels and numeric percentages. Peak
+compression protects the existing mix; all audio remains the previously
+licensed WEND soundscape, with no new music or external generation.
+
+![Independent sound channels](v73-audio-mixer-desktop.webp)
+![Localized narrow-screen mixer](v73-audio-mixer-mobile-uk.webp)
 
 ![Actual atlas](v56-desktop-atlas.webp)
 ![Actual model collection](v57-model-gallery.webp)

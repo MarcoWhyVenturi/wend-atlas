@@ -192,6 +192,8 @@ jobs:
             script: smoke-regional-signatures.py
           - name: Asaliy civic stone districts
             script: smoke-asaliy-district.py
+          - name: localized cartographer audio mixer
+            script: smoke-audio-mixer.py
           - name: terrain-aligned wildlife
             script: smoke-fauna-terrain.py
           - name: native northern snow firs

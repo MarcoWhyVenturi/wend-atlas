@@ -240,3 +240,22 @@ button:not(:disabled):active{filter:brightness(.92)}
  .destination-content strong{font-size:19px}.inspector-nav button[data-tab]{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.art-toggle::before{transition:none}}
+
+/* A compact cartographer's sound mixer. Separate levels never create
+   redundant master switches; real text and numbers remain accessible. */
+.sound-mix-channel{margin-top:8px;padding:0 10px 9px;border:1px solid #90744b70;background:linear-gradient(150deg,#26384480,#15252f80)}
+.sound-mix-channel .layer-row{border:0;background:transparent;padding-inline:0}
+.sound-mix-channel .volume-control{margin-top:2px;font-weight:400;color:#d1c2a4}
+.sound-mix-master{margin:11px 0 8px;padding:9px 10px 6px;background:linear-gradient(120deg,#69332850,#1d3038);border:1px solid #b3986588}
+.sound-mix-master .volume-control{margin:0 0 4px;color:#f2d6a2}
+.sound-mix-channel input[type=range],.sound-mix-master input[type=range]{height:20px;display:block;margin:2px 0 0;cursor:pointer}
+.sound-mix-channel input[type=range]:focus-visible,.sound-mix-master input[type=range]:focus-visible{outline:2px solid #e6c488;outline-offset:2px}
+/* Keep the full mixer within the map stage, with enough clearance for
+   the footer even at a shorter desktop viewport; narrow screens scroll. */
+.sound-popover{top:104px;max-height:calc(100% - 126px);scroll-padding-bottom:20px}
+.sound-popover .layer-caption{margin:8px 0 2px}
+@media(max-width:800px){
+ .sound-popover{top:82px;max-height:calc(100% - 104px)}
+ .sound-mix-channel{margin-top:6px;padding-bottom:6px}
+ .sound-mix-master{margin-block:7px}
+}

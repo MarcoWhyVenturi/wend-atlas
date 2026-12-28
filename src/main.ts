@@ -47,6 +47,8 @@ let layers={...initialLayers};let mapLens:Lens='living';
 let soundEnabled=false; let musicEnabled=true;let natureEnabled=true;let soundError=false;let soundPending=false;
 let soundVolume=Number(storage.get('wend-atlas-volume')??.55);
 if(!Number.isFinite(soundVolume)||soundVolume<0||soundVolume>1)soundVolume=.55;
+const readMixLevel=(key:string)=>{const n=Number(storage.get(key)??1);return Number.isFinite(n)&&n>=0&&n<=1?n:1}
+let musicVolume=readMixLevel('wend-atlas-music-volume'),natureVolume=readMixLevel('wend-atlas-nature-volume');
 let region:Biome='plains';
 let drawerOpen=false;let photoOpen=false,photoFrame=true,photoOldLabels=true,photoOldOrbit=false,photoBusy=false;
 let popup:'layers'|'sound'|null=null;
@@ -136,10 +138,16 @@ app.innerHTML=`
         <aside id="soundPanel" class="map-popover decorative-panel sound-popover" hidden>
           <div class="popover-head"><div><small class="small-label" data-t="scene"></small><h2 data-t="ambient"></h2></div><button id="closeSound" class="icon-control" data-title="close">${icon('cross')}</button></div>
           <button id="soundToggle" type="button" class="layer-row" role="switch" aria-checked="false"><span data-t="audio"></span><span class="art-toggle"></span></button>
-          <button id="musicToggle" type="button" class="layer-row" role="switch" aria-checked="true"><span data-t="music"></span><span class="art-toggle"></span></button>
-          <button id="natureToggle" type="button" class="layer-row" role="switch" aria-checked="true"><span data-t="nature"></span><span class="art-toggle"></span></button>
+          <div class="sound-mix-channel">
+            <button id="musicToggle" type="button" class="layer-row" role="switch" aria-checked="true"><span data-t="music"></span><span class="art-toggle"></span></button>
+            <label class="volume-control" for="musicVolume"><span data-t="musicLevel"></span><output id="musicVolumeLabel"></output></label><input type="range" id="musicVolume" min="0" max="1" value="1" step=".01"/>
+          </div>
+          <div class="sound-mix-channel">
+            <button id="natureToggle" type="button" class="layer-row" role="switch" aria-checked="true"><span data-t="nature"></span><span class="art-toggle"></span></button>
+            <label class="volume-control" for="natureVolume"><span data-t="natureLevel"></span><output id="natureVolumeLabel"></output></label><input type="range" id="natureVolume" min="0" max="1" value="1" step=".01"/>
+          </div>
           <p id="soundError" class="note" role="alert" data-t="audioError" hidden></p>
-          <label class="volume-control" for="volume"><span data-t="volume"></span><output id="volumeLabel"></output></label><input type="range" id="volume" min="0" max="1" value="0.55" step=".01"/>
+          <div class="sound-mix-master"><label class="volume-control" for="volume"><span data-t="masterVolume"></span><output id="volumeLabel"></output></label><input type="range" id="volume" min="0" max="1" value="0.55" step=".01"/></div>
           <div class="biome-card"><span id="soundBiomeIcon">${metalIcon('mountain')}</span><span id="soundBiomeText"></span></div>
           <p class="layer-caption" data-t="soundHint"></p>
         </aside>
@@ -545,12 +553,14 @@ function updateAudioUI(){
   $('soundToggle').toggleAttribute('disabled',soundPending);$('soundError').hidden=!soundError;
   $('volumeLabel').textContent=`${Math.round(soundVolume*100)}%`;
   ($<HTMLInputElement>('volume')).value=String(soundVolume);
+  $('musicVolumeLabel').textContent=`${Math.round(musicVolume*100)}%`;($<HTMLInputElement>('musicVolume')).value=String(musicVolume);
+  $('natureVolumeLabel').textContent=`${Math.round(natureVolume*100)}%`;($<HTMLInputElement>('natureVolume')).value=String(natureVolume);
 }
 async function toggleSound(){
   if(soundPending)return; soundPending=true;soundError=false;updateAudioUI();
   try{
     if(!audio)audio=createAtlasAudio(err=>{soundError=true;updateAudioUI();$('announce').textContent=t('audioError');console.warn('Atlas soundscape unavailable',err)});
-    audio.setVolume(soundVolume);audio.setMusicEnabled(musicEnabled);audio.setNatureEnabled(natureEnabled);
+    audio.setVolume(soundVolume);audio.setMusicVolume(musicVolume);audio.setNatureVolume(natureVolume);audio.setMusicEnabled(musicEnabled);audio.setNatureEnabled(natureEnabled);
     audio.setRegion(region,Math.min(1,view.zoom/3));soundEnabled=!soundEnabled;await audio.setEnabled(soundEnabled);
   }catch(err){soundEnabled=false;soundError=true;console.warn('Audio unavailable',err)}
   finally{soundPending=false;updateAudioUI()}
@@ -732,6 +742,8 @@ function bind(){
   $('soundToggle').addEventListener('click',()=>void toggleSound());
   $('musicToggle').addEventListener('click',()=>{musicEnabled=!musicEnabled;audio?.setMusicEnabled(musicEnabled);updateAudioUI()});
   $('natureToggle').addEventListener('click',()=>{natureEnabled=!natureEnabled;audio?.setNatureEnabled(natureEnabled);updateAudioUI()});
+  $('musicVolume').addEventListener('input',()=>{musicVolume=Number($<HTMLInputElement>('musicVolume').value);storage.set('wend-atlas-music-volume',String(musicVolume));audio?.setMusicVolume(musicVolume);updateAudioUI()});
+  $('natureVolume').addEventListener('input',()=>{natureVolume=Number($<HTMLInputElement>('natureVolume').value);storage.set('wend-atlas-nature-volume',String(natureVolume));audio?.setNatureVolume(natureVolume);updateAudioUI()});
   $('volume').addEventListener('input',()=>{soundVolume=Number($<HTMLInputElement>('volume').value);storage.set('wend-atlas-volume',String(soundVolume));audio?.setVolume(soundVolume);updateAudioUI()});
   $('resetLayers').addEventListener('click',()=>{mapLens='living';$('mapFrame').dataset.lens=mapLens;applyLensLabels();layers={...initialLayers};for(const [k,v] of Object.entries(layers))scene?.setLayer(k,v);renderLayers();renderPanel();refreshMarkers(true)});
   $('searchInput').addEventListener('input',()=>renderSearch(true));

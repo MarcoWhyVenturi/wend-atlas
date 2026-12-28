@@ -15,11 +15,12 @@ const BYTES_URL = import.meta.env.BASE_URL + 'audio/soundscape.bin'
 export function createAtlasAudio(onError?: (error: unknown) => void) {
   let ctx: AudioContext | undefined
   let master: GainNode | undefined
+  let limiter: DynamicsCompressorNode | undefined
   let packet: Promise<Pack> | undefined
   const buffers = new Map<AudioTrack, Promise<AudioBuffer>>()
   const pending = new Map<AudioTrack, Promise<void>>()
   const active = new Map<AudioTrack, { source: AudioBufferSourceNode, gain: GainNode }>()
-  let enabled = false, alive = true, volume = .65, music = true, nature = true
+  let enabled = false, alive = true, volume = .65, music = true, nature = true, musicVolume = 1, natureVolume = 1
   let selected: AtlasRegion = 'plains', intensity = .28
   let suspending: number | undefined
 
@@ -48,8 +49,8 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
   const apply = () => {
     fade(master, enabled ? volume : 0, .28)
     for (const [id, channel] of active) {
-      const level = id === 'music' ? (music ? .72 : 0)
-        : nature && id === selected ? (.14 + .74 * intensity) : 0
+      const level = id === 'music' ? (music ? .72 * musicVolume : 0)
+        : nature && id === selected ? (.14 + .74 * intensity) * natureVolume : 0
       fade(channel.gain, level, id === 'music' ? .8 : .55)
     }
   }
@@ -105,7 +106,7 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
       ctx = new ctor()
       master = ctx.createGain()
       master.gain.value = 0
-      master.connect(ctx.destination)
+      limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-2;limiter.knee.value=5;limiter.ratio.value=6;limiter.attack.value=.004;limiter.release.value=.20;master.connect(limiter);limiter.connect(ctx.destination)
     }
     try {
       await ctx.resume()
@@ -134,6 +135,8 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
   return {
     setEnabled, setRegion,
     setVolume(value: number) { volume = clamp(value); apply() },
+    setMusicVolume(value: number) { musicVolume = clamp(value); apply() },
+    setNatureVolume(value: number) { natureVolume = clamp(value); apply() },
     setMusicEnabled(value: boolean) { music = value; if (enabled && value) void ensureTrack('music').catch(error=>onError?.(error)); apply() },
     setNatureEnabled(value: boolean) { nature = value; if (enabled && value) void ensureTrack(selected).catch(error=>onError?.(error)); apply() },
     dispose() {
@@ -143,7 +146,7 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
       for (const { source, gain } of active.values()) {
         try { source.stop(); source.disconnect(); gain.disconnect() } catch {}
       }
-      active.clear(); pending.clear(); buffers.clear()
+      active.clear(); pending.clear(); buffers.clear();master?.disconnect();limiter?.disconnect()
       if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => {})
     }
   }

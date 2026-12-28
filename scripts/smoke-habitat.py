@@ -31,21 +31,27 @@ try:
    assert int(canvas.get_attribute('data-habitat-grass'))>=300 and int(canvas.get_attribute('data-habitat-trees'))>=8 and int(canvas.get_attribute('data-habitat-props'))>=12 and int(canvas.get_attribute('data-habitat-detail-trees'))>=5
    assert canvas.get_attribute('data-habitat-biome')=={'horse':'meadow','stag':'woodland','wolf':'boreal-winter'}[species]
    assert int(canvas.get_attribute('data-habitat-trees'))>=20
+   assert int(canvas.get_attribute('data-habitat-atmosphere'))=={'horse':120,'stag':92,'wolf':540}[species]
+   assert int(canvas.get_attribute('data-habitat-understory'))=={'horse':235,'stag':132,'wolf':72}[species]
    assert button.get_attribute('aria-pressed')=='true'
    assert page.locator('.model-viewer-head').bounding_box()['y']>=0 and page.locator('.model-viewer-tools').bounding_box()['y']<900
    page.wait_for_timeout(700)
    if snapshots:page.screenshot(path=str(out/(name+'-habitat.png')))
    print('PASS:',name,'actual terrain, instanced grass and scanned plants',flush=True)
-   dia.locator('[data-fauna-clip]').select_option('run');page.wait_for_timeout(400)
-   first=canvas.screenshot();page.wait_for_timeout(650);second=canvas.screenshot();assert len(first)>10000 and len(second)>10000 and first!=second
+   dia.locator('[data-fauna-clip]').select_option('run')
+   page.wait_for_function("Number(document.querySelector('dialog.model-viewer canvas').dataset.renderedMotionTime)>.14")
+   first=canvas.screenshot();old=float(canvas.get_attribute('data-rendered-motion-time'));page.wait_for_function("old=>Number(document.querySelector('dialog.model-viewer canvas').dataset.renderedMotionTime)>old+.16",arg=old);second=canvas.screenshot();assert len(first)>10000 and len(second)>10000 and first!=second
    if snapshots:page.screenshot(path=str(out/(name+'-motion.png')))
    assert float(canvas.get_attribute('data-motion-time'))>0
+   dia.locator('[data-model-action=motion]').click();page.wait_for_function("document.querySelector('[data-model-action=motion]').getAttribute('aria-pressed')==='false'")
+   tick=int(canvas.get_attribute('data-model-render-tick'));frozen=canvas.get_attribute('data-rendered-motion-time');page.wait_for_function("tick=>Number(document.querySelector('dialog.model-viewer canvas').dataset.modelRenderTick)>tick+2",arg=tick);assert canvas.get_attribute('data-rendered-motion-time')==frozen
+   print('PASS:',name,'local weather shares paused animation clock',flush=True)
    if name=='horse':
     with page.expect_download(timeout=120000) as exported:dia.locator('[data-model-action=export]').click()
     data=exported.value.path().read_bytes();n=struct.unpack_from('<I',data,12)[0];g=json.loads(data[20:20+n]);assert len(g['skins'])==1 and len(g['animations'])==6
     assert not any('habitat' in str(x.get('name','')).lower() for x in g['nodes'])
     print('PASS: habitat motion and original skinned GLB kept independent',flush=True)
-   button.click();assert canvas.get_attribute('data-habitat')=='studio'
+   button.click();assert canvas.get_attribute('data-habitat')=='studio' and canvas.get_attribute('data-habitat-atmosphere')=='0' and canvas.get_attribute('data-habitat-understory')=='0'
   dia.locator('[data-life-id=hawk]').click();dia.locator('canvas[data-rigged-fauna=hawk]').wait_for();assert dia.locator('[data-model-action=habitat]').is_hidden()
   print('PASS: return to studio and no ground habitat control for birds',flush=True)
   page.keyboard.press('Escape');page.close()
@@ -73,4 +79,4 @@ try:
   print('PASS: reduced-motion map wildlife stays in rest poses',flush=True)
   assert not errors,errors;b.close()
 finally:server.shutdown()
-print('ALL 7 HABITAT AND GAIT CHECKS PASSED',flush=True)
+print('ALL HABITAT, ATMOSPHERE AND GAIT CHECKS PASSED',flush=True)
