@@ -123,7 +123,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
      if(riverDistance){const valley=1-smooth(0,16,riverDistance[k]);heightValue=mix(heightValue,Math.min(heightValue,.21+guide*.36),valley*.96)}
      relief[k]=.035+coast*Math.max(.06,heightValue-geographyAt(i,j,0)*.09)
    }else relief[k]=0
-   surface[k*4]=land[k]?255:0
+   // Preserve the original mask's antialiased subpixel shoreline.
+   surface[k*4]=Math.round(clamp(.5+(d[k*4+1]-190)/130)*255)
    surface[k*4+1]=land[k]?Math.round(guide*255):ocean[k]?0:255
    surface[k*4+2]=Math.round(forest*255)
    surface[k*4+3]=Math.round(clamp((land[k]?inland[k]:offshore[k])/255)*255)
@@ -179,7 +180,10 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       vec3 n=normalize(nWorld);vec2 p=pWorld.xz;vec2 features=texture2D(geoMap,mapUV).rg;
       vec3 biome=texture2D(paletteMap,mapUV).rgb;
       float slope=1.-max(0.,n.y),alt=pWorld.y;
-      float coarse=fbm(p*.45),grain=fbm(p*6.5),fine=noise2(p*26.);
+      vec2 warp=vec2(fbm(p*.24+2.3),fbm(p*.24-8.1))-.5;
+      float coarse=fbm(p*.45+warp*.68),grain=fbm(p*6.5),fine=noise2(p*26.);
+      float broadPatch=fbm(p*.25+warp*1.7);
+      float meadowPatch=fbm(p*1.4+warp*.9);
       float pixelWorld=max(length(dFdx(p)),length(dFdy(p)));
       float microFade=1.-smoothstep(.045,.19,pixelWorld);
       float fineFade=1.-smoothstep(.018,.065,pixelWorld);
@@ -190,20 +194,26 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       ash=clamp(ash*(.80+.36*patches),0.,1.);
 
       float wood=smoothstep(.19,.64,sampleMap.b);
-      vec3 grassy=mix(vec3(.27,.36,.20),vec3(.48,.49,.28),coarse);
+      vec3 grassy=mix(vec3(.25,.34,.20),vec3(.54,.51,.30),smoothstep(.17,.79,coarse));
+      grassy=mix(grassy,mix(vec3(.22,.33,.25),vec3(.57,.52,.32),broadPatch),.21);
+      grassy*=.93+.15*meadowPatch;
       vec3 drySoil=mix(vec3(.43,.33,.19),vec3(.66,.51,.29),coarse);
       vec3 ashSoil=mix(vec3(.19,.18,.17),vec3(.36,.31,.27),coarse);
       grassy=mix(grassy,drySoil,dry*.93);
       grassy=mix(grassy,ashSoil,ash*.94);
       grassy=mix(grassy,vec3(.45,.48,.41),cold*.36);
-      vec3 deepWood=mix(vec3(.09,.23,.135),vec3(.25,.35,.19),coarse);
+      vec3 deepWood=mix(vec3(.075,.18,.145),vec3(.28,.35,.205),smoothstep(.15,.82,coarse));
       deepWood=mix(deepWood,vec3(.37,.32,.18),dry*.70);
       deepWood=mix(deepWood,vec3(.22,.215,.18),ash*.77);
       deepWood=mix(deepWood,vec3(.31,.37,.32),cold*.60);
       vec3 base=mix(grassy,deepWood,wood*.86);
-      float rock=smoothstep(.20,.67,slope)*.83+smoothstep(.65,2.5,alt)*.42;
+      float rock=smoothstep(.16,.58,slope)*.91+smoothstep(.62,2.75,alt)*.45;
       rock=clamp(rock+(grain-.5)*.19,0.,1.);
-      vec3 stone=mix(vec3(.28,.31,.30),vec3(.50,.47,.40),grain);
+      float sediment=fbm(vec2(p.x*2.4,pWorld.y*4.2+p.y*.68));
+      float fissures=1.-abs(noise2(vec2(p.x*3.7+p.y*1.4,pWorld.y*7.2+p.y*.82))*2.-1.);
+      float cliff=smoothstep(.23,.66,slope);
+      vec3 stone=mix(vec3(.22,.27,.29),vec3(.54,.50,.43),smoothstep(.12,.90,grain*.58+sediment*.42));
+      stone*=1.-smoothstep(.69,.95,fissures)*cliff*.20*microFade;
       stone=mix(stone,mix(vec3(.38,.27,.18),vec3(.56,.42,.28),grain),dry*.58);
       stone=mix(stone,mix(vec3(.16,.15,.15),vec3(.33,.29,.27),grain),ash*.85);
       // Weathered bedding seams and broken mineral veins, projected in 3D
@@ -211,21 +221,22 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float bed=noise2(vec2(pWorld.y*8.+5.*noise2(p*.85),p.x*1.1+p.y*.7));
       float strata=bed*2.-1.;
       float seam=smoothstep(.34,.70,strata)*smoothstep(.34,.75,grain);
-      stone*=1.-seam*.11*microFade;
+      stone*=1.-seam*.22*microFade;
       stone+=vec3(.037,.034,.025)*smoothstep(.36,.75,-strata)*microFade;
       base=mix(base,stone,rock);
-      float snowline=2.35+mapUV.y*1.15+(coarse-.5)*.8-cold*.5;
+      float snowline=2.74+mapUV.y*1.05+(coarse-.5)*.76-cold*.83;
       float snow=smoothstep(snowline,snowline+.64,alt)*(1.-smoothstep(.45,.83,slope))*.96;
-      snow=max(snow,smoothstep(snowline+.8,snowline+1.6,alt)*.65);
+      snow=max(snow,smoothstep(snowline+.8,snowline+1.6,alt)*.56);
       snow=max(snow,features.g*(1.-smoothstep(.60,.90,slope)*.4));
-      base=mix(base,vec3(.77,.80,.77),snow);
+      float snowWeather=fbm(p*3.2+vec2(pWorld.y,alt*.7));
+      base=mix(base,mix(vec3(.66,.73,.77),vec3(.87,.87,.83),snowWeather),snow);
       float beach=1.-smoothstep(.006,.022,sampleMap.a);base=mix(base,vec3(.56,.50,.34),beach*.73);
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
-      base*=.91+.16*grain+.10*(fine-.5)*fineFade;
+      base*=.92+.15*grain+.13*(fine-.5)*fineFade;
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry));
       // Screen-space bump derivative: geometry supplies the main slope,
       // micro relief is bounded and fades at distant map scales.
-      float bump=(grain-.5)*.024*microFade+(fine-.5)*.006*fineFade+strata*.003*microFade*rock;
+      float bump=(grain-.5)*.036*microFade+(fine-.5)*.009*fineFade+strata*.010*microFade*rock+((sediment-.5)*.045+(fissures-.5)*.013)*cliff*microFade;
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);
@@ -320,10 +331,17 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float ripples=noise2(p*17.5+vec2(time*.35,-time*.23)*waves);
     float shimmer=smoothstep(.58,.82,noise2(p*21.0+vec2(-time*.34,time*.39)*waves));
     float ripplePatch=smoothstep(.32,.78,fbm(p*.42+drift*.12));
-    float surfaceDetail=(ripples-.5)*.047+(baseWave-.5)*.013;
+    float surfaceDetail=(ripples-.5)*.021+(baseWave-.5)*.011;
     float fineWater=closeWater*(1.-smoothstep(.055,.16,pixelWorld));
     col+=vec3(.55,1.,1.10)*surfaceDetail*fineWater*(1.-lake*.72);
-    col+=reflectionTint*shimmer*ripplePatch*.052*fineWater*waves*(1.-lake*.80);
+    col+=reflectionTint*shimmer*ripplePatch*.028*fineWater*waves*(1.-lake*.80);
+    // Slowly moving, broken wave crests at geographic rather than pixel scale.
+    float waveWarp=fbm(p*.24+drift*.28)*4.4;
+    float wave1=sin(dot(p,vec2(2.9,.9))+waveWarp-time*.62*waves);
+    float wave2=sin(dot(p,vec2(-1.1,2.4))-waveWarp*.71+time*.44*waves);
+    float comb=smoothstep(.77,.98,wave1*.73+wave2*.27);
+    float openWave=comb*smoothstep(.37,.78,fbm(p*.39+drift*.15))*(1.-lake)*closeWater;
+    col+=reflectionTint*openWave*.073*waves;
     // Foam clusters follow the recorded shoreline, not a global wave grid.
     float shoreBreak=noise2(p*2.9+vec2(time*.15,-time*.12)*waves);
     float foam=(1.-smoothstep(.4,2.4,d))*smoothstep(.20,.73,noise2(p*9.+time*.19*waves));
@@ -412,22 +430,22 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     ${glslReliefLight}
     void main(){
       float a=texture2D(roadMask,mapUV).r,water=texture2D(geoMap,mapUV).r;
-      if(a<.045||texture2D(guide,mapUV).r<.5||water>.56)discard;
+      if(a<.11||texture2D(guide,mapUV).r<.5||water>.56)discard;
       vec2 p=pWorld.xz;
       float px=max(length(dFdx(p)),length(dFdy(p)));
       float close=1.-smoothstep(.05,.20,px);
       float coarse=fbm(p*4.2),fine=noise2(p*36.),stones=noise2(p*58.);
       vec3 biome=texture2D(paletteMap,mapUV).rgb;
-      vec3 dirt=mix(vec3(.40,.30,.20),vec3(.66,.52,.33),coarse);
+      vec3 dirt=mix(vec3(.36,.29,.21),vec3(.53,.45,.32),coarse);
       dirt=mix(dirt,vec3(.39,.34,.27),biome.g*.75);
       dirt=mix(dirt,vec3(.60,.49,.35),biome.r*.65);
-      float shoulder=1.-smoothstep(.19,.73,a);
+      float shoulder=1.-smoothstep(.32,.84,a);
       dirt=mix(dirt,dirt*.76,shoulder*.65);
       dirt*=1.+.17*(fine-.5)*close;
-      dirt+=vec3(.14,.12,.09)*smoothstep(.76,.89,stones)*close;
+      dirt+=vec3(.088,.076,.06)*smoothstep(.78,.91,stones)*close;
       float shadow=terrainShadow(mapUV,pWorld.y,lightDirection,worldSize);
       float shade=lightAmbient+lightDirect*max(0.,dot(normalize(nWorld),lightDirection))*(1.-shadow*.82);
-      float alpha=smoothstep(.05,.64,a)*(1.-smoothstep(.23,.56,water));
+      float alpha=smoothstep(.14,.81,a)*(1.-smoothstep(.23,.56,water));
       gl_FragColor=vec4(dirt*shade*landTint,alpha*.96);
     }
    `

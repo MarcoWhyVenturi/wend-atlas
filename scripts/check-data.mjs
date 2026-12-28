@@ -29,6 +29,16 @@ for (const e of [...labels,...points]){
   }
 }
 for(const [id,asset] of Object.entries(art)){assert.ok(ids.has(id),id);hasAsset(asset)}
+const boundaryData=json('src/boundary-lines.json');
+assert.equal(boundaryData.points.length,873);assert.equal(boundaryData.edges.length,872);
+assert.equal(createHash('sha256').update(readFileSync(boundaryData.source)).digest('hex'),boundaryData.sourceSha256);
+const seenBoundary=new Set;
+for(const [a,b] of boundaryData.edges){
+ assert.ok(a<b&&a>=0&&b<boundaryData.points.length);
+ const key=a+':'+b;assert.ok(!seenBoundary.has(key));seenBoundary.add(key);
+ const p=boundaryData.points[a],q=boundaryData.points[b];
+ assert.ok([...p,...q].every(v=>v>=0&&v<=1)&&Math.hypot((p[0]-q[0])*4608,(p[1]-q[1])*2411)<=boundaryData.nativeMaxDistance+.002,'Only adjacent original border dots may connect');
+}
 const caravanData=json('src/caravan-routes.json');
 assert.equal(caravanData.routes.length,12,'Twelve illustrative merchant routes');
 assert.equal(createHash('sha256').update(readFileSync('public/map/roads.png')).digest('hex'),caravanData.roadSha256);
