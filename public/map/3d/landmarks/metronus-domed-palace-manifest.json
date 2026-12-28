@@ -1,0 +1,20 @@
+{
+  "file": "metronus-domed-palace.glb",
+  "bytes": 2795796,
+  "sha256": "a224ad8f5bda764bd0f273e5f2c747d6e71f4ed7b849572bbb9700125a02587a",
+  "triangles": 26266,
+  "surfaces": 18,
+  "sourceArtwork": "map/illustrations/metronus.webp",
+  "sourceArtworkSha256": "b45146a61def5c513d1a3e3034f031eb1c1c7bf64178d432c3d2c586abb4fcb5",
+  "localOrigin": [
+    0,
+    0.201,
+    -0.315
+  ],
+  "localScale": [
+    1,
+    1,
+    1
+  ],
+  "geometry": "True portico arches, terracotta hip roofs, gold ribbed dome with analytic smooth normals, warm sandstone and planted terraces."
+}

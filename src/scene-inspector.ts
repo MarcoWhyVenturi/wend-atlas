@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
-import {settlementModel,hasSettlementModel,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed,preloadArkheitGate,arkheitGateReady,arkheitGateFailed} from './scene-architecture'
+import {settlementModel,hasSettlementModel,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed,preloadArkheitGate,arkheitGateReady,arkheitGateFailed,preloadSeismitHall,seismitHallReady,seismitHallFailed,preloadMetronusPalace,metronusPalaceReady,metronusPalaceFailed} from './scene-architecture'
 import {heraldicModel} from './scene-heraldry'
 import {shipModel,animalModel,birdModel} from './scene-life-v3'
 import {createRiggedFauna,faunaReady,faunaFailed,preloadFauna,getFaunaSource,isAvian,type FaunaSpecies} from './scene-fauna'
@@ -30,7 +30,7 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
       <button type="button" data-model-action="motion" hidden><span></span></button><button type="button" data-model-action="reset">${icon('replay')}<span data-model-word="reset"></span></button>
     </div><div class="model-gesture" data-model-word="help"></div></div>
     <aside class="model-side"><p class="model-disclaimer" data-model-word="interpretation"></p>
-      <figure class="model-concept" hidden><img alt=""><figcaption data-model-word="reference"></figcaption></figure>
+      <figure class="model-concept" hidden><img alt=""><figcaption data-model-word="reference"></figcaption></figure><button class="model-landmark-focus" type="button" data-model-action="landmark" hidden aria-pressed="false">${icon('shape')}<span></span></button>
       <p class="model-life-description" hidden></p><div class="model-fauna-controls" hidden><label><span></span><select data-fauna-clip></select></label><button type="button" data-model-action="habitat" class="fauna-habitat-toggle" aria-pressed="false" hidden></button><a href="https://grab3d.com/" target="_blank" rel="noopener noreferrer">Grab3D · CC0</a></div><nav class="model-catalog" hidden></nav><div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
       <div class="model-export-box"><button type="button" data-model-action="export">${icon('download')}<span></span></button><p class="model-export-note" aria-live="polite"></p></div><button class="model-return" type="button" data-model-action="close">${icon('chevr')}<span data-model-word="close"></span></button>
     </aside>
@@ -43,13 +43,18 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
  let plane:THREE.Mesh<THREE.CircleGeometry,THREE.Material>|null=null,groundTexture:THREE.CanvasTexture|null=null,auto=false,lastFocus:HTMLElement|null=null,entry:ModelEntry|null=null
  let target=new THREE.Vector3(),initial=new THREE.Vector3(),studySize:THREE.Vector3|null=null,studyFitPoints:THREE.Vector3[]=[],initialPolar=1,initialAzimuth=0,fittedDistance=0,lastAspect=0;let motion=false,motionTime=0,animateLife:((t:number)=>void)|null=null
  const txt=()=>words[options.getLang()];const ct=()=>collectionWords[options.getLang()];const motionButton=q<HTMLButtonElement>('[data-model-action=motion]')
+ const landmarkButton=q<HTMLButtonElement>('[data-model-action=landmark]')
+ const landmarkNames:Record<string,{name:string;file:string}>={'psd-131':{name:'Vigerval · authored Gothic cathedral',file:'vigerval-cathedral.glb'},'psd-137':{name:'Arkheit · authored fortified river gate',file:'arkheit-river-gate.glb'},'psd-141':{name:'Seismit · authored merchant hall',file:'seismit-merchant-hall.glb'},'psd-181':{name:'Metronus · authored domed palace',file:'metronus-domed-palace.glb'}}
+ const focusWords={en:{open:'Inspect landmark details',close:'Show the whole city',download:'Download landmark · GLB'},ru:{open:'Рассмотреть достопримечательность',close:'Показать весь город',download:'Скачать достопримечательность · GLB'},uk:{open:'Розглянути пам’ятку',close:'Показати все місто',download:'Завантажити пам’ятку · GLB'}}
+ let studioKey:THREE.DirectionalLight|null=null;let focusObject:THREE.Object3D|null=null,focusActive=false,fullFrame:{size:THREE.Vector3;points:THREE.Vector3[];radius:number;target:THREE.Vector3;polar:number;azimuth:number}|null=null
+
  function updateLocale(){
   const t=txt();dialog.querySelectorAll<HTMLButtonElement>('[data-model-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modelLang===options.getLang())));if(entry&&!entry.collection){const name=options.localizedTitle(entry.id)??entry.title;q<HTMLElement>('#modelTitle').textContent=name;q<HTMLImageElement>('.model-concept img').alt=name}
   dialog.querySelectorAll<HTMLElement>('[data-model-word]').forEach(e=>e.textContent=t[e.dataset.modelWord as keyof typeof t]??'')
   const close=q<HTMLButtonElement>('.model-close');close.title=t.close;close.setAttribute('aria-label',t.close)
   spin.querySelector('span')!.textContent=auto?t.auto:t.stopped;spin.setAttribute('aria-pressed',String(auto))
   if(!motionButton.hidden){motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
-  const ew=exportWords[options.getLang()];exportButton.querySelector('span')!.textContent=ew.download;if(!exporting)exportNote.textContent=ew.hint;
+  const fw=focusWords[options.getLang()];landmarkButton.querySelector('span')!.textContent=focusActive?fw.close:fw.open;landmarkButton.setAttribute('aria-pressed',String(focusActive));const ew=exportWords[options.getLang()];exportButton.querySelector('span')!.textContent=focusActive?fw.download:ew.download;if(!exporting)exportNote.textContent=ew.hint;
   renderFaunaControls();if(entry?.collection){q<HTMLElement>('#modelTitle').textContent=entry.collection.title[options.getLang()];q<HTMLElement>('[data-model-word=subtitle]').textContent=ct().motion;q<HTMLElement>('.model-disclaimer').textContent=ct().note;q<HTMLElement>('.model-life-description').textContent=entry.collection.description[options.getLang()];renderCatalog(entry.collection.id);motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+ (motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
 
  }
@@ -60,13 +65,13 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
   * Slice static architecture into conservative horizontal envelopes of the
   * actual vertices instead, so the camera allows closer scrutiny without
   * cropping the roof, base, or spire. Animated studies keep their full box. */
- function silhouetteFitPoints(size:THREE.Vector3,detail:boolean){
+ function silhouetteFitPoints(size:THREE.Vector3,detail:boolean,subject:THREE.Object3D|null=model,minY=0){
   const box=()=>{const points:THREE.Vector3[]=[];for(const x of [-size.x/2,size.x/2])for(const y of [0,size.y])for(const z of [-size.z/2,size.z/2])points.push(new THREE.Vector3(x,y,z));return points}
-  if(!detail||!model||size.y<.01)return box()
+  if(!detail||!subject||size.y<.01)return box()
   const bands=18,spans=Array.from({length:bands},()=>({minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity})),point=new THREE.Vector3()
-  model.updateMatrixWorld(true)
-  model.traverse(o=>{if(!(o instanceof THREE.Mesh))return;const pos=o.geometry.getAttribute('position');if(!pos)return
-   for(let i=0;i<pos.count;i++){point.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);const slice=spans[Math.min(bands-1,Math.max(0,Math.floor(point.y/size.y*bands)))];slice.minX=Math.min(slice.minX,point.x);slice.minY=Math.min(slice.minY,point.y);slice.minZ=Math.min(slice.minZ,point.z);slice.maxX=Math.max(slice.maxX,point.x);slice.maxY=Math.max(slice.maxY,point.y);slice.maxZ=Math.max(slice.maxZ,point.z)}
+  subject.updateWorldMatrix(true,true)
+  subject.traverse(o=>{if(!(o instanceof THREE.Mesh))return;const pos=o.geometry.getAttribute('position');if(!pos)return
+   for(let i=0;i<pos.count;i++){point.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);const slice=spans[Math.min(bands-1,Math.max(0,Math.floor((point.y-minY)/size.y*bands)))];slice.minX=Math.min(slice.minX,point.x);slice.minY=Math.min(slice.minY,point.y);slice.minZ=Math.min(slice.minZ,point.z);slice.maxX=Math.max(slice.maxX,point.x);slice.maxY=Math.max(slice.maxY,point.y);slice.maxZ=Math.max(slice.maxZ,point.z)}
   })
   const points:THREE.Vector3[]=[]
   for(const slice of spans){if(!Number.isFinite(slice.minX))continue;for(const x of [slice.minX,slice.maxX])for(const y of [slice.minY,slice.maxY])for(const z of [slice.minZ,slice.maxZ])points.push(new THREE.Vector3(x,y,z))}
@@ -113,6 +118,29 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
   if(!camera||!controls)return
   camera.position.copy(initial);if(habitatStage)camera.position.sub(target).multiplyScalar(1.10).add(target);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update();recordFit()
  }
+ function toggleLandmark(){
+  if(!focusObject||!model||!camera||!controls||!renderer||!studySize)return
+  setSpin(false)
+  if(!focusActive){
+    fullFrame={size:studySize.clone(),points:studyFitPoints.slice(),radius:studyRadius,target:target.clone(),polar:initialPolar,azimuth:initialAzimuth}
+    for(const o of model.children)o.visible=o===focusObject
+    model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(focusObject),size=bounds.getSize(new THREE.Vector3())
+    studySize=size;studyRadius=Math.max(.2,size.x,size.y,size.z);studyFitPoints=silhouetteFitPoints(size,true,focusObject,bounds.min.y)
+    target=bounds.getCenter(new THREE.Vector3());target.y=bounds.min.y+size.y*.48
+    initialPolar=1.05;initialAzimuth=.60
+    if(plane)plane.position.y=bounds.min.y-.006
+    focusActive=true
+  }else if(fullFrame){
+    for(const o of model.children)o.visible=true
+    studySize=fullFrame.size;studyFitPoints=fullFrame.points;studyRadius=fullFrame.radius;target=fullFrame.target;initialPolar=fullFrame.polar;initialAzimuth=fullFrame.azimuth
+    if(plane)plane.position.y=-.012
+    focusActive=false
+  }
+  renderer.domElement.dataset.detailFocus=focusActive?'landmark':'city'
+  if(studioKey){studioKey.position.copy(target).add(new THREE.Vector3(-studyRadius*3,studyRadius*5,studyRadius*3));studioKey.target.position.copy(target);studioKey.target.updateMatrixWorld();studioKey.shadow.camera.left=studioKey.shadow.camera.bottom=-studyRadius*1.65;studioKey.shadow.camera.right=studioKey.shadow.camera.top=studyRadius*1.65;studioKey.shadow.camera.far=studyRadius*12;studioKey.shadow.camera.updateProjectionMatrix();studioKey.shadow.normalBias=.006*studyRadius;studioKey.shadow.needsUpdate=true}
+  fittedDistance=0;lastAspect=0;initial=new THREE.Vector3().setFromSpherical(new THREE.Spherical(studyRadius*2,initialPolar,initialAzimuth)).add(target)
+  controls.target.copy(target);camera.position.copy(initial);controls.minDistance=studyRadius*.75;controls.maxDistance=studyRadius*6;controls.update();fit();reset();updateLocale()
+ }
  let habitatStage:Awaited<ReturnType<typeof createWildlifeHabitat>>|null=null,habitatRequested=false,habitatToken=0,studyRadius=1;let habitatLights:{key:THREE.DirectionalLight;hemi:THREE.HemisphereLight;fill:THREE.DirectionalLight;rim:THREE.DirectionalLight;base:number[];keyPos:THREE.Vector3}|null=null;const habitatButton=q<HTMLButtonElement>('[data-model-action=habitat]');
  let activeFauna:FaunaSpecies|null=null,riggedStudy:ReturnType<typeof createRiggedFauna>=null,faunaClip='walk';const faunaControls=q<HTMLElement>('.model-fauna-controls'),faunaSelect=q<HTMLSelectElement>('[data-fauna-clip]');
  const clipWords:Record<string,Record<Lang,string>>={walk:{en:'Walk',ru:'Шаг',uk:'Крок'},run:{en:'Run',ru:'Бег',uk:'Біг'},idle:{en:'Idle',ru:'Покой',uk:'Спокій'},canter:{en:'Canter',ru:'Галоп',uk:'Галоп'},jump:{en:'Jump',ru:'Прыжок',uk:'Стрибок'},'look-around':{en:'Look around',ru:'Осмотреться',uk:'Озирнутися'},howl:{en:'Howl',ru:'Вой',uk:'Виття'},browse:{en:'Browse leaves',ru:'Кормиться',uk:'Живитися'},fly:{en:'Flight',ru:'Полет',uk:'Політ'},glide:{en:'Glide',ru:'Планирование',uk:'Планерування'},peck:{en:'Peck',ru:'Клевать',uk:'Клювати'},call:{en:'Call',ru:'Голос',uk:'Голос'},'bank turn':{en:'Bank turn',ru:'Вираж',uk:'Віраж'},'take off':{en:'Take off',ru:'Взлет',uk:'Зліт'},land:{en:'Land',ru:'Посадка',uk:'Посадка'},sniff:{en:'Sniff',ru:'Принюхаться',uk:'Принюхатися'}}
@@ -133,12 +161,12 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
  let disposeStudy:(()=>void)|null=null
  async function downloadModel(){
    if(!model||exporting||!entry)return;exporting=true;exportButton.disabled=true;const w=exportWords[options.getLang()],id=entry.id,source=model,anim=animateLife,t=motionTime;exportNote.textContent=w.busy;
-   try{const fauna=activeFauna?getFaunaSource(activeFauna,'study'):undefined;const exported=fauna?{buffer:fauna.buffer,tracks:fauna.gltf.animations.reduce((n,c)=>n+c.tracks.length,0)}:await (await import('./scene-export')).exportStudy(source,anim,t);const href=URL.createObjectURL(new Blob([exported.buffer],{type:'model/gltf-binary'})),a=document.createElement('a');a.href=href;a.download='WEND-'+id+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(href),10000);if(entry?.id===id)exportNote.textContent=w.done+(exported.tracks?' · '+exported.tracks+' '+w.channels:'');}
+   try{const focal=focusActive?landmarkNames[id]?.file:undefined;const precise=focal?await fetch(asset('map/3d/landmarks/'+focal)).then(r=>{if(!r.ok)throw Error('Landmark export unavailable');return r.arrayBuffer()}):undefined;const fauna=activeFauna?getFaunaSource(activeFauna,'study'):undefined;const exported=precise?{buffer:precise,tracks:0}:fauna?{buffer:fauna.buffer,tracks:fauna.gltf.animations.reduce((n,c)=>n+c.tracks.length,0)}:await (await import('./scene-export')).exportStudy(source,anim,t);const href=URL.createObjectURL(new Blob([exported.buffer],{type:'model/gltf-binary'})),a=document.createElement('a');a.href=href;a.download=focal?'WEND-'+focal:'WEND-'+id+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(href),10000);if(entry?.id===id)exportNote.textContent=w.done+(exported.tracks?' · '+exported.tracks+' '+w.channels:'');}
    catch(err){console.warn('WEND model export unavailable',err);if(entry?.id===id)exportNote.textContent=w.error}
    finally{exporting=false;exportButton.disabled=false}
  }
  function stop(){
-  clearHabitat();habitatLights=null;disposeStudy?.();disposeStudy=null;riggedStudy=null;activeFauna=null;faunaControls.hidden=true;
+  clearHabitat();studioKey=null;focusObject=null;focusActive=false;fullFrame=null;landmarkButton.hidden=true;habitatLights=null;disposeStudy?.();disposeStudy=null;riggedStudy=null;activeFauna=null;faunaControls.hidden=true;
   if(frame)cancelAnimationFrame(frame);frame=0
   ro?.disconnect();ro=null;controls?.dispose();controls=null;model?.removeFromParent();model=null;animateLife=null;motionTime=0
   plane?.geometry.dispose();plane?.material.dispose();plane=null;groundTexture?.dispose();groundTexture=null
@@ -153,7 +181,7 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
   const locale=(e.target as HTMLElement).closest<HTMLElement>('[data-model-lang]')?.dataset.modelLang;if(locale){options.setLang(locale as Lang);return}
   const action=(e.target as HTMLElement).closest<HTMLElement>('[data-model-action]')?.dataset.modelAction
   const life=(e.target as HTMLElement).closest<HTMLElement>('[data-life-id]')?.dataset.lifeId;if(life){openCollection(life);return}
-  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='motion')setMotion(!motion);else if(action==='reset')reset();else if(action==='export')void downloadModel();else if(action==='habitat')void toggleHabitat()
+  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='motion')setMotion(!motion);else if(action==='reset')reset();else if(action==='export')void downloadModel();else if(action==='habitat')void toggleHabitat();else if(action==='landmark')toggleLandmark()
  })
  function openCollection(id='longship'){const item=collectionEntries.find(e=>e.id===id)??collectionEntries[0];return open({id:item.id,kind:'collection',title:item.title[options.getLang()],xy:[0,0],collection:item})}
  function open(next:ModelEntry){
@@ -169,6 +197,10 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
   updateLocale()
   if(!dialog.open)dialog.showModal();document.body.classList.add('model-inspector-open')
   const species=next.collection?.species;
+  const wagonSpecies=next.collection?.category==='wagon'?'horse':null;
+  if(wagonSpecies&&!faunaReady(wagonSpecies,'study')&&!faunaFailed(wagonSpecies,'study')){
+    const loading=document.createElement('div');loading.className='model-fauna-loading';loading.setAttribute('role','status');loading.textContent=({en:'Loading detailed harness horse…',ru:'Загрузка упряжной лошади…',uk:'Завантаження запряженого коня…'})[options.getLang()];host.replaceChildren(loading);exportButton.disabled=true;void preloadFauna(wagonSpecies,'study').then(()=>{if(dialog.open&&entry===next){exportButton.disabled=false;open(next)}});return true
+  }
   if(species&&!faunaReady(species,'study')&&!faunaFailed(species,'study')){
     const loading=document.createElement('div');loading.className='model-fauna-loading';loading.setAttribute('role','status');loading.textContent=({en:'Loading detailed animal…',ru:'Загрузка детальной модели…',uk:'Завантаження детальної моделі…'})[options.getLang()];host.replaceChildren(loading);exportButton.disabled=true;
     void preloadFauna(species,'study').then(()=>{if(dialog.open&&entry===next){exportButton.disabled=false;open(next)}});return true
@@ -181,6 +213,14 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
     const loading=document.createElement('div');loading.className='model-fauna-loading';loading.setAttribute('role','status');loading.textContent=({en:'Loading authored river gate…',ru:'Загрузка речных ворот…',uk:'Завантаження річкової брами…'})[options.getLang()];host.replaceChildren(loading);exportButton.disabled=true;
     void preloadArkheitGate().then(()=>{if(dialog.open&&entry===next){exportButton.disabled=false;open(next)}});return true
   }
+  if(next.id==='psd-141'&&!seismitHallReady()&&!seismitHallFailed()){
+    const loading=document.createElement('div');loading.className='model-fauna-loading';loading.setAttribute('role','status');loading.textContent=({en:'Loading authored merchant hall…',ru:'Загрузка торговой ратуши…',uk:'Завантаження торгової ратуші…'})[options.getLang()];host.replaceChildren(loading);exportButton.disabled=true;
+    void preloadSeismitHall().then(()=>{if(dialog.open&&entry===next){exportButton.disabled=false;open(next)}});return true
+  }
+  if(next.id==='psd-181'&&!metronusPalaceReady()&&!metronusPalaceFailed()){
+    const loading=document.createElement('div');loading.className='model-fauna-loading';loading.setAttribute('role','status');loading.textContent=({en:'Loading authored domed palace…',ru:'Загрузка дворца с куполом…',uk:'Завантаження палацу з куполом…'})[options.getLang()];host.replaceChildren(loading);exportButton.disabled=true;
+    void preloadMetronusPalace().then(()=>{if(dialog.open&&entry===next){exportButton.disabled=false;open(next)}});return true
+  }
   exportButton.disabled=false;
   if(species==='wolf'&&faunaFailed(species,'study')){error.hidden=false;exportButton.hidden=true;return true}
   try{
@@ -192,16 +232,17 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
    const key=new THREE.DirectionalLight('#fff0d1',next.collection?.species?2.12:next.collection?2.6:2.35);key.position.set(-4,7,5);scene.add(key)
    const fill=new THREE.DirectionalLight('#7899b6',next.collection?.species==='raven'?1.32:next.collection?.species?.8:next.collection?1.3:.94);fill.position.set(4,3,-3);scene.add(fill)
    const rim=new THREE.DirectionalLight('#ffc882',next.collection?.species?.82:next.collection?1.1:.88);rim.position.set(-2,5,-5);scene.add(rim)
-   delete renderer.domElement.dataset.bannerRealm;delete renderer.domElement.dataset.animatedBanners;delete renderer.domElement.dataset.bannerVertices;delete renderer.domElement.dataset.motionTime;if(next.collection){const c=next.collection;model=new THREE.Group();if(c.category==='ship'){const life=shipModel(c.index);life.wake.visible=false;life.wake.removeFromParent();life.wake.geometry.dispose();life.wake.material.dispose();model.add(life.root);animateLife=t=>{life.animate(t,0);life.root.rotation.z=Math.sin(t*.75)*.033;life.root.rotation.x=Math.sin(t*.95)*.026}}else if(c.category==='animal'||c.category==='bird'&&c.species&&faunaReady(c.species,'study')){const rig=c.species?createRiggedFauna(c.species,c.index,'study'):null;if(rig){riggedStudy=rig;activeFauna=c.species!;faunaClip=isAvian(c.species!)?'fly':'walk';model.add(rig.root);animateLife=t=>rig.animate(t,0,faunaClip);disposeStudy=rig.dispose;renderFaunaControls()}else{const life=animalModel(!!c.deer,c.index);model.add(life.root);animateLife=t=>life.animate(t,0)}}else if(c.category==='wagon'){const life=createCaravanStudy(c.index);model.add(life.root);animateLife=life.animate;disposeStudy=life.dispose}else{const life=birdModel(c.index);model.add(life.root);animateLife=t=>{const f=Math.sin(t*5.4)*.60;life.left.rotation.z=f;life.right.rotation.z=-f;life.animate(t,0)}}}else {model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id,true);const wheel=model.getObjectByName('atlas-water-wheel');let banners=0,bannerVertices=0;model.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend')){banners++;bannerVertices+=o.geometry.getAttribute('bannerBend').count}});renderer.domElement.dataset.animatedBanners=String(banners);renderer.domElement.dataset.bannerVertices=String(bannerVertices);if(model.userData.bannerRealm)renderer.domElement.dataset.bannerRealm=model.userData.bannerRealm;if(wheel||banners){animateLife=t=>{if(wheel)wheel.rotation.z=t*.45;if(banners)setArchitectureWind(t)};motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;motionButton.hidden=false;motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}}
+   delete renderer.domElement.dataset.bannerRealm;delete renderer.domElement.dataset.animatedBanners;delete renderer.domElement.dataset.bannerVertices;delete renderer.domElement.dataset.motionTime;if(next.collection){const c=next.collection;model=new THREE.Group();if(c.category==='ship'){const life=shipModel(c.index);life.wake.visible=false;life.wake.removeFromParent();life.wake.geometry.dispose();life.wake.material.dispose();model.add(life.root);animateLife=t=>{life.animate(t,0);life.root.rotation.z=Math.sin(t*.75)*.033;life.root.rotation.x=Math.sin(t*.95)*.026}}else if(c.category==='animal'||c.category==='bird'&&c.species&&faunaReady(c.species,'study')){const rig=c.species?createRiggedFauna(c.species,c.index,'study'):null;if(rig){riggedStudy=rig;activeFauna=c.species!;faunaClip=isAvian(c.species!)?'fly':'walk';model.add(rig.root);animateLife=t=>rig.animate(t,0,faunaClip);disposeStudy=rig.dispose;renderFaunaControls()}else{const life=animalModel(!!c.deer,c.index);model.add(life.root);animateLife=t=>life.animate(t,0)}}else if(c.category==='wagon'){const life=createCaravanStudy(c.index);model.add(life.root);animateLife=life.animate;disposeStudy=life.dispose;renderer.domElement.dataset.riggedWagonHorse=String(!!life.root.userData.riggedWagonHorse);renderer.domElement.dataset.horseJoints=String(life.root.userData.horseJoints??0);renderer.domElement.dataset.harnessError=String(life.root.userData.harnessError??0)}else{const life=birdModel(c.index);model.add(life.root);animateLife=t=>{const f=Math.sin(t*5.4)*.60;life.left.rotation.z=f;life.right.rotation.z=-f;life.animate(t,0)}}}else {model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id,true);const wheel=model.getObjectByName('atlas-water-wheel');let banners=0,bannerVertices=0;model.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend')){banners++;bannerVertices+=o.geometry.getAttribute('bannerBend').count}});renderer.domElement.dataset.animatedBanners=String(banners);renderer.domElement.dataset.bannerVertices=String(bannerVertices);if(model.userData.bannerRealm)renderer.domElement.dataset.bannerRealm=model.userData.bannerRealm;if(wheel||banners){animateLife=t=>{if(wheel)wheel.rotation.z=t*.45;if(banners)setArchitectureWind(t)};motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;motionButton.hidden=false;motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}}
    let triangles=0
    model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;triangles+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3}})
-   renderer.domElement.dataset.archetype=String(model.userData.modelArchetype??'study');renderer.domElement.dataset.signatureCathedral=String(!!model.userData.signatureCathedral);renderer.domElement.dataset.signatureArkheitGate=String(!!model.userData.signatureArkheitGate);if(model.userData.heraldicRelief)renderer.domElement.dataset.heraldicRelief=String(model.userData.heraldicRelief)
+   renderer.domElement.dataset.archetype=String(model.userData.modelArchetype??'study');renderer.domElement.dataset.signatureCathedral=String(!!model.userData.signatureCathedral);renderer.domElement.dataset.signatureArkheitGate=String(!!model.userData.signatureArkheitGate);renderer.domElement.dataset.signatureSeismitHall=String(!!model.userData.signatureSeismitHall);renderer.domElement.dataset.signatureMetronusPalace=String(!!model.userData.signatureMetronusPalace);if(model.userData.heraldicRelief)renderer.domElement.dataset.heraldicRelief=String(model.userData.heraldicRelief)
    renderer.domElement.dataset.triangles=String(Math.round(triangles));if(activeFauna&&riggedStudy){renderer.domElement.dataset.riggedFauna=activeFauna;renderer.domElement.dataset.joints=String(riggedStudy.bones.length);renderer.domElement.dataset.clips=riggedStudy.clips.join(',')}scene.add(model)
    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2);studyRadius=radius;studySize=size.clone();fittedDistance=0;lastAspect=0;renderer.domElement.dataset.habitat='studio'
    model.position.sub(center);model.position.y-=bounds.min.y-center.y
+   focusObject=landmarkNames[next.id]?model.getObjectByName(landmarkNames[next.id].name)??null:null;landmarkButton.hidden=!focusObject;renderer.domElement.dataset.detailFocus='city';updateLocale()
    studyFitPoints=silhouetteFitPoints(size,!next.collection)
    target=new THREE.Vector3(0,size.y*(signatureCity?.44:.51),0)
-   key.position.copy(new THREE.Vector3(-radius*3,radius*5,radius*3));key.target.position.copy(target);scene.add(key.target);key.castShadow=true
+   studioKey=key;key.position.copy(new THREE.Vector3(-radius*3,radius*5,radius*3));key.target.position.copy(target);scene.add(key.target);key.castShadow=true
    key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius;if(activeFauna&&!isAvian(activeFauna))habitatLights={key,hemi,fill,rim,base:[key.intensity,hemi.intensity,fill.intensity,rim.intensity],keyPos:key.position.clone()}
    if(activeFauna&&!isAvian(activeFauna)){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d')!,gradient=ctx.createRadialGradient(128,128,40,128,128,128);gradient.addColorStop(0,'rgba(83,94,77,1)');gradient.addColorStop(.67,'rgba(62,76,64,.88)');gradient.addColorStop(1,'rgba(34,49,44,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,256,256);let seed=2001;for(let i=0;i<1800;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed/4294967296*256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed/4294967296*256;const r=Math.hypot(x-128,y-128);if(r>100)continue;ctx.fillStyle=i%3===0?'rgba(198,183,143,.16)':'rgba(18,30,21,.10)';ctx.fillRect(x,y,1.5,1.5)}groundTexture=new THREE.CanvasTexture(c);groundTexture.colorSpace=THREE.SRGBColorSpace;plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.40,72),new THREE.MeshStandardMaterial({map:groundTexture,roughness:1,transparent:true,depthWrite:false,side:THREE.DoubleSide}));plane.rotation.x=-Math.PI/2;plane.position.y=-.004;plane.receiveShadow=true;scene.add(plane)}else{plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:next.collection?.category==='bird'?.13:next.collection?.category==='animal'?.19:.25}));plane.rotation.x=-Math.PI/2;plane.position.y=next.collection?.category==='bird'?-radius*.34:-.012;plane.receiveShadow=true;scene.add(plane)}
    camera=new THREE.PerspectiveCamera(36,1,.01,Math.max(20,radius*35))

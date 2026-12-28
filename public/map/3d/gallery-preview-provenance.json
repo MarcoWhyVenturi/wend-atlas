@@ -1,0 +1,350 @@
+{
+  "description": "Native WebGL studio captures, no conceptual replacements; original scene renderer, lighting and geometry. Only preview framing and encoding are adjusted.",
+  "entries": {
+    "cargo-wagon": {
+      "file": "collection/cargo-wagon.webp",
+      "sha256": "bf197557defd8d529d7255323f6e3e7aadef270a4c1782912f2b5a179fcca45c",
+      "sourceCapture": "cargo-wagon-studio.png",
+      "captureSize": [
+        1289,
+        843
+      ],
+      "crop": [
+        193,
+        110,
+        1095,
+        732
+      ]
+    },
+    "carrack": {
+      "file": "collection/carrack.webp",
+      "sha256": "2f6913c9664abf57700f57eeff3b9b34d53c9e8854fd36d045c1006fb3abf2a5",
+      "sourceCapture": "carrack-studio.png",
+      "crop": [
+        162,
+        89,
+        1126,
+        753
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "cog": {
+      "file": "collection/cog.webp",
+      "sha256": "2b38458d23a52363e1eaecb83822195b4cb729ac3331032a454f1afce08e715a",
+      "sourceCapture": "cog-studio.png",
+      "crop": [
+        162,
+        89,
+        1126,
+        753
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "covered-wagon": {
+      "file": "collection/covered-wagon.webp",
+      "sha256": "e34b5b2a83839a05a0e99b071ce6ded5f47b8b2cb053c563f52ef734cfb23af5",
+      "sourceCapture": "covered-wagon-studio.png",
+      "captureSize": [
+        1289,
+        843
+      ],
+      "crop": [
+        193,
+        110,
+        1095,
+        732
+      ]
+    },
+    "deer": {
+      "file": "collection/deer.webp",
+      "sha256": "6e251529f3885e004b0e0ce9c56c053037ce1f4df28cef9bc4bf41ff91ce5b64",
+      "sourceCapture": "deer-studio.png",
+      "crop": [
+        193,
+        110,
+        1095,
+        732
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "gull": {
+      "file": "collection/gull.webp",
+      "sha256": "2ab649e7c48e4d1e0fce4e482542a2fe6cf3ec9e2c2c690f3cc401f7a0f5bb49",
+      "sourceCapture": "gull-studio.png",
+      "crop": [
+        83,
+        4,
+        1205,
+        779
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "hawk": {
+      "file": "collection/hawk.webp",
+      "sha256": "954c9f3e5a6e69894d5f0e0681eef5b106804ee5af748913d4434de8370c49d4",
+      "sourceCapture": "hawk-studio.png",
+      "crop": [
+        83,
+        4,
+        1205,
+        779
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "horse": {
+      "file": "collection/horse.webp",
+      "sha256": "6635576571aebcaf208a5e082c9b9274726853cc7c332fddbce4cc227a67d61c",
+      "sourceCapture": "horse-studio.png",
+      "crop": [
+        193,
+        110,
+        1095,
+        732
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "ketch": {
+      "file": "collection/ketch.webp",
+      "sha256": "2146d6fafc4a52f07fd6aa74781e20c46efa905e819ff4048a34596d3e31aec8",
+      "sourceCapture": "ketch-studio.png",
+      "crop": [
+        162,
+        89,
+        1126,
+        753
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "longship": {
+      "file": "collection/longship.webp",
+      "sha256": "517d31217089aad117712c770896a4af56436d933ac753301c788ffdcc21ad7d",
+      "sourceCapture": "longship-studio.png",
+      "crop": [
+        162,
+        89,
+        1126,
+        753
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "psd-131": {
+      "file": "landmarks/psd-131.webp",
+      "sha256": "534e384026c1fefd7a6ef923e813cf538ee735bbfcfc7c26be872e421f8807d9",
+      "sourceCapture": "psd-131-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-131-hero": {
+      "file": "landmarks/psd-131-hero.webp",
+      "sha256": "ab25231743fd9619b564db5dfdcdc995b90bcd4aac650e0e1972d782e346a7db",
+      "sourceCapture": "psd-131-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-137": {
+      "file": "landmarks/psd-137.webp",
+      "sha256": "d9b49cd26519fe90f2081ee2f86343b26216c142a1a2af653d8a975d34febec3",
+      "sourceCapture": "psd-137-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-145": {
+      "file": "landmarks/psd-145.webp",
+      "sha256": "2ee739ccd3d35761aabf48dd020593ce7f0ba44329fd637ca5652e92acdb6e82",
+      "sourceCapture": "psd-145-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-146": {
+      "file": "landmarks/psd-146.webp",
+      "sha256": "de98598a5b7b39ead2e1fb17a415a68d3f53cc5499508cd7b11f3582250481a5",
+      "sourceCapture": "psd-146-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-147": {
+      "file": "landmarks/psd-147.webp",
+      "sha256": "33d4db9ada75d102e66422f360a721531aa507c2bda86c2448fb56c24f252369",
+      "sourceCapture": "psd-147-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-162": {
+      "file": "landmarks/psd-162.webp",
+      "sha256": "8bb775c27d6959638ea2a20f31deaa103a00323f9cf1d5e2feb4f531c990c861",
+      "sourceCapture": "psd-162-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-168": {
+      "file": "landmarks/psd-168.webp",
+      "sha256": "202302c218c0eba7fe56cab8deac448c1d603619b1eede4e6d5c2124e1f624f4",
+      "sourceCapture": "psd-168-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-173": {
+      "file": "landmarks/psd-173.webp",
+      "sha256": "837f32b7e8cfbf6621b74def740dd255af29eba70a6b7d130b2e90903530d287",
+      "sourceCapture": "psd-173-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "psd-181": {
+      "file": "landmarks/psd-181.webp",
+      "sha256": "cdcc01f182f203d2e46bc622313057e7c14e83369de4d281fef8f2e4df56a93e",
+      "sourceCapture": "psd-181-studio.png",
+      "crop": [
+        205,
+        41,
+        1147,
+        601
+      ],
+      "captureSize": [
+        1352,
+        624
+      ]
+    },
+    "raven": {
+      "file": "collection/raven.webp",
+      "sha256": "41d0dda412e01623202240b0cdae8c3ba108bf2b9801af07c5f7d4d5bc9e3d42",
+      "sourceCapture": "raven-studio.png",
+      "crop": [
+        83,
+        4,
+        1205,
+        779
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "wolf": {
+      "file": "collection/wolf.webp",
+      "sha256": "4d24ea132bd32cd76b90e31405330bbe92c2158a3e7df0f78eb8a554f208faa0",
+      "sourceCapture": "wolf-studio.png",
+      "crop": [
+        193,
+        110,
+        1095,
+        732
+      ],
+      "captureSize": [
+        1289,
+        843
+      ]
+    },
+    "psd-141": {
+      "file": "landmarks/psd-141.webp",
+      "sha256": "9ae430a427fafccfbbb5b2671b40d63901b87b44189c535cb33fe01e5831f6b0",
+      "sourceCapture": "psd-141-studio.png",
+      "crop": [
+        150,
+        37,
+        706,
+        369
+      ],
+      "captureSize": [
+        856,
+        406
+      ]
+    }
+  }
+}

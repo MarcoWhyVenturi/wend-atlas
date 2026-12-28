@@ -34,9 +34,26 @@ export function createBoundaryLines(width:number,height:number,elevation:(x:numb
      for(let j=0;j<8;j++){const a=j*Math.PI/4,b=(j+1)*Math.PI/4;tri(center,at(x+Math.cos(a)*halfWidth/width,z+Math.sin(a)*halfWidth/height),at(x+Math.cos(b)*halfWidth/width,z+Math.sin(b)*halfWidth/height))}
    }
    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.computeBoundingSphere()
-   const material=new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
+   const material=new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,toneMapped:false,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
    const mesh=new THREE.Mesh(geometry,material);mesh.renderOrder=order;group.add(mesh);return mesh
  }
- const shadow=makeRibbon(.036,.063,'#39302a',4),core=makeRibbon(.014,.076,'#986e59',5)
- return {group,count:edges.length,dispose(){for(const mesh of [shadow,core]){mesh.geometry.dispose();mesh.material.dispose()}group.removeFromParent()}}
+ const shadow=makeRibbon(.036,.036,'#39302a',4),core=makeRibbon(.014,.041,'#906a55',5)
+ // The close view uses a registered, projected cartographic annotation on
+ // the actual terrain surface. This avoids a floating ribbon over high-LOD
+ // cliffs while keeping the exact 872 source edges and distant geometry.
+ const canvas=document.createElement('canvas');canvas.width=4096;canvas.height=Math.round(canvas.width*height/width)
+ const ctx=canvas.getContext('2d')!;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.lineCap='round';ctx.lineJoin='round'
+ function draw(color:string,lineWidth:number){
+  ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.beginPath()
+  for(const [ia,ib] of edges){const a=points[ia],b=points[ib];ctx.moveTo(a[0]*canvas.width,a[1]*canvas.height);ctx.lineTo(b[0]*canvas.width,b[1]*canvas.height)}
+  ctx.stroke()
+ }
+ draw('#ff0000',3.5);draw('#ffff00',1.45)
+ const projection=new THREE.CanvasTexture(canvas);projection.flipY=false;projection.colorSpace=THREE.NoColorSpace;projection.minFilter=THREE.LinearMipmapLinearFilter;projection.magFilter=THREE.LinearFilter;projection.anisotropy=4
+ function setZoom(zoom:number,enabled:boolean){
+  const blend=THREE.MathUtils.smoothstep(zoom,6.5,10.5)
+  const geomAlpha=enabled?1-blend:0;shadow.visible=core.visible=geomAlpha>.004;shadow.material.opacity=geomAlpha*.91;core.material.opacity=geomAlpha*.96
+  return enabled?blend:0
+ }
+ return {group,count:edges.length,projection,setZoom,dispose(){projection.dispose();for(const mesh of [shadow,core]){mesh.geometry.dispose();mesh.material.dispose()}group.removeFromParent()}}
 }

@@ -1,0 +1,20 @@
+{
+  "file": "seismit-merchant-hall.glb",
+  "bytes": 2905124,
+  "sha256": "188bc79d1e88973a794a7961c4b93a14ef78b8c2405dc98caf598454b889ae95",
+  "triangles": 27618,
+  "surfaces": 20,
+  "sourceArtwork": "map/illustrations/seismit.webp",
+  "sourceArtworkSha256": "a335e62992c4f855e03e1662d61b06037d92d5b7c03a1f902ba9c1062a9654c3",
+  "localOrigin": [
+    0,
+    0.096,
+    -0.355
+  ],
+  "localScale": [
+    1,
+    1,
+    1
+  ],
+  "geometry": "Three true pointed arcade openings on each long facade, two on each side; three sculpted guild textiles; warm glass, timber stalls, slate roofs, climbing ivy and potted foliage."
+}

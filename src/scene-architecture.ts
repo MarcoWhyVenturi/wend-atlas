@@ -186,6 +186,26 @@ export function preloadArkheitGate(){
  }).catch(error=>{arkheitGateLoadFailed=true;console.warn('WEND Arkheit optional gate fallback',error);return false});return arkheitGatePending
 }
 
+let seismitHall:THREE.Group|null=null,seismitHallPending:Promise<boolean>|null=null,seismitHallLoadFailed=false
+export const seismitHallReady=()=>!!seismitHall
+export const seismitHallFailed=()=>seismitHallLoadFailed
+export function preloadSeismitHall(){
+ if(seismitHallPending)return seismitHallPending
+ seismitHallPending=new GLTFLoader().loadAsync(new URL('map/3d/landmarks/seismit-merchant-hall.glb',document.baseURI).href).then(gltf=>{
+  let count=0;gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){count++;o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;weatherSignatureMaterial(m);if(m.name.startsWith('glass-'))signatureGlass.push(m)}}})
+  if(count<12)throw Error('Seismit authored merchant hall incomplete');seismitHall=gltf.scene;return true
+ }).catch(error=>{seismitHallLoadFailed=true;console.warn('WEND Seismit optional hall fallback',error);return false});return seismitHallPending
+}
+let metronusPalace:THREE.Group|null=null,metronusPalacePending:Promise<boolean>|null=null,metronusPalaceLoadFailed=false
+export const metronusPalaceReady=()=>!!metronusPalace
+export const metronusPalaceFailed=()=>metronusPalaceLoadFailed
+export function preloadMetronusPalace(){
+ if(metronusPalacePending)return metronusPalacePending
+ metronusPalacePending=new GLTFLoader().loadAsync(new URL('map/3d/landmarks/metronus-domed-palace.glb',document.baseURI).href).then(gltf=>{
+  let count=0;gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){count++;o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;weatherSignatureMaterial(m);if(m.name.startsWith('glass-'))signatureGlass.push(m)}}})
+  if(count<10)throw Error('Metronus authored palace incomplete');metronusPalace=gltf.scene;return true
+ }).catch(error=>{metronusPalaceLoadFailed=true;console.warn('WEND Metronus optional palace fallback',error);return false});return metronusPalacePending
+}
 export function preloadVigervalCathedral(){
  if(signaturePending)return signaturePending
  const url=new URL('map/3d/landmarks/vigerval-cathedral.glb',document.baseURI).href
@@ -704,12 +724,13 @@ function merchantRoof(g:Sculpt,p:Palette,w:number,d:number,base:number,rh:number
  }
  for(const z of [-hd+.022,hd-.022])g.rod('metal',p.metal,V(0,base+rh,z),V(0,base+rh+.042,z),.0035)
 }
-function seismitTradeCity(g:Sculpt,p:Palette,k:number){
+function seismitTradeCity(g:Sculpt,p:Palette,k:number,authoredHall=false){
  // The source names Seismit as an international market. An actual vaulted
  // merchant arcade, market square and elaborate gables distinguish this
  // interpretive model from the fortress and cathedral capitals.
  p={...p,wall:'#8d8372',trim:'#c1b099',shadow:'#59574f',roof:'#3d4444',wood:'#5f4131',plaster:'#c3b29c',metal:'#8f795a',cloth:'#914e3c',floor:'#8b8170'}
  const upper=terrace(g,p,0,-.32,.88,.44,.078),hall=upper.at(0,.007,-.035),w=.45,d=.29,rh=.155
+ if(!authoredHall){
  foundation(hall,p,w,d)
  colonnade(hall,p,0,d*.48,4,.111,.118,0);colonnade(hall,p,0,-d*.48,4,.111,.118,Math.PI)
  for(const side of [-1,1])colonnade(hall,p,side*w*.49,0,3,.095,.118,side*Math.PI/2)
@@ -723,6 +744,7 @@ function seismitTradeCity(g:Sculpt,p:Palette,k:number){
   const x=(j-1)*.139,q=hall.at(x,.263,d*.30),gw=.115,gd=.142,gh=.043+j%2*.018,r=.094+j%2*.021
   q.b('plaster',p.plaster,0,gh*.5,0,gw,gh,gd);pitched(q,{...p,roof:j===1?'#2e4145':'#53514b'},gw,gd,gh,r,false,.007);windowArch(q,p,0,.012,gd*.51,.033,.054,0,true)
   q.rod('wood',p.wood,V(-gw*.49,.012,gd*.53),V(0,gh+r*.78,gd*.53),.005);q.rod('wood',p.wood,V(gw*.49,.012,gd*.53),V(0,gh+r*.78,gd*.53),.005)
+ }
  }
  squareTower(upper,p,.327,-.044,.115,.41,true,k+2);squareTower(upper,{...p,roof:'#544c40'},-.327,-.042,.115,.285,true,k+1)
  const warm={...p,roof:'#574b3c',cloth:'#995b43'}
@@ -780,14 +802,16 @@ function smallTree(g:Sculpt,p:Palette,x:number,z:number,cypress=false,k=0){
   for(let j=0;j<6;j++){const t=j*TAU/6;a.rod('wood',p.wood,V(0,.04,0),V(Math.sin(t)*.029,.089,Math.cos(t)*.029),.003);a.add(leaf,'leaf',j%2?'#758059':'#51674b',Math.sin(t)*.029,.096+(j%3)*.011,Math.cos(t)*.029,.031,.023,.028,.04,t,0)}
  }
 }
-function metronusTerraces(g:Sculpt,p:Palette,k:number){
+function metronusTerraces(g:Sculpt,p:Palette,k:number,authoredPalace=false){
  const high=terrace(g,p,0,-.28,.76,.43,.19)
  const middle=terrace(g,p,0,.05,.99,.32,.095)
  const q=high.at(0,0,-.035)
+ if(!authoredPalace){
  q.b('stone',p.wall,0,.11,0,.44,.22,.29,0,true)
  q.b('stone',p.trim,0,.223,0,.46,.025,.31,0,true)
  for(const side of [-1,1])for(let i=0;i<4;i++){windowArch(q,p,(i-1.5)*.101,.039,side*.147,.057,.127,side>0?0:Math.PI,i%2===0)}
  dome(q,p,0,.235,0,.134,.10)
+ }
  for(const side of [-1,1]){
   const t=high.at(side*.29,0,-.03)
   t.b('stone',p.wall,0,.16,0,.105,.31,.108,0,true)
@@ -1063,8 +1087,8 @@ const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id='',enhanced=false){
- const authored=enhanced&&id==='psd-131'&&!!signatureCathedral,authoredGate=enhanced&&id==='psd-137'&&!!arkheitGate;
- const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':'')
+ const authored=enhanced&&id==='psd-131'&&!!signatureCathedral,authoredGate=enhanced&&id==='psd-137'&&!!arkheitGate,authoredHall=enhanced&&id==='psd-141'&&!!seismitHall,authoredPalace=enhanced&&id==='psd-181'&&!!metronusPalace;
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':'')
  if(!templates.has(key)){
   const g=new Sculpt()
   if(arch==='asaliy-council')civicCapital(g,p,k)
@@ -1078,8 +1102,8 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='honar-town'||arch==='honar-port')honarTown(g,p,k,arch==='honar-port')
   else if(arch==='indram-port')indramPort(g,p,k)
   else if(arch==='tall-gothic-city')tallGothicCity(g,p,k,authored)
-  else if(arch==='seismit-trade-city')seismitTradeCity(g,p,k)
-  else if(arch==='metronus-terraces')metronusTerraces(g,p,k)
+  else if(arch==='seismit-trade-city')seismitTradeCity(g,p,k,authoredHall)
+  else if(arch==='metronus-terraces')metronusTerraces(g,p,k,authoredPalace)
   else if(arch==='karve-harbor')karveHarbor(g,p,k)
   else if(arch==='citadel')citadel(g,p,k)
   else if(arch==='northern')northern(g,p,k)
@@ -1098,7 +1122,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
+  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

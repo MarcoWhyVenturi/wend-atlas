@@ -10,7 +10,7 @@ import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShip
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
 import {createVigervalPlatform} from './scene-vigerval-platform'
 import {createTownSmoke} from './scene-town-smoke'
-import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed,preloadArkheitGate,arkheitGateReady,arkheitGateFailed} from './scene-architecture'
+import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed,preloadArkheitGate,arkheitGateReady,arkheitGateFailed,preloadSeismitHall,seismitHallReady,seismitHallFailed,preloadMetronusPalace,metronusPalaceReady,metronusPalaceFailed} from './scene-architecture'
 import {createFaunaShadows} from './scene-fauna-shadows'
 import {createRiggedFauna,preloadFauna,faunaReady,faunaFailed,type FaunaSpecies} from './scene-fauna'
 import { createEcology } from './scene-ecology'
@@ -494,7 +494,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  function syncWorldMode(){
     const relief=mode==='3d',show=layerStates.terrain!==false
     if(strategyMesh)strategyMesh.visible=relief&&show
-    if(boundaries){boundaries.group.visible=relief&&show&&layerStates.borders!==false;root.dataset.boundarySegments=String(boundaries.group.visible?boundaries.count:0)}
+    if(boundaries){boundaries.group.visible=relief&&show&&layerStates.borders!==false;const opacity=boundaries.setZoom(currentView().zoom,boundaries.group.visible);strategy?.setBoundaryProjection(boundaries.projection,opacity);root.dataset.boundaryProjection=opacity.toFixed(3);root.dataset.boundarySegments=String(boundaries.group.visible?boundaries.count:0)}
     if(farmland)farmland.group.visible=relief&&show&&currentView().zoom>=2.1
     if(strategy){strategy.water.visible=relief&&show;strategy.rivers.visible=relief&&show;strategy.roads.visible=relief&&show&&layerStates.roads!==false;root.dataset.roads=String(strategy.roads.visible?strategy.roadTriangleCount:0);root.dataset.rivers=String(relief&&show?strategy.riverTriangleCount:0)}
     if(terrainMesh)terrainMesh.visible=!relief&&show
@@ -635,12 +635,13 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     herdGroup.visible=active&&layerStates.wildlife!==false&&camera.zoom>=2.05
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
     if(terrainTiles&&active)root.dataset.fineTerrainTiles=String(terrainTiles.update(v,quality));else root.dataset.fineTerrainTiles='0'
+    if(boundaries){const opacity=boundaries.setZoom(v.zoom,active&&layerStates.borders!==false);strategy?.setBoundaryProjection(boundaries.projection,opacity);root.dataset.boundaryProjection=opacity.toFixed(3)}
     root.dataset.fineWaterTiles=String(active&&strategy?strategy.waterTiles.update(v,quality):0)
     if(districts){const d=districts.update(v,active&&layerStates.terrain!==false&&layerStates.labels!==false,lighting.state.sky);root.dataset.districtBuildings=String(d.total);root.dataset.visibleDistricts=String(d.active);root.dataset.districtLights=String(d.lit);root.dataset.districtLanes=String(d.lanes);root.dataset.districtStalls=String(d.stalls);root.dataset.districtRoofNormals=districts.roofNormalsOutward?'outward':'invalid';root.dataset.districtModuleBuildings=String(d.modules);root.dataset.districtModuleTriangles=String(d.moduleTriangles)}
     bridges?.update(v,active&&layerStates.terrain!==false&&layerStates.roads!==false)
     if(farmland){farmland.group.visible=active&&layerStates.terrain!==false&&v.zoom>=2.1;root.dataset.visibleFields=String(farmland.group.visible?farmland.count:0);root.dataset.closeCropLeaves=String(farmland.update(v,t,farmland.group.visible,quality));root.dataset.cropSample=JSON.stringify(farmland.detailSample)}
     if(bridges)root.dataset.visibleBridges=String(bridges.world.visible?bridges.world.children.filter(b=>b.visible).length:0)
-    if(caravans){root.dataset.visibleCaravans=String(caravans.update(t,v,active&&layerStates.caravans!==false&&layerStates.roads!==false&&layerStates.terrain!==false));root.dataset.caravanSample=caravans.getSample()}
+    if(caravans){root.dataset.visibleCaravans=String(caravans.update(t,v,active&&layerStates.caravans!==false&&layerStates.roads!==false&&layerStates.terrain!==false,quality!=='low'));root.dataset.caravanSample=caravans.getSample();root.dataset.riggedCaravans=String(caravans.getRigCount());root.dataset.caravanTraceError=caravans.getTraceError().toFixed(5)}
     let treeFrustum:THREE.Frustum|undefined;let treeStamp='';if(active&&v.zoom>=7.1){camera.updateMatrixWorld();groveFrustum.setFromProjectionMatrix(groveProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));treeFrustum=groveFrustum;treeStamp=[Math.round(v.x*6500),Math.round(v.y*6500),Math.round(v.zoom*80),Math.round(controls.getPolarAngle()*850),Math.round(controls.getAzimuthalAngle()*850),Math.round(controls.target.y*85),width(),height()].join(':')}
     const forest=ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1,treeFrustum,treeStamp);root.dataset.nearTrees=String(forest?.nearTrees??0);root.dataset.branchedTrees=String(forest?.branchedTrees??0);root.dataset.groundPlants=String(forest?.groundPlants??0);root.dataset.detailedShrubs=String(forest?.detailedShrubs??0);root.dataset.scannedTrees=String(forest?.scannedTrees??0);root.dataset.broadleafTrees=String(forest?.broadleafTrees??0);root.dataset.mediumPines=String(forest?.mediumPines??0);root.dataset.mediumBroadleaf=String(forest?.mediumBroadleaf??0);root.dataset.scannedRocks=String(forest?.scannedRocks??0);root.dataset.scannedCliffs=String(forest?.scannedCliffs??0);root.dataset.culledTrees=String(forest?.culledTrees??0);root.dataset.deadTrees=String(forest?.deadTrees??0);root.dataset.treeShadowCasters=String(forest?.shadowCasters??0)
     const localWeather=weather.update({t,active:active&&layerStates.weather&&!!strategy,zoom:v.zoom,x:worldX(v.x),z:worldZ(v.y),height:elevation(v.x,v.y),climate:strategy?.climate(v.x,v.y)??{cold:0,ash:0,dry:0},region:v.region??'plains',quality,tint:lighting.state.tint,pixelRatio:renderer.getPixelRatio(),light:undefined});root.dataset.weather=localWeather.kind;root.dataset.weatherParticles=String(localWeather.count)
@@ -705,7 +706,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    camera.updateMatrixWorld();
    const w=width(),h=height(),zoom=camera.zoom
    const candidates:{e:MarkerElement;x:number;y:number;priority:number}[]=[]
-   let groundedCorrections=0,waterAnchored=0,activeCathedral=0,activeArkheit=0
+   let groundedCorrections=0,waterAnchored=0,activeCathedral=0,activeArkheit=0,activeSeismit=0,activeMetronus=0
    for(const e of markerRecords.values()){
      const m=e.data,k=m.kind??'',visual=cityKind(k)?settlementAnchor(m.x,m.y):{x:m.x,y:m.y};let y=mode==='3d'?elevation(visual.x,visual.y):0
      const show=markerVisible(m,zoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
@@ -730,6 +731,26 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
         next.scale.multiplyScalar(factor);next.userData.atlasLift=(Number(next.userData.atlasLift)||.6)*factor;next.userData.atlasId=m.id;next.position.copy(prior.position);next.rotation.copy(prior.rotation);next.userData.harborAligned=prior.userData.harborAligned;
         next.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=o.receiveShadow=true});if(e.contact){settlementContacts.remove(e.contact);e.contact=undefined}disposeModel(prior);e.model=next;worldObjects.add(next)
        }if(authored)activeArkheit=1
+     }
+     if(m.id==='psd-141'&&e.model){
+       const close=mode==='3d'&&quality!=='low'&&zoom>=16&&show&&Math.hypot(worldX(visual.x)-controls.target.x,worldZ(visual.y)-controls.target.z)<5;
+       if(close&&!seismitHallReady()&&!seismitHallFailed())void preloadSeismitHall();
+       const authored=close&&seismitHallReady();
+       if(authored!==!!e.model.userData.signatureSeismitHall){
+        const prior=e.model,next=settlementModel(m.kind??'capital',m.id,authored),factor=m.kind==='capital'?1.48:1.34;
+        next.scale.multiplyScalar(factor);next.userData.atlasLift=(Number(next.userData.atlasLift)||.6)*factor;next.userData.atlasId=m.id;next.position.copy(prior.position);next.rotation.copy(prior.rotation);next.userData.harborAligned=prior.userData.harborAligned;
+        next.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=o.receiveShadow=true});if(e.contact){settlementContacts.remove(e.contact);e.contact=undefined}disposeModel(prior);e.model=next;worldObjects.add(next)
+       }if(authored)activeSeismit=1
+     }
+     if(m.id==='psd-181'&&e.model){
+       const close=mode==='3d'&&quality!=='low'&&zoom>=16&&show&&Math.hypot(worldX(visual.x)-controls.target.x,worldZ(visual.y)-controls.target.z)<5;
+       if(close&&!metronusPalaceReady()&&!metronusPalaceFailed())void preloadMetronusPalace();
+       const authored=close&&metronusPalaceReady();
+       if(authored!==!!e.model.userData.signatureMetronusPalace){
+        const prior=e.model,next=settlementModel(m.kind??'capital',m.id,authored),factor=m.kind==='capital'?1.48:1.34;
+        next.scale.multiplyScalar(factor);next.userData.atlasLift=(Number(next.userData.atlasLift)||.6)*factor;next.userData.atlasId=m.id;next.position.copy(prior.position);next.rotation.copy(prior.rotation);next.userData.harborAligned=prior.userData.harborAligned;
+        next.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=o.receiveShadow=true});if(e.contact){settlementContacts.remove(e.contact);e.contact=undefined}disposeModel(prior);e.model=next;worldObjects.add(next)
+       }if(authored)activeMetronus=1
      }
      if(e.model){
        const crest=e.model.userData.isHeraldry===true
@@ -764,7 +785,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    root.dataset.settlementContacts=String(settlementContacts.group.children.filter(m=>m.visible).length);root.dataset.animatedBanners=String([...markerRecords.values()].reduce((n,e)=>n+(e.model?.visible?(e.model.userData.bannerCount??0):0),0))
    if(mapData){
      root.dataset.activeCorrectedSettlements=String(groundedCorrections);root.dataset.waterAnchoredSettlements=String(waterAnchored)
-     root.dataset.signatureCathedral=String(activeCathedral);root.dataset.signatureArkheitGate=String(activeArkheit);if(root.dataset.groundedSettlementCorrections===undefined){
+     root.dataset.signatureCathedral=String(activeCathedral);root.dataset.signatureArkheitGate=String(activeArkheit);root.dataset.signatureSeismitHall=String(activeSeismit);root.dataset.signatureMetronusPalace=String(activeMetronus);if(root.dataset.groundedSettlementCorrections===undefined){
        const towns=atlasSource.labels.filter(p=>cityKind(p.kind))
        root.dataset.groundedSettlementCorrections=String(towns.filter(p=>{const a=settlementAnchor(p.xy[0],p.xy[1]);return !land(p.xy[0],p.xy[1])&&land(a.x,a.y)}).length)
      }
