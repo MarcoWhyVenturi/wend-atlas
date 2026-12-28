@@ -12,7 +12,7 @@ export function createBoundaryLines(width:number,height:number,elevation:(x:numb
    const xx=THREE.MathUtils.clamp(x,0,1)*gx,zz=THREE.MathUtils.clamp(z,0,1)*gz
    const i=Math.min(gx-1,Math.floor(xx)),j=Math.min(gz-1,Math.floor(zz)),u=xx-i,v=zz-j
    const a=elevation(i/gx,j/gz),b=elevation(i/gx,(j+1)/gz),e=elevation((i+1)/gx,j/gz),c=elevation((i+1)/gx,(j+1)/gz)
-   return u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)
+   const coarse=u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v);return Math.max(coarse,elevation(x,z))
  }
  function makeRibbon(halfWidth:number,lift:number,color:string,order:number){
    const positions:number[]=[]

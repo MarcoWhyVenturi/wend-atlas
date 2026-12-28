@@ -1,0 +1,12 @@
+{
+  "width": 2400,
+  "height": 1256,
+  "encoding": "16-bit RGB (high, low, source land mask)",
+  "source": "eroded-relief-v3.png",
+  "sourceSha256": "f3abb3999a52b118399b98ee94c7ec41d6a3b19dc321dee7f041e90a8ce9d21a",
+  "detailSha256": "de6df611f85b073577cf525c12d16aa79d4b222b7e29d0d619223f65738005f3",
+  "maxDelta": 0.2815785586661441,
+  "detailPixels": 95282,
+  "coastMaxDelta": 0.0,
+  "riverMaxDelta": 0.0
+}

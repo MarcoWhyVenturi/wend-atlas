@@ -128,7 +128,7 @@ export function createEcology(coords:AtlasCoords){
  const surface=(x:number,y:number)=>{
    const xx=THREE.MathUtils.clamp(x,0,1)*gx,zz=THREE.MathUtils.clamp(y,0,1)*gz,i=Math.min(gx-1,Math.floor(xx)),j=Math.min(gz-1,Math.floor(zz)),u=xx-i,v=zz-j
    const a=coords.elevation(i/gx,j/gz),b=coords.elevation(i/gx,(j+1)/gz),e=coords.elevation((i+1)/gx,j/gz),c=coords.elevation((i+1)/gx,(j+1)/gz)
-   return u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)
+   const coarse=u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v);return Math.min(coarse,coords.elevation(x,y))
  }
  const palettes=[['#456343','#4a6243','#39563c','#57734a','#416448'],['#6a8146','#54783e','#74934f','#4b653d','#85964e'],['#395448','#3c6554','#476459','#506d5e','#607971'],['#6e8d46','#89a356','#607e3e','#79935c','#5a713d']]
  const gridsX=650,gridsY=Math.round(gridsX*coords.height/coords.width)
@@ -172,7 +172,7 @@ export function createEcology(coords:AtlasCoords){
       transformed.z+=cos(windTime*.75+seed)*.015*pow(max(0.,position.y),1.7);
     #endif`)
  }
- const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number;kind:number;near:boolean;trunkDetail:boolean;scanned:boolean;colors:THREE.Color[];twig?:THREE.InstancedMesh}[]=[]
+ const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number;kind:number;near:boolean;trunkDetail:boolean;scanned:boolean;colors:THREE.Color[];positions:THREE.Vector3[];original:Float32Array;originalShadows:Float32Array;indices:number[]|null;selectionStamp:string;matrixStamp:string;twig?:THREE.InstancedMesh}[]=[]
  for(const [key,trees] of treeGroups){
    const [tx,ty,kind]=key.split(',').map(Number)
    // Deterministic instance order allows an even density reduction at far zoom.
@@ -188,7 +188,7 @@ export function createEcology(coords:AtlasCoords){
      dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-slopeX,1,-slopeZ).normalize());dummy.scale.set(tree.scale,tree.scale,tree.scale);dummy.updateMatrix();shadow.setMatrixAt(k,dummy.matrix)
    })
    crown.instanceMatrix.needsUpdate=true;trunk.instanceMatrix.needsUpdate=true;shadow.instanceMatrix.needsUpdate=true;crown.computeBoundingSphere();trunk.computeBoundingSphere();shadow.computeBoundingSphere();vegetation.add(shadow,crown,trunk)
-   batches.push({mesh:crown,trunk,shadow,cx:(tx+.5)/tileCountX,cy:(ty+.5)/tileCountY,total:trees.length,kind,near:false,trunkDetail:false,scanned:false,colors:trees.map(t=>t.tint)})
+   batches.push({mesh:crown,trunk,shadow,cx:(tx+.5)/tileCountX,cy:(ty+.5)/tileCountY,total:trees.length,kind,near:false,trunkDetail:false,scanned:false,colors:trees.map(t=>t.tint),positions:trees.map(t=>new THREE.Vector3(wx(t.x),surface(t.x,t.y)+t.scale*.46,wz(t.y))),original:new Float32Array(crown.instanceMatrix.array),originalShadows:new Float32Array(shadow.instanceMatrix.array),indices:null,selectionStamp:'',matrixStamp:''})
  }
  // Deterministic sparse rock fragments in the lower mountain flanks.
  const rockRng=mulberry(631974),rocks:{x:number;y:number;s:number;tint:THREE.Color}[]=[]
@@ -314,24 +314,39 @@ export function createEcology(coords:AtlasCoords){
    }
    for(const [key,list] of coast){const [tx,ty]=key.split(',').map(Number),mesh=new THREE.InstancedMesh(a.cliff.geometry,a.cliff.material,list.length);list.forEach((v,i)=>{dummy.position.set(wx(v.x),surface(v.x,v.y)-v.relief*.84,wz(v.y));dummy.rotation.set(0,v.angle,0);dummy.scale.set(v.size,v.relief/.112,v.size*.9);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.visible=false;naturalCliffs.add(mesh);cliffBatches.push({mesh,cx:(tx+.5)/12,cy:(ty+.5)/7})}
  }
- function update(time:number,view:{x:number;y:number;zoom:number},enabled:boolean,treesOn:boolean,mistOn:boolean,lighting?:LightingState,quality=1){
-   vegetation.visible=enabled&&treesOn;mist.visible=enabled&&mistOn;outcrops.visible=enabled&&view.zoom>=2.45;wind.value=time;let nearTrees=0,branchedTrees=0,scannedTrees=0,scannedRocks=0,scannedCliffs=0,scanBudget=260
+ // Compact only near-region instance buffers from immutable source matrices.
+ // A conservative sphere around each crown/trunk prevents visible popping;
+ // the ordinary world overview retains its low-cost original batch order.
+ const cullSphere=new THREE.Sphere(new THREE.Vector3(),.63),white=new THREE.Color('#ffffff')
+ function update(time:number,view:{x:number;y:number;zoom:number},enabled:boolean,treesOn:boolean,mistOn:boolean,lighting?:LightingState,quality=1,frustum?:THREE.Frustum,cameraStamp=''){
+
+   vegetation.visible=enabled&&treesOn;mist.visible=enabled&&mistOn;outcrops.visible=enabled&&view.zoom>=2.45;wind.value=time;let nearTrees=0,branchedTrees=0,scannedTrees=0,scannedRocks=0,scannedCliffs=0,scanBudget=260,culledTrees=0
    if(enabled&&view.zoom>=7.5&&quality>=.75&&!getNaturalAssets()&&!naturalAssetsFailed())void preloadNaturalAssets();const scanned=getNaturalAssets();if(scanned)makeNaturalDetails(scanned);const scannedOn=!!scanned&&enabled&&view.zoom>=9.2&&quality>=.75;rockMesh.visible=!scannedOn;naturalRocks.visible=naturalCliffs.visible=scannedOn
    if(scannedOn){for(const b of rockDetailBatches){b.mesh.visible=Math.abs(b.cx-view.x)<.55/view.zoom+.06&&Math.abs(b.cy-view.y)<.75/view.zoom+.08;if(b.mesh.visible)scannedRocks+=b.mesh.count}for(const b of cliffBatches){b.mesh.visible=Math.abs(b.cx-view.x)<.55/view.zoom+.06&&Math.abs(b.cy-view.y)<.75/view.zoom+.08;if(b.mesh.visible)scannedCliffs+=b.mesh.count}}
    if(vegetation.visible)for(const b of batches){
-     const visible=Math.abs(b.cx-view.x)<1.2/view.zoom+.1&&Math.abs(b.cy-view.y)<1.5/view.zoom+.15
+     const broadVisible=Math.abs(b.cx-view.x)<1.2/view.zoom+.1&&Math.abs(b.cy-view.y)<1.5/view.zoom+.15
+     const compact=!!frustum&&view.zoom>=7.1,stamp=compact?cameraStamp:'overview';
+     if(broadVisible&&stamp!==b.selectionStamp){b.selectionStamp=stamp;if(compact&&frustum){const found:number[]=[];for(let i=0;i<b.positions.length;i++){cullSphere.center.copy(b.positions[i]);if(frustum.intersectsSphere(cullSphere))found.push(i)}b.indices=found}else b.indices=null}
+     const selected=b.indices?b.indices.length:b.total,visible=broadVisible&&selected>0;
+     const fraction=(view.zoom<1.6?.43:view.zoom<2.6?.66:view.zoom<3.5?.84:1)*quality
+     const drawCount=visible?Math.max(1,Math.round(selected*fraction)):0;if(compact&&broadVisible)culledTrees+=b.total-selected
      const near=visible&&view.zoom>=9.2&&quality>=.75&&Math.abs(b.cx-view.x)<.052&&Math.abs(b.cy-view.y)<.075
-     const useScan=!!scanned&&near&&quality>=.99&&view.zoom>=12.4&&(b.kind===0||b.kind===2)&&b.total<=scanBudget
-     const branched=near&&quality>=.99&&view.zoom>=13.5;if(useScan)scanBudget-=b.total
+     const useScan=!!scanned&&near&&quality>=.99&&view.zoom>=12.4&&(b.kind===0||b.kind===2)&&drawCount<=scanBudget
+     const branched=near&&quality>=.99&&view.zoom>=13.5;if(useScan)scanBudget-=drawCount
      if(near!==b.near||branched!==b.trunkDetail||useScan!==b.scanned){
        if(useScan&&scanned){const variant=scanned.pines[Math.floor(b.cx*23+b.cy*17+b.kind)%3];b.mesh.geometry=variant.needles.geometry;b.mesh.material=variant.needles.material;b.trunk.geometry=variant.bark.geometry;b.trunk.material=variant.bark.material;if(!b.twig){b.twig=new THREE.InstancedMesh(variant.twig.geometry,variant.twig.material,b.total);b.twig.instanceMatrix.array.set(b.mesh.instanceMatrix.array);b.twig.instanceMatrix.needsUpdate=true;b.twig.computeBoundingSphere();vegetation.add(b.twig)}else{b.twig.geometry=variant.twig.geometry;b.twig.material=variant.twig.material}}
        else{b.mesh.geometry=near?nearLeafGeos[b.kind]:leafGeos[b.kind];b.mesh.material=leafMaterial;b.trunk.geometry=branched?nearStemGeos[b.kind]:stemGeo;b.trunk.material=trunkMaterial}
-       if(useScan!==b.scanned){const white=new THREE.Color('#ffffff');b.colors.forEach((c,i)=>b.mesh.setColorAt(i,useScan?c.clone().lerp(white,.77):c));if(b.mesh.instanceColor)b.mesh.instanceColor.needsUpdate=true}
+       b.matrixStamp=''
        b.near=near;b.trunkDetail=branched;b.scanned=useScan
      }
      b.mesh.visible=visible;if(b.twig)b.twig.visible=useScan&&visible;b.trunk.visible=visible&&view.zoom>=3.4;b.shadow.visible=visible&&view.zoom>=2.5&&quality>=.7
-     const fraction=(view.zoom<1.6?.43:view.zoom<2.6?.66:view.zoom<3.5?.84:1)*quality
-     b.mesh.count=Math.max(1,Math.round(b.total*fraction));b.trunk.count=b.mesh.count;b.shadow.count=b.mesh.count;if(b.twig)b.twig.count=b.mesh.count;if(near)nearTrees+=b.mesh.count;if(branched)branchedTrees+=b.trunk.count;if(useScan)scannedTrees+=b.trunk.count
+     const matrixStamp=stamp+':'+drawCount+':'+Number(useScan)
+     if(visible&&matrixStamp!==b.matrixStamp){
+       const meshArray=b.mesh.instanceMatrix.array,trunkArray=b.trunk.instanceMatrix.array,shadowArray=b.shadow.instanceMatrix.array,twigArray=b.twig?.instanceMatrix.array
+       for(let i=0;i<drawCount;i++){const at=b.indices?b.indices[i]:i,k=at*16,d=i*16;const m=b.original.subarray(k,k+16);meshArray.set(m,d);trunkArray.set(m,d);shadowArray.set(b.originalShadows.subarray(k,k+16),d);if(twigArray)twigArray.set(m,d);b.mesh.setColorAt(i,useScan?b.colors[at].clone().lerp(white,.77):b.colors[at])}
+       b.mesh.instanceMatrix.needsUpdate=true;b.trunk.instanceMatrix.needsUpdate=true;b.shadow.instanceMatrix.needsUpdate=true;if(b.twig)b.twig.instanceMatrix.needsUpdate=true;if(b.mesh.instanceColor)b.mesh.instanceColor.needsUpdate=true;b.matrixStamp=matrixStamp
+     }
+     b.mesh.count=drawCount;b.trunk.count=drawCount;b.shadow.count=drawCount;if(b.twig)b.twig.count=drawCount;if(near)nearTrees+=drawCount;if(branched)branchedTrees+=drawCount;if(useScan)scannedTrees+=drawCount
    }
    if(vegetation.visible)for(const c of bankBatches)c.mesh.visible=view.zoom>=7.5&&quality>=.75&&Math.abs(c.cx-view.x)<.54/view.zoom+.06&&Math.abs(c.cy-view.y)<.67/view.zoom+.08
    if(outcrops.visible)for(const c of cragBatches){c.mesh.visible=view.zoom>=5.5&&quality>=.75&&Math.abs(c.cx-view.x)<.52/view.zoom+.055&&Math.abs(c.cy-view.y)<.65/view.zoom+.08
@@ -347,7 +362,7 @@ export function createEcology(coords:AtlasCoords){
      const mesh=c.volume.mesh;mesh.visible=Math.abs(x-view.x)<.91/view.zoom+.14&&Math.abs(y-view.y)<.95/view.zoom+.15
      if(mesh.visible){mesh.position.set(wx(x),c.alt+.075*Math.sin(time*.21+c.phase),wz(y));c.volume.update(time,c.opacity*(.90+.1*Math.sin(time*.23+c.phase))*(view.zoom<1.5?.68:view.zoom<2.5?.84:1),lighting,quality>=1?24:quality>=.7?16:10)}
    }
-   const groundPlants=groundcover.update(time,view,vegetation.visible,quality);return {nearTrees,branchedTrees,groundPlants,scannedTrees,scannedRocks,scannedCliffs}
+   const groundPlants=groundcover.update(time,view,vegetation.visible,quality);return {nearTrees,branchedTrees,groundPlants,scannedTrees,scannedRocks,scannedCliffs,culledTrees}
  }
  function dispose(){groundcover.dispose();[...rockDetailBatches,...cliffBatches].forEach(b=>b.mesh.dispose());naturalRocks.removeFromParent();naturalCliffs.removeFromParent();leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());nearStemGeos.forEach(g=>g.dispose());coords.bark?.dispose();coords.barkHeight?.dispose();stemGeo.dispose();leafMaterial.dispose();trunkMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose();b.twig?.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();rockGeo.dispose();rockMat.dispose();rockMesh.dispose();cragGeo.dispose();cragMat.dispose();cragBatches.forEach(c=>c.mesh.dispose());bankBatches.forEach(c=>c.mesh.dispose());reedGeo.dispose();reedMaterial.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
  const cloudBanks=volumes.map(c=>new THREE.Vector4(wx(c.x),wz(c.y),c.size,c.phase))

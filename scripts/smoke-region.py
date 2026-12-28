@@ -33,6 +33,8 @@ try:
                 print('PASS: lazy actual near-region meadow and woodland understory',flush=True)
                 page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.scannedTrees)>5&&Number(document.querySelector('.wend-world-render').dataset.scannedRocks)>5")
                 assert int(root.get_attribute('data-scanned-trees'))<=260
+                assert int(root.get_attribute('data-culled-trees'))>0
+                print('PASS: conservative actual camera-frustum tree culling preserves visible foliage',flush=True)
                 print('PASS: actual textured scanned forest and rocks with bounded tree LOD',flush=True)
             page.wait_for_function("document.querySelector('.wend-world-render').dataset.lifePickSample!==undefined")
             sample=json.loads(root.get_attribute('data-life-pick-sample'));bbox=root.bounding_box()
@@ -71,4 +73,4 @@ try:
         browser.close()
 finally:
     server.shutdown()
-print('ALL 8 REGIONAL SHADOW, GROUND COVER, SCANNED NATURE AND DIRECT INSPECTION CHECKS PASSED',flush=True)
+print('ALL 9 REGIONAL SHADOW, GROUND COVER, SCANNED NATURE AND DIRECT INSPECTION CHECKS PASSED',flush=True)

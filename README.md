@@ -220,3 +220,9 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - More natural shallow shoreline color, real wave attenuation at land, softly reflected registered moving cloud banks, irregular moving whitewater and river flow/edge ripples. Source geography unchanged.
 - Optional scenic guided camera chooses close-up angles and levels per place, flies out/in on long transitions, and can be paused; reduced-motion users retain ordinary map-scale journeys by default. Geographic stops and historical source remain exactly as before.
 - Five further production-browser scenic journey checks cover the actual harbor and capital, reduced motion, HUD sizing, and independent 2D mode.
+
+### v0.39 — High-resolution terrain and near camera efficiency
+
+- The 16-bit interpretive height source is now 2400×1256, twice the sample density along each axis. Fine mountain crags are real geometry, with exposed stone strata under steep snow; the registered coast, river and original 2D layers are unchanged.
+- Near forest instance buffers compact against a conservative actual camera frustum; only off-camera crowns, shadows and trunks are omitted, retaining the original source matrices, far fallback and bounded scanned nature LOD.
+- Matched regional QA renders showed approximately 24–26% fewer triangles in two scenes, not a frame-rate claim. Exact source geography and relief provenance: [Relief v4](docs/RELIEF-V4.md).

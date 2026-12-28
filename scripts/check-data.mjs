@@ -205,6 +205,10 @@ for(const species of ['hawk','gull','raven'])for(const lod of ['map','study']){
  const tris=j.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+j.accessors[p.indices].count/3,0),0);assert.ok(tris<=(lod==='map'?9500:51000));
 }
 for(const id of heraldicIds){hasAsset('map/3d/crest-relief/'+id+'.png');hasAsset('map/3d/crest-enamel/'+id+'.webp');hasAsset('map/3d/crest-preview/'+id+'.webp')}
+const relief4=json('public/map/3d/relief-v4-provenance.json');
+assert.equal(relief4.width,2400);assert.equal(relief4.height,1256);assert.equal(relief4.coastMaxDelta,0);assert.equal(relief4.riverMaxDelta,0);
+assert.equal(createHash('sha256').update(readFileSync('public/map/3d/eroded-relief-v3.png')).digest('hex'),relief4.sourceSha256);
+assert.equal(createHash('sha256').update(readFileSync('public/map/3d/eroded-relief-v4.png')).digest('hex'),relief4.detailSha256);
 const nature=json('public/map/3d/nature/manifest.json');
 assert.equal(nature.models.length,11);assert.equal(nature.files.length,5);
 const natureStats={};

@@ -80,6 +80,12 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  while(read<write){const k=queue[read++],x=k%w;if(x>0)addOcean(k-1);if(x<w-1)addOcean(k+1);if(k>=w)addOcean(k-w);if(k<count-w)addOcean(k+w)}
  const inland=distanceField(w,h,land,true),offshore=distanceField(w,h,land,false)
  const relief=new Float32Array(count),surface=new Uint8Array(count*4)
+ // A separately encoded high-resolution sculpt is optional. Sample the same
+ // geometry source for CPU placement, terrain tiles, and GPU shadow ray steps.
+ const fineW=bakedRelief?.width??0,fineH=bakedRelief?.height??0
+ const fine=bakedRelief&&fineW>=w&&fineH>=h?new Float32Array(fineW*fineH):null
+ if(fine&&bakedRelief)for(let i=0;i<fine.length;i++)fine[i]=(bakedRelief.data[i*4]*256+bakedRelief.data[i*4+1])/65535*4.5
+ const fineAt=(x:number,y:number)=>{if(!fine)return 0;const xx=clamp(x)*(fineW-1),yy=clamp(y)*(fineH-1),ix=Math.floor(xx),iy=Math.floor(yy);const nx=Math.min(fineW-1,ix+1),ny=Math.min(fineH-1,iy+1);return mix(mix(fine[iy*fineW+ix],fine[iy*fineW+nx],xx-ix),mix(fine[ny*fineW+ix],fine[ny*fineW+nx],xx-ix),yy-iy)}
  const geoW=geography?.width??1,geoH=geography?.height??1
  const geographyAt=(i:number,j:number,channel:number)=>geography?geography.data[(Math.round(j/(h-1)*(geoH-1))*geoW+Math.round(i/(w-1)*(geoW-1)))*4+channel]/255:0
  const geoData=geography?new Uint8Array(geography.data):new Uint8Array([0,0,0,255])
@@ -106,9 +112,9 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  geoTex.magFilter=THREE.LinearFilter;geoTex.minFilter=THREE.LinearFilter;geoTex.needsUpdate=true
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
    const k=j*w+i,x=i/(w-1)*width,y=j/(h-1)*height,guide=d[k*4]/255,forest=d[k*4+2]/255
-   if(land[k]&&bakedRelief&&bakedRelief.width===w&&bakedRelief.height===h){
+   if(land[k]&&fine){
      // Two-channel 16-bit source avoids banding and removes runtime erosion cost.
-     relief[k]=(bakedRelief.data[k*4]*256+bakedRelief.data[k*4+1])/65535*4.5
+     relief[k]=fineAt(i/(w-1),j/(h-1))
    }else if(land[k]){
      const coast=smooth(0,7,inland[k])
      const u=x*.72+1.4*(noise(x*.11+9,y*.11)-.5),v=y*.72+1.4*(noise(x*.11,y*.11+15)-.5)
@@ -141,10 +147,15 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    surface[k*4+3]=Math.round(clamp((land[k]?inland[k]:offshore[k])/255)*255)
  }
  let reliefMax=1;for(const z of relief)reliefMax=Math.max(reliefMax,z)
- const reliefData=new Uint8Array(count*4);for(let i=0;i<count;i++){const value=Math.round(relief[i]/reliefMax*65535);reliefData[i*4]=value>>8;reliefData[i*4+1]=value&255;reliefData[i*4+3]=255}
- const reliefTex=new THREE.DataTexture(reliefData,w,h,THREE.RGBAFormat);reliefTex.magFilter=THREE.LinearFilter;reliefTex.minFilter=THREE.LinearFilter;reliefTex.needsUpdate=true
+ const highSource=!!fine&&fineW>w&&fineH>h
+ if(highSource)reliefMax=4.5
+ const reliefData=highSource&&bakedRelief?new Uint8Array(bakedRelief.data):new Uint8Array(count*4)
+ if(!highSource)for(let i=0;i<count;i++){const value=Math.round(relief[i]/reliefMax*65535);reliefData[i*4]=value>>8;reliefData[i*4+1]=value&255;reliefData[i*4+3]=255}
+ const reliefTex=new THREE.DataTexture(reliefData,highSource?fineW:w,highSource?fineH:h,THREE.RGBAFormat);reliefTex.magFilter=THREE.LinearFilter;reliefTex.minFilter=THREE.LinearFilter;reliefTex.needsUpdate=true
  const idx=(x:number,y:number)=>Math.round(clamp(y)*(h-1))*w+Math.round(clamp(x)*(w-1))
  const elevation=(x:number,y:number)=>{
+   // Keep the coast exactly registered: no additional land at subpixels.
+   if(highSource&&land[idx(x,y)])return fineAt(x,y)
    const xx=clamp(x)*(w-1),yy=clamp(y)*(h-1),ix=Math.floor(xx),iy=Math.floor(yy)
    const nx=Math.min(w-1,ix+1),ny=Math.min(h-1,iy+1)
    return mix(mix(relief[iy*w+ix],relief[iy*w+nx],xx-ix),mix(relief[ny*w+ix],relief[ny*w+nx],xx-ix),yy-iy)
@@ -253,16 +264,22 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float bed=noise2(vec2(pWorld.y*8.+5.*noise2(p*.85),p.x*1.1+p.y*.7));
       float strata=bed*2.-1.;
       float seam=smoothstep(.34,.70,strata)*smoothstep(.34,.75,grain);
-      stone*=1.-seam*.22*microFade;
+      stone*=1.-seam*.27*microFade;
       stone+=vec3(.037,.034,.025)*smoothstep(.36,.75,-strata)*microFade;
       base=mix(base,stone,rock);
       float snowline=2.60+mapUV.y*1.12+(coarse-.5)*.93-cold*1.29;
       float snow=smoothstep(snowline,snowline+.64,alt)*(1.-smoothstep(.45,.83,slope))*.96;
       snow=max(snow,smoothstep(snowline+.65,snowline+1.3,alt)*.48);
-      snow=max(snow,features.g*(1.-smoothstep(.60,.90,slope)*.32));
+      snow=max(snow,features.g*(1.-smoothstep(.36,.82,slope)*.72));
       // Northern snow fills sheltered gullies; harsh rock remains exposed.
       float driftSnow=clamp(cold*.68+features.g*.62,0.,1.)*smoothstep(.23,.85,alt)*(1.-smoothstep(.33,.73,slope))*(.52+.48*broadPatch);
       snow=max(snow,driftSnow);
+      // Snow settles in channels and sheltered slopes, but real steep rock
+      // shoulders break through the snow cover. The regional snow mask stays
+      // authoritative; this is local terrain interpretation.
+      float exposure=smoothstep(.35,.82,slope)*smoothstep(.32,.78,fbm(vec2(p.x*1.5+p.y*.43,pWorld.y*3.2+p.y*.32)))*smoothstep(.35,1.1,alt);
+      snow*=1.-exposure*(.42+.37*cliff);
+      snow=clamp(snow,0.,1.);
       float snowWeather=fbm(p*3.2+vec2(pWorld.y,alt*.7));
       base=mix(base,mix(vec3(.59,.69,.76),vec3(.93,.94,.90),snowWeather),snow);
       // Three original painterly albedo tiles are detail materials only.
@@ -289,7 +306,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
           sampleValue=mix(sampleValue,shore,coast*eco*.85);
           sampleValue=mix(sampleValue,crust,snow*eco*.82);
         }
-        base*=mix(1.,clamp(sampleValue,.47,1.70),detailFade*(.34+.22*rock)*(1.-snow*.52));
+        base*=mix(1.,clamp(sampleValue,.47,1.70),detailFade*(.36+.34*rock)*(1.-snow*.52));
         materialBump=(sampleValue-1.)*.007*detailFade;
 
       }
