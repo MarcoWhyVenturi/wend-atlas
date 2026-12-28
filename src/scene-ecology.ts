@@ -6,7 +6,7 @@ import {getNaturalAssets,preloadNaturalAssets,naturalAssetsFailed,type NaturalAs
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {LightingState} from './scene-lighting'
 type Region='sea'|'plains'|'forest'|'mountain'
-type AtlasCoords={width:number;height:number;bark?:THREE.Texture;barkHeight?:THREE.Texture;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;excluded:[number,number][]}
+type AtlasCoords={width:number;height:number;bark?:THREE.Texture;barkHeight?:THREE.Texture;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
 const mulberry=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 const tau=2*Math.PI
 // Compact natural silhouettes, not oversized game props. Alternate ragged
@@ -149,7 +149,7 @@ export function createEcology(coords:AtlasCoords){
    const edge=surround/6
    const density=region==='forest'?(.34+.59*edge)*(.73+.37*clusters):region==='plains'?.012+.055*Math.max(0,clusters-.40)+.16*edge*edge:alt<1.65?.045+.11*edge:.006
    const climaticDensity=density*(1-climate.ash*.91)*(1-climate.dry*.48)*(1-climate.cold*.64)
-   if(rng()>climaticDensity||alt>2.35||coords.clearSurface?.(x,y))continue
+   if(rng()>climaticDensity||alt>2.35||coords.clearSurface?.(x,y)||coords.urbanGround?.(x,y))continue
    if(coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.48))continue
    const coldWood=y<.38||region==='mountain'||alt>1.05;const conifer=rng()<(coldWood?.90:.53);const kind=conifer?(coldWood||rng()<.42?2:0):(rng()<.28?3:1)
    const scale=(.20+rng()*.22)*(region==='forest'?1:.82)*(1-.39*climate.dry-.18*climate.cold),angle=rng()*tau
@@ -166,13 +166,26 @@ export function createEcology(coords:AtlasCoords){
  const trunkMaterial=new THREE.MeshStandardMaterial({color:coords.bark?'#b19e82':'#61553c',map:coords.bark??null,bumpMap:coords.barkHeight??coords.bark??null,bumpScale:coords.bark?.004:0,roughness:1,flatShading:false})
  const wind={value:0}
  leafMaterial.onBeforeCompile=shader=>{
-   shader.uniforms.windTime=wind;shader.vertexShader='uniform float windTime;\n'+shader.vertexShader
+   shader.uniforms.windTime=wind;shader.vertexShader='uniform float windTime; varying vec3 wendCanopyPosition;\n'+shader.vertexShader
    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    wendCanopyPosition=position;
     #ifdef USE_INSTANCING
       float seed=instanceMatrix[3].x*.23+instanceMatrix[3].z*.39;
       transformed.x+=sin(windTime*.84+seed)*.025*pow(max(0.,position.y),1.7);
       transformed.z+=cos(windTime*.75+seed)*.015*pow(max(0.,position.y),1.7);
     #endif`)
+   shader.fragmentShader=`varying vec3 wendCanopyPosition;
+   float wendLeafHash(vec3 x){return fract(sin(dot(x,vec3(127.1,311.7,74.7)))*43758.5453);}
+   float wendLeafNoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(wendLeafHash(i),wendLeafHash(i+vec3(1,0,0)),f.x),mix(wendLeafHash(i+vec3(0,1,0)),wendLeafHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(wendLeafHash(i+vec3(0,0,1)),wendLeafHash(i+vec3(1,0,1)),f.x),mix(wendLeafHash(i+vec3(0,1,1)),wendLeafHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+   `+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec3 p=wendCanopyPosition;
+   float detailFactor=1.-smoothstep(.009,.029,length(fwidth(p)));
+   float clusters=wendLeafNoise(p*37.)-.5;
+   float needles=wendLeafNoise(p*114.)-.5;
+   diffuseColor.rgb *= 1. + detailFactor*(clusters*.24+needles*.13);
+   diffuseColor.rgb *= mix(vec3(.78,.83,.79),vec3(1.06,1.03,.94),smoothstep(.08,.92,p.y));
+   `);
  }
  const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number;kind:number;near:boolean;trunkDetail:boolean;scanned:boolean;colors:THREE.Color[];positions:THREE.Vector3[];original:Float32Array;originalShadows:Float32Array;indices:number[]|null;selectionStamp:string;matrixStamp:string;twig?:THREE.InstancedMesh;depthProxy?:THREE.InstancedMesh}[]=[]
  for(const [key,trees] of treeGroups){
@@ -197,7 +210,7 @@ export function createEcology(coords:AtlasCoords){
  for(let j=1;j<160;j++)for(let i=1;i<300;i++){
    if(rockRng()>.075)continue
    const x=(i+rockRng())/300,y=(j+rockRng())/160
-   if(coords.region(x,y)!=='mountain'||coords.clearSurface?.(x,y)||coords.elevation(x,y)>3.45||coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.7))continue
+   if(coords.region(x,y)!=='mountain'||coords.clearSurface?.(x,y)||coords.elevation(x,y)>3.45||coords.urbanGround?.(x,y)||coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.7))continue
    const c=coords.climate?.(x,y)??{dry:0,ash:0,cold:0}
    const tint=new THREE.Color('#777d76').lerp(new THREE.Color('#9a8768'),c.dry*.75).lerp(new THREE.Color('#554b47'),c.ash*.7)
    tint.multiplyScalar(.82+rockRng()*.34)
@@ -228,7 +241,7 @@ export function createEcology(coords:AtlasCoords){
  const cragGroups=new Map<string,{x:number;y:number;sz:number;angle:number;color:THREE.Color}[]>(),rr=mulberry(113261)
  for(let j=1;j<235;j++)for(let i=1;i<440;i++){
   if(rr()>.09)continue;const x=(i+rr())/440,y=(j+rr())/235,alt=coords.elevation(x,y)
-  if(alt<.75||alt>3.65||coords.region(x,y)!=='mountain'||coords.clearSurface?.(x,y)||coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.85))continue
+  if(alt<.75||alt>3.65||coords.region(x,y)!=='mountain'||coords.clearSurface?.(x,y)||coords.urbanGround?.(x,y)||coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.85))continue
   const dx=(coords.elevation(x+.001,y)-coords.elevation(x-.001,y))/(.002*coords.width),dy=(coords.elevation(x,y+.001)-coords.elevation(x,y-.001))/(.002*coords.height),slope=Math.hypot(dx,dy)
   if(slope<.24||slope>2.8)continue
   const climate=coords.climate?.(x,y)??{dry:0,ash:0,cold:0},color=new THREE.Color('#9c9f97').lerp(new THREE.Color('#b39a7c'),climate.dry*.64).lerp(new THREE.Color('#7d7c78'),climate.ash*.67).lerp(new THREE.Color('#c5c7c3'),THREE.MathUtils.smoothstep(alt,1.8,3.0)*.55)
@@ -247,7 +260,7 @@ export function createEcology(coords:AtlasCoords){
  }
  const reedGeo=new THREE.BufferGeometry();reedGeo.setAttribute('position',new THREE.Float32BufferAttribute(reedP,3));reedGeo.setAttribute('color',new THREE.Float32BufferAttribute(reedC,3));reedGeo.computeVertexNormals()
  const reedMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,side:THREE.DoubleSide,roughness:1})
- reedMaterial.onBeforeCompile=shader=>{shader.uniforms.windTime=wind;shader.vertexShader='uniform float windTime;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ reedMaterial.onBeforeCompile=shader=>{shader.uniforms.windTime=wind;shader.vertexShader='uniform float windTime; varying vec3 wendCanopyPosition;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef USE_INSTANCING
  float phase=instanceMatrix[3].x*.79+instanceMatrix[3].z*.42;transformed.x+=sin(windTime*1.3+phase)*position.y*.13;transformed.z+=cos(windTime*1.0+phase)*position.y*.09;
  #endif`)}
@@ -287,7 +300,7 @@ export function createEcology(coords:AtlasCoords){
  let naturalReady=false
  function makeNaturalDetails(a:NaturalAssets){
    if(naturalReady)return;naturalReady=true
-   for(const pine of a.pines)for(const part of [pine.twig,pine.needles]){part.material.onBeforeCompile=shader=>{shader.uniforms.windTime=wind;shader.vertexShader='uniform float windTime;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   for(const pine of a.pines)for(const part of [pine.twig,pine.needles]){part.material.onBeforeCompile=shader=>{shader.uniforms.windTime=wind;shader.vertexShader='uniform float windTime; varying vec3 wendCanopyPosition;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     #ifdef USE_INSTANCING
     float seed=instanceMatrix[3].x*.23+instanceMatrix[3].z*.39;
     transformed.x+=sin(windTime*.84+seed)*.029*pow(max(0.,position.y),1.7);

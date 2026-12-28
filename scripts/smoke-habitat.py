@@ -29,6 +29,8 @@ try:
    button=dia.locator('[data-model-action=habitat]');assert button.is_visible();button.click()
    page.wait_for_function("document.querySelector('dialog.model-viewer canvas')?.dataset.habitat==='natural-3d'")
    assert int(canvas.get_attribute('data-habitat-grass'))>=300 and int(canvas.get_attribute('data-habitat-trees'))>=8 and int(canvas.get_attribute('data-habitat-props'))>=12 and int(canvas.get_attribute('data-habitat-detail-trees'))>=5
+   assert canvas.get_attribute('data-habitat-biome')=={'horse':'meadow','stag':'woodland','wolf':'boreal-winter'}[species]
+   assert int(canvas.get_attribute('data-habitat-trees'))>=20
    assert button.get_attribute('aria-pressed')=='true'
    assert page.locator('.model-viewer-head').bounding_box()['y']>=0 and page.locator('.model-viewer-tools').bounding_box()['y']<900
    page.wait_for_timeout(700)

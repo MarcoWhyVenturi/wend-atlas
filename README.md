@@ -48,7 +48,7 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Seismit trading hall and fortified marketplace in the real atlas](docs/latest-seismit-market.webp)
 
-The model inspector offers live, optional natural habitats for three land animals. View the rigged animal in context or return to the neutral studio; the original model export remains independent. See [habitat provenance and motion notes](docs/HABITATS.md).
+The model inspector offers live, optional natural habitats for three land animals. Explore three distinct biomes (meadow, forest, and boreal snow), including individually modeled spruce needles and textured terrain. View the rigged animal in context or return to the neutral studio; the original model export remains independent. See [habitat provenance and motion notes](docs/HABITATS.md).
 
 ### Narrative design
 
