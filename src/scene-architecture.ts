@@ -134,6 +134,44 @@ function realmBanner(realm:string,col:string){
 }
 /** Only existing glazed/lantern geometry emits; stone, dark openings and roofs stay unlit. */
 const signatureGlass:THREE.MeshStandardMaterial[]=[]
+// Surface patina follows the actual authored geometry, never replaces its
+// embedded albedo or normal maps. Use continuous local coordinates so the
+// neighboring stone and trim batches weather together.
+const treatedLandmarkMaterials=new WeakSet<THREE.MeshStandardMaterial>()
+function weatherSignatureMaterial(m:THREE.MeshStandardMaterial){
+ if(treatedLandmarkMaterials.has(m))return
+ treatedLandmarkMaterials.add(m)
+ const stone=m.name.startsWith('stone'),slate=m.name.startsWith('slate')
+ if(!stone&&!slate)return
+ if(m.normalMap)m.normalScale.set(.94,.94)
+ m.customProgramCacheKey=()=>stone?'wend-landmark-stone-weather-v1':'wend-landmark-slate-weather-v1'
+ m.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 wendSignaturePosition; varying vec3 wendSignatureNormal;\n'+shader.vertexShader
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n wendSignaturePosition=position; wendSignatureNormal=normal;')
+  shader.fragmentShader=`varying vec3 wendSignaturePosition; varying vec3 wendSignatureNormal;
+   float wsHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453123);}
+   float wsNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+   return mix(mix(mix(wsHash(i),wsHash(i+vec3(1,0,0)),f.x),mix(wsHash(i+vec3(0,1,0)),wsHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(wsHash(i+vec3(0,0,1)),wsHash(i+vec3(1,0,1)),f.x),mix(wsHash(i+vec3(0,1,1)),wsHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  `+shader.fragmentShader
+  const patina=stone?`float rain=wsNoise(p*vec3(57.,4.5,57.));
+    float lowerWall=1.-smoothstep(.065,.37,p.y);
+    float damp=lowerWall*smoothstep(.40,.80,wsNoise(p*vec3(22.,10.,22.)));
+    float ledge=smoothstep(.42,.9,abs(n.y))*smoothstep(.46,.79,weather);
+    diffuseColor.rgb*=1.-smoothstep(.52,.91,rain)*(.10+.14*fade);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.70,.48),damp*.50+ledge*.10);
+    diffuseColor.rgb*=.89+.24*weather+(.13*fade)*(grain-.5);`:
+    `float runoff=wsNoise(p*vec3(39.,13.,39.));diffuseColor.rgb*=.76+.35*weather+.14*runoff;
+     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.71,.79,.88),smoothstep(.55,.86,runoff)*.22);
+     diffuseColor.rgb*=1.+(grain-.5)*fade*.13;`
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec3 p=wendSignaturePosition,n=normalize(wendSignatureNormal);
+   float fade=1.-smoothstep(.009,.045,length(fwidth(p)));
+   float weather=wsNoise(p*17.),grain=wsNoise(p*122.);
+   ${patina}
+  `)
+ }
+ m.needsUpdate=true
+}
 let signatureCathedral:THREE.Group|null=null,signaturePending:Promise<boolean>|null=null,signatureFailed=false
 export const vigervalCathedralReady=()=>!!signatureCathedral
 export const vigervalCathedralFailed=()=>signatureFailed
@@ -143,7 +181,7 @@ export const arkheitGateFailed=()=>arkheitGateLoadFailed
 export function preloadArkheitGate(){
  if(arkheitGatePending)return arkheitGatePending;
  arkheitGatePending=new GLTFLoader().loadAsync(new URL('map/3d/landmarks/arkheit-river-gate.glb',document.baseURI).href).then(gltf=>{
-  let count=0;gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){count++;o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;if(m.name.startsWith('glass-'))signatureGlass.push(m)}}})
+  let count=0;gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){count++;o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;weatherSignatureMaterial(m);if(m.name.startsWith('glass-'))signatureGlass.push(m)}}})
   if(count<7)throw Error('Arkheit authored gate incomplete');arkheitGate=gltf.scene;return true
  }).catch(error=>{arkheitGateLoadFailed=true;console.warn('WEND Arkheit optional gate fallback',error);return false});return arkheitGatePending
 }
@@ -152,7 +190,7 @@ export function preloadVigervalCathedral(){
  if(signaturePending)return signaturePending
  const url=new URL('map/3d/landmarks/vigerval-cathedral.glb',document.baseURI).href
  signaturePending=new GLTFLoader().loadAsync(url).then(gltf=>{
-  let count=0;gltf.scene.traverse(o=>{if(!(o instanceof THREE.Mesh))return;count++;o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;if(m.name.startsWith('glass-'))signatureGlass.push(m)}})
+  let count=0;gltf.scene.traverse(o=>{if(!(o instanceof THREE.Mesh))return;count++;o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;weatherSignatureMaterial(m);if(m.name.startsWith('glass-'))signatureGlass.push(m)}})
   if(count<9)throw Error('Vigerval authored component incomplete');signatureCathedral=gltf.scene;return true
  }).catch(error=>{signatureFailed=true;console.warn('Vigerval optional authored model fallback',error);return false});return signaturePending
 }
