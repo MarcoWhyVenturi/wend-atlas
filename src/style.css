@@ -621,3 +621,7 @@ input[type=range]{width:100%;accent-color:#b78f52}
 }
 
 .model-inspect{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:8px 12px;border:1px solid #92794f;background:#223131;color:#e3cba0;border-radius:2px;font-size:12px;margin-top:-7px;cursor:pointer}.model-inspect .icon{width:16px;height:16px}.model-inspect:hover{background:#3a4032;border-color:#d3ac69;color:#fff1c9}
+
+/* Three complementary Chronicle views: events, codex and voiced stories. */
+.chronicle-tabs button{gap:4px;padding:5px 3px;font-size:11px}
+.chronicle-tabs button .icon{width:13px;height:13px}

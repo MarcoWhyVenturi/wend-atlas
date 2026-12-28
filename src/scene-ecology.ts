@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 type Region='sea'|'plains'|'forest'|'mountain'
-type AtlasCoords={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;excluded:[number,number][]}
+type AtlasCoords={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};excluded:[number,number][]}
 const mulberry=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 const tau=2*Math.PI
 // Compact natural silhouettes, not oversized game props. Alternate ragged
@@ -66,17 +66,19 @@ export function createEcology(coords:AtlasCoords){
    const x=(i+.08+rng()*.84)/gridsX,y=(j+.08+rng()*.84)/gridsY
    const region=coords.region(x,y);if(region==='sea')continue
    const clusters=(Math.sin(x*147+Math.cos(y*102)*2.1)+Math.sin(y*121+x*41)+Math.sin(x*317-y*217))*.17+.5
-   const alt=coords.elevation(x,y)
+   const alt=coords.elevation(x,y),climate=coords.climate?.(x,y)??{dry:0,ash:0,cold:0}
    // Break hard source-mask boundaries into a natural patchwork of thinner edge canopy.
    let surround=0
    for(let k=0;k<6;k++){const a=k*tau/6,dx=.006*Math.cos(a),dy=.010*Math.sin(a);if(coords.region(x+dx,y+dy)==='forest')surround++}
    const edge=surround/6
    const density=region==='forest'?(.26+.62*edge)*(.73+.37*clusters):region==='plains'?.012+.055*Math.max(0,clusters-.40)+.16*edge*edge:alt<1.65?.045+.11*edge:.006
-   if(rng()>density||alt>2.35)continue
+   const climaticDensity=density*(1-climate.ash*.91)*(1-climate.dry*.48)*(1-climate.cold*.64)
+   if(rng()>climaticDensity||alt>2.35)continue
    if(coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.48))continue
    const kind=(y<.38||region==='mountain'||alt>1.05)?(rng()<.92?0:1):(rng()<.58?0:1)
-   const scale=(.20+rng()*.22)*(region==='forest'?1:.82),angle=rng()*tau
+   const scale=(.20+rng()*.22)*(region==='forest'?1:.82)*(1-.39*climate.dry-.18*climate.cold),angle=rng()*tau
    const tint=new THREE.Color(palettes[kind][Math.floor(rng()*palettes[kind].length)])
+   tint.lerp(new THREE.Color('#83804b'),climate.dry*.48).lerp(new THREE.Color('#707464'),climate.ash*.72).lerp(new THREE.Color('#9cae9f'),climate.cold*.48)
    const tx=Math.floor(x*tileCountX),ty=Math.floor(y*tileCountY),key=tx+','+ty+','+kind
    const batch=treeGroups.get(key)??[];batch.push({x,y,scale,angle,kind,tint});treeGroups.set(key,batch);treeCount++
  }

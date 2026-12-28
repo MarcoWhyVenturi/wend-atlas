@@ -1,0 +1,1976 @@
+{
+  "format": "wend-dialogue-graph",
+  "version": 1,
+  "locales": [
+    "en",
+    "uk",
+    "ru"
+  ],
+  "provenance": "Interpretive fictional editorial guide voices; not historical transcripts. The graph preserves verified world facts.",
+  "speakers": {
+    "cartographer": {
+      "en": "Cartographer",
+      "ru": "Картограф",
+      "uk": "Картограф"
+    },
+    "scholar": {
+      "en": "Archivist",
+      "ru": "Архивариус",
+      "uk": "Архіваріус"
+    },
+    "pilot": {
+      "en": "Harbour pilot",
+      "ru": "Лоцман",
+      "uk": "Лоцман"
+    },
+    "guide": {
+      "en": "Northern guide",
+      "ru": "Северный проводник",
+      "uk": "Північний провідник"
+    },
+    "chronicler": {
+      "en": "Chronicler",
+      "ru": "Летописец",
+      "uk": "Літописець"
+    },
+    "curator": {
+      "en": "Keeper of the atlas",
+      "ru": "Хранитель атласа",
+      "uk": "Хранитель атласу"
+    }
+  },
+  "conversations": [
+    {
+      "id": "union-three-voices",
+      "title": {
+        "en": "Three cities, one crown",
+        "ru": "Три города, одна корона",
+        "uk": "Три міста, одна корона"
+      },
+      "description": {
+        "en": "Read the shape of power in the heart of the continent.",
+        "ru": "Разобраться в устройстве власти в сердце материка.",
+        "uk": "Розібратися в устрої влади в серці материка."
+      },
+      "locationId": "psd-76",
+      "relatedEntryIds": [
+        "psd-76",
+        "psd-131",
+        "psd-132",
+        "psd-133",
+        "author-export-82"
+      ],
+      "relatedCodexIds": [
+        "union-crowns"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": false,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "scholar",
+          "body": {
+            "en": "On a map, a single crest can make a very difficult agreement look effortless. Three ancient city communities became the Union through both conquest and negotiation. If you had to explain this country to a stranger, where would you begin?",
+            "ru": "На карте один герб может скрывать историю непростого соглашения. Три древних полиса создали Объединение путем завоеваний и договоров. С чего бы вы начали, если бы пришлось объяснить устройство этой державы чужестранцу?",
+            "uk": "На мапі один герб може приховувати історію непростої угоди. Три давні поліси утворили Об’єднання шляхом завоювань і договорів. З чого б ви почали, якби мали пояснити устрій цієї держави чужинцеві?"
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "With the crown. Who chooses its bearer?",
+                "ru": "С короны. Кто выбирает ее обладателя?",
+                "uk": "З корони. Хто обирає її носія?"
+              },
+              "next": "answer-a",
+              "grantsFlag": "union-three-voices:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "With the land. What connects these cities?",
+                "ru": "С земли. Что связывает эти города?",
+                "uk": "Із землі. Що поєднує ці міста?"
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "scholar",
+          "body": {
+            "en": "The monarchy is elective, not simply hereditary. And the crown is only one centre of authority: the tribunal of the High Ones and the academies suggest other sources of influence. Avoid the temptation to write one simple chain of command.",
+            "ru": "Монархия здесь выборная, а не просто наследственная. И корона лишь один из центров власти: трибунал Высших и Академия указывают на другие источники влияния. Не поддавайтесь искушению свести все к простой лестнице подчинения.",
+            "uk": "Монархія тут виборна, а не просто спадкова. І корона лише один із центрів влади: трибунал Вищих та Академія вказують на інші джерела впливу. Не піддавайтеся спокусі звести все до простої ієрархії підлеглості."
+          },
+          "discoveries": [
+            {
+              "id": "union-powers",
+              "title": {
+                "en": "An elective crown",
+                "ru": "Выборная корона",
+                "uk": "Виборна корона"
+              },
+              "description": {
+                "en": "Record the balance of monarchy, religion and learning.",
+                "ru": "Отметить соотношение монархии, религии и учености.",
+                "uk": "Занотувати співвідношення монархії, релігії та вченості."
+              },
+              "entryIds": [
+                "psd-76"
+              ],
+              "codexIds": [
+                "union-crowns"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "scholar",
+          "body": {
+            "en": "Begin with Vigerval, Kerrot and Eskop, then look at the Great Shira. The central lands are shaped by water, marsh, woodland and mountains. Comparing their positions tells you more than drawing a triumphant line around the borders.",
+            "ru": "Начните с Вигерваля, Керрота и Эскопа, затем взгляните на Великую Ширу. Центральные земли сформированы водами, болотами, лесами и горами. Сопоставление этих мест скажет больше, чем победная черта вокруг границы.",
+            "uk": "Почніть із Вігерваля, Керрота й Ескопа, а далі погляньте на Велику Ширу. Центральні землі сформовані водами, болотами, лісами й горами. Зіставлення цих місць скаже більше, ніж переможна лінія довкола кордону."
+          },
+          "discoveries": [
+            {
+              "id": "union-land",
+              "title": {
+                "en": "The geography of union",
+                "ru": "География Объединения",
+                "uk": "Географія Об’єднання"
+              },
+              "description": {
+                "en": "Compare the three cities and the Great Shira.",
+                "ru": "Сопоставьте три города и Великую Ширу.",
+                "uk": "Зіставте три міста й Велику Ширу."
+              },
+              "entryIds": [
+                "psd-131",
+                "psd-132",
+                "psd-133",
+                "author-export-82"
+              ],
+              "codexIds": [
+                "union-crowns"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "scholar",
+          "body": {
+            "en": "Both readings belong in the margin of a good map. A state is at once an arrangement of people and a particular piece of earth. Neither alone tells the whole story.",
+            "ru": "Оба прочтения достойны заметки на полях хорошей карты. Держава одновременно и союз людей, и определенная часть земли. Ни одно прочтение не дает полной картины.",
+            "uk": "Обидва прочитання варті нотатки на полях доброї мапи. Держава водночас є союзом людей і певною частиною землі. Жодне прочитання не дає повної картини."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Can faith and the crown be treated as the same institution?",
+                "ru": "Можно ли считать веру и корону одним институтом?",
+                "uk": "Чи можна вважати віру й корону однією інституцією?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "union-three-voices:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "scholar",
+          "body": {
+            "en": "Keep the cities in view whenever you return to the crest.",
+            "ru": "Возвращаясь к гербу, не забывайте о городах.",
+            "uk": "Повертаючись до герба, не забувайте про міста."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "scholar",
+          "body": {
+            "en": "No. The sources name both civic and religious institutions; they should remain distinct in your notes. Their exact relationships can depend on the period of the chronicle.",
+            "ru": "Нет. Источники называют и светские, и религиозные институты; в ваших записях они должны оставаться различными. Их точные взаимоотношения могут зависеть от периода хроники.",
+            "uk": "Ні. Джерела називають і світські, і релігійні інституції; у ваших записах вони мають залишатися окремими. Їхні точні взаємини можуть залежати від періоду хроніки."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "yanden-three-capitals",
+      "title": {
+        "en": "A state with three capitals",
+        "ru": "Держава трех столиц",
+        "uk": "Держава трьох столиць"
+      },
+      "description": {
+        "en": "Follow a debate about the different ambitions of Yanden.",
+        "ru": "Проследить спор о разных устремлениях Яндена.",
+        "uk": "Простежити суперечку про різні прагнення Яндену."
+      },
+      "locationId": "psd-65",
+      "relatedEntryIds": [
+        "psd-65",
+        "psd-145",
+        "psd-146",
+        "psd-147",
+        "psd-148"
+      ],
+      "relatedCodexIds": [
+        "yanden-triumvirate"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": false,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "cartographer",
+          "body": {
+            "en": "Most travellers ask which city is the capital. In Yanden the better question is which one they mean. Asaliy, Fer and Mirr share the distinction, but not the same way of governing.",
+            "ru": "Обычно путники спрашивают, какой город является столицей. В Яндене прежде следует уточнить, какую из них имеют в виду. Асалий, Фер и Мирр разделяют этот статус, но управляются по-разному.",
+            "uk": "Зазвичай мандрівники запитують, яке місто є столицею. У Яндені спершу варто уточнити, яку з них мають на увазі. Асалій, Фер і Мірр поділяють цей статус, проте мають різний устрій."
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "Show me how their governments differ.",
+                "ru": "Расскажите, чем различается их управление.",
+                "uk": "Розкажіть, чим відрізняється їхнє врядування."
+              },
+              "next": "answer-a",
+              "grantsFlag": "yanden-three-capitals:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "Why is trade as important as warfare here?",
+                "ru": "Почему торговля здесь не менее важна, чем война?",
+                "uk": "Чому торгівля тут не менш важлива за війну?"
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "cartographer",
+          "body": {
+            "en": "Fer preserves a hereditary monarchy; the other two capitals elect their rulers. A common crest therefore does not mean a common political tradition. The distinction matters whenever you read the name of a ruler in a chronicle.",
+            "ru": "В Фере существует наследственная монархия, а две другие столицы избирают правителей. Общий герб, следовательно, не означает единой политической традиции. Это важно помнить при чтении любой хроники о правителях страны.",
+            "uk": "У Фері існує спадкова монархія, а дві інші столиці обирають правителів. Спільний герб, отже, не означає єдиної політичної традиції. Це важливо пам’ятати, читаючи будь-яку хроніку про правителів країни."
+          },
+          "discoveries": [
+            {
+              "id": "yanden-governance",
+              "title": {
+                "en": "Different paths to power",
+                "ru": "Разные пути к власти",
+                "uk": "Різні шляхи до влади"
+              },
+              "description": {
+                "en": "Compare Fer with elective Asaliy and Mirr.",
+                "ru": "Сопоставьте Фер с выборными Асалием и Мирром.",
+                "uk": "Зіставте Фер із виборними Асалієм і Мірром."
+              },
+              "entryIds": [
+                "psd-145",
+                "psd-146",
+                "psd-147"
+              ],
+              "codexIds": [
+                "yanden-triumvirate"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "cartographer",
+          "body": {
+            "en": "Mirr is a telling example: its identity changed from military pursuits to commerce. The record combines martial and commercial ambitions within one triumvirate. It would be a poor atlas that made every city look like another fortress.",
+            "ru": "Мирр служит выразительным примером: его характер изменился от военного к торговому. В хронике военные и торговые устремления сосуществуют в одном триумвирате. Плох был бы атлас, где каждый город выглядит очередной крепостью.",
+            "uk": "Мірр є промовистим прикладом: його характер змінився від військового до торговельного. У хроніці військові й торговельні прагнення співіснують в одному тріумвіраті. Поганим був би атлас, де кожне місто виглядає черговою фортецею."
+          },
+          "discoveries": [
+            {
+              "id": "yanden-trade",
+              "title": {
+                "en": "Mirr beyond the walls",
+                "ru": "Мирр за стенами",
+                "uk": "Мірр за мурами"
+              },
+              "description": {
+                "en": "Explore the changing commercial identity of Mirr.",
+                "ru": "Изучите изменившийся торговый характер Мирра.",
+                "uk": "Дослідіть зміну торговельного характеру Мірра."
+              },
+              "entryIds": [
+                "psd-147"
+              ],
+              "codexIds": [
+                "yanden-triumvirate"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "cartographer",
+          "body": {
+            "en": "Three capitals are more than a curiosity. They are a reminder not to speak of an entire realm as though it were one person.",
+            "ru": "Три столицы не просто диковина. Они напоминают: нельзя говорить о целой державе так, словно речь идет об одном человеке.",
+            "uk": "Три столиці не просто дивина. Вони нагадують: не варто говорити про цілу державу так, ніби йдеться про одну людину."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Does a shared capital status establish equality of actual power?",
+                "ru": "Означает ли общий статус столицы равенство реальной власти?",
+                "uk": "Чи означає спільний статус столиці рівність реальної влади?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "yanden-three-capitals:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "cartographer",
+          "body": {
+            "en": "Read each city on its own terms. The triumvirate will make more sense once you have.",
+            "ru": "Читайте о каждом городе отдельно. Тогда и триумвират станет понятнее.",
+            "uk": "Читайте про кожне місто окремо. Тоді й тріумвірат стане зрозумілішим."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "cartographer",
+          "body": {
+            "en": "The atlas confirms their status and their different traditions, not a precise measure of authority. That is a question to leave open rather than fill with an invented hierarchy.",
+            "ru": "Атлас подтверждает их статус и разные традиции, но не дает точной меры власти. Лучше оставить этот вопрос открытым, чем заполнить его выдуманной иерархией.",
+            "uk": "Атлас підтверджує їхній статус та різні традиції, але не дає точної міри влади. Краще залишити це питання відкритим, аніж заповнити його вигаданою ієрархією."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "ebb-visible-hidden",
+      "title": {
+        "en": "What the forest keeps",
+        "ru": "Что хранит лес",
+        "uk": "Що береже ліс"
+      },
+      "description": {
+        "en": "Consider the difference between public names and hidden authority.",
+        "ru": "Понять разницу между явными названиями и скрытой властью.",
+        "uk": "Зрозуміти різницю між явними назвами та прихованою владою."
+      },
+      "locationId": "psd-66",
+      "relatedEntryIds": [
+        "psd-66",
+        "psd-141",
+        "psd-140",
+        "author-export-60"
+      ],
+      "relatedCodexIds": [
+        "ebb-community"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": false,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "curator",
+          "body": {
+            "en": "An atlas has room for the market at Seismit, the lakes and the forest. It is less easy to locate authority. Ebb is a good lesson in the difference between what is visible and what is understood.",
+            "ru": "Атлас вмещает рынок Сейсмита, озера и лес. Но гораздо труднее указать на карте власть. Эбб хорошо учит различать видимое и понятное.",
+            "uk": "Атлас вміщує ринок Сейсміта, озера й ліс. Але позначити на мапі владу значно складніше. Ебб добре вчить розрізняти видиме й зрозуміле."
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "Is the capital really the centre of authority?",
+                "ru": "Столица действительно является центром власти?",
+                "uk": "Чи справді столиця є осередком влади?"
+              },
+              "next": "answer-a",
+              "grantsFlag": "ebb-visible-hidden:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "What do we know about the forest?",
+                "ru": "Что нам известно о лесах?",
+                "uk": "Що нам відомо про ліси?"
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "curator",
+          "body": {
+            "en": "Seismit is named as the capital and known for its market. Accounts also identify the Community as the seat of real authority. That distinction is significant, though it should be attributed to the surviving accounts rather than treated as a timeless rule.",
+            "ru": "Сейсмит назван столицей и известен своим рынком. При этом свидетельства называют Общину средоточием подлинной власти. Различие важно, однако его следует связывать с дошедшими до нас свидетельствами, а не считать вечным правилом.",
+            "uk": "Сейсміт названо столицею, і він відомий своїм ринком. Водночас свідчення називають Громаду осередком справжньої влади. Різниця важлива, проте її слід пов’язувати зі збереженими свідченнями, а не вважати вічним правилом."
+          },
+          "discoveries": [
+            {
+              "id": "ebb-authority",
+              "title": {
+                "en": "Capital and Community",
+                "ru": "Столица и Община",
+                "uk": "Столиця та Громада"
+              },
+              "description": {
+                "en": "Record two distinct roles in Ebb’s political geography.",
+                "ru": "Отметьте две разные роли в политической географии Эбба.",
+                "uk": "Занотуйте дві різні ролі в політичній географії Еббу."
+              },
+              "entryIds": [
+                "psd-141",
+                "psd-140"
+              ],
+              "codexIds": [
+                "ebb-community"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "curator",
+          "body": {
+            "en": "Dense woodland and sheltered waters form much of Ebb’s identity. The enigmatic Web of Tolin is associated with the forested interior. Its name survives in the record; an exact explanation would go beyond what we can establish here.",
+            "ru": "Густые леса и укрытые воды во многом определяют характер Эбба. С внутренними лесными землями связана загадочная Паутина Толина. Ее название сохранилось в свидетельствах; точное объяснение выходит за пределы того, что здесь можно установить.",
+            "uk": "Густі ліси й приховані води значною мірою визначають характер Еббу. З внутрішніми лісовими землями пов’язане загадкове Павутиння Толіна. Його назва збереглася у свідченнях; точне пояснення виходить за межі того, що тут можна встановити."
+          },
+          "discoveries": [
+            {
+              "id": "ebb-woodland",
+              "title": {
+                "en": "A name among the trees",
+                "ru": "Имя среди деревьев",
+                "uk": "Ім’я поміж дерев"
+              },
+              "description": {
+                "en": "Explore Ebb and Lake Natanlialel without enlarging uncertainty into legend.",
+                "ru": "Изучите Эбб и озеро Натанлиалель, не превращая неизвестное в легенду.",
+                "uk": "Дослідіть Ебб і озеро Натанліалель, не перетворюючи невідоме на легенду."
+              },
+              "entryIds": [
+                "psd-66",
+                "author-export-60"
+              ],
+              "codexIds": [
+                "ebb-community"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "curator",
+          "body": {
+            "en": "The most valuable note in an atlas may be a question mark. It prevents the next traveller mistaking our ignorance for certainty.",
+            "ru": "Самой ценной пометкой в атласе порой становится вопросительный знак. Он не дает следующему путнику принять наше незнание за истину.",
+            "uk": "Найціннішою позначкою в атласі часом стає знак питання. Він не дає наступному мандрівникові сприйняти наше незнання за істину."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Should I mark the Community as the capital instead?",
+                "ru": "Значит, следует отметить Общину как столицу?",
+                "uk": "Отже, слід позначити Громаду як столицю?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "ebb-visible-hidden:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "curator",
+          "body": {
+            "en": "Leave space in the journal. Ebb has not told us everything.",
+            "ru": "Оставьте место в дневнике. Эбб поведал нам не все.",
+            "uk": "Залиште місце в щоденнику. Ебб розповів нам не все."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "curator",
+          "body": {
+            "en": "Keep both names and both roles. Overwriting the recorded capital would remove exactly the tension that makes Ebb interesting.",
+            "ru": "Сохраните оба названия и обе роли. Замена указанной в источниках столицы уничтожила бы само противоречие, которое делает Эбб интересным.",
+            "uk": "Збережіть обидві назви й обидві ролі. Заміна зазначеної в джерелах столиці знищила б саме те протиріччя, що робить Ебб цікавим."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "niiz-two-horizons",
+      "title": {
+        "en": "Between two oceans",
+        "ru": "Между двумя океанами",
+        "uk": "Між двома океанами"
+      },
+      "description": {
+        "en": "Explore Niiz through the perspective of a harbour pilot.",
+        "ru": "Увидеть Нииз глазами лоцмана.",
+        "uk": "Побачити Ніїз очима лоцмана."
+      },
+      "locationId": "psd-136",
+      "relatedEntryIds": [
+        "psd-67",
+        "psd-136",
+        "psd-137",
+        "author-export-52",
+        "psd-149"
+      ],
+      "relatedCodexIds": [
+        "niiz-ocean-market"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": false,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "pilot",
+          "body": {
+            "en": "A land map stops at the shore, but a sailor’s map begins there. At Khreigriar we read Niiz through its connection to other realms and the wider seas. Would you rather measure a kingdom by its harbours or its inland waters?",
+            "ru": "Карта суши заканчивается на берегу, а карта моряка там начинается. В Хрейгериаре Нииз раскрывается через его связь с другими державами и морями. Чем бы вы измерили королевство: его гаванями или внутренними водами?",
+            "uk": "Мапа суходолу закінчується на березі, а мапа моряка там починається. У Хрейгеріарі Ніїз розкривається через зв’язки з іншими державами й морями. Чим би ви виміряли королівство: його гаванями чи внутрішніми водами?"
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "By the harbours. What makes Khreigriar notable?",
+                "ru": "Гаванями. Чем примечателен Хрейгериар?",
+                "uk": "Гаванями. Чим примітний Хрейгеріар?"
+              },
+              "next": "answer-a",
+              "grantsFlag": "niiz-two-horizons:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "By the rivers and lakes. Where should I look?",
+                "ru": "Реками и озерами. Куда смотреть?",
+                "uk": "Річками й озерами. Куди дивитися?"
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "pilot",
+          "body": {
+            "en": "The lore associates Khreigriar with the commerce of two oceans. That is its remarkable horizon. The atlas gives its coastal position and commercial significance, not a verified itinerary for every ship.",
+            "ru": "Лор связывает Хрейгериар с торговлей двух океанов. Таков его необычный горизонт. Атлас указывает положение гавани и ее торговое значение, но не подтвержденный маршрут каждого корабля.",
+            "uk": "Лор пов’язує Хрейгеріар із торгівлею двох океанів. Такий його незвичний обрій. Атлас зазначає розташування гавані та її торговельне значення, але не підтверджений маршрут кожного корабля."
+          },
+          "discoveries": [
+            {
+              "id": "niiz-port",
+              "title": {
+                "en": "A harbour of wider horizons",
+                "ru": "Гавань дальних горизонтов",
+                "uk": "Гавань далеких обріїв"
+              },
+              "description": {
+                "en": "Read the maritime dossier and locate Khreigriar.",
+                "ru": "Прочитайте морское досье и найдите Хрейгериар.",
+                "uk": "Прочитайте морське досьє та знайдіть Хрейгеріар."
+              },
+              "entryIds": [
+                "psd-136",
+                "psd-67"
+              ],
+              "codexIds": [
+                "niiz-ocean-market"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "pilot",
+          "body": {
+            "en": "Look towards Arkheit, the River Evr and Lake Rin. The coast is only part of the story: settlement geography follows the water inland too. The waters connect the landscape even where the sources do not establish a particular voyage.",
+            "ru": "Обратите внимание на Архейт, реку Эвр и озеро Рин. Побережье лишь часть истории: география поселений следует за водой и вглубь материка. Воды связывают ландшафт даже там, где источники не подтверждают определенного плавания.",
+            "uk": "Зверніть увагу на Архейт, річку Евр та озеро Рін. Узбережжя лише частина історії: географія поселень іде за водою й углиб материка. Води поєднують краєвид навіть там, де джерела не підтверджують певного плавання."
+          },
+          "discoveries": [
+            {
+              "id": "niiz-waters",
+              "title": {
+                "en": "Beyond the sea shore",
+                "ru": "За пределами морского берега",
+                "uk": "За межами морського берега"
+              },
+              "description": {
+                "en": "Compare Arkheit and Lake Rin.",
+                "ru": "Сопоставьте Архейт и озеро Рин.",
+                "uk": "Зіставте Архейт і озеро Рін."
+              },
+              "entryIds": [
+                "psd-137",
+                "author-export-52"
+              ],
+              "codexIds": [
+                "niiz-ocean-market"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "pilot",
+          "body": {
+            "en": "A name on land, a destination at sea: the same place can be read in both ways. That is what makes a harbour more than a dot.",
+            "ru": "Название на суше, цель плавания на море: одно и то же место можно прочесть двумя способами. Потому гавань и значит больше, чем точка на карте.",
+            "uk": "Назва на суходолі, мета плавання на морі: те саме місце можна прочитати двома способами. Тому гавань і означає більше, ніж цятка на мапі."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Are the animated vessels documented historic routes?",
+                "ru": "Анимированные корабли показывают достоверные исторические маршруты?",
+                "uk": "Анімовані кораблі показують достовірні історичні маршрути?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "niiz-two-horizons:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "pilot",
+          "body": {
+            "en": "May the next map you open start at the water.",
+            "ru": "Пусть следующая карта, которую вы раскроете, начнется с воды.",
+            "uk": "Нехай наступна мапа, яку ви розгорнете, почнеться з води."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "pilot",
+          "body": {
+            "en": "They express the maritime life of the world, not a record of particular voyages. Keep the harbour and its role in your notes; treat the moving ships as interpretation.",
+            "ru": "Они передают морскую жизнь мира, а не свидетельства об отдельных плаваниях. Сохраните в заметках гавань и ее роль, а движущиеся корабли воспринимайте как художественное прочтение.",
+            "uk": "Вони передають морське життя світу, а не свідчення про окремі плавання. Збережіть у нотатках гавань та її роль, а рухомі кораблі сприймайте як художнє прочитання."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "staver-cold-crown",
+      "title": {
+        "en": "A crown of winter",
+        "ru": "Корона зимы",
+        "uk": "Корона зими"
+      },
+      "description": {
+        "en": "Read the northern islands through tradition, landscape and memory.",
+        "ru": "Взглянуть на северные острова через традицию, природу и память.",
+        "uk": "Поглянути на північні острови через традицію, природу й пам’ять."
+      },
+      "locationId": "psd-68",
+      "relatedEntryIds": [
+        "psd-68",
+        "psd-72",
+        "psd-173",
+        "psd-174"
+      ],
+      "relatedCodexIds": [
+        "staver-vargen"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": false,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "guide",
+          "body": {
+            "en": "Snow can make two islands look alike from a distance. That does not make their peoples the same. Staver and Vargen belong to the northern maritime story, but you should approach each separately.",
+            "ru": "Снег издали делает два острова похожими друг на друга. Но это не значит, что одинаковы их народы. Ставер и Варген принадлежат истории северных морей, однако к каждому стоит подходить отдельно.",
+            "uk": "Сніг здалеку робить два острови схожими. Але це не означає, що однакові їхні народи. Ставер і Варген належать до історії північних морів, однак до кожного варто підходити окремо."
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "Tell me about the crown and the old faith of Staver.",
+                "ru": "Расскажите о короне и старой вере Ставера.",
+                "uk": "Розкажіть про корону й давню віру Ставеру."
+              },
+              "next": "answer-a",
+              "grantsFlag": "staver-cold-crown:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "Why does Vargen have a different place in the records?",
+                "ru": "Почему Варген занимает иное место в свидетельствах?",
+                "uk": "Чому Варген посідає інше місце у свідченнях?"
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "guide",
+          "body": {
+            "en": "The clans of Staver choose their king. The old faith honours Hida, Mother of Ice, and lesser powers of nature. The cold landscape is a useful companion to that account, but it is not proof of any unrecorded rite.",
+            "ru": "Кланы Ставера выбирают короля. Старая вера чтит Хиду, Мать Льда, и меньшие силы природы. Холодный пейзаж помогает прочувствовать этот рассказ, но не доказывает существование неописанных обрядов.",
+            "uk": "Клани Ставеру обирають короля. Давня віра шанує Хіду, Матір Льоду, і менші сили природи. Холодний краєвид допомагає відчути цю розповідь, але не доводить існування неописаних обрядів."
+          },
+          "discoveries": [
+            {
+              "id": "staver-faith",
+              "title": {
+                "en": "The clans and the old faith",
+                "ru": "Кланы и старая вера",
+                "uk": "Клани й давня віра"
+              },
+              "description": {
+                "en": "Discover Staver’s elective kingship and northern faith.",
+                "ru": "Узнайте о выборной королевской власти и северной вере Ставера.",
+                "uk": "Дізнайтеся про виборну королівську владу та північну віру Ставеру."
+              },
+              "entryIds": [
+                "psd-68"
+              ],
+              "codexIds": [
+                "staver-vargen"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "guide",
+          "body": {
+            "en": "The accounts describe seafaring clans in Vargen rather than confirming a single kingdom. They also link the islands to the history of Karve Lattun. Compare those traditions before placing the same political label on both lands.",
+            "ru": "Свидетельства говорят о мореходных кланах Варгена, а не подтверждают существование единого королевства. Они также связывают острова с историей Карвэ Латтун. Сравните эти традиции, прежде чем обозначать обе земли одним политическим термином.",
+            "uk": "Свідчення розповідають про морехідні клани Варгену, а не підтверджують існування єдиного королівства. Вони також пов’язують острови з історією Карве Латтун. Порівняйте ці традиції, перш ніж позначати обидві землі одним політичним терміном."
+          },
+          "discoveries": [
+            {
+              "id": "vargen-clans",
+              "title": {
+                "en": "Across the northern strait",
+                "ru": "По ту сторону северного пролива",
+                "uk": "По той бік північної протоки"
+              },
+              "description": {
+                "en": "Compare the island lands and Karve Lattun.",
+                "ru": "Сопоставьте островные земли и Карвэ Латтун.",
+                "uk": "Зіставте острівні землі й Карве Латтун."
+              },
+              "entryIds": [
+                "psd-72",
+                "psd-173"
+              ],
+              "codexIds": [
+                "staver-vargen"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "guide",
+          "body": {
+            "en": "The sea links their histories; it need not erase the boundaries between them. Let the mountains and forests remind you that this is more than a tale of crowns.",
+            "ru": "Море связывает их истории, но не обязано стирать различия между ними. Пусть горы и леса напомнят вам, что речь идет не только о коронах.",
+            "uk": "Море поєднує їхні історії, проте не мусить стирати відмінності між ними. Нехай гори й ліси нагадають вам, що йдеться не лише про корони."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Can we locate every encounter in the northern chronicles?",
+                "ru": "Можем ли мы найти на карте каждое столкновение из северных хроник?",
+                "uk": "Чи можемо знайти на мапі кожне зіткнення з північних хронік?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "staver-cold-crown:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "guide",
+          "body": {
+            "en": "When the northern shore appears, look inland as well.",
+            "ru": "Когда покажется северный берег, взгляните и вглубь острова.",
+            "uk": "Коли покажеться північний берег, погляньте й углиб острова."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "guide",
+          "body": {
+            "en": "No. A city may be associated with an encounter without identifying its exact site. A marked battlefield near Staden Refuge should not be assigned a particular date or name without a source.",
+            "ru": "Нет. Связь города с событием не устанавливает его точного места. Отмеченному полю сражений у Приюта Штаден нельзя приписывать конкретную дату или название без источника.",
+            "uk": "Ні. Зв’язок міста з подією не встановлює її точного місця. Позначеному полю битв біля Притулку Штаден не можна приписувати певну дату чи назву без джерела."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "kotenton-thread-of-power",
+      "title": {
+        "en": "The thread of power",
+        "ru": "Нить власти",
+        "uk": "Нитка влади"
+      },
+      "description": {
+        "en": "Discover the court and magic traditions beyond the gates of Azur.",
+        "ru": "Открыть дворцовые и магические традиции за вратами Азур.",
+        "uk": "Відкрити придворні й магічні традиції за брамою Азур."
+      },
+      "locationId": "psd-70",
+      "relatedEntryIds": [
+        "psd-70",
+        "psd-167",
+        "psd-168",
+        "psd-169",
+        "psd-172"
+      ],
+      "relatedCodexIds": [
+        "kotenton-threads"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": false,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "scholar",
+          "body": {
+            "en": "Beyond the mountain gates of Azur, a traveller finds more than a beautiful landscape. The court of Vegeliad and the school of Shtirn tell rather different stories about Kotenton. Which shall we read first?",
+            "ru": "За горными вратами Азур путника ждет не только прекрасный пейзаж. Двор Вегелиада и школа Штирна рассказывают о Котентоне довольно разные истории. Какую прочтем первой?",
+            "uk": "За гірською брамою Азур мандрівника чекає не лише прекрасний краєвид. Двір Вегеліада й школа Штірна розповідають про Котентон доволі різні історії. Яку прочитаємо першою?"
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "The school. What does it tell us about magic?",
+                "ru": "Школу. Что она говорит нам о магии?",
+                "uk": "Школу. Що вона розповідає нам про магію?"
+              },
+              "next": "answer-a",
+              "grantsFlag": "kotenton-thread-of-power:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "The court. Where is political authority visible on the map?",
+                "ru": "Двор. Где на карте видна политическая власть?",
+                "uk": "Двір. Де на мапі видно політичну владу?"
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "scholar",
+          "body": {
+            "en": "The School of Shtirn belongs to the tradition of the Thread Carvers, who are associated in the lore with restraint of uncontrolled magic. Their existence reminds us that knowledge and permission are two different things.",
+            "ru": "Школа Штирна связана с традицией резчиков нитей, которые в лоре выступают против бесконтрольной магии. Само ее существование напоминает, что знание и право им пользоваться не одно и то же.",
+            "uk": "Школа Штірна пов’язана з традицією різьбярів ниток, які в лорі виступають проти неконтрольованої магії. Саме її існування нагадує, що знання та право ним користуватися не одне й те саме."
+          },
+          "discoveries": [
+            {
+              "id": "kotenton-school",
+              "title": {
+                "en": "Learning and restraint",
+                "ru": "Знание и сдержанность",
+                "uk": "Знання та стриманість"
+              },
+              "description": {
+                "en": "Locate the School of Shtirn and read its magical context.",
+                "ru": "Найдите школу Штирна и прочитайте о ее магической традиции.",
+                "uk": "Знайдіть школу Штірна та прочитайте про її магічну традицію."
+              },
+              "entryIds": [
+                "psd-172"
+              ],
+              "codexIds": [
+                "kotenton-threads"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "scholar",
+          "body": {
+            "en": "Vegeliad and the Aliseym Palace are places to begin. The gates of Azur also deserve attention: a realm’s power has a geographical setting, not just a throne. The sources preserve their locations and roles, not every decision made there.",
+            "ru": "Начните с Вегелиада и дворца Алисейм. Врата Азур также заслуживают внимания: власть державы существует не только при троне, но и в определенном географическом пространстве. Источники сохраняют местоположение и роль этих мест, а не каждое принятое там решение.",
+            "uk": "Почніть із Вегеліада й палацу Алісейм. Брама Азур також варта уваги: влада держави існує не лише при троні, а й у певному географічному просторі. Джерела зберігають розташування й роль цих місць, а не кожне ухвалене там рішення."
+          },
+          "discoveries": [
+            {
+              "id": "kotenton-court",
+              "title": {
+                "en": "Sites of government",
+                "ru": "Места власти",
+                "uk": "Місця влади"
+              },
+              "description": {
+                "en": "Locate Vegeliad, Aliseym Palace and the gates.",
+                "ru": "Найдите Вегелиад, дворец Алисейм и врата.",
+                "uk": "Знайдіть Вегеліад, палац Алісейм і браму."
+              },
+              "entryIds": [
+                "psd-168",
+                "psd-169",
+                "psd-167"
+              ],
+              "codexIds": [
+                "kotenton-threads"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "scholar",
+          "body": {
+            "en": "The court and the school are not interchangeable. It is their coexistence that gives this land character.",
+            "ru": "Двор и школа не взаимозаменяемы. Именно их сосуществование придает этой земле характер.",
+            "uk": "Двір і школа не взаємозамінні. Саме їхнє співіснування надає цій землі характеру."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Does the school’s existence prove all magic is forbidden?",
+                "ru": "Доказывает ли существование школы, что вся магия запрещена?",
+                "uk": "Чи доводить існування школи, що вся магія заборонена?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "kotenton-thread-of-power:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "scholar",
+          "body": {
+            "en": "The next time you pass Azur, look for both threads in the chronicle.",
+            "ru": "При следующем проходе через Азур поищите в хронике обе нити.",
+            "uk": "Наступного разу, проходячи Азур, пошукайте в хроніці обидві нитки."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "scholar",
+          "body": {
+            "en": "No. Opposition to uncontrolled magic is not the same as a universal prohibition. Preserve that distinction in the journal rather than inventing a law.",
+            "ru": "Нет. Противодействие бесконтрольной магии не равнозначно всеобщему запрету. Сохраните это различие в дневнике, а не придумывайте закон.",
+            "uk": "Ні. Протидія неконтрольованій магії не дорівнює загальній забороні. Збережіть цю різницю в щоденнику, а не вигадуйте закон."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "indram-six-voices",
+      "title": {
+        "en": "Six voices in one history",
+        "ru": "Шесть голосов одной истории",
+        "uk": "Шість голосів однієї історії"
+      },
+      "description": {
+        "en": "Explore how institutions can be remembered differently.",
+        "ru": "Понять, как по-разному могут запоминать государственные институты.",
+        "uk": "Зрозуміти, як по-різному можуть пам’ятати державні інституції."
+      },
+      "locationId": "psd-71",
+      "relatedEntryIds": [
+        "psd-71",
+        "psd-156",
+        "psd-157",
+        "psd-159",
+        "psd-160",
+        "psd-161",
+        "author-export-128"
+      ],
+      "relatedCodexIds": [
+        "indram-archons"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": false,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "chronicler",
+          "body": {
+            "en": "When several records describe one institution, I resist the urge to make them sound alike. Indram’s six archons and the Peak of Indram give us a remarkable frame, though not a complete account of every age.",
+            "ru": "Когда несколько свидетельств описывают один институт, я стараюсь не делать их одинаковыми. Шесть архонтов Индрама и Пик Индрама дают нам замечательную отправную точку, хотя и не полное описание каждой эпохи.",
+            "uk": "Коли кілька свідчень описують одну інституцію, я намагаюся не робити їх однаковими. Шість архонтів Індраму й Пік Індраму дають чудову відправну точку, хоча й не повний опис кожної доби."
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "What is certain about the archons?",
+                "ru": "Что достоверно известно об архонтах?",
+                "uk": "Що достеменно відомо про архонтів?"
+              },
+              "next": "answer-a",
+              "grantsFlag": "indram-six-voices:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "Let us begin with the places rather than the offices.",
+                "ru": "Давайте начнем с мест, а не должностей.",
+                "uk": "Почнімо з місць, а не посад."
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Six archons belong to the recorded history of Indram. The descriptions preserve differing perspectives on its institutions. Naming a perfect and unchanging hierarchy would resolve those differences only by invention.",
+            "ru": "Шесть архонтов принадлежат документированной истории Индрама. Описания сохраняют различные взгляды на его институты. Утверждение об идеальной и неизменной иерархии разрешило бы эти различия только выдумкой.",
+            "uk": "Шість архонтів належать до засвідченої історії Індраму. Описи зберігають різні погляди на його інституції. Твердження про ідеальну й незмінну ієрархію розв’язало б ці розбіжності лише вигадкою."
+          },
+          "discoveries": [
+            {
+              "id": "indram-archons-note",
+              "title": {
+                "en": "The six archons",
+                "ru": "Шесть архонтов",
+                "uk": "Шість архонтів"
+              },
+              "description": {
+                "en": "Read the dossier without erasing its historical distinctions.",
+                "ru": "Прочитайте досье, не стирая его исторические различия.",
+                "uk": "Прочитайте досьє, не стираючи його історичних відмінностей."
+              },
+              "entryIds": [
+                "psd-71",
+                "psd-156"
+              ],
+              "codexIds": [
+                "indram-archons"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Find Samora, Ludvil, Rata and Virminyon, then turn towards Lake Unan. Each is a geographical anchor for the written descriptions. Their names and positions can survive even when the meaning of political titles changes.",
+            "ru": "Найдите Самору, Людвиль, Рату и Вирминьон, затем обратитесь к озеру Унан. Каждое из этих мест служит географической опорой письменных описаний. Их имена и положения могут сохраняться, даже когда меняется значение политических титулов.",
+            "uk": "Знайдіть Самору, Людвіль, Рату й Вірміньйон, а далі зверніться до озера Унан. Кожне з цих місць є географічною опорою письмових описів. Їхні імена й розташування можуть зберігатися навіть тоді, коли змінюється значення політичних титулів."
+          },
+          "discoveries": [
+            {
+              "id": "indram-geography",
+              "title": {
+                "en": "The anchors of Indram",
+                "ru": "Опорные точки Индрама",
+                "uk": "Опорні точки Індраму"
+              },
+              "description": {
+                "en": "Compare the named cities and Lake Unan.",
+                "ru": "Сопоставьте названные города и озеро Унан.",
+                "uk": "Зіставте названі міста й озеро Унан."
+              },
+              "entryIds": [
+                "psd-157",
+                "psd-159",
+                "psd-160",
+                "psd-161",
+                "author-export-128"
+              ],
+              "codexIds": [
+                "indram-archons"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "chronicler",
+          "body": {
+            "en": "An honest chronicle lets different periods and perspectives remain visible. If you choose only one of them, the others may be lost.",
+            "ru": "Честная хроника позволяет разным периодам и точкам зрения оставаться видимыми. Выбрав лишь одну из них, можно потерять остальные.",
+            "uk": "Чесна хроніка дає різним періодам і точкам зору залишатися видимими. Обравши лише одну з них, можна втратити решту."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "So the archons should not be treated as six fixed offices for all eras?",
+                "ru": "Значит, архонтов нельзя считать шестью неизменными должностями во всех эпохах?",
+                "uk": "Отже, архонтів не слід вважати шістьма незмінними посадами в усі доби?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "indram-six-voices:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Indram is worth returning to when you have read the neighbouring realms.",
+            "ru": "К Индраму стоит вернуться, изучив соседние державы.",
+            "uk": "До Індраму варто повернутися, вивчивши сусідні держави."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Exactly. Preserve the attested number and distinguish accounts and periods. A tidy table of duties is no substitute for a missing source.",
+            "ru": "Именно. Сохраните засвидетельствованное число и различайте свидетельства и периоды. Аккуратная таблица обязанностей не заменит отсутствующего источника.",
+            "uk": "Саме так. Збережіть засвідчену кількість і розрізняйте свідчення та періоди. Охайна таблиця обов’язків не замінить відсутнього джерела."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "honar-unanswered-peak",
+      "title": {
+        "en": "A peak without an answer",
+        "ru": "Пик без ответа",
+        "uk": "Пік без відповіді"
+      },
+      "description": {
+        "en": "Explore Honar with care for uncertain history.",
+        "ru": "Исследовать Хонар, бережно относясь к неясной истории.",
+        "uk": "Дослідити Хонар, дбайливо ставлячись до неясної історії."
+      },
+      "locationId": "psd-73",
+      "relatedEntryIds": [
+        "psd-73",
+        "psd-181",
+        "psd-183",
+        "author-export-22"
+      ],
+      "relatedCodexIds": [
+        "honar-mages"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": false,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "curator",
+          "body": {
+            "en": "Honar has green hills, woodland, dry southern lands and a mountain barrier. Yet many eyes go straight to the Peak of Idis. It is a natural place to begin, provided we can bear an unanswered question.",
+            "ru": "В Хонаре есть зеленые холмы, леса, сухие южные земли и горная преграда. И все же взгляд многих сразу обращается к Пику Идиса. С него естественно начать, если мы готовы оставить вопрос без ответа.",
+            "uk": "У Хонарі є зелені пагорби, ліси, сухі південні землі й гірська перешкода. І все ж погляд багатьох одразу звертається до Піку Ідіса. З нього природно почати, якщо ми готові залишити питання без відповіді."
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "What precisely is the Peak of Idis?",
+                "ru": "Что именно представляет собой Пик Идиса?",
+                "uk": "Що саме являє собою Пік Ідіса?"
+              },
+              "next": "answer-a",
+              "grantsFlag": "honar-unanswered-peak:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "I would rather see Honar beyond the famous landmark.",
+                "ru": "Я хотел бы увидеть Хонар за пределами знаменитого места.",
+                "uk": "Я волів би побачити Хонар за межами відомої пам’ятки."
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "curator",
+          "body": {
+            "en": "It is associated with Honar’s magical tradition and stands near Lake Vatuno. Some versions of the map show it in ruins, but neither the date nor the cause of that condition is established. I would rather leave a margin blank than supply a dramatic answer.",
+            "ru": "Он связан с магической традицией Хонара и расположен у озера Ватуно. Некоторые версии карты показывают его в руинах, но ни дата, ни причина такого состояния не установлены. Я предпочту оставить поле пустым, чем вписать эффектный ответ.",
+            "uk": "Він пов’язаний із магічною традицією Хонару й розташований біля озера Ватуно. Деякі версії мапи показують його в руїнах, але ні дата, ні причина такого стану не встановлені. Я радше залишу поле порожнім, аніж впишу ефектну відповідь."
+          },
+          "discoveries": [
+            {
+              "id": "honar-peak",
+              "title": {
+                "en": "The uncertain Peak",
+                "ru": "Загадочный Пик",
+                "uk": "Загадковий Пік"
+              },
+              "description": {
+                "en": "Locate the Peak of Idis and Lake Vatuno; preserve uncertainty.",
+                "ru": "Найдите Пик Идиса и озеро Ватуно; сохраните неопределенность.",
+                "uk": "Знайдіть Пік Ідіса й озеро Ватуно; збережіть невизначеність."
+              },
+              "entryIds": [
+                "psd-183",
+                "author-export-22"
+              ],
+              "codexIds": [
+                "honar-mages"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "curator",
+          "body": {
+            "en": "Then begin at Metronus, the capital, and study the island’s varied terrain. The magical landmark is only one part of Honar; the settlements and landscape deserve the same attentive reading.",
+            "ru": "Тогда начните с Метронуса, столицы, и изучите разнообразный рельеф острова. Магическая достопримечательность лишь часть Хонара; поселения и пейзажи достойны такого же внимательного прочтения.",
+            "uk": "Тоді почніть із Метронуса, столиці, й дослідіть різноманітний рельєф острова. Магічна пам’ятка лише частина Хонару; поселення й краєвиди варті такого самого уважного прочитання."
+          },
+          "discoveries": [
+            {
+              "id": "honar-island",
+              "title": {
+                "en": "The island beyond its mystery",
+                "ru": "Остров за пределами тайны",
+                "uk": "Острів за межами таємниці"
+              },
+              "description": {
+                "en": "Explore Metronus and the geography of Honar.",
+                "ru": "Исследуйте Метронус и географию Хонара.",
+                "uk": "Дослідіть Метронус і географію Хонару."
+              },
+              "entryIds": [
+                "psd-181",
+                "psd-73"
+              ],
+              "codexIds": [
+                "honar-mages"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "curator",
+          "body": {
+            "en": "Mystery and ordinary geography can share a page. They need not compete with one another.",
+            "ru": "Тайна и обычная география могут делить одну страницу. Им незачем соперничать.",
+            "uk": "Таємниця та звичайна географія можуть ділити одну сторінку. Їм не потрібно змагатися."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Should I record a theory about the ruins as fact?",
+                "ru": "Стоит ли записать теорию о руинах как факт?",
+                "uk": "Чи варто записати теорію про руїни як факт?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "honar-unanswered-peak:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "curator",
+          "body": {
+            "en": "There is still beauty in a place we cannot fully explain.",
+            "ru": "В месте, которое мы не можем до конца объяснить, все равно есть красота.",
+            "uk": "У місці, яке ми не можемо до кінця пояснити, усе одно є краса."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "curator",
+          "body": {
+            "en": "Never without a source. You can record what the map editions show and what the lore associates with the place. The cause is a separate question.",
+            "ru": "Никогда без источника. Можно записать, что показывают версии карты и с чем лор связывает это место. Причина остается отдельным вопросом.",
+            "uk": "Ніколи без джерела. Можна записати, що показують версії мапи й із чим лор пов’язує це місце. Причина лишається окремим питанням."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "cream-islands-two-centres",
+      "title": {
+        "en": "The crown that moved",
+        "ru": "Корона, сменившая место",
+        "uk": "Корона, що змінила місце"
+      },
+      "description": {
+        "en": "Examine the relationship between old and later political centres.",
+        "ru": "Изучить связь прежнего и более поздних центров власти.",
+        "uk": "Дослідити зв’язок колишнього й пізніших осередків влади."
+      },
+      "locationId": "psd-164",
+      "relatedEntryIds": [
+        "psd-74",
+        "psd-162",
+        "psd-163",
+        "psd-164",
+        "psd-165"
+      ],
+      "relatedCodexIds": [
+        "cream-islands-split"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": true,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "chronicler",
+          "body": {
+            "en": "An old capital can remain on a map long after a new one appears. Look closely at Revirrium. The Cream Islands have a mainland history too, and the later split makes chronology especially important here.",
+            "ru": "Старая столица может оставаться на карте еще долго после появления новой. Внимательно взгляните на Ревирриум. У Сливочных островов есть и материковая история, а позднейший раскол делает хронологию здесь особенно важной.",
+            "uk": "Стара столиця може залишатися на мапі ще довго після появи нової. Уважно погляньте на Ревірріум. Вершкові острови мають і материкову історію, а пізніший розкол робить хронологію тут особливо важливою."
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "Was Revirrium always the capital?",
+                "ru": "Всегда ли Ревирриум был столицей?",
+                "uk": "Чи завжди Ревірріум був столицею?"
+              },
+              "next": "answer-a",
+              "grantsFlag": "cream-islands-two-centres:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "What connects the mainland to the islands?",
+                "ru": "Что связывает материк с островами?",
+                "uk": "Що поєднує материк з островами?"
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "chronicler",
+          "body": {
+            "en": "The records identify Revirrium as an earlier capital on the mainland. After civil war, the political centres are described differently, at Asgin and the Young Crown. The earlier title has meaning but must stay attached to its period.",
+            "ru": "Свидетельства называют Ревирриум прежней столицей на материке. После гражданской войны политические центры описываются иначе: Асгин и Молодая Корона. Прежний титул имеет значение, но должен оставаться привязанным к своему периоду.",
+            "uk": "Свідчення називають Ревірріум колишньою столицею на материку. Після громадянської війни політичні осередки описано інакше: Асгін і Молода Корона. Колишній титул має значення, але мусить залишатися пов’язаним зі своїм періодом."
+          },
+          "discoveries": [
+            {
+              "id": "cream-capitals",
+              "title": {
+                "en": "The chronology of capitals",
+                "ru": "Хронология столиц",
+                "uk": "Хронологія столиць"
+              },
+              "description": {
+                "en": "Distinguish Revirrium from the later political centres.",
+                "ru": "Отличайте Ревирриум от более поздних центров власти.",
+                "uk": "Відрізняйте Ревірріум від пізніших осередків влади."
+              },
+              "entryIds": [
+                "psd-164",
+                "psd-162"
+              ],
+              "codexIds": [
+                "cream-islands-split"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Consider Asgin and Yanteym alongside the mainland coast and the lands beyond the Nirim Mountains mentioned in the chronicles. A name built around the islands does not describe the full historical geography.",
+            "ru": "Рассмотрите Асгин и Янтейм рядом с материковым побережьем и землями за горами Нирим, упомянутыми в хрониках. Название, связанное с островами, не описывает всей исторической географии.",
+            "uk": "Розгляньте Асгін і Янтейм поряд із материковим узбережжям та землями за горами Нірім, згаданими у хроніках. Назва, пов’язана з островами, не описує всієї історичної географії."
+          },
+          "discoveries": [
+            {
+              "id": "cream-geography",
+              "title": {
+                "en": "An island realm on the mainland",
+                "ru": "Островная держава на материке",
+                "uk": "Острівна держава на материку"
+              },
+              "description": {
+                "en": "Compare the original islands with Revirrium.",
+                "ru": "Сопоставьте исходные острова с Ревирриумом.",
+                "uk": "Зіставте первісні острови з Ревірріумом."
+              },
+              "entryIds": [
+                "psd-162",
+                "psd-163",
+                "psd-164"
+              ],
+              "codexIds": [
+                "cream-islands-split"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "chronicler",
+          "body": {
+            "en": "The same city can appear under different political descriptions. To remember the past is not to deny the later map.",
+            "ru": "Один и тот же город может фигурировать в разных политических описаниях. Помнить прошлое не значит отрицать более позднюю карту.",
+            "uk": "Те саме місто може фігурувати в різних політичних описах. Пам’ятати минуле не означає заперечувати пізнішу мапу."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Should both political centres be marked as the capital of every period?",
+                "ru": "Следует ли отмечать оба центра как столицы всех периодов?",
+                "uk": "Чи слід позначати обидва осередки як столиці всіх періодів?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "cream-islands-two-centres:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Keep the old capital in the journal, but do not forget its era.",
+            "ru": "Сохраните старую столицу в дневнике, но не забывайте ее эпоху.",
+            "uk": "Збережіть стару столицю в щоденнику, але не забувайте її добу."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "chronicler",
+          "body": {
+            "en": "No. Mark the status attached to the accounts. Where a map or dossier does not pin down its era, leave the chronology open.",
+            "ru": "Нет. Отмечайте статус, относящийся к свидетельствам. Если карта или досье не уточняют эпоху, оставьте хронологию открытой.",
+            "uk": "Ні. Позначайте статус, пов’язаний зі свідченнями. Якщо мапа чи досьє не уточнюють добу, залиште хронологію відкритою."
+          },
+          "choices": []
+        }
+      ]
+    },
+    {
+      "id": "okaime-name-of-water",
+      "title": {
+        "en": "The water remembers",
+        "ru": "Вода помнит",
+        "uk": "Вода пам’ятає"
+      },
+      "description": {
+        "en": "Read the scars of Okaime without confusing memory and explanation.",
+        "ru": "Прочитать следы катастрофы Окаймэ, не путая память с объяснением.",
+        "uk": "Прочитати сліди катастрофи Окайме, не плутаючи пам’ять із поясненням."
+      },
+      "locationId": "psd-64",
+      "relatedEntryIds": [
+        "psd-64",
+        "psd-134",
+        "psd-135",
+        "author-export-95"
+      ],
+      "relatedCodexIds": [
+        "okaime-ruins"
+      ],
+      "startNodeId": "opening",
+      "dramatized": true,
+      "spoiler": true,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Names can outlive the places they once described. On the map of Okaime, familiar forms become unfamiliar: ruined settlements and waters once known as the Sea of Izlira. There is a difference between reading the scars and claiming to know how they were made.",
+            "ru": "Названия могут пережить места, которые когда-то обозначали. На карте Окаймэ знакомые формы становятся чужими: разрушенные поселения и воды, прежде называвшиеся Морем Излира. Есть разница между чтением следов и утверждением, будто нам известно их происхождение.",
+            "uk": "Назви можуть пережити місця, які колись позначали. На мапі Окайме знайомі форми стають чужими: зруйновані поселення й води, що колись звалися Морем Ізліра. Є різниця між прочитанням слідів і твердженням, нібито нам відоме їхнє походження."
+          },
+          "choices": [
+            {
+              "id": "perspective-a",
+              "label": {
+                "en": "What do the chronicles say about the cause?",
+                "ru": "Что хроники говорят о причине?",
+                "uk": "Що хроніки кажуть про причину?"
+              },
+              "next": "answer-a",
+              "grantsFlag": "okaime-name-of-water:first-perspective"
+            },
+            {
+              "id": "perspective-b",
+              "label": {
+                "en": "Show me the places whose names survived.",
+                "ru": "Покажите места, чьи имена сохранились.",
+                "uk": "Покажіть місця, чиї імена збереглися."
+              },
+              "next": "answer-b"
+            }
+          ]
+        },
+        {
+          "id": "answer-a",
+          "speaker": "chronicler",
+          "body": {
+            "en": "The catastrophe is recorded in connection with Mount Charon. But the surviving accounts preserve conflicting explanations, not a single conclusive cause. A darker story is not necessarily a truer one.",
+            "ru": "Катастрофа описана в связи с вулканом Харон. Но дошедшие свидетельства сохраняют разные объяснения, а не единственную доказанную причину. Более мрачный рассказ не обязательно более правдив.",
+            "uk": "Катастрофу описано у зв’язку з вулканом Харон. Але збережені свідчення містять різні пояснення, а не єдину доведену причину. Похмуріша розповідь не обов’язково правдивіша."
+          },
+          "discoveries": [
+            {
+              "id": "okaime-cause-uncertain",
+              "title": {
+                "en": "The unresolved catastrophe",
+                "ru": "Необъясненная катастрофа",
+                "uk": "Непояснена катастрофа"
+              },
+              "description": {
+                "en": "Read the Okaime dossier, keeping the cause unresolved.",
+                "ru": "Прочитайте досье Окаймэ, оставив причину открытой.",
+                "uk": "Прочитайте досьє Окайме, залишивши причину відкритою."
+              },
+              "entryIds": [
+                "psd-64"
+              ],
+              "codexIds": [
+                "okaime-ruins"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-a",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "answer-b",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Find Rifus and Verd, then look towards the former Sea of Izlira. A ruined place is not an empty place in a chronicle. Its name is evidence of continuity, even where the landscape has changed.",
+            "ru": "Найдите Рифус и Верд, затем взгляните на бывшее Море Излира. Разрушенное место не является пустым местом в хронике. Его имя служит свидетельством преемственности даже там, где изменился пейзаж.",
+            "uk": "Знайдіть Ріфус і Верд, а далі погляньте на колишнє Море Ізліра. Зруйноване місце не є порожнім місцем у хроніці. Його ім’я свідчить про тяглість навіть там, де змінився краєвид."
+          },
+          "discoveries": [
+            {
+              "id": "okaime-ruined-places",
+              "title": {
+                "en": "Names after catastrophe",
+                "ru": "Имена после катастрофы",
+                "uk": "Імена після катастрофи"
+              },
+              "description": {
+                "en": "Explore Rifus, Verd and the waters of Izlira.",
+                "ru": "Исследуйте Рифус, Верд и воды Излира.",
+                "uk": "Дослідіть Ріфус, Верд і води Ізліра."
+              },
+              "entryIds": [
+                "psd-134",
+                "psd-135",
+                "author-export-95"
+              ],
+              "codexIds": [
+                "okaime-ruins"
+              ]
+            }
+          ],
+          "choices": [
+            {
+              "id": "reflect-b",
+              "label": {
+                "en": "Back to the question.",
+                "ru": "Вернемся к вопросу.",
+                "uk": "Повернімося до запитання."
+              },
+              "next": "reflection"
+            }
+          ]
+        },
+        {
+          "id": "reflection",
+          "speaker": "chronicler",
+          "body": {
+            "en": "A map should preserve memory without manufacturing certainty. Sometimes the most respectful thing to write is simply what the record allows.",
+            "ru": "Карта должна хранить память, не создавая ложной определенности. Иногда самое уважительное решение — записать лишь то, что позволяет источник.",
+            "uk": "Мапа має берегти пам’ять, не створюючи хибної певності. Іноді найшанобливіше рішення — записати лише те, що дозволяє джерело."
+          },
+          "choices": [
+            {
+              "id": "follow-up",
+              "label": {
+                "en": "Does the name of the sea establish the cause of the catastrophe?",
+                "ru": "Устанавливает ли название моря причину катастрофы?",
+                "uk": "Чи встановлює назва моря причину катастрофи?"
+              },
+              "next": "deeper-end",
+              "requiresFlag": "okaime-name-of-water:first-perspective"
+            },
+            {
+              "id": "depart",
+              "label": {
+                "en": "Close the conversation.",
+                "ru": "Завершить беседу.",
+                "uk": "Завершити розмову."
+              },
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "speaker": "chronicler",
+          "body": {
+            "en": "Leave these names where they are. They deserve to be remembered.",
+            "ru": "Оставьте эти имена на их местах. Они достойны памяти.",
+            "uk": "Залиште ці імена на їхніх місцях. Вони варті пам’яті."
+          },
+          "choices": []
+        },
+        {
+          "id": "deeper-end",
+          "speaker": "chronicler",
+          "body": {
+            "en": "No. A name is evidence of how a place was remembered or recorded, not an explanation of everything that happened there. Keep the two kinds of knowledge separate.",
+            "ru": "Нет. Название свидетельствует о том, как место запомнили или описали, но не объясняет всего, что там случилось. Разделяйте эти виды знания.",
+            "uk": "Ні. Назва свідчить про те, як місце пам’ятали чи описували, але не пояснює всього, що там сталося. Розділяйте ці види знання."
+          },
+          "choices": []
+        }
+      ]
+    }
+  ]
+}

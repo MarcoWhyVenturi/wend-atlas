@@ -60,6 +60,38 @@ function inspect(node){
   ts.forEachChild(node,inspect);
 }
 inspect(journeySource);assert.equal(journeyCount,4);assert.equal(stopCount,24);
+const narrativeJS=ts.transpileModule(readFileSync('src/narrative-data.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+const {narrativeConversations,narrativeSpeakers}=await import('data:text/javascript;base64,'+Buffer.from(narrativeJS).toString('base64'));
+const exportGraph=json('public/flow/graph.json');
+assert.deepEqual(exportGraph.conversations,narrativeConversations,'Run npm run export:narrative after authoring.');
+assert.deepEqual(exportGraph.speakers,narrativeSpeakers);
+assert.equal(narrativeConversations.length,10);
+let nodeCount=0,discoveryCount=0,reachablePaths=0;
+const codexIds=new Set(codexEntries.map(d=>d.id)),conversationIds=new Set();
+const loc=(x,id)=>{for(const l of ['en','ru','uk'])assert.ok(typeof x[l]==='string'&&x[l].trim(),id+' '+l)};
+for(const [id,v] of Object.entries(narrativeSpeakers)){loc(v,id);hasAsset('map/narrative/portraits/'+id+'.webp')}
+for(const c of narrativeConversations){
+ assert.ok(!conversationIds.has(c.id));conversationIds.add(c.id);
+ assert.ok(c.dramatized===true);loc(c.title,c.id);loc(c.description,c.id);
+ assert.ok(ids.has(c.locationId));for(const id of c.relatedEntryIds)assert.ok(ids.has(id),id);for(const id of c.relatedCodexIds)assert.ok(codexIds.has(id),id);
+ const nodes=new Map(c.nodes.map(n=>[n.id,n]));assert.equal(nodes.size,c.nodes.length);
+ const flags=new Set(c.nodes.flatMap(n=>n.choices.flatMap(v=>v.grantsFlag?[v.grantsFlag]:[]))),allChoices=new Set,allDiscoveries=new Set;
+ for(const n of c.nodes){
+   nodeCount++;assert.ok(narrativeSpeakers[n.speaker],n.id);loc(n.body,n.id);
+   for(const d of n.discoveries??[]){discoveryCount++;assert.ok(!allDiscoveries.has(d.id));allDiscoveries.add(d.id);loc(d.title,d.id);loc(d.description,d.id);for(const id of d.entryIds)assert.ok(ids.has(id),id);for(const id of d.codexIds)assert.ok(codexIds.has(id),id)}
+   for(const v of n.choices){assert.ok(nodes.has(v.next),v.next);assert.ok(!v.requiresFlag||flags.has(v.requiresFlag),v.id);loc(v.label,v.id);allChoices.add(n.id+':'+v.id);}
+ }
+ const seen=new Set,reachable=new Set,choices=new Set,pending=[{id:c.startNodeId,flags:new Set()}];let end=0;
+ while(pending.length){const state=pending.pop(),hash=state.id+'|'+[...state.flags].sort().join(',');if(seen.has(hash))continue;seen.add(hash);
+   const n=nodes.get(state.id);assert.ok(n,state.id);reachable.add(n.id);if(!n.choices.length){end++;continue}
+   const valid=n.choices.filter(a=>!a.requiresFlag||state.flags.has(a.requiresFlag));assert.ok(valid.length,'No exit '+n.id)
+   for(const a of valid){choices.add(n.id+':'+a.id);const next=new Set(state.flags);if(a.grantsFlag)next.add(a.grantsFlag);pending.push({id:a.next,flags:next})}
+ }
+ reachablePaths+=end;assert.equal(reachable.size,nodes.size,'Unreachable node '+c.id);assert.equal(choices.size,allChoices.size,'Unreachable choice '+c.id);assert.ok(end>0);
+}
+assert.equal(nodeCount,60);assert.equal(discoveryCount,20);assert.ok(reachablePaths>=20);
+hasAsset('map/3d/regional-palette.png');
+hasAsset('flow/index.html');hasAsset('flow/flow.js');hasAsset('flow/flow.css');
 const layers=json('public/map/layers.json');
 for(const layer of layers){
   const bytes=readFileSync(path(layer.src));
@@ -76,4 +108,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries.');

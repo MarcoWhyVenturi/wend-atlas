@@ -556,6 +556,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  function animate(now:number){
    if(disposed||fallback)return
    frame=requestAnimationFrame(animate)
+   if(document.body.classList.contains('model-inspector-open')||document.querySelector('dialog[open]'))return
    if(document.hidden&&now-lastFrame<180)return
    if(now-lastFrame<16)return;lastFrame=now
    const t=reducedMotion.matches?0:(now-start)/1000;strategy?.update(t,layerStates.water!==false,mode==='3d'&&layerStates.mist!==false)
@@ -569,7 +570,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  }
  async function init(){
    try{
-      const [mapTex,maskIm,manifest,geographyIm]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),loadLayerManifest(),loadImg('map/3d/geography.png').catch(()=>null)])
+      const [mapTex,maskIm,manifest,geographyIm,paletteIm]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),loadLayerManifest(),loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null)])
       if(disposed){mapTex.dispose();return}
       flatTexture=configureMap(mapTex)
       const canvas=document.createElement('canvas');canvas.width=maskIm.width;canvas.height=maskIm.height
@@ -578,7 +579,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       layerManifest=manifest
       let geography:ImageData|undefined
       if(geographyIm){const g=document.createElement('canvas');g.width=geographyIm.width;g.height=geographyIm.height;const gc=g.getContext('2d')!;gc.drawImage(geographyIm,0,0);geography=gc.getImageData(0,0,g.width,g.height)}
-      strategy=createStrategyTerrain(maskImage,W,H,geography)
+      let palette:ImageData|undefined
+      if(paletteIm){const g=document.createElement('canvas');g.width=paletteIm.width;g.height=paletteIm.height;const gc=g.getContext('2d')!;gc.drawImage(paletteIm,0,0);palette=gc.getImageData(0,0,g.width,g.height)}
+      strategy=createStrategyTerrain(maskImage,W,H,geography,palette)
       strategyMesh=new THREE.Mesh(strategy.geometry,strategy.material);strategyMesh.name='Sculpted land relief';scene.add(strategyMesh,strategy.water)
       const flatGeo=new THREE.PlaneGeometry(W,H);flatGeo.rotateX(-Math.PI/2)
       terrainMesh=new THREE.Mesh(flatGeo,new THREE.MeshBasicMaterial({map:flatTexture}));scene.add(terrainMesh)
@@ -588,7 +591,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       flatOverlayMesh=new THREE.Mesh(flatGeo.clone(),overlayMat.clone());flatOverlayMesh.position.y=.028;flatOverlayMesh.renderOrder=3;scene.add(flatOverlayMesh)
       syncWorldMode()
        makeLife()
-      ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>p.xy as [number,number])})
+      ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,climate:strategy.climate,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>p.xy as [number,number])})
       scene.add(ecology.vegetation,ecology.mist);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount)
       if(routePoints.length)setRoute(routePoints,routeActive)
       await Promise.all(manifest.filter(l=>l.id!=='terrain').map(async l=>{try{overlayImages.set(l.id,await loadImg(l.src))}catch{/* Optional layer unavailable */}}))

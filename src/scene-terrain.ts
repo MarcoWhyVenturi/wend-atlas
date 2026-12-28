@@ -14,7 +14,7 @@ function ridges(x:number,y:number){
  for(let i=0;i<5;i++){
    const n=1-Math.abs(noise(x,y)*2-1)
    sum+=amp*n*n;norm+=amp
-   const a=x*1.83+y*.87,b=-x*.87+y*1.83;x=a+12.33;y=b+5.41;amp*=.50
+   const a=x*1.83+y*.87,b=-x*.87+y*1.83;x=a+12.33;y=b+5.41;amp*=.44
  }
  return sum/norm
 }
@@ -39,15 +39,30 @@ float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return noise2(p)*.57+noise2(p*2.11+11.4)*.29+noise2(p*4.18-6.1)*.14;}
 `
-export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData){
+export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData,palette?:ImageData){
  const w=mask.width,h=mask.height,d=mask.data,count=w*h
  const land=new Uint8Array(count)
  for(let i=0;i<count;i++)land[i]=d[i*4+1]>190?1:0
+ // Water connected to the chart boundary is sea; closed native-mask bodies
+ // are calm inland lakes. Coordinates and shoreline remain unchanged.
+ const ocean=new Uint8Array(count),queue=new Int32Array(count);let read=0,write=0
+ const addOcean=(k:number)=>{if(!land[k]&&!ocean[k]){ocean[k]=1;queue[write++]=k}}
+ for(let i=0;i<w;i++){addOcean(i);addOcean((h-1)*w+i)}
+ for(let j=0;j<h;j++){addOcean(j*w);addOcean(j*w+w-1)}
+ while(read<write){const k=queue[read++],x=k%w;if(x>0)addOcean(k-1);if(x<w-1)addOcean(k+1);if(k>=w)addOcean(k-w);if(k<count-w)addOcean(k+w)}
  const inland=distanceField(w,h,land,true),offshore=distanceField(w,h,land,false)
  const relief=new Float32Array(count),surface=new Uint8Array(count*4)
  const geoW=geography?.width??1,geoH=geography?.height??1
  const geographyAt=(i:number,j:number,channel:number)=>geography?geography.data[(Math.round(j/(h-1)*(geoH-1))*geoW+Math.round(i/(w-1)*(geoW-1)))*4+channel]/255:0
  const geoData=geography?new Uint8Array(geography.data):new Uint8Array([0,0,0,255])
+ const paletteW=palette?.width??1,paletteH=palette?.height??1
+ const paletteData=palette?new Uint8Array(palette.data):new Uint8Array([0,0,0,255])
+ const paletteTex=new THREE.DataTexture(paletteData,paletteW,paletteH,THREE.RGBAFormat)
+ paletteTex.magFilter=THREE.LinearFilter;paletteTex.minFilter=THREE.LinearFilter;paletteTex.needsUpdate=true
+ const climate=(x:number,y:number)=>{
+   const k=(Math.round(clamp(y)*(paletteH-1))*paletteW+Math.round(clamp(x)*(paletteW-1)))*4
+   return {dry:paletteData[k]/255,ash:paletteData[k+1]/255,cold:paletteData[k+2]/255}
+ }
  const riverCells=new Uint8Array(count)
  if(geography)for(let j=0;j<h;j++)for(let i=0;i<w;i++)riverCells[j*w+i]=geographyAt(i,j,0)>.22?1:0
  const riverDistance=geography?distanceField(w,h,riverCells,false):null
@@ -58,11 +73,16 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    if(land[k]){
      const coast=smooth(0,7,inland[k])
      const u=x*.72+1.4*(noise(x*.11+9,y*.11)-.5),v=y*.72+1.4*(noise(x*.11,y*.11+15)-.5)
-     const ridge=ridges(u+.25*noise(x*.24,y*.24),v+.25*noise(x*.24+5,y*.24))
+     // Locally rotated, stretched ridges give the high terrain connected
+     // drainage spines and saddles rather than identical pointed mounds.
+     const ru=u*.83-v*.25+(noise(x*.064+12,y*.064)-.5)*2.0,rv=u*.29+v*1.13+(noise(x*.064,y*.064+15)-.5)*2.0
+     const ridge=ridges(ru+.43*noise(x*.24,y*.24),rv+.43*noise(x*.24+5,y*.24))
+     const erosion=noise(ru*1.9+10,rv*1.9-3)
+
      const mountain=smooth(.19,.42,guide)
      const broad=Math.pow(guide,1.34)*2.0+mountain*(noise(x*.18,y*.18)-.5)*.48
-     const sharp=mountain*Math.pow(ridge,1.26)*(1.1+guide*4.0)
-     const rolling=(noise(x*.48,y*.48)-.48)*.28+(noise(x*1.6+9,y*1.6)-.5)*.075
+     const sharp=mountain*Math.pow(ridge,1.20)*(1.05+guide*3.75)*(.89+.20*erosion)
+     const rolling=(noise(x*.36,y*.36)-.48)*.34+(noise(x*1.6+9,y*1.6)-.5)*.095
      let heightValue=.10+broad+sharp+rolling*(1-mountain*.55)
      // Make valleys around recorded watercourses rather than paint a blue stroke
      // up the side of a generated ridge. No extra channel or position is invented.
@@ -70,7 +90,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
      relief[k]=.035+coast*Math.max(.06,heightValue-geographyAt(i,j,0)*.09)
    }else relief[k]=0
    surface[k*4]=land[k]?255:0
-   surface[k*4+1]=Math.round(guide*255)
+   surface[k*4+1]=land[k]?Math.round(guide*255):ocean[k]?0:255
    surface[k*4+2]=Math.round(forest*255)
    surface[k*4+3]=Math.round(clamp((land[k]?inland[k]:offshore[k])/255)*255)
  }
@@ -102,7 +122,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  }
  geometry.setIndex(activeIndices)
 
- const uniforms={guide:{value:tex},geoMap:{value:geoTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
+ const uniforms={guide:{value:tex},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
  const material=new THREE.ShaderMaterial({
    uniforms,side:THREE.FrontSide,
    vertexShader:`
@@ -110,28 +130,67 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     void main(){mapUV=vec2(uv.x,1.-uv.y);pWorld=position;nWorld=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
    `,
    fragmentShader:`
-    uniform sampler2D guide,geoMap; uniform vec2 worldSize; uniform float time,cloudsOn; uniform int cloudCount; uniform vec4 cloudBanks[8]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
+    uniform sampler2D guide,geoMap,paletteMap; uniform vec2 worldSize; uniform float time,cloudsOn; uniform int cloudCount; uniform vec4 cloudBanks[8]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
     ${glslNoise}
     void main(){
       vec4 sampleMap=texture2D(guide,mapUV);if(sampleMap.r<.5)discard;
       vec3 n=normalize(nWorld);vec2 p=pWorld.xz;vec2 features=texture2D(geoMap,mapUV).rg;
+      vec3 biome=texture2D(paletteMap,mapUV).rgb;
       float slope=1.-max(0.,n.y),alt=pWorld.y;
       float coarse=fbm(p*.45),grain=fbm(p*6.5),fine=noise2(p*26.);
+      float pixelWorld=max(length(dFdx(p)),length(dFdy(p)));
+      float microFade=1.-smoothstep(.045,.19,pixelWorld);
+      float fineFade=1.-smoothstep(.018,.065,pixelWorld);
+      // Local geographic colour only: no original forest/mountain artwork is projected.
+      float dry=clamp(biome.r*1.45,0.,1.),ash=clamp(biome.g,0.,1.),cold=clamp(biome.b,0.,1.);
+      float patches=fbm(p*.73+3.);
+      dry=clamp(dry*(.77+.44*patches),0.,1.);
+      ash=clamp(ash*(.80+.36*patches),0.,1.);
+
       float wood=smoothstep(.19,.64,sampleMap.b);
-      vec3 grassy=mix(vec3(.33,.39,.245),vec3(.49,.49,.29),coarse);
-      vec3 deepWood=mix(vec3(.105,.23,.145),vec3(.25,.35,.19),coarse);
+      vec3 grassy=mix(vec3(.27,.36,.20),vec3(.48,.49,.28),coarse);
+      vec3 drySoil=mix(vec3(.43,.33,.19),vec3(.66,.51,.29),coarse);
+      vec3 ashSoil=mix(vec3(.19,.18,.17),vec3(.36,.31,.27),coarse);
+      grassy=mix(grassy,drySoil,dry*.93);
+      grassy=mix(grassy,ashSoil,ash*.94);
+      grassy=mix(grassy,vec3(.45,.48,.41),cold*.36);
+      vec3 deepWood=mix(vec3(.09,.23,.135),vec3(.25,.35,.19),coarse);
+      deepWood=mix(deepWood,vec3(.37,.32,.18),dry*.70);
+      deepWood=mix(deepWood,vec3(.22,.215,.18),ash*.77);
+      deepWood=mix(deepWood,vec3(.31,.37,.32),cold*.60);
       vec3 base=mix(grassy,deepWood,wood*.86);
       float rock=smoothstep(.20,.67,slope)*.83+smoothstep(.65,2.5,alt)*.42;
       rock=clamp(rock+(grain-.5)*.19,0.,1.);
-      vec3 stone=mix(vec3(.29,.32,.31),vec3(.46,.44,.38),grain);
+      vec3 stone=mix(vec3(.28,.31,.30),vec3(.50,.47,.40),grain);
+      stone=mix(stone,mix(vec3(.38,.27,.18),vec3(.56,.42,.28),grain),dry*.58);
+      stone=mix(stone,mix(vec3(.16,.15,.15),vec3(.33,.29,.27),grain),ash*.85);
+      // Weathered bedding seams and broken mineral veins, projected in 3D
+      // so steep cliffs have vertical depth without smearing a flat texture.
+      float bed=noise2(vec2(pWorld.y*8.+5.*noise2(p*.85),p.x*1.1+p.y*.7));
+      float strata=bed*2.-1.;
+      float seam=smoothstep(.34,.70,strata)*smoothstep(.34,.75,grain);
+      stone*=1.-seam*.11*microFade;
+      stone+=vec3(.037,.034,.025)*smoothstep(.36,.75,-strata)*microFade;
       base=mix(base,stone,rock);
-      float snowline=2.35+mapUV.y*1.15+(coarse-.5)*.8;
+      float snowline=2.35+mapUV.y*1.15+(coarse-.5)*.8-cold*.5;
       float snow=smoothstep(snowline,snowline+.64,alt)*(1.-smoothstep(.45,.83,slope))*.96;
       snow=max(snow,smoothstep(snowline+.8,snowline+1.6,alt)*.65);
       snow=max(snow,features.g*(1.-smoothstep(.60,.90,slope)*.4));
       base=mix(base,vec3(.77,.80,.77),snow);
       float beach=1.-smoothstep(.006,.022,sampleMap.a);base=mix(base,vec3(.56,.50,.34),beach*.73);
-      base*=.87+.23*grain+.10*fine;
+      float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
+      base*=.91+.16*grain+.10*(fine-.5)*fineFade;
+      base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry));
+      // Screen-space bump derivative: geometry supplies the main slope,
+      // micro relief is bounded and fades at distant map scales.
+      float bump=(grain-.5)*.024*microFade+(fine-.5)*.006*fineFade+strata*.003*microFade*rock;
+      vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
+      vec3 r0=cross(q1,n),r1=cross(n,q0);
+      float det=dot(q0,r0);
+      if(abs(det)>.0000001){
+        vec3 grad=(r0*dFdx(bump)+r1*dFdy(bump))/det;
+        n=normalize(n-grad*min(1.,.34/max(.001,length(grad))));
+      }
       vec3 sun=normalize(vec3(-.64,.85,-.52));
       float lit=max(0.,dot(n,sun));float shade=.54+.60*lit;
       base*=shade;
@@ -156,7 +215,14 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
   uniforms,side:THREE.FrontSide,transparent:true,depthWrite:false,
   vertexShader:`
    varying vec2 mapUV; varying vec3 pWorld;uniform float time,waves;uniform vec2 worldSize;
-   void main(){mapUV=position.xz/worldSize+.5;vec3 p=position; p.y+=waves*.032*(sin(p.x*.82+p.z*.71-time*.68)+.54*sin(p.z*1.55-p.x*.62-time*.54)+.22*sin(p.x*2.1+p.z*1.7-time*.8));pWorld=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}
+   ${glslNoise}
+   void main(){
+     mapUV=position.xz/worldSize+.5;vec3 p=position;
+     vec2 drift=vec2(time*.13,-time*.08);
+     // Multi-direction low swells, intentionally aperiodic at atlas scale.
+     p.y+=waves*.068*(fbm(p.xz*.73+drift)-.5);
+     pWorld=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+   }
   `,
   fragmentShader:`
    uniform sampler2D guide;uniform vec2 worldSize;uniform float time,waves; varying vec2 mapUV; varying vec3 pWorld;
@@ -167,31 +233,40 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     if(outside>0.){float extra=length((mapUV-clamp(mapUV,0.,1.))*worldSize);s=vec4(0.,0.,0.,min(1.,s.a+extra/25.5));}
     vec2 p=pWorld.xz;
     float d=(s.r>.5?0.:s.a)*255.,near=1.-smoothstep(1.,28.,d),shelf=1.-smoothstep(16.,84.,d);
+    float lake=smoothstep(.72,.97,s.g)*(1.-smoothstep(.3,.55,s.r));
     float clouds=fbm(p*.095),small=fbm(p*1.8);
     vec3 col=mix(vec3(.025,.10,.14),vec3(.065,.23,.24),shelf*.9);
     col=mix(col,vec3(.17,.36,.34),near*.82);
     col*=.86+.25*clouds;
-    // Derivative normal of two moving long swells and cross ripples.
-    vec2 warped=p+vec2(fbm(p*.19),fbm(p*.19+17.))*3.5;
-    float a=warped.x*.82+warped.y*.71-time*.68*waves,b=warped.y*1.55-warped.x*.62-time*.54*waves;
-    float c=warped.x*2.1+warped.y*1.7-time*.8*waves;
-    float ripple=p.x*5.3-p.y*3.1+2.1*noise2(p*.42)-time*1.4*waves;
-    vec2 gradient=.032*(vec2(.82,.71)*cos(a)+.54*vec2(-.62,1.55)*cos(b)+.22*vec2(2.1,1.7)*cos(c))+.008*vec2(5.3,-3.1)*cos(ripple);
-    gradient*=.56+.55*fbm(p*.13+2.);
-    vec3 normal=normalize(vec3(-gradient.x*waves,1.,-gradient.y*waves));
+    col=mix(col,mix(vec3(.055,.18,.20),vec3(.13,.29,.26),near*.65),lake*.75);
+    // Isotropic moving capillary fields replace the old long diagonal stripes.
+    // A subpixel fade suppresses shimmer and aliasing in the world overview.
+    vec2 drift=vec2(time*.13,-time*.08)*waves;
+    float pixelWorld=max(length(dFdx(p)),length(dFdy(p)));
+    float closeWater=1.-smoothstep(.065,.22,pixelWorld);
+    vec2 wv=p*.94+drift;
+    float baseWave=noise2(wv),wx=noise2(wv+vec2(.075,0.)),wy=noise2(wv+vec2(0.,.075));
+    vec2 gradient=(vec2(wx,wy)-baseWave)*.62;
+    vec2 microUV=p*3.6+vec2(-time*.28,time*.21)*waves;
+    float micro=noise2(microUV);
+    vec2 microGrad=(vec2(noise2(microUV+vec2(.09,0.)),noise2(microUV+vec2(0.,.09)))-micro)*.19;
+    gradient=(gradient*.66+microGrad)*(.18+.82*closeWater)*waves*(1.-lake*.73);
+    vec3 normal=normalize(vec3(-gradient.x,1.,-gradient.y));
     vec3 eye=normalize(cameraPosition-pWorld),sun=normalize(vec3(-.64,.85,-.52));
-    float fresnel=.026+.65*pow(1.-max(0.,dot(normal,eye)),4.);
-    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),58.);
+    float fresnel=.027+.62*pow(1.-max(0.,dot(normal,eye)),4.);
+    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),46.);
     float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),9.);
-    col=mix(col,vec3(.32,.43,.46),fresnel*.8);
-    col+=glint*vec3(.65,.59,.45)*(.12+.23*fbm(p*.17))+softGlint*vec3(.13,.15,.13)*.14;
-    float phase=p.x*2.25+p.y*3.4+7.4*noise2(p*.31)+2.1*noise2(p*.86)-time*.85*waves;
-    float roll=pow(max(0.,sin(phase)),12.)*smoothstep(.51,.78,small)*smoothstep(.35,.7,clouds);
-    float secondary=sin(p.x*3.5-p.y*4.4+time*.48*waves+4.3*noise2(p*.59));
-    col+=vec3(.095,.17,.16)*roll*.10+secondary*vec3(.003,.007,.008)*waves;
-    float foam=(1.-smoothstep(1.,5.,d))*smoothstep(.10,.65,noise2(p*6.+time*.19*waves));
-    foam+=near*pow(max(0.,sin(phase*.83+noise2(p*1.1)*4.)),12.)*.09;
-    col=mix(col,vec3(.58,.66,.58),foam*.52);
+    float windPatches=smoothstep(.28,.77,fbm(p*.15+drift*.12));
+    col=mix(col,vec3(.31,.42,.46),fresnel*.75);
+    col+=glint*vec3(.55,.55,.48)*(.025+.19*windPatches)*(.35+.65*closeWater);
+    col+=softGlint*vec3(.13,.15,.13)*.10;
+    col+=(baseWave-.5)*vec3(.014,.030,.035)*(.18+.82*closeWater);
+    // Foam clusters follow the recorded shoreline, not a global wave grid.
+    float shoreBreak=noise2(p*2.9+vec2(time*.15,-time*.12)*waves);
+    float foam=(1.-smoothstep(.4,2.4,d))*smoothstep(.20,.73,noise2(p*9.+time*.19*waves));
+    foam+=(1.-smoothstep(1.,12.,d))*smoothstep(.72,.94,shoreBreak)*.08;
+    foam*=1.-lake*.92;
+    col=mix(col,vec3(.58,.66,.58),foam*.39);
     float marginX=max(0.,abs(mapUV.x-.5)-.5)/.14,marginY=max(0.,abs(mapUV.y-.5)-.5)/.20;
     float edgeFade=1.-smoothstep(0.,1.,length(vec2(marginX,marginY)));
     // Seamless falloff beyond the canonical extent; no land or coastline changes.
@@ -206,6 +281,6 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const water=new THREE.Mesh(waterGeometry,waterMaterial);water.position.y=-.09;water.name='Animated deep ocean and coastal shelves'
  const setCloudBanks=(banks:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(8,banks.length);for(let i=0;i<uniforms.cloudCount.value;i++)uniforms.cloudBanks.value[i].copy(banks[i])}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
- const dispose=()=>{geometry.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();water.removeFromParent()}
- return {geometry,material,water,elevation,region,update,setCloudBanks,dispose}
+ const dispose=()=>{geometry.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent()}
+ return {geometry,material,water,elevation,region,climate,update,setCloudBanks,dispose}
 }

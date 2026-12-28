@@ -1,0 +1,111 @@
+import * as THREE from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
+import {settlementModel,hasSettlementModel} from './scene-architecture'
+import {heraldicModel} from './scene-heraldry'
+import {icon} from './ui-icons'
+import type {Lang} from './data'
+import './model-inspector.css'
+
+type ModelEntry={id:string;kind:string;title:string;art?:string;xy:[number,number]}
+const words={
+ en:{heading:'THE CARTOGRAPHER’S COLLECTION',subtitle:'Three-dimensional landmark',interpretation:'Artistic interpretation based on the author’s atlas',help:'Drag to orbit · scroll or pinch to zoom',auto:'Pause rotation',stopped:'Rotate model',reset:'Reset view',close:'Return to atlas',coords:'ATLAS GRID',reference:'Concept illustration',warning:'The 3D viewer is unavailable on this device.',geometry:'Live 3D model'},
+ ru:{heading:'КОЛЛЕКЦИЯ КАРТОГРАФА',subtitle:'Объемная достопримечательность',interpretation:'Художественная интерпретация по авторскому атласу',help:'Перетаскивание — поворот · колесо — масштаб',auto:'Пауза вращения',stopped:'Вращать модель',reset:'Сбросить вид',close:'Вернуться к атласу',coords:'КООРДИНАТЫ АТЛАСА',reference:'Концепт окружения',warning:'3D-просмотр недоступен на этом устройстве.',geometry:'Живая 3D-модель'},
+ uk:{heading:'КОЛЕКЦІЯ КАРТОГРАФА',subtitle:'Об’ємна пам’ятка',interpretation:'Художня інтерпретація за авторським атласом',help:'Перетягування — поворот · колесо — масштаб',auto:'Пауза обертання',stopped:'Обертати модель',reset:'Скинути вигляд',close:'Повернутися до атласу',coords:'КООРДИНАТИ АТЛАСУ',reference:'Концепт середовища',warning:'3D-перегляд недоступний на цьому пристрої.',geometry:'Жива 3D-модель'},
+}
+const asset=(path:string)=>new URL(path,document.baseURI).href
+export function createModelInspector(options:{getLang:()=>Lang}){
+ const dialog=document.createElement('dialog');dialog.className='model-viewer';dialog.setAttribute('aria-labelledby','modelTitle')
+ dialog.innerHTML=`
+  <header class="model-viewer-head"><div><small data-model-word="heading"></small><h2 id="modelTitle"></h2><span data-model-word="subtitle"></span></div><button class="model-close" data-model-action="close" type="button">${icon('cross')}</button></header>
+  <div class="model-viewer-main">
+    <div class="model-stage"><span class="model-stage-kicker"><i></i><span data-model-word="geometry"></span></span><div class="model-render-host"></div><div class="model-render-error" hidden data-model-word="warning"></div><div class="model-viewer-tools">
+      <button type="button" data-model-action="spin">${icon('pause')}<span></span></button>
+      <button type="button" data-model-action="reset">${icon('replay')}<span data-model-word="reset"></span></button>
+    </div><div class="model-gesture" data-model-word="help"></div></div>
+    <aside class="model-side"><p class="model-disclaimer" data-model-word="interpretation"></p>
+      <figure class="model-concept" hidden><img alt=""><figcaption data-model-word="reference"></figcaption></figure>
+      <div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
+      <button class="model-return" type="button" data-model-action="close">${icon('chevr')}<span data-model-word="close"></span></button>
+    </aside>
+  </div>`
+ document.body.append(dialog)
+ const q=<T extends HTMLElement>(s:string)=>dialog.querySelector<T>(s)!
+ const host=q<HTMLDivElement>('.model-render-host'),error=q<HTMLDivElement>('.model-render-error'),spin=q<HTMLButtonElement>('[data-model-action="spin"]')
+ let renderer:THREE.WebGLRenderer|null=null,scene:THREE.Scene|null=null,camera:THREE.PerspectiveCamera|null=null,controls:OrbitControls|null=null
+ let model:THREE.Group|null=null,ro:ResizeObserver|null=null,frame=0,environment:THREE.WebGLRenderTarget|null=null,room:RoomEnvironment|null=null,pmrem:THREE.PMREMGenerator|null=null
+ let plane:THREE.Mesh<THREE.CircleGeometry,THREE.ShadowMaterial>|null=null,auto=false,lastFocus:HTMLElement|null=null,entry:ModelEntry|null=null
+ let target=new THREE.Vector3(),initial=new THREE.Vector3()
+ const txt=()=>words[options.getLang()]
+ function updateLocale(){
+  const t=txt();dialog.querySelectorAll<HTMLElement>('[data-model-word]').forEach(e=>e.textContent=t[e.dataset.modelWord as keyof typeof t]??'')
+  const close=q<HTMLButtonElement>('.model-close');close.title=t.close;close.setAttribute('aria-label',t.close)
+  spin.querySelector('span')!.textContent=auto?t.auto:t.stopped;spin.setAttribute('aria-pressed',String(auto))
+ }
+ function setSpin(enabled:boolean){auto=enabled;if(controls)controls.autoRotate=enabled;spin.innerHTML=(enabled?icon('pause'):icon('play'))+'<span></span>';updateLocale()}
+ function fit(){
+  if(!renderer||!camera)return
+  const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1)
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+ }
+ function reset(){
+  if(!camera||!controls)return
+  camera.position.copy(initial);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update()
+ }
+ function stop(){
+  if(frame)cancelAnimationFrame(frame);frame=0
+  ro?.disconnect();ro=null;controls?.dispose();controls=null;model?.removeFromParent();model=null
+  plane?.geometry.dispose();plane?.material.dispose();plane=null
+  room?.dispose();room=null;environment?.dispose();environment=null;pmrem?.dispose();pmrem=null
+  renderer?.dispose();renderer=null;host.replaceChildren();scene=null;camera=null
+  document.body.classList.remove('model-inspector-open')
+ }
+ function close(){if(dialog.open)dialog.close();else stop()}
+ dialog.addEventListener('close',()=>{stop();lastFocus?.focus({preventScroll:true});lastFocus=null})
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
+ dialog.addEventListener('click',e=>{
+  const action=(e.target as HTMLElement).closest<HTMLElement>('[data-model-action]')?.dataset.modelAction
+  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='reset')reset()
+ })
+ function open(next:ModelEntry){
+  if(next.kind!=='country-heraldry'&&!hasSettlementModel(next.kind,next.id))return false
+  if(dialog.open)stop()
+  entry=next;lastFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
+  q<HTMLElement>('#modelTitle').textContent=next.title
+  const fig=q<HTMLElement>('.model-concept');fig.hidden=!next.art
+  if(next.art){const img=fig.querySelector('img')!;img.src=asset(next.art);img.alt=next.title}
+  q<HTMLElement>('.model-coordinates strong').textContent=next.xy.map(n=>(n*100).toFixed(2)).join(' · ')
+  error.hidden=true;q<HTMLElement>('.model-viewer-tools').hidden=false
+  updateLocale()
+  if(!dialog.open)dialog.showModal();document.body.classList.add('model-inspector-open')
+  try{
+   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setClearColor('#111d20',0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace
+   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
+   renderer.domElement.setAttribute('aria-label',next.title);host.append(renderer.domElement)
+   scene=new THREE.Scene();room=new RoomEnvironment();pmrem=new THREE.PMREMGenerator(renderer);environment=pmrem.fromScene(room,.07);scene.environment=environment.texture;scene.environmentIntensity=.55
+   scene.add(new THREE.HemisphereLight('#d6e4f5','#544035',1.45))
+   const key=new THREE.DirectionalLight('#fff0d1',2.6);key.position.set(-4,7,5);scene.add(key)
+   const fill=new THREE.DirectionalLight('#7899b6',1.3);fill.position.set(4,3,-3);scene.add(fill)
+   const rim=new THREE.DirectionalLight('#ffc882',1.1);rim.position.set(-2,5,-5);scene.add(rim)
+   model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id)
+   model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model)
+   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2)
+   model.position.sub(center);model.position.y-=bounds.min.y-center.y
+   target=new THREE.Vector3(0,size.y*.51,0)
+   key.position.copy(new THREE.Vector3(-radius*3,radius*5,radius*3));key.target.position.copy(target);scene.add(key.target);key.castShadow=true
+   key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius
+   plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:.33}));plane.rotation.x=-Math.PI/2;plane.position.y=-.012;plane.receiveShadow=true;scene.add(plane)
+   camera=new THREE.PerspectiveCamera(36,1,.01,Math.max(20,radius*35))
+   const ang=next.kind==='country-heraldry'?-.32:.70,polar=next.kind==='country-heraldry'?.93:.84,d=radius*2.42
+   initial=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,polar,ang)).add(target);camera.position.copy(initial)
+   controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=true;controls.dampingFactor=.09;controls.enablePan=false;controls.minDistance=radius*1.55;controls.maxDistance=radius*5.2;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI*.53;controls.autoRotateSpeed=.44;controls.addEventListener('start',()=>setSpin(false));controls.update()
+   setSpin(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   ro=new ResizeObserver(fit);ro.observe(host);fit()
+   let prev=performance.now()
+   function render(now:number){if(!dialog.open||!renderer||!scene||!camera||!controls)return;frame=requestAnimationFrame(render);const dt=Math.min(.1,(now-prev)/1000);prev=now;controls.update(dt);renderer.render(scene,camera)}
+   frame=requestAnimationFrame(render)
+  }catch(e){console.warn('Model-inspection relief unavailable:',e);stop();error.hidden=false;q<HTMLElement>('.model-viewer-tools').hidden=true}
+  q<HTMLButtonElement>('.model-close').focus({preventScroll:true});return true
+ }
+ return {open,close,isOpen:()=>dialog.open,updateLocale}
+}
