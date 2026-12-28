@@ -14,7 +14,7 @@ let lang='en';try{const chosen=localStorage.getItem('wend-atlas-language');if(co
 const query=new URLSearchParams(location.search);if(copy[query.get('lang')])lang=query.get('lang');
 let graph=null,authoredGraph=null,story=null,node=null,inspection=null,visited=new Set,flags=new Set,path=new Set,discoveries=new Map
 const drafts=new Map();
-let graphWidth=720,graphHeight=615,graphScale=1,fitActive=false,casePanelOpen=false,history=[]
+let graphWidth=720,graphHeight=615,graphScale=1,fitActive=matchMedia('(max-width:760px)').matches,casePanelOpen=false,history=[]
 const t=k=>copy[lang][k]??qaCopy[lang][k]??k
 const local=x=>x?.[lang]??x?.en??''
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
@@ -62,14 +62,14 @@ function locale(){
  document.documentElement.lang=lang;const brand=({en:'WEND',ru:'ВЭНД',uk:'ВЕНД'})[lang];document.title=brand+' — '+t('title');q('.brand strong').textContent=brand
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))
  document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===lang)))
- q('#search').placeholder=t('search');for(const [action,key] of [['out','zoomOut'],['in','zoomIn']]){const b=q('[data-graph-zoom='+action+']');b.title=t(key);b.setAttribute('aria-label',t(key))}
+ q('#search').placeholder=t('search');q('#search').setAttribute('aria-label',t('search'));for(const [action,key] of [['out','zoomOut'],['in','zoomIn']]){const b=q('[data-graph-zoom='+action+']');b.title=t(key);b.setAttribute('aria-label',t(key))}
  renderDraftCommands();if(graph){renderList();if(story)renderStory()}
 }
 function renderList(){
  const term=slug(q('#search').value.trim())
  const visible=graph.conversations.filter(s=>safeStory(s)&&(!term||slug(local(s.title)+' '+local(s.description)).includes(term)))
  const active=graph.conversations.filter(s=>safeStory(s)),count=active.reduce((n,s)=>n+s.nodes.length,0),find=active.reduce((n,s)=>n+s.nodes.reduce((k,x)=>k+(x.discoveries?.length??0),0),0)
- q('#totals').innerHTML='<span>'+active.length+' '+t('stories')+'</span><span>'+count+' '+t('nodes')+'</span><span>'+find+' '+t('findings')+'</span>'
+ q('#totals').innerHTML=[[active.length,t('stories')],[count,t('nodes')],[find,t('findings')]].map(([n,label])=>'<span><strong>'+n+'</strong><small>'+esc(label)+'</small></span>').join('')
  q('#conversationList').innerHTML=visible.map(s=>'<button type="button" data-story="'+esc(s.id)+'" aria-pressed="'+String(s===story)+'"><strong>'+esc(local(s.title))+'</strong><small>'+s.nodes.length+' '+t('nodes')+(s.spoiler?' · '+t('sp'):'')+'</small></button>').join('')||'<p class="placeholder">'+t('empty')+'</p>'
 }
 function positionGraph(){
@@ -128,7 +128,7 @@ function renderGraph(){
 }
 function renderSim(){
  const portrait='../map/narrative/portraits/'+encodeURIComponent(node.speaker)+'.webp';
- q('#simulation').innerHTML='<img class="portrait" src="'+portrait+'" alt="'+esc(local(graph.speakers[node.speaker]))+'"><div class="speaker">'+esc(local(graph.speakers[node.speaker]))+'</div><p class="dialogue-body">'+esc(local(node.body))+'</p><div class="label">'+t(node.choices.length?'choice':'completed')+'</div><div class="choice-list">'+node.choices.map(c=>{const ok=unlocked(c);return '<button type="button" data-choice="'+esc(c.id)+'" '+(!ok?'disabled':'')+'>'+esc(local(c.label))+(requirements(c).length?'<small>◇ '+esc(ok?t('conditional'):t('locked'))+'</small>':'')+'</button>'}).join('')+'</div><button class="restart" type="button" data-restart>'+t('restart')+'</button>';
+ q('#simulation').innerHTML='<img class="portrait" src="'+portrait+'" alt="'+esc(local(graph.speakers[node.speaker]))+'"><div class="speaker">'+esc(local(graph.speakers[node.speaker]))+'</div><p class="dialogue-body">'+esc(local(node.body))+'</p><div class="label">'+t(node.choices.length?'choice':'completed')+'</div><div class="choice-list">'+node.choices.map((c,i)=>{const ok=unlocked(c);return '<button type="button" data-choice="'+esc(c.id)+'" '+(!ok?'disabled':'')+'><span class="flow-choice-number" aria-hidden="true">'+(i+1)+'</span><span class="flow-choice-content">'+esc(local(c.label))+(requirements(c).length?'<small>◇ '+esc(ok?t('conditional'):t('locked'))+'</small>':'')+'</span></button>'}).join('')+'</div><button class="restart" type="button" data-restart>'+t('restart')+'</button>';
  const img=q('#simulation .portrait');img.addEventListener('error',()=>img.hidden=true,{once:true});
  q('#inspected').innerHTML='<section class="sim-block"><div class="label">'+t('inspected')+'</div>'+(inspection?(()=>{
    const n=story.nodes.find(x=>x.id===inspection);return '<h3>'+esc(n.id)+' · '+esc(local(graph.speakers[n.speaker]))+'</h3><p>'+esc(local(n.body))+'</p>'+n.choices.map(c=>'<p>↳ '+esc(local(c.label))+' → <code>'+esc(c.next)+'</code>'+(requirements(c).length?' · '+esc(t('condition')+' '+requirements(c).join(' + ')):'')+(c.grantsFlag?' · '+esc(t('grant')+' '+c.grantsFlag):'')+'</p>').join('')

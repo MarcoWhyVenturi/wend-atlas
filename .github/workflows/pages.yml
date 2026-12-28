@@ -164,6 +164,8 @@ jobs:
             script: smoke-ui-edition.py
           - name: illustrated and narrative chambers
             script: smoke-ui-chambers.py
+          - name: narrative workshop interface
+            script: smoke-flow-edition.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
