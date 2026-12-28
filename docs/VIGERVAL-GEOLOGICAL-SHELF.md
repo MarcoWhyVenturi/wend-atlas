@@ -8,6 +8,8 @@ Actual chimney openings in the baked settlement architecture now supply world-sp
 
 Freshwater remains a sparse geometry following the registered freshwater mask. The shader now samples a continuous downhill field from the actual relief and crossfades two bounded advection phases, removing the prior jagged discontinuities caused by normalized, near-zero per-triangle slopes and an unbounded time multiplier. This is a visual correction, not a new mapped channel.
 
+All nine map-derived crossings now use the actual shared weathered architecture materials, world-scale UVs, masonry joints, wood grain and darker wet stone. Existing bridge anchors, arch and roadway height sampling remain intact; wagons still follow the actual registered roads and bridge decks.
+
 ![Real 3D scene, revised terrain and gate approach](v51-vigerval-day.webp)
 
 ![Actual evening city lighting](v51-vigerval-night.webp)

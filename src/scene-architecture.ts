@@ -113,6 +113,7 @@ function mat(s:Surface){
   }
  mats.set(s,m);return m
 }
+export function getBridgeSurface(s:'stone'|'paving'|'wood'){const m=mat(s);return {map:m.map,bumpMap:m.bumpMap}}
 // Only confirmed cities receive a realm standard; no guessed sovereignty.
 const bannerRealms:Record<string,string>={'psd-131':'psd-76','psd-137':'psd-67','psd-141':'psd-66','psd-145':'psd-65','psd-146':'psd-65','psd-147':'psd-65','psd-162':'psd-74','psd-168':'psd-70','psd-173':'psd-68','psd-181':'psd-73'}
 const bannerMaterials=new Map<string,THREE.MeshStandardMaterial>()

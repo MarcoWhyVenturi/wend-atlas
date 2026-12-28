@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import bridgeData from './bridge-anchors.json'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import {getBridgeSurface} from './scene-architecture'
 
 /**
  * Bridge miniatures are artistic reconstructions of crossings where the
@@ -9,14 +10,19 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
  */
 export function createBridges(width:number,height:number,elevation:(x:number,y:number)=>number){
   const world=new THREE.Group();world.name='Nine interpreted stone and timber crossings'
+  // Match actual architecture surfaces rather than casting every crossing
+  // in a flat orange or solid beige. The shared textures remain owned by the
+  // architecture cache; this module only owns its independently tinted mats.
+  const stone=getBridgeSurface('stone'),paving=getBridgeSurface('paving'),wood=getBridgeSurface('wood')
+  const surface=(color:string,m:{map:THREE.Texture|null;bumpMap:THREE.Texture|null},bumpScale=.0032)=>new THREE.MeshStandardMaterial({color,map:m.map,bumpMap:m.bumpMap,bumpScale,roughness:.95,metalness:.015,vertexColors:true})
   const materials={
-    wall:new THREE.MeshStandardMaterial({color:'#827567',roughness:.96,flatShading:true}),
-    light:new THREE.MeshStandardMaterial({color:'#a6957b',roughness:.94,flatShading:true}),
-    dark:new THREE.MeshStandardMaterial({color:'#655c50',roughness:.96,flatShading:true}),
-    coping:new THREE.MeshStandardMaterial({color:'#b3a083',roughness:.88,flatShading:true}),
-    road:new THREE.MeshStandardMaterial({color:'#977d5e',roughness:1,flatShading:true}),
-    timber:new THREE.MeshStandardMaterial({color:'#79523b',roughness:.92,flatShading:true}),
-    metal:new THREE.MeshStandardMaterial({color:'#4d473f',metalness:.2,roughness:.7,flatShading:true})
+    wall:surface('#b0aa94',stone),
+    light:surface('#d1c8af',stone),
+    dark:surface('#8a8978',stone),
+    coping:surface('#e0d5bc',stone),
+    road:surface('#c2b69e',paving,.0024),
+    timber:surface('#958671',wood,.002),
+    metal:new THREE.MeshStandardMaterial({color:'#4d473f',metalness:.2,roughness:.7,vertexColors:true})
   }
   const unit=new THREE.BoxGeometry(1,1,1)
   const geometries:THREE.BufferGeometry[]=[unit]
@@ -78,7 +84,14 @@ export function createBridges(width:number,height:number,elevation:(x:number,y:n
         addBox(root,materials.timber,v,deck(v)-.015,0,2*half/9*.94,.027,deckWidth)
       }
     }
-    const steps=14
+    if(!wooden)for(const side of [-1,1]){
+      for(const v of [-half*.74,half*.74]){
+        const low=sample(v)-.045,top=deck(v)-.016,h=Math.max(.045,top-low)
+        addBox(root,materials.dark,v,(top+low)/2,side*deckWidth*.49,.043,h,.033)
+        addBox(root,materials.light,v,top-.018,side*deckWidth*.51,.052,.022,.040)
+      }
+    }
+    const steps=18
     for(let j=0;j<steps;j++){
       const a=-half+2*half*j/steps,b=-half+2*half*(j+1)/steps,center=(a+b)/2
       const ya=deck(a),yb=deck(b),dy=yb-ya,rot=Math.atan2(dy,b-a),len=Math.hypot(b-a,dy)
@@ -94,7 +107,10 @@ export function createBridges(width:number,height:number,elevation:(x:number,y:n
       addBox(root,mat,v,deck(v)+.042,z,.038,.09,.042)
       if(!wooden)addBox(root,materials.coping,v,deck(v)+.095,z,.049,.017,.053)
     }
-    if(wooden)for(const v of [-half*.45,half*.45])for(const side of [-1,1])addBox(root,materials.timber,v,deck(v)+.027,side*deckWidth*.47,.018,.079,.018)
+    if(wooden)for(const v of [-half*.70,-half*.35,0,half*.35,half*.70])for(const side of [-1,1]){
+      addBox(root,materials.timber,v,deck(v)+.027,side*deckWidth*.47,.017,.079,.018)
+      addBox(root,materials.metal,v,deck(v)+.051,side*deckWidth*.48,.007,.008,.020)
+    }
     // A threshold at each abutment ties the deck to the road on the relief.
     for(const v of [-half,half])addBox(root,wooden?materials.timber:materials.dark,v,deck(v)-.02,0,.061,.061,deckWidth*1.08,Math.atan(slope))
     // Batch static stonework by material. A crossing is six or seven draw
@@ -105,9 +121,23 @@ export function createBridges(width:number,height:number,elevation:(x:number,y:n
       item.updateMatrix()
       const part=item.geometry.index?item.geometry.toNonIndexed():item.geometry.clone()
       part.applyMatrix4(item.matrix)
+      // Every face receives a world-scale surface projection. This prevents
+      // repeated whole-block UV squares and provides coherent masonry joints
+      // and wood grain across the actual curved bridge deck.
+      const pp=part.getAttribute('position'),nn=part.getAttribute('normal'),uv=new Float32Array(pp.count*2),cc=new Float32Array(pp.count*3),woodenMat=item.material===materials.timber
+      const tile=woodenMat?.18:item.material===materials.road?.22:.25
+      for(let i=0;i<pp.count;i++){
+        const x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i),nx=Math.abs(nn.getX(i)),ny=Math.abs(nn.getY(i)),nz=Math.abs(nn.getZ(i))
+        if(ny>.65){uv[i*2]=x/tile;uv[i*2+1]=z/tile}
+        else if(nx>nz){uv[i*2]=z/tile;uv[i*2+1]=y/tile}
+        else {uv[i*2]=x/tile;uv[i*2+1]=y/tile}
+        const weather=.91+.09*Math.sin(x*11.34+z*19.7)+.03*Math.sin(y*48.1+x*24.2),wet=1-THREE.MathUtils.smoothstep(base+.035,base+.27,y);
+        cc[i*3]=weather*(1-.14*wet);cc[i*3+1]=weather*(1-.06*wet);cc[i*3+2]=weather*(1-.13*wet)
+      }
+      part.setAttribute('uv',new THREE.BufferAttribute(uv,2));part.setAttribute('color',new THREE.BufferAttribute(cc,3))
       const list=batches.get(item.material)??[];list.push(part);batches.set(item.material,list);root.remove(item)
     }
-    for(const [mat,parts]of batches){const merged=mergeGeometries(parts,false);if(merged){geometries.push(merged);root.add(new THREE.Mesh(merged,mat))}parts.forEach(g=>g.dispose())}
+    for(const [mat,parts]of batches){const merged=mergeGeometries(parts,false);if(merged){geometries.push(merged);const mesh=new THREE.Mesh(merged,mat);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)}parts.forEach(g=>g.dispose())}
     world.add(root);bridges.push({root,x,y,axis,half,width:deckWidth,deck})
   }
   const update=(view:{x:number;y:number;zoom:number},visible:boolean)=>{
@@ -121,5 +151,5 @@ export function createBridges(width:number,height:number,elevation:(x:number,y:n
     }
   }
   const dispose=()=>{world.removeFromParent();geometries.forEach(g=>g.dispose());Object.values(materials).forEach(m=>m.dispose())}
-  return {world,update,deckAt,dispose,count:bridges.length}
+  const surfaceCount=Object.values(materials).filter(m=>m.map&&m.bumpMap).length;let shadowMeshes=0;world.traverse(o=>{if(o instanceof THREE.Mesh&&o.castShadow&&o.receiveShadow)shadowMeshes++});return {world,update,deckAt,dispose,count:bridges.length,surfaceCount,shadowMeshes}
 }
