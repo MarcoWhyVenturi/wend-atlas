@@ -53,7 +53,7 @@ export function createRiggedFauna(s:FaunaSpecies,index:number,q:FaunaQuality='ma
    // Map gait sampling follows actual travel pace. The gallery remains
    // independently deterministic and its six source clips are unchanged.
    if(q==='map'&&!avian){
-     const pace=THREE.MathUtils.clamp(rate,.52,1.42),elapsed=dt<0?0:Math.min(dt,.25)
+     const pace=THREE.MathUtils.clamp(rate,.10,1.42),elapsed=dt<0?0:Math.min(dt,.25)
      action.setEffectiveTimeScale(pace)
      if(dt>=0&&dt<.25&&transition>0){mixer.update(elapsed);transition=Math.max(0,transition-elapsed);mapPhase=action.time}
      else{if(dt<0)mapPhase=index*.07;else mapPhase+=elapsed*pace;for(const a of actions.values())if(a!==action)a.stop();action.play();action.setEffectiveWeight(1);const dur=action.getClip().duration;action.time=((mapPhase%dur)+dur)%dur;mixer.update(0);transition=0}

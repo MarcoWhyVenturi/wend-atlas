@@ -1,0 +1,13 @@
+{
+  "file": "nature-broadleaf.glb",
+  "bytes": 2560672,
+  "sha256": "a649ed8d87f4a9b9ff8b10799b903715c84be84c1986dc4878077a8c1479f66f",
+  "source": "https://polyhaven.com/a/tree_small_02",
+  "sourceBinMd5": "7a7019a87e6fe0d7475c0fa2e08d8962",
+  "sourceDiffuseMd5": "315cbc2cebfb399e649ccd39112c109a",
+  "sourceAlphaMd5": "63199ba87a9e8928424bd8c3b8017bd0",
+  "triangles": 19008,
+  "foliageCards": 6200,
+  "license": "CC0-1.0",
+  "interiorCanopyTriangles": 2208
+}

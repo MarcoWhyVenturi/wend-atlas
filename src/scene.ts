@@ -527,18 +527,19 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  function applyCameraAngle(phi:number,theta:number){const r=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(r,phi,theta)));controls.update();fitStamp='';fitProjection()}
  function updateAngleTransition(now:number){if(!angleTransition)return;const a=angleTransition,t=clamp((now-a.start)/a.duration,0,1),s=t*t*(3-2*t);applyCameraAngle(THREE.MathUtils.lerp(a.fromPhi,a.phi,s),THREE.MathUtils.lerp(a.fromTheta,a.theta,s));if(t>=1){angleTransition=null;notify(true)}}
  controls.addEventListener('start',()=>{transition=null;angleTransition=null})
- let savedAngle={phi:fitPhi,theta:fitTheta}
+ let savedAngle={phi:fitPhi,theta:fitTheta},savedCloseZoom=0
  function setMode(m:'2d'|'3d'){
    if(fallback){fallback.setMode(m);return}
    if(m===mode)return
    angleTransition=null;
-   if(m==='2d'){savedAngle={phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()};applyOrbitLimits(true)
+   if(m==='2d'){savedCloseZoom=camera.zoom>14?camera.zoom:0;savedAngle={phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()};applyOrbitLimits(true)
      const d=camera.position.distanceTo(controls.target)
      camera.position.copy(controls.target).add(new THREE.Vector3(0,d,0.0001))
    }else{applyOrbitLimits(false)
      const d=Math.max(90,camera.position.distanceTo(controls.target));const v=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,savedAngle.phi,savedAngle.theta));camera.position.copy(controls.target).add(v)
    }
-   mode=m;clearLifeHover();if(m==='2d'){modelShadowActive=false;sun.castShadow=false;strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off'}controls.maxZoom=m==='3d'?MAX_3D_ZOOM:14;if(camera.zoom>controls.maxZoom){camera.zoom=controls.maxZoom;camera.updateProjectionMatrix()}syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
+   if(m==='3d'&&savedCloseZoom>14&&Math.abs(camera.zoom-14)<.08){camera.zoom=savedCloseZoom;camera.updateProjectionMatrix()}
+   if(m==='3d')savedCloseZoom=0;mode=m;clearLifeHover();if(m==='2d'){modelShadowActive=false;sun.castShadow=false;strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off'}controls.maxZoom=m==='3d'?MAX_3D_ZOOM:14;if(camera.zoom>controls.maxZoom){camera.zoom=controls.maxZoom;camera.updateProjectionMatrix()}syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
  }
  type LODEntry<M extends {root:THREE.Group}>={model:M;far:M;detail?:M;index:number;size:number}
  type ShipModel=ReturnType<typeof shipModel>|ReturnType<typeof farShipModel>
@@ -596,6 +597,15 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     }
   })
  }
+ // Analytically integrate a clipped, smooth activity envelope. This gives
+ // true stationary grazing/rest windows and continuous acceleration without
+ // teleportation at cycle boundaries or motion while a grazing clip plays.
+ function herdActivity(t:number,cadence:number,offset:number){
+   const tau=Math.PI*2,threshold=.11,limit=Math.acos(threshold),span=2*limit,area=(2*Math.sin(limit)-threshold*span)/(1-threshold)
+   const integral=(phase:number)=>{const cycle=Math.floor(phase/tau),u=phase-cycle*tau,z=Math.min(u,span);return cycle*area+(Math.sin(z-limit)+Math.sin(limit)-threshold*z)/(1-threshold)}
+   const phase=t*cadence+offset+limit,u=THREE.MathUtils.euclideanModulo(phase,tau),activity=u<span?Math.max(0,(Math.cos(u-limit)-threshold)/(1-threshold)):0
+   return {activity,travel:(integral(phase)-integral(offset+limit))/cadence}
+ }
  const groveFrustum=new THREE.Frustum(),groveProjection=new THREE.Matrix4();
  function updateLife(t:number){
     const active=mode==='3d';detailBudget=2;faunaShadows.begin(active&&camera.zoom>=5.4&&quality!=='low')
@@ -611,7 +621,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     if(bridges)root.dataset.visibleBridges=String(bridges.world.visible?bridges.world.children.filter(b=>b.visible).length:0)
     if(caravans){root.dataset.visibleCaravans=String(caravans.update(t,v,active&&layerStates.caravans!==false&&layerStates.roads!==false&&layerStates.terrain!==false));root.dataset.caravanSample=caravans.getSample()}
     let treeFrustum:THREE.Frustum|undefined;let treeStamp='';if(active&&v.zoom>=7.1){camera.updateMatrixWorld();groveFrustum.setFromProjectionMatrix(groveProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));treeFrustum=groveFrustum;treeStamp=[Math.round(v.x*6500),Math.round(v.y*6500),Math.round(v.zoom*80),Math.round(controls.getPolarAngle()*850),Math.round(controls.getAzimuthalAngle()*850),Math.round(controls.target.y*85),width(),height()].join(':')}
-    const forest=ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1,treeFrustum,treeStamp);root.dataset.nearTrees=String(forest?.nearTrees??0);root.dataset.branchedTrees=String(forest?.branchedTrees??0);root.dataset.groundPlants=String(forest?.groundPlants??0);root.dataset.scannedTrees=String(forest?.scannedTrees??0);root.dataset.scannedRocks=String(forest?.scannedRocks??0);root.dataset.scannedCliffs=String(forest?.scannedCliffs??0);root.dataset.culledTrees=String(forest?.culledTrees??0);root.dataset.deadTrees=String(forest?.deadTrees??0);root.dataset.treeShadowCasters=String(forest?.shadowCasters??0)
+    const forest=ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1,treeFrustum,treeStamp);root.dataset.nearTrees=String(forest?.nearTrees??0);root.dataset.branchedTrees=String(forest?.branchedTrees??0);root.dataset.groundPlants=String(forest?.groundPlants??0);root.dataset.scannedTrees=String(forest?.scannedTrees??0);root.dataset.broadleafTrees=String(forest?.broadleafTrees??0);root.dataset.scannedRocks=String(forest?.scannedRocks??0);root.dataset.scannedCliffs=String(forest?.scannedCliffs??0);root.dataset.culledTrees=String(forest?.culledTrees??0);root.dataset.deadTrees=String(forest?.deadTrees??0);root.dataset.treeShadowCasters=String(forest?.shadowCasters??0)
     const localWeather=weather.update({t,active:active&&layerStates.weather&&!!strategy,zoom:v.zoom,x:worldX(v.x),z:worldZ(v.y),height:elevation(v.x,v.y),climate:strategy?.climate(v.x,v.y)??{cold:0,ash:0,dry:0},region:v.region??'plains',quality,tint:lighting.state.tint,pixelRatio:renderer.getPixelRatio(),light:undefined});root.dataset.weather=localWeather.kind;root.dataset.weatherParticles=String(localWeather.count)
     if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(s,camera.zoom>=2.05,visible,shipGroup,()=>shipModel(s.index));if(!visible)continue
@@ -620,15 +630,15 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        s.model.sails.forEach((a,i)=>a.rotation.y=.10*Math.sin(t*1.17+s.phase+i));updateWake(s.model.wake,t,s.phase,lighting.state.water,s.model.root);s.model.animate?.(t,s.phase)
     }
     root.dataset.visibleWakes=String(shipGroup.visible?ships.filter(s=>s.model.root.visible).length:0)
-    let riggedCount=0,restingCount=0,riggedMaxHeight=0,riggedMaxGroundError=0;const gaitCounts={walk:0,canter:0,run:0,rest:0};let gaitMin=Infinity,gaitMax=0
+    let riggedCount=0,restingCount=0,riggedMaxHeight=0,riggedMaxGroundError=0;const gaitCounts={walk:0,canter:0,run:0,rest:0};let gaitMin=Infinity,gaitMax=0,stationaryFauna=0;const samples:{id:string;species:string;activity:number;position:number[];clip:string}[]=[]
     if(herdGroup.visible)for(const h of herds){
        // The integral of a smooth activity cycle gives genuine pauses without teleportation.
-       const cadence=h.species==='wolf'?.19:h.deer?.21:.24,cycle=t*cadence+h.phase*.41,activity=.5+.5*Math.cos(cycle),travel=t*.5+Math.sin(cycle)/(cadence*2),a=travel*h.speed+h.phase
+       const cadence=h.species==='wolf'?.275:h.deer?.315:.29,{activity,travel}=herdActivity(t,cadence,h.phase*.41),a=travel*h.speed+h.phase
        const cx=h.cx+Math.cos(a)*h.rx,cy=h.cy+Math.sin(a)*h.ry,dx=-Math.sin(a)*h.rx*W,dz=Math.cos(a)*h.ry*H,arcSpeed=Math.hypot(dx,dz)||1,tx=dx/arcSpeed,tz=dz/arcSpeed
        // The herd's loose formation follows its real tangent through turns,
        // preserving the geographic land mask instead of a fixed world grid.
        const bx=cx+(tz*h.offsetX*W+tx*h.offsetY*H)/W,by=cy+(-tx*h.offsetX*W+tz*h.offsetY*H)/H
-       const drift=.00016+.00046*activity,gx=bx+Math.sin(t*.27+h.index*1.61)*drift,gy=by+Math.cos(t*.21+h.index*1.97)*drift*1.2
+       const drift=.00042,gx=bx+Math.sin(travel*.27+h.index*1.61)*drift,gy=by+Math.cos(travel*.21+h.index*1.97)*drift*1.2
        const goodDrift=land(gx,gy),goodFormation=land(bx,by),x=goodDrift?gx:goodFormation?bx:cx,y=goodDrift?gy:goodFormation?by:cy
        const visible=land(x,y)&&Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY,close=camera.zoom>=(quality==='low'?5.5:3.0)
        if(close&&visible&&!faunaReady(h.species,'map')&&!faunaFailed(h.species,'map'))void preloadFauna(h.species,'map')
@@ -637,17 +647,18 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        chooseLOD(h,wanted,visible,herdGroup,()=>{const rig=createRiggedFauna(h.species,h.index,'map');if(rig)return rig;const simple=animalModel(h.deer,h.index);simple.root.userData.atlasScale=.55;return simple});if(!visible)continue
        if(h.species==='wolf'&&!h.model.root.userData.riggedFauna){h.model.root.visible=false;continue}
        const stride=travel*(h.deer?9.0:7.7)+h.phase,rigged=Boolean(h.model.root.userData.riggedFauna)
-       h.model.root.userData.atlasLifeId=h.species==='stag'?'deer':h.species;h.model.root.position.set(worldX(x),elevation(x,y)+(rigged?.013:.04+Math.abs(Math.sin(stride))*.022),worldZ(y));h.model.root.rotation.y=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H)+Math.sin(t*.24+h.index*.86)*.26*(1-activity);if(rigged)faunaShadows.animal(x,y,h.model.root.rotation.y,h.size)
+       h.model.root.userData.atlasLifeId=h.species==='stag'?'deer':h.species;h.model.root.position.set(worldX(x),elevation(x,y)+(rigged?.013:.04+Math.abs(Math.sin(stride))*.022),worldZ(y));h.model.root.rotation.y=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H)+Math.sin(travel*.24+h.index*.86)*.26*(1-activity);if(rigged)faunaShadows.animal(x,y,h.model.root.rotation.y,h.size)
        if(rigged&&'setClip' in h.model){
-        const height=Math.max(.055,(h.model.root.userData.nominalMapHeight??.22)*h.model.root.scale.y),relative=arcSpeed*h.speed*activity/height,still=reducedMotion.matches||activity<.105
+        const height=Math.max(.055,(h.model.root.userData.nominalMapHeight??.22)*h.model.root.scale.y),relative=arcSpeed*h.speed*activity/height,still=reducedMotion.matches||activity<.0001
         const clip=still?(h.index%3===0?'idle':h.species==='wolf'?'sniff':'browse'):h.species==='horse'?(relative>3.7?'run':relative>2.25?'canter':'walk'):relative>(h.deer?2.35:2.55)?'run':'walk'
-        const nominal=clip==='run'?3.8:clip==='canter'?2.8:1.18,pace=still?1:THREE.MathUtils.clamp(relative/nominal,.52,1.42)
-        h.model.animate(t,h.phase,clip,pace);riggedCount++;riggedMaxHeight=Math.max(riggedMaxHeight,height);riggedMaxGroundError=Math.max(riggedMaxGroundError,Math.abs(h.model.root.userData.groundError??0));if(clip==='idle')restingCount++
+        const nominal=clip==='run'?3.8:clip==='canter'?2.8:1.18,pace=still?1:THREE.MathUtils.clamp(relative/nominal,.10,1.42)
+        h.model.animate(t,h.phase,clip,pace);riggedCount++;riggedMaxHeight=Math.max(riggedMaxHeight,height);riggedMaxGroundError=Math.max(riggedMaxGroundError,Math.abs(h.model.root.userData.groundError??0));if(still)restingCount++
         const actual=String(h.model.root.userData.mapGait??clip),actualPace=Number(h.model.root.userData.mapPace??pace);gaitCounts[actual==='walk'||actual==='canter'||actual==='run'?actual:'rest']++;gaitMin=Math.min(gaitMin,actualPace);gaitMax=Math.max(gaitMax,actualPace)
+        if(activity<.0001){stationaryFauna++;samples.push({id:h.species+':'+h.cx+':'+h.cy+':'+h.index,species:h.species,activity,position:[x,y],clip:actual})}
        }
        else{h.model.legs.forEach((l,i)=>{const p=stride+([0,2.1,3.1,5.2][i]);l.pivot.rotation.x=Math.sin(p)*.73;l.shin.rotation.x=Math.max(0,Math.sin(p-.8))*.55});h.model.tail.rotation.x=Math.sin(stride*.6)*.24;h.model.animate?.(t,h.phase)}
     }
-    root.dataset.riggedFauna=String(riggedCount);root.dataset.restingFauna=String(restingCount);root.dataset.maxFaunaHeight=riggedMaxHeight.toFixed(4);root.dataset.maxFaunaGroundError=riggedMaxGroundError.toFixed(4);root.dataset.mapGaits=JSON.stringify(gaitCounts);root.dataset.gaitMin=Number.isFinite(gaitMin)?gaitMin.toFixed(3):'0';root.dataset.gaitMax=gaitMax.toFixed(3)
+    root.dataset.riggedFauna=String(riggedCount);root.dataset.restingFauna=String(restingCount);root.dataset.maxFaunaHeight=riggedMaxHeight.toFixed(4);root.dataset.maxFaunaGroundError=riggedMaxGroundError.toFixed(4);root.dataset.mapGaits=JSON.stringify(gaitCounts);root.dataset.gaitMin=Number.isFinite(gaitMin)?gaitMin.toFixed(3):'0';root.dataset.gaitMax=gaitMax.toFixed(3);root.dataset.stationaryFauna=String(stationaryFauna);root.dataset.stationaryFaunaSample=JSON.stringify(samples)
     let riggedBirds=0
     if(birdGroup.visible)for(const b of birds){const a=t*b.speed+b.phase,dx=-Math.sin(a)*b.rx*W,dz=Math.cos(a)*b.ry*H,len=Math.hypot(dx,dz)||1,tx=dx/len,tz=dz/len
        const x=b.cx+Math.cos(a)*b.rx+(tz*b.offsetX*W+tx*b.offsetY*H)/W+Math.sin(t*.72+b.index)*.00065,y=b.cy+Math.sin(a)*b.ry+(-tx*b.offsetX*W+tz*b.offsetY*H)/H+Math.cos(t*.59+b.index)*.0007,visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY
@@ -756,10 +767,20 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    // Bound the pan target in canonical chart coordinates, not in arbitrary screen pixels.
    const nx=clamp(controls.target.x,-W*.53,W*.53),nz=clamp(controls.target.z,-H*.57,H*.57)
    if(nx!==controls.target.x||nz!==controls.target.z){camera.position.x+=nx-controls.target.x;camera.position.z+=nz-controls.target.z;controls.target.x=nx;controls.target.z=nz}
-   updateLife(t);composite()
+   updateAtmosphere();updateLife(t);composite()
    if(now-lastLayout>34){layoutMarkers();sampleLife();notify();root.dataset.detailedLife=String([...ships,...herds,...birds].filter(e=>e.detail&&e.model===e.detail&&e.model.root.visible).length);lastLayout=now}
    updateModelShadows(now);renderer.render(scene,camera);framesRendered++
    if(now-statsStart>=1000){root.dataset.renderFps=(framesRendered*1000/(now-statsStart)).toFixed(1);root.dataset.renderTriangles=String(renderer.info.render.triangles);root.dataset.renderCalls=String(renderer.info.render.calls);framesRendered=0;statsStart=now}
+ }
+ const atmosphereFog=new THREE.Fog('#889da2',125,140),atmosphereSRGB=new THREE.Color(),atmosphereVector=new THREE.Vector3()
+ const atmosphereDay=new THREE.Color('#84979d'),atmosphereDusk=new THREE.Color('#807886'),atmosphereNight=new THREE.Color('#263c53')
+ function updateAtmosphere(){
+   const weight=mode==='3d'&&layerStates.mist!==false?THREE.MathUtils.smoothstep(camera.zoom,12,28)*THREE.MathUtils.smoothstep(controls.getPolarAngle(),.78,1.15):0,active=weight>.018
+   if(!active){if(scene.fog===atmosphereFog)scene.fog=null;strategy?.setAtmosphere(atmosphereVector,125,145,false);root.dataset.scenicAtmosphere='off';return}
+   atmosphereFog.color.copy(lighting.state.sky<=1?atmosphereDay:atmosphereDusk).lerp(lighting.state.sky<=1?atmosphereDusk:atmosphereNight,lighting.state.sky<=1?lighting.state.sky:lighting.state.sky-1)
+   const distance=camera.position.distanceTo(controls.target);atmosphereFog.near=distance+1.10;atmosphereFog.far=atmosphereFog.near+Math.max(10.,230/camera.zoom)/Math.max(.13,weight)
+   scene.fog=atmosphereFog;atmosphereSRGB.copy(atmosphereFog.color).convertLinearToSRGB();atmosphereVector.set(atmosphereSRGB.r,atmosphereSRGB.g,atmosphereSRGB.b)
+   strategy?.setAtmosphere(atmosphereVector,atmosphereFog.near,atmosphereFog.far,true);root.dataset.scenicAtmosphere='depth'
  }
  const phase=(p:AtlasLoadingPhase)=>{root.dataset.loadingPhase=p;callbacks.onProgress?.(p)}
  const yieldPaint=()=>new Promise<void>(resolve=>setTimeout(resolve,0))
@@ -771,7 +792,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const manifestPromise=loadLayerManifest()
       const optionalOverlayLoads=manifestPromise.then(ls=>Promise.all(ls.filter(l=>!['terrain','roads'].includes(l.id)).map(async l=>{try{return [l.id,await loadImg(l.src)] as const}catch{return null}}))).catch(()=>[])
 
-      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,bakedReliefIm,detailMaps,roadProfileIm]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),loadImg('map/3d/eroded-relief-v4.png').catch(()=>loadImg('map/3d/eroded-relief-v3.png').catch(()=>loadImg('map/3d/eroded-relief-v2.png').catch(()=>null))),Promise.all(['meadow','granite','dry-earth','woodland-floor','coastal-sediment','snow-crust','bark','bark-height'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+(n==='bark-height'?'.png':'.webp'))).catch(()=>null))),loadImg('map/3d/road-profile.png').catch(()=>null),preloadArchitecturalSurfaces(),preloadHeraldicReliefs(atlasSource.labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id))])
+      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,bakedReliefIm,detailMaps,roadProfileIm]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),loadImg('map/3d/eroded-relief-v5.png').catch(()=>loadImg('map/3d/eroded-relief-v4.png').catch(()=>loadImg('map/3d/eroded-relief-v3.png').catch(()=>loadImg('map/3d/eroded-relief-v2.png').catch(()=>null)))),Promise.all(['meadow','granite','dry-earth','woodland-floor','coastal-sediment','snow-crust','bark','bark-height'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+(n==='bark-height'?'.png':'.webp'))).catch(()=>null))),loadImg('map/3d/road-profile.png').catch(()=>null),preloadArchitecturalSurfaces(),preloadHeraldicReliefs(atlasSource.labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id))])
       if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       phase('relief');await yieldPaint();if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       flatTexture=configureMap(mapTex)
