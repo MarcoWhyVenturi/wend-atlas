@@ -7,11 +7,13 @@ import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
 import {entries,places,chronicles,byId,initialLayers,langs,src,tr,titleFor,kindTitle,confidenceTitle,localizedEra,sourceTitle,normalize,isCity,isLand,type Entry,type Lang,type Layer,type Biome} from './data';
 import {icon} from './ui-icons';
+import {lensKinds,lensWords,lensIcons,lensLayers,lensVisible,labelLensKinds,labelLensVisible,type Lens} from './map-lenses';
 import {routes,routesById,routeEntries,journeyStopMs,journeyPhrase,type JourneyRoute} from './journeys';
 import {codexEntries} from './codex';
 import {createNarrativeUI,narrativePhrase} from './narrative-ui';
 import {narrativeConversations,type NarrativeConversation} from './narrative-data';
 import {createModelInspector} from './scene-inspector';
+import {createModelGallery} from './model-gallery';
 import {collectionWords} from './model-collection';
 import {createArtGallery,artWords,illustratedPlaces} from './art-gallery';
 import {historicalPeople,type HistoricalPerson} from './historical-people';
@@ -37,7 +39,7 @@ let journey:JourneyState|null=null;let journeyTimer:number|undefined;let journey
 let filter:'all'|'realms'|'cities'|'landscapes'|'history'|'illustrated'='all';
 let selected:Entry|null=null;
 let view={x:.5,y:.5,zoom:1};
-let layers={...initialLayers};
+let layers={...initialLayers};let mapLens:Lens='living';
 let soundEnabled=false; let musicEnabled=true;let natureEnabled=true;let soundError=false;let soundPending=false;
 let soundVolume=Number(storage.get('wend-atlas-volume')??.55);
 if(!Number.isFinite(soundVolume)||soundVolume<0||soundVolume>1)soundVolume=.55;
@@ -122,7 +124,7 @@ app.innerHTML=`
         </div>
         <aside id="layersPanel" class="map-popover decorative-panel" hidden>
           <div class="popover-head"><div><small class="small-label">ATLAS</small><h2 data-t="layerTitle"></h2></div><button id="closeLayers" class="icon-control" data-title="close">${icon('cross')}</button></div>
-          <section id="graphicsOptions" class="layer-list graphics-options"><h3 data-t="graphicsTitle"></h3><div class="graphics-switch" role="group" aria-label="Graphics quality">${graphicsModes.map(k=>`<button type="button" data-graphics="${k}" aria-pressed="false" data-t="graphics-${k}"></button>`).join('')}</div><p class="layer-caption" id="graphicsHint"></p></section><div id="layerOptions"></div>
+          <section id="lensOptions" class="layer-list lens-options"></section><section id="graphicsOptions" class="layer-list graphics-options"><h3 data-t="graphicsTitle"></h3><div class="graphics-switch" role="group" aria-label="Graphics quality">${graphicsModes.map(k=>`<button type="button" data-graphics="${k}" aria-pressed="false" data-t="graphics-${k}"></button>`).join('')}</div><p class="layer-caption" id="graphicsHint"></p></section><div id="layerOptions"></div>
           <p class="layer-caption relief-only-note" id="reliefNote" data-t="reliefEffects" hidden></p>
           <p class="layer-caption" data-t="layerInfo"></p>
           <button id="resetLayers" class="text-control" data-t="resetLayers"></button>
@@ -161,6 +163,7 @@ app.innerHTML=`
   <span class="sr-only" role="status" id="announce"></span>
 `;
 const modelInspector=createModelInspector({getLang:()=>lang});
+const modelGallery=createModelGallery({getLang:()=>lang,lookup:id=>byId.get(id),getRealms:()=>places.filter(e=>e.kind==='country-heraldry'),inspectPlace:entry=>modelInspector.open({id:entry.id,kind:entry.kind,title:title(entry),art:entry.art,xy:entry.xy}),inspectLife:id=>modelInspector.openCollection(id),onPlace:entry=>selectEntry(entry)});
 const divineUI=createPantheonUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getSpoilers:()=>layers.spoilers,lookup:id=>byId.get(id),onPlace:entry=>selectEntry(entry)});
 const worldNavigator=createNavigator({host:$('mapFrame'),getLang:()=>lang,getView:()=>view,getFootprint:()=>scene?.getFootprint?.()??[],initial:storage.get('atlas-navigator')==='open'||(storage.get('atlas-navigator')===null&&matchMedia('(min-width: 1200px)').matches),onOpen:open=>storage.set('atlas-navigator',open?'open':'closed'),onTravel:(x,y)=>{if(journey?.playing)setJourneyPlaying(false);scene?.focus(x,y,Math.max(2.2,view.zoom));}});
 const chronologyUI=createChronologyUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,getSpoilers:()=>layers.spoilers,setSpoilers:v=>toggleLayer('spoilers',v),onPlace:entry=>selectEntry(entry)});
@@ -191,7 +194,7 @@ function applyLocale(){
   renderPanel();
   renderSearch();
   refreshMarkers(true);
-  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();artGallery.refresh();divineUI.refresh();chronologyUI.refresh();worldNavigator.refresh();
+  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();modelGallery.refresh();artGallery.refresh();divineUI.refresh();chronologyUI.refresh();worldNavigator.refresh();
 }
 function updateStatus(){
   $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:t('over');
@@ -208,6 +211,7 @@ function updateRegionLabel(){
   $('soundBiomeIcon').innerHTML=icon(region==='sea'?'wave':region==='city'?'castle':'mountain');
 }
 function renderLayers(){
+  const w=lensWords[lang];$('lensOptions').innerHTML='<h3>'+w.title+'<small>'+w[mapLens]+'</small></h3><div class="lens-grid">'+lensKinds.map(k=>'<button type="button" data-lens="'+k+'" aria-pressed="'+String(mapLens===k)+'">'+icon(lensIcons[k])+'<span><strong>'+w[k]+'</strong><small>'+w[k+'Sub' as keyof typeof w]+'</small></span></button>').join('')+'</div>';
   $('reliefNote').hidden=mode==='3d'&&!fallback;
   $('graphicsOptions').hidden=mode!=='3d'||fallback;
   $('graphicsOptions').querySelector('.graphics-switch')?.setAttribute('aria-label',t('graphicsTitle'));
@@ -226,6 +230,7 @@ function renderWelcome(){
     <button type="button" class="journey-invite" data-action="journeys"><span class="journey-invite-icon">${icon('route')}</span><span><strong>${t('tourTitle')}</strong><small>${routes.length} · ${t('journeys')}</small></span>${icon('chevr')}</button>
     ${narrative?.renderWelcomeButton()??''}
     ${!fallback?`<button type="button" class="journey-invite collection-invite" data-action="collection"><span class="journey-invite-icon">${icon('shape')}</span><span><strong>${collectionWords[lang].title}</strong><small>${collectionWords[lang].sub}</small></span>${icon('chevr')}</button>`:''}
+    ${!fallback?'<button type="button" class="journey-invite collection-invite" data-action="model-gallery"><span class="journey-invite-icon">'+icon('shape')+'</span><span><strong>'+({en:'3D model gallery',ru:'Галерея 3D-моделей',uk:'Галерея 3D-моделей'})[lang]+'</strong><small>34 · '+({en:'Cities, life and heraldry',ru:'Города, живой мир и геральдика',uk:'Міста, живий світ та геральдика'})[lang]+'</small></span>'+icon('chevr')+'</button>':''}
     <button type="button" class="journey-invite art-invite" data-action="illustrated"><span class="journey-invite-icon">${icon('maximize')}</span><span><strong>${artWords[lang].title}</strong><small>${illustratedPlaces(places,canReveal).length} · ${artWords[lang].sub}</small></span>${icon('chevr')}</button>
     <button type="button" class="journey-invite divine-invite" data-action="pantheon"><span class="journey-invite-icon">${icon('compass')}</span><span><strong>${pantheonCopy[lang].title}</strong><small>${pantheonCopy[lang].sub}</small></span>${icon('chevr')}</button>
     <button type="button" class="journey-invite" data-action="chronology"><span class="journey-invite-icon">${icon('book')}</span><span><strong>${archiveWords[lang].open}</strong><small>${archiveWords[lang].sub}</small></span>${icon('chevr')}</button>
@@ -482,6 +487,7 @@ function refreshMarkers(force=false){
   const zoomLevel=view.zoom>=5?4:view.zoom>=3?3:view.zoom>=1.9?2:view.zoom>=1.35?1:0;
   const visible=entries.filter(entry=>{
     if(selected?.id===entry.id||journey?.stops.some(stop=>stop.id===entry.id)||(activeCodex&&canRevealCodex(activeCodex)&&activeCodex.places.includes(entry.id)))return canReveal(entry);
+    if(!lensVisible(mapLens,entry))return false;
     if(entry.type==='chronicle')return layers.lore&&canReveal(entry)&&(entry.visible||layers.details)&&(entry.zoom<=zoomLevel+1||entry.visible);
     if(entry.kind==='world-title')return false;
     if(entry.kind==='capital')return true;
@@ -502,7 +508,11 @@ function refreshMarkers(force=false){
     else{delete button.dataset.tour;delete button.dataset.tourOrder;button.removeAttribute('aria-hidden');button.tabIndex=0;}
   });
 }
+function lensLabelValues(){return Object.fromEntries(labelLensKinds.map(id=>[id,labelLensVisible(mapLens,id)]))}
+function applyLensLabels(){scene?.setLayers?.(lensLabelValues())}
+function setLens(next:Lens){if(next==='custom')return;mapLens=next;for(const [id,v] of Object.entries(lensLayers[next]))layers[id as Layer]=v;scene?.setLayers?.({...lensLayers[next],...lensLabelValues()});if(!layers.lore&&selected?.type==='chronicle'&&!journey)selected=null;renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();$('mapFrame').dataset.lens=mapLens;$('announce').textContent=lensWords[lang][mapLens]}
 function toggleLayer(id:Layer,value=!layers[id]){
+  if(mapLens!=='custom'&&id in lensLayers[mapLens]&&lensLayers[mapLens][id]!==value){mapLens='custom';$('mapFrame').dataset.lens=mapLens;applyLensLabels()}
   layers[id]=value;scene?.setLayer(id,value);
   if(id==='lore'&&!value&&selected?.type==='chronicle'&&!journey)selected=null;
   if(id==='spoilers'&&!value&&selected?.spoiler==='high'&&!journey)selected=null;
@@ -630,7 +640,7 @@ async function shareView(){
   url.searchParams.set('lang',lang);url.searchParams.set('mode',mode);
   if(mode==='3d'){url.searchParams.set('light',atlasLight);const angle=scene?.getAngle?.();if(angle)url.searchParams.set('angle',[angle.phi.toFixed(4),angle.theta.toFixed(4)].join(','));}
   if(selected&&canReveal(selected))url.searchParams.set('entry',selected.id);
-  if(!layers.labels)url.searchParams.set('labels','0');if(layers.weather&&mode==='3d')url.searchParams.set('weather','1');
+  if(mapLens!=='living'&&mapLens!=='custom')url.searchParams.set('lens',mapLens);if(!layers.labels)url.searchParams.set('labels','0');if(layers.weather&&mode==='3d')url.searchParams.set('weather','1');
   const input=$<HTMLInputElement>('photoLink');input.value=url.href;input.hidden=false;
   try{await navigator.clipboard.writeText(url.href);$('photoHint').textContent=t('viewCopied')}
   catch{input.focus();input.select();$('photoHint').textContent=t('viewCopyManual')}
@@ -643,6 +653,7 @@ function restoreSharedView(){
   if(!valid&&!entry)return false;
   initialViewSet=true;
   setMode(!fallback&&sharedParams.get('mode')==='3d'?'3d':sharedParams.get('mode')==='2d'||fallback?'2d':mode);
+  const lens=sharedParams.get('lens');if(lens&&lensKinds.includes(lens as typeof lensKinds[number]))setLens(lens as Lens);
   if(sharedParams.get('weather')==='1'&&mode==='3d'){layers.weather=true;scene?.setLayer('weather',true);renderLayers()}
   if(sharedParams.get('labels')==='0'){layers.labels=false;scene?.setLayer('labels',false);renderLayers();refreshMarkers(true)}
   if(entry)selectEntry(entry,!valid);
@@ -705,13 +716,14 @@ function bind(){
   $('musicToggle').addEventListener('click',()=>{musicEnabled=!musicEnabled;audio?.setMusicEnabled(musicEnabled);updateAudioUI()});
   $('natureToggle').addEventListener('click',()=>{natureEnabled=!natureEnabled;audio?.setNatureEnabled(natureEnabled);updateAudioUI()});
   $('volume').addEventListener('input',()=>{soundVolume=Number($<HTMLInputElement>('volume').value);storage.set('wend-atlas-volume',String(soundVolume));audio?.setVolume(soundVolume);updateAudioUI()});
-  $('resetLayers').addEventListener('click',()=>{layers={...initialLayers};for(const [k,v] of Object.entries(layers))scene?.setLayer(k,v);renderLayers();renderPanel();refreshMarkers(true)});
+  $('resetLayers').addEventListener('click',()=>{mapLens='living';$('mapFrame').dataset.lens=mapLens;applyLensLabels();layers={...initialLayers};for(const [k,v] of Object.entries(layers))scene?.setLayer(k,v);renderLayers();renderPanel();refreshMarkers(true)});
   $('searchInput').addEventListener('input',()=>renderSearch(true));
   $('searchInput').addEventListener('focus',()=>{if(journey?.playing)setJourneyPlaying(false);renderSearch(true)});
   $('searchInput').addEventListener('keydown',searchKeyboard);
   $('clearSearch').addEventListener('click',()=>{$<HTMLInputElement>('searchInput').value='';renderSearch();$('searchInput').focus()});
   $('searchResults').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-search-index]');if(b)chooseResult(Number(b.dataset.searchIndex))});
   $('orbitToggle').addEventListener('click',()=>setOrbit(!orbitEnabled));
+  $('lensOptions').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-lens]');if(b&&lensKinds.includes(b.dataset.lens as typeof lensKinds[number]))setLens(b.dataset.lens as Lens)});
   $('graphicsOptions').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-graphics]');if(b&&graphicsModes.includes(b.dataset.graphics as AtlasGraphics)){atlasGraphics=b.dataset.graphics as AtlasGraphics;storage.set('wend-atlas-graphics',atlasGraphics);scene?.setGraphics?.(atlasGraphics);renderLayers();$('announce').textContent=t('graphics-'+atlasGraphics)}});
   $('lightSwitch').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-light]');if(b&&lightingModes.includes(b.dataset.light as AtlasLight))setAtlasLight(b.dataset.light as AtlasLight)});
   $('mode3d').addEventListener('click',()=>setMode('3d'));$('mode2d').addEventListener('click',()=>setMode('2d'));
@@ -745,6 +757,7 @@ function bind(){
     else if(el.dataset.action==='chronology'){if(journey?.playing)setJourneyPlaying(false);chronologyUI.open();}
     else if(el.dataset.action==='pantheon'){if(journey?.playing)setJourneyPlaying(false);divineUI.open();}
     else if(el.dataset.action==='journeys')setTab('journeys');
+    else if(el.dataset.action==='model-gallery'&&!fallback){if(journey?.playing)setJourneyPlaying(false);modelGallery.open();}
     else if(el.dataset.action==='collection'&&!fallback){if(journey?.playing)setJourneyPlaying(false);modelInspector.openCollection();}
     else if(el.dataset.action==='stories'){chronicleView='stories';setTab('chronicles');}
     else if(el.dataset.action==='codexBack'){activeCodex=null;chronicleView='codex';tab='chronicles';renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}

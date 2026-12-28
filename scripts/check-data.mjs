@@ -65,11 +65,17 @@ for(const a of bridgeData.anchors){assert.ok(a.xy.every(v=>Number.isFinite(v)&&v
 const heraldicIds=labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id);
 assert.equal(heraldicIds.length,13);
 for(const id of heraldicIds)hasAsset('map/3d/crests/'+id+'.png');
+for(const id of ['psd-131',...labels.filter(e=>e.kind==='capital').map(e=>e.id)])hasAsset('map/3d/landmarks/'+id+'.webp');
 hasAsset('map/navigator.webp');
 hasAsset('map/3d/geography.png');hasAsset('map/3d/celestial-sky.webp');
 for(const name of ['meadow','granite','dry-earth'])hasAsset('map/3d/materials/'+name+'.webp');
 const conceptArt=readdirSync('public/map/illustrations').filter(f=>f.endsWith('.webp'));
 assert.equal(conceptArt.length,53);
+const artworkManifest=json('public/map/illustrations/manifest.json').artworks;
+assert.equal(artworkManifest.length,53);
+assert.deepEqual(artworkManifest.map(x=>x.file).sort(),conceptArt.slice().sort());
+for(const x of artworkManifest){assert.ok(x.width>=1250&&x.height>=700,x.file);assert.equal(createHash('sha256').update(readFileSync('public/map/illustrations/'+x.file)).digest('hex'),x.sha256,x.file)}
+
 const cities=labels.filter(e=>e.kind==='city'||e.kind==='capital');
 assert.equal(cities.length,34);
 assert.ok(cities.every(e=>art[e.id]),'Every city and capital has a dedicated painting');
@@ -82,18 +88,19 @@ const archiveIds=archiveGroups.flatMap(g=>g.ids);
 assert.deepEqual(archiveIds.slice().sort(),points.map(x=>x.id).sort());
 for(const g of archiveGroups)for(const l of ['en','uk','ru'])assert.ok(g.title[l].length&&g.note[l].length);
 const {historicalPeople}=await atlasModule('src/historical-people.ts');
-assert.equal(historicalPeople.length,7);assert.equal(new Set(historicalPeople.map(x=>x.id)).size,7);
+const {historicalRelations}=await atlasModule('src/historical-relations.ts');assert.equal(historicalRelations.length,12);const personIds=new Set(historicalPeople.map(p=>p.id));for(const r of historicalRelations){assert.ok(personIds.has(r.a)&&personIds.has(r.b)&&r.a!==r.b);for(const l of ['en','uk','ru'])assert.ok(r.label[l]);assert.ok(Number.isInteger(r.source))}
+assert.equal(historicalPeople.length,15);assert.equal(new Set(historicalPeople.map(x=>x.id)).size,15);
 for(const p of historicalPeople){hasAsset(p.art);assert.ok(p.source.startsWith('WEND bestiary'));for(const id of p.placeIds)assert.ok(ids.has(id),id);for(const l of ['en','uk','ru']){assert.ok(p.name[l].length&&p.role[l].length&&p.summary[l].length);if(p.spoiler)assert.ok(p.spoiler[l].length)}}
 
 const codexJS=ts.transpileModule(readFileSync('src/codex.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {codexEntries}=await import('data:text/javascript;base64,'+Buffer.from(codexJS).toString('base64'));
-assert.equal(codexEntries.length,13);
-assert.equal(new Set(codexEntries.map(d=>d.id)).size,13);
+assert.equal(codexEntries.length,15);
+assert.equal(new Set(codexEntries.map(d=>d.id)).size,15);
 for(const d of codexEntries){
   for(const lng of ['en','ru','uk'])for(const field of ['title','subtitle','body'])assert.ok(d[field][lng].trim().length>4,d.id+' '+field+' '+lng);
   hasAsset(d.art);assert.ok(d.places.length>3,d.id);for(const id of d.places)assert.ok(ids.has(id),id);
 }
-assert.equal(codexEntries.filter(d=>d.spoiler).length,3);
+assert.equal(codexEntries.filter(d=>d.spoiler).length,4);
 const journeySource=ts.createSourceFile('journeys.ts',readFileSync('src/journeys.ts','utf8'),ts.ScriptTarget.Latest,true);
 let journeyCount=0,stopCount=0;
 function inspect(node){

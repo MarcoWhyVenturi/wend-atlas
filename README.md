@@ -63,6 +63,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - Two independent cartographic modes: an illustrated 2D author map and an actual WebGL strategy relief; interactive 2D fallback on devices without WebGL.
 - The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 53 original environment concepts.
 - An illustrated index with 53 distinct full-size environment paintings (including unique artwork for every city and capital), lightweight preview cards, keyboard navigation, and links back to the relevant geographic record.
+- Four map-lens presets (Living, Political, Chronicle and Nature), with individually adjustable layers and preserved source geography.
 - A world navigator derived from exact registered map layers, with the actual camera footprint, direct map navigation, keyboard panning, and compact mobile support.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with multidirectional geometric swell, wind ripples, coastal foam and reflections, dense instanced woods, eight ray-marched volumetric cloud banks with internal light and parallax, and articulated ship, animal and bird models.
@@ -81,17 +82,20 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - Relief-draped double-line political boundaries derived only from 873 original painted dots; the original dotted 2D layer remains byte-identical.
 - Corrected fractional frame pacing for 75–165 Hz displays and lightweight live render statistics. The 30 FPS economy and 60 FPS normal targets adapt to the actual available display callbacks.
 - Original painted meadow, granite and dry-earth material tiles, blended into the 3D relief using mirrored triplanar texture sampling while preserving the original map climate and coastline.
+- Terrain-conforming contact shadows beneath existing settlement models, with 1,890 decorative rural elements such as fences, bales and miniature shelters around established cities.
 - More detailed rock strata, coastal antialiasing, calmer ocean shading with moving broken wave crests, richer canopy geometry and local ground shading, scattered rock outcrops and interpretive small fields near established settlements.
 - Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations; distinct Gothic fortifications, fortified market towns, ruined city districts, coastal harbors and an animated waterwheel at Eskop. Four signature multi-level city dioramas: Gothic Vigerval, the Seismit market precinct, domed and terraced Metronus, and the snowy harbor at Karve Lattun. Every capital has its own architectural silhouette, with regional harbor, northern, woodland, lake and sandstone town styles for the smaller cities.
+- A searchable full 3D gallery of 34 exhibits: eleven living models, ten signature city miniatures, and thirteen original heraldic symbols with direct relief inspection.
 - Download actual model geometry and materials as GLB, with sampled articulated transform animation when available. Continuous procedural sail/cloth vertex deformation is preserved only as a static pose in exported files, not claimed as a baked cloth animation.
 - An eleven-model living collection with four ship designs, horse and deer studies, three birds, and two articulated merchant wagons; real rendered thumbnails, independent movement and orbit controls, and localized descriptions.
 - Thirteen original coat-of-arms textures on convex, beveled 3D shields; responsive projected labels and a lockable north-oriented camera. The author’s map is never substituted with altered geography.
 - Four guided geographic journeys with 24 stops, cinematic camera movement, pause/resume and route overlays in both 3D and 2D.
 - A trilingual Pantheon of all 18 High Ones, with the approved divine portraits, three allegiances, documented relationship links, related map places, and spoiler-protected history.
-- A world codex of 13 illustrated thematic dossiers in all three languages, with linked locations and spoiler protection.
+- A world codex of 15 illustrated thematic dossiers in all three languages, with linked locations and spoiler protection.
 - Animated, dissipating three-dimensional foam wakes aligned to the ocean, independent of hull roll; and anatomically refined wildlife models with sculpted muscles, coats, jointed hooves and individually shaded antlers.
+- Sixteen of the established environment concepts have been individually remastered at about 1672 × 941 while preserving composition and story; every one of the 53 full published paintings is at least 1250 pixels wide.
 - A full illustrated gallery of 53 environment concepts, including every city and capital, with localized search, realm/city/landscape filters and full-size art previews.
-- The Archive of Ages groups all 20 canonical historical records into six evidence-based sections, keeping uncertain sequences and map variants distinct, and documents seven figures from the WEND bestiary with related locations and spoiler controls. Historical figures are searchable and link back from every associated map record.
+- The Archive of Ages groups all 20 canonical historical records into six evidence-based sections, keeping uncertain sequences and map variants distinct, and documents fifteen figures from the WEND bestiary with twelve source-attested relationships with related locations and spoiler controls. Historical figures are searchable and link back from every associated map record.
 - Optional atmospheric original score and regional soundscapes that follow the camera; independent controls for music and nature.
 - Desktop and touch-friendly layouts, zoom, pan, orbit, keyboard navigation and world reset.
 
@@ -128,6 +132,7 @@ python -m playwright install chromium
 python scripts/smoke-browser.py
 python scripts/smoke-architecture.py
 python scripts/smoke-life.py
+python scripts/smoke-photo.py
 ```
 
 The gate checks actual WebGL, the separate 2D mode, lighting, model inspection, an animated landmark, dialogue conditions, the mobile art viewer, the Pantheon and its spoiler gate, and no-WebGL fallback. It rejects shader, JavaScript and missing-resource errors; the deliberate disabled-WebGL context error is expected only in the fallback test.

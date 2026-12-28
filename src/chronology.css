@@ -23,3 +23,5 @@
 @media(max-width:850px){.archive-person-grid{grid-template-columns:1fr}}
 
 .archive-person{scroll-margin-top:160px}.archive-person:focus{outline:2px solid #d3b67c;outline-offset:2px}
+
+.person-connections{display:flex;flex-direction:column;gap:5px;border-top:1px solid #987b5355;margin-top:5px;padding-top:9px}.person-connections button{display:flex;align-items:flex-start;flex-direction:column;gap:4px;text-align:left;background:#192b2c;border:1px solid #93795355;color:#dccaac;padding:8px}.person-connections strong{font:400 14px Georgia,serif;color:#eacfa0}.person-connections button span{font:11px Georgia,serif;color:#bdad8e}.person-connections button:hover{border-color:#d8b57d}
