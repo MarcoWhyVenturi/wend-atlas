@@ -16,7 +16,7 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Living 3D geography and the new illustrated destinations](docs/latest-illustrated-destinations.webp)
 
-![Vigerval with a full illustrated city record](docs/latest-union-day.webp)
+![Vigerval with the redrawn city record on the actual 3D map](docs/v46-live-map.webp)
 
 ### The cartographic experience
 
@@ -26,13 +26,17 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ### Worldbuilding and illustration
 
-![Sixteen individual remastered environment paintings](docs/latest-art-remasters.webp)
+Every environmental illustration, High One and narrative portrait has been redrawn into a unified graphite-and-charcoal visual direction, based on Marco Venturi’s own artwork. [Art direction and asset provenance](docs/ILLUSTRATION-STYLE.md).
 
-![The complete illustrated gallery](docs/latest-art-gallery.webp)
+![Original-color scenes and newly redrawn graphite/charcoal environments](docs/v46-environment-comparison.webp)
 
-![Historical archive with people and documented relations](docs/latest-archive-people.webp)
+![The complete illustrated gallery, real browser screenshot](docs/v46-art-gallery.webp)
 
-![Pantheon relationships and approved portraits](docs/v16-divine-web.webp)
+![High Ones in the unified illustration style](docs/v46-pantheon.webp)
+
+![Narrative dialogue with the new portraits and location artwork](docs/v46-narrative.webp)
+
+Historical archive and relationship graph: [archive](docs/latest-archive-people.webp) · [pantheon graph](docs/v16-divine-web.webp) (earlier build screenshots).
 
 ### The model gallery
 

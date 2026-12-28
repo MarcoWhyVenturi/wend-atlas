@@ -1,0 +1,1324 @@
+{
+  "version": "0.46.0",
+  "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
+  "method": "Individually AI-assisted redrawn and visually reviewed against author-provided references and previous WEND illustrations.",
+  "artworks": [
+    {
+      "id": "amligelme",
+      "category": "environment",
+      "path": "illustrations/amligelme.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "c7b966d6c50abb95f7a54cbd559ab4ebd653ff4038972e68e07cc0b6498f6359",
+      "bytes": 325864,
+      "previousSha256": "d91d146d5e1a39fbd5af9f6191382598205c061b8d3a929ea543455946b03edd",
+      "thumbnail": {
+        "path": "illustrations/thumbs/amligelme.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "638df73f7b7802e84423241341431ffc68cef14ecea11ca348c5d41d812603b2",
+        "bytes": 32212
+      }
+    },
+    {
+      "id": "arkheit",
+      "category": "environment",
+      "path": "illustrations/arkheit.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "136452613e778287e01d5e7cf9d8648dfd5f814371cf2cdae70b3d01f13cc5e7",
+      "bytes": 407672,
+      "previousSha256": "d334ca4e976f3e536eb1440287ff16b5dec3abcf5de865fad3a3d6751579845d",
+      "thumbnail": {
+        "path": "illustrations/thumbs/arkheit.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "52b6f87dda5bde4dac9c101c96526da0511ee7f024217c28f76d138db4cc8ead",
+        "bytes": 50602
+      }
+    },
+    {
+      "id": "asaliy",
+      "category": "environment",
+      "path": "illustrations/asaliy.webp",
+      "width": 1672,
+      "height": 940,
+      "sha256": "b57b441b33169a5ef5175eab8ca93c6159868a672c27f5a61a2293b0b9884a1f",
+      "bytes": 328228,
+      "previousSha256": "afad1efecc6ec5b6fc7cf2c6ab0fc943083f857ac3ccb6411927ac5d2fc5c6c0",
+      "thumbnail": {
+        "path": "illustrations/thumbs/asaliy.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "788732eb896f20a95d8058a217d68a0741d2c97d4f09a596aa6960a556b3b961",
+        "bytes": 46824
+      }
+    },
+    {
+      "id": "asgin",
+      "category": "environment",
+      "path": "illustrations/asgin.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "b3d41632ec856ca287608e651475be487065597d055fce9790005f14522ca67d",
+      "bytes": 341530,
+      "previousSha256": "76f587167de4ca7b1960c7af7ae0a5fd124ca4978b9a646deee8ab350606664d",
+      "thumbnail": {
+        "path": "illustrations/thumbs/asgin.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "8c8ba7c1b45fa8392e4a275be15e1f1355aa1a9468313c0157c7cf3ffdbeb7a1",
+        "bytes": 46010
+      }
+    },
+    {
+      "id": "astravar",
+      "category": "environment",
+      "path": "illustrations/astravar.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "9ec52e58c0a5b9ca088fdf98c308362dcd41e89ebee671b67cbbb025beed47c0",
+      "bytes": 423028,
+      "previousSha256": "6f45cb83383ba2f5e8edef0c30be6731b2c5f904c2765d2c2f40627bd053490b",
+      "thumbnail": {
+        "path": "illustrations/thumbs/astravar.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "840aaac6d553facde6084cb109004bcf62b59f93895264593ec0b598d82b380c",
+        "bytes": 51980
+      }
+    },
+    {
+      "id": "bassena",
+      "category": "environment",
+      "path": "illustrations/bassena.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "f07cab0efbdcdc5c8e2f2e6d6b1220c151ef11ba0dee8115dea03617df66b729",
+      "bytes": 308544,
+      "previousSha256": "551fa044fa3432466ee02b08167fb5798920efb0f9cf1ab97e7f0f11b95e3013",
+      "thumbnail": {
+        "path": "illustrations/thumbs/bassena.webp",
+        "width": 440,
+        "height": 247,
+        "sha256": "d8b177c4367a5dc44e81a7177474e95706d62d3d7b04fce43a77d8df0f03b4c0",
+        "bytes": 34632
+      }
+    },
+    {
+      "id": "community-ebb",
+      "category": "environment",
+      "path": "illustrations/community-ebb.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "84b98cdac0d6e79b696ef9b66ffb854c64caeed38e5cbb16c5e97fababd3cf68",
+      "bytes": 357578,
+      "previousSha256": "66c1ddf34ccf6664f4356e9d67a63529dbf536bd330591a89cd509eae1288cf2",
+      "thumbnail": {
+        "path": "illustrations/thumbs/community-ebb.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "0b4e5e133fa08aa8b952ce2d59da1681fda2ffd91ecb639a62607e622425ba98",
+        "bytes": 46774
+      }
+    },
+    {
+      "id": "cream-islands",
+      "category": "environment",
+      "path": "illustrations/cream-islands.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d3907359e20aea209208b34de0d8fc76c4278c549608c671df2cdf8cf03c9775",
+      "bytes": 324824,
+      "previousSha256": "372d46c7db9cee38b5e89a9b7d9baed236cce55ee02400723c5ed02007cd32f0",
+      "thumbnail": {
+        "path": "illustrations/thumbs/cream-islands.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "efcf7f4f7069e23b8b1e31e75b994616913c0744d00e4f7b839f72e115496fa3",
+        "bytes": 35282
+      }
+    },
+    {
+      "id": "ebb",
+      "category": "environment",
+      "path": "illustrations/ebb.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "2b3d4eec6adb516fdf210e5b01cef04357a88c8a144f42c86b15f7fdc2fc6670",
+      "bytes": 328958,
+      "previousSha256": "51a59cca717f17a1fb1e615f1bc0cf99280730a111b88d68cd43dcb7dc609f98",
+      "thumbnail": {
+        "path": "illustrations/thumbs/ebb.webp",
+        "width": 440,
+        "height": 247,
+        "sha256": "b6842bc438e9922d1c10b921fa9b2d331a47690d706547117d979f053ae13514",
+        "bytes": 34606
+      }
+    },
+    {
+      "id": "emaritt",
+      "category": "environment",
+      "path": "illustrations/emaritt.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "4f35606b91acdf35aad3f8551cbbe7b5132e6c2a13ee0444f92e70aafc445421",
+      "bytes": 417990,
+      "previousSha256": "ffcd2a74a4c662e069da3bcdb9d54a87e49f3f12d5f1bab56de1a637d1160b34",
+      "thumbnail": {
+        "path": "illustrations/thumbs/emaritt.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "deedf50ad351936bc6540540a812951985f822fdcd58eb655dd0902a3f8e1f48",
+        "bytes": 48594
+      }
+    },
+    {
+      "id": "eskop",
+      "category": "environment",
+      "path": "illustrations/eskop.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "fb13c4d8cd22f8b3bcb6e8c539a37e6828d831335bab96469533fd9e276c6ce8",
+      "bytes": 425672,
+      "previousSha256": "9ecf10a9dd1968379e76874c15ab69e8b7a734d40f789ab057cce6fa29b3325d",
+      "thumbnail": {
+        "path": "illustrations/thumbs/eskop.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "f088df3595614c8af35d69689680acdf69126bb696d7c42a5666b5e2df04a9a5",
+        "bytes": 49104
+      }
+    },
+    {
+      "id": "fer",
+      "category": "environment",
+      "path": "illustrations/fer.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "c0f2c376d2a333b3d51eb50d9ef684e627a4cd8ce0fab9a30aa32b6cea1e23d1",
+      "bytes": 298370,
+      "previousSha256": "3bbbd4d15641acf6bbfff513c1d7c4ab302a48c085b76acaf7daf628c4cb939f",
+      "thumbnail": {
+        "path": "illustrations/thumbs/fer.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "f7ab78a4ee34e043579a3cd7647630e5e6ff6c9827a9b60be57ab43956985344",
+        "bytes": 39926
+      }
+    },
+    {
+      "id": "ferenz",
+      "category": "environment",
+      "path": "illustrations/ferenz.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "4388585bd68a484b1cdcd4aa7c7006e4464294d1b24684bc1869b691b1ab5080",
+      "bytes": 337760,
+      "previousSha256": "2112ed69a03b5e22d7439b08d660bad12b4aea9cdd4881bebd3c8cba667d4cd9",
+      "thumbnail": {
+        "path": "illustrations/thumbs/ferenz.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "33b5634469067641dc2cfb2b0308fe95932a0d123d7a53f039b48efcd0dcf1f7",
+        "bytes": 41042
+      }
+    },
+    {
+      "id": "helziver",
+      "category": "environment",
+      "path": "illustrations/helziver.webp",
+      "width": 1672,
+      "height": 940,
+      "sha256": "756ad5b482ed56a20cedf7f94f6edfd9bf99ddca53ba77bf1ef784f774509eca",
+      "bytes": 404720,
+      "previousSha256": "c3ec2ea27f5e39b0e5ea618283d130d9363bec307d01b75fe12ef14f868ed8c9",
+      "thumbnail": {
+        "path": "illustrations/thumbs/helziver.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "147149d6cb6b5089a9f4596fa78540fbe4b3dec9ffcc1c1c1e8509b2837368f0",
+        "bytes": 52022
+      }
+    },
+    {
+      "id": "honar",
+      "category": "environment",
+      "path": "illustrations/honar.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "460b2dd07a81f4d3d5ed5e5c8e95fefba2f92c5f0bbd07ec285985a2acd7f25e",
+      "bytes": 396618,
+      "previousSha256": "0f0552610bc5c0fc0e6f9b064b3a182768ec87006c6ebebcc4020fcbca232734",
+      "thumbnail": {
+        "path": "illustrations/thumbs/honar.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "012bc7d74c80c3c5c74382b6a6e45fa0562d746ba4e218f525440348250c7270",
+        "bytes": 40422
+      }
+    },
+    {
+      "id": "hvella",
+      "category": "environment",
+      "path": "illustrations/hvella.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "b27e12e50952e54975c4350389b91c53f892bb78d32590b6648b85daa9ace00d",
+      "bytes": 422362,
+      "previousSha256": "d72d6b41e9b2a525872d597df8f65bd7159e7c823cbfb1e766462a972faeb217",
+      "thumbnail": {
+        "path": "illustrations/thumbs/hvella.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "49c5a0e74f0682491ab3a22c9a0bb678e24a886e926e3ae9c0c77993fadf4ecd",
+        "bytes": 51750
+      }
+    },
+    {
+      "id": "idis",
+      "category": "environment",
+      "path": "illustrations/idis.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "71a5b3c496bd98b35a911fd9f6becabdc1d5310d78d720c04d0eae096091a4ca",
+      "bytes": 327070,
+      "previousSha256": "5068f7d42ecb35fd14c7434aa0acb144de2b56f24ee7f8cc7e4d1abca7eecf23",
+      "thumbnail": {
+        "path": "illustrations/thumbs/idis.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "0990831c34f9dcff9f79e641fd556733c6b34b89cae08347ba2f1d0e3a5c2e1c",
+        "bytes": 33694
+      }
+    },
+    {
+      "id": "indram",
+      "category": "environment",
+      "path": "illustrations/indram.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "569710028a4d27bd9ff14c66c8357520853c0b263d2f606b5f35f26f6566f5f2",
+      "bytes": 284602,
+      "previousSha256": "10ff62cf5742f9a53d37a1e3250ff5a28721d80a35c7f9259669e3d3307dee9c",
+      "thumbnail": {
+        "path": "illustrations/thumbs/indram.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "25ba66a3b7892f431bf39f4d751a71715b3c1de13b7036d9a9b30e38d3848fb4",
+        "bytes": 26874
+      }
+    },
+    {
+      "id": "irvainen",
+      "category": "environment",
+      "path": "illustrations/irvainen.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "e9e29ecad918667733910629fc2f50dbbedf53eb344558ee3ea4213dab76761d",
+      "bytes": 313530,
+      "previousSha256": "9c8a9503ddf6052f7b72ad01e8cad998ba96c36b117fbb612af40e87cc90c100",
+      "thumbnail": {
+        "path": "illustrations/thumbs/irvainen.webp",
+        "width": 440,
+        "height": 247,
+        "sha256": "dbb70a394528d8d6c9091f2f46bb75f82be7c2d1f6d3c5e1ddcadfb2db58fe70",
+        "bytes": 33514
+      }
+    },
+    {
+      "id": "karve-lattun",
+      "category": "environment",
+      "path": "illustrations/karve-lattun.webp",
+      "width": 1672,
+      "height": 940,
+      "sha256": "784753e7027836874fd1eb13007e8df67fc9dbd84fd24938b76f4a9d16c13bec",
+      "bytes": 333890,
+      "previousSha256": "f0f9d6b1d0a09a1233544c33ad389206bf434d33fb7fe8cf187f106051c22dba",
+      "thumbnail": {
+        "path": "illustrations/thumbs/karve-lattun.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "20a265a55f60de3420b2bb4f9d04535532f09b32fd44b848eedab5e207a809d3",
+        "bytes": 45018
+      }
+    },
+    {
+      "id": "kerrot",
+      "category": "environment",
+      "path": "illustrations/kerrot.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "0c55e1275c98a052f0278b624f8d510e7d9f666e74629765f751dcfe2e9455a8",
+      "bytes": 397946,
+      "previousSha256": "6a5a5193da69cb14282a62742bb0bdd29b24648c0ec3ba92df8cffb21f980a89",
+      "thumbnail": {
+        "path": "illustrations/thumbs/kerrot.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "b3665f3bf2bd0e7e63fe00f7431def702ab28cce29557a2f7c053b3fa82f93a6",
+        "bytes": 49690
+      }
+    },
+    {
+      "id": "khreigriar",
+      "category": "environment",
+      "path": "illustrations/khreigriar.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d1c6a2fe3c37b653fcc74f96d419168d5dfd880ff4830cf19d5315b0ee03c287",
+      "bytes": 293820,
+      "previousSha256": "69dc72fbbfc4e6e6bc1850b61291deb6dbe2a5054a777c67c880c4681709b173",
+      "thumbnail": {
+        "path": "illustrations/thumbs/khreigriar.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "53e0bb1bc3c9919c9c9247f74151c70fe58b82d23b8b4567caa654441ccc0671",
+        "bytes": 47344
+      }
+    },
+    {
+      "id": "kotenton",
+      "category": "environment",
+      "path": "illustrations/kotenton.webp",
+      "width": 1673,
+      "height": 940,
+      "sha256": "297991e5fa2fe8d9aca2f3e8c8c131a68c5ff6b8fe6fb4af1e2b2c8b837af618",
+      "bytes": 326664,
+      "previousSha256": "137a993de9f01e5445df71eebe883ed8683c39fe657fa683338b86d4b7c8dbee",
+      "thumbnail": {
+        "path": "illustrations/thumbs/kotenton.webp",
+        "width": 440,
+        "height": 247,
+        "sha256": "e6a289ba7069baa3ca178faf35077a46b605db431ff260bef621ac18ca9b5ddf",
+        "bytes": 36436
+      }
+    },
+    {
+      "id": "liton",
+      "category": "environment",
+      "path": "illustrations/liton.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ccc010e5f13aac8bfb0beae9a28dcc1933f854b5c1b90dd44f9c5eb6148385f9",
+      "bytes": 346956,
+      "previousSha256": "de7a0ad15f7f1a8eb4d84a9cff7826da9070357fde0b04dd935d233d5a71fda7",
+      "thumbnail": {
+        "path": "illustrations/thumbs/liton.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "76f809db834610bb867e1ba3065502b68ac83d4a754eef58b4b7fb2f9987b7c6",
+        "bytes": 45926
+      }
+    },
+    {
+      "id": "lok-igan",
+      "category": "environment",
+      "path": "illustrations/lok-igan.webp",
+      "width": 1672,
+      "height": 940,
+      "sha256": "1f180d40df96b4b7fff9639eb3d74ecceec1dd5a61422589fce5cf461d1cba50",
+      "bytes": 388212,
+      "previousSha256": "b45b1f14d4b62e6c26c8ee3a640339b33e72790352bf043391b20eda106805f1",
+      "thumbnail": {
+        "path": "illustrations/thumbs/lok-igan.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "b0914fba96e5caa46801dd88b06654b6fbaa381f96dfc9673ecfb524477c7535",
+        "bytes": 51522
+      }
+    },
+    {
+      "id": "ludvil",
+      "category": "environment",
+      "path": "illustrations/ludvil.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "48e48e9a2fd7823a97e891e612b9dbffb81443418fb41d5ffdf050975e2c3ae2",
+      "bytes": 389166,
+      "previousSha256": "188211450dee12137dc9bcccd848350700f8692733623357bc1d65df4539ae07",
+      "thumbnail": {
+        "path": "illustrations/thumbs/ludvil.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "fba891a9f1384e6d850f821e5f3ce30bb84614e57cda98905a376af4e98374d1",
+        "bytes": 48448
+      }
+    },
+    {
+      "id": "metronus",
+      "category": "environment",
+      "path": "illustrations/metronus.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "13614cd1247b99595a9ddd29d5a6f99b714bd53e117deba8195ae745ff9ef24e",
+      "bytes": 444410,
+      "previousSha256": "dc2a3d052ae34669a38ff7d1d178bd74b0e96ff12a22eb76580a17eaf8564859",
+      "thumbnail": {
+        "path": "illustrations/thumbs/metronus.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "3278d2373464853535d71512ac57f5fb95dc41cbf563033ff4f016711dbcffaf",
+        "bytes": 55068
+      }
+    },
+    {
+      "id": "mirr",
+      "category": "environment",
+      "path": "illustrations/mirr.webp",
+      "width": 1672,
+      "height": 940,
+      "sha256": "7a40079c4ed1a64d21e2c455c7f5cb1e8a3741b1c0aa6b54aab3b75e872b85c5",
+      "bytes": 405606,
+      "previousSha256": "7ecad59bf256e63b3b3aa748331025a3faace00a3bea3e0afd511902b50f45d9",
+      "thumbnail": {
+        "path": "illustrations/thumbs/mirr.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "d57d774b358872ce4df39b01e9309fdb6c6a104a490371192c09d0673d1fa0eb",
+        "bytes": 52340
+      }
+    },
+    {
+      "id": "nafaret",
+      "category": "environment",
+      "path": "illustrations/nafaret.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "86f408f126cd444f4641959cb1175b16889017e866c56a2a38f27a8e06dd1b37",
+      "bytes": 316674,
+      "previousSha256": "063604b05cde8f3769d4630d514843160e32998272bb9926c9716c1440aac6d1",
+      "thumbnail": {
+        "path": "illustrations/thumbs/nafaret.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "5a5a54e5a8ef60bf5a70c2459f42bcbcf1db3669deedcda5a31f46d4af33ccbe",
+        "bytes": 44986
+      }
+    },
+    {
+      "id": "niiz",
+      "category": "environment",
+      "path": "illustrations/niiz.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "3beb896df86c50d66d233ae4a31bfe9231fc74e2274cfc6b400f188268138b5c",
+      "bytes": 309492,
+      "previousSha256": "0910e815cd6c5539e96945f6d708b7583379ae16a70ed36dd8508e7f905b2cf7",
+      "thumbnail": {
+        "path": "illustrations/thumbs/niiz.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "0a9ce7f0496816594d3eb14fbcfff2aed8387cf251f41265beed82c6c3a99285",
+        "bytes": 29488
+      }
+    },
+    {
+      "id": "okaime",
+      "category": "environment",
+      "path": "illustrations/okaime.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "9fba094f4623c671b2f23cfb7f480cc39957fdb855c36c25e142d0707704551e",
+      "bytes": 280468,
+      "previousSha256": "a614d0f76f51bee5fc1c16cfb2995ffefd6c914a37a445aa8041e8cc3b93d3e1",
+      "thumbnail": {
+        "path": "illustrations/thumbs/okaime.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "556dfaca5d9d57212dfffe5c1504ced525ce9688e25083a7978790249ef44add",
+        "bytes": 31518
+      }
+    },
+    {
+      "id": "okfurt",
+      "category": "environment",
+      "path": "illustrations/okfurt.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "c35d7676f89d2a841793b137ffbc1f504addb948a620ffa82b686700806d00b0",
+      "bytes": 342014,
+      "previousSha256": "726e0d863655846e1b832e21680416981530294496681828697182ebf6e1895f",
+      "thumbnail": {
+        "path": "illustrations/thumbs/okfurt.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "51b1b69d2e4de9f96bf471073d53fa9a7a61ebdda07f1e605bcf2835de1bfd41",
+        "bytes": 46704
+      }
+    },
+    {
+      "id": "rata",
+      "category": "environment",
+      "path": "illustrations/rata.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "c3f1e3c736c4fe04fcb3d17373002da58e324b46db23a7584d131e85033fefc1",
+      "bytes": 337072,
+      "previousSha256": "014b5ee75d66f28924a64cb2b84aac5e684d9548c27c41e433e15df3ff585ad3",
+      "thumbnail": {
+        "path": "illustrations/thumbs/rata.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "bf4abc14fa7df72745b038c569d67494fc52767fead5a203b09be47e59f0b0e4",
+        "bytes": 40652
+      }
+    },
+    {
+      "id": "revirrium",
+      "category": "environment",
+      "path": "illustrations/revirrium.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "9c7272bbdc04f9d9a43aa8674a7af263cc0576fd60c02db7deeabc0048640c26",
+      "bytes": 276176,
+      "previousSha256": "a45fd5b93ccf7d192a68d5aabe735d6a7eea8e4b14a5181360dfb3c268745829",
+      "thumbnail": {
+        "path": "illustrations/thumbs/revirrium.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "7a3d648d681efbc9b7b66da1d357ecedec8fbcc59ebd2b285fb7f873e669e0c0",
+        "bytes": 39324
+      }
+    },
+    {
+      "id": "rifus",
+      "category": "environment",
+      "path": "illustrations/rifus.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d70e1626e49eb1b0e5aba00b70ec795f425a7ec3620d4752adc88540e1a1fa9f",
+      "bytes": 368802,
+      "previousSha256": "7971e4c8e51625bf35ff0075c464e9e06d916903152d3c38b3092ac87d0d1d27",
+      "thumbnail": {
+        "path": "illustrations/thumbs/rifus.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "f33da9c20d219ad06360942c54dfb599ab5122bb139d9b6cfac9bd881b319d61",
+        "bytes": 44286
+      }
+    },
+    {
+      "id": "rineilan",
+      "category": "environment",
+      "path": "illustrations/rineilan.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ea42d8f04693bd1e3b8dcb649464d5bc79c131a6f35100645fbc095f45c8b132",
+      "bytes": 392114,
+      "previousSha256": "1fa2d79e17f36734f55f619e78564b4a4abc417c40d31e9e76b660d7f7348fe1",
+      "thumbnail": {
+        "path": "illustrations/thumbs/rineilan.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "26c3c98ba8a9f239609c0966c6145edf647b354f827007309ed5cfe0192ed524",
+        "bytes": 49096
+      }
+    },
+    {
+      "id": "rizerial",
+      "category": "environment",
+      "path": "illustrations/rizerial.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "abe52875ae444270900b7354518df85b3af6430e4074cbe242b5c6779fbb9506",
+      "bytes": 414696,
+      "previousSha256": "adbba046a62bd2a7d9a060603bc09affa5f63fd1db6b37ab175070b949e87a17",
+      "thumbnail": {
+        "path": "illustrations/thumbs/rizerial.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "2d34da10097c13e8befe408e8bdda6d17d3ad68c86d3a05a8c11e7946bd4950b",
+        "bytes": 52138
+      }
+    },
+    {
+      "id": "samora",
+      "category": "environment",
+      "path": "illustrations/samora.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "38e0a650fb9a5c4726946fcfb512b4e4dd326716fef779dad310c4ea8ab7ebf6",
+      "bytes": 328040,
+      "previousSha256": "83336cda4738bbd83541d2773d6e35b1e3401a3102b2ccaa3a4963ee12ca97a0",
+      "thumbnail": {
+        "path": "illustrations/thumbs/samora.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "625eeba178464b0dc8ce5c61daabbb09e0122b7a2a33ccf51d74392cc6fc222c",
+        "bytes": 40566
+      }
+    },
+    {
+      "id": "seismit",
+      "category": "environment",
+      "path": "illustrations/seismit.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "702221758f660bc4ea70b4b0418675de8aee90cfe3be5fa66536cd2fa77a54b3",
+      "bytes": 371846,
+      "previousSha256": "180265240a27783aa3af1179d15f536c81d571c04a38ea3673c249c6dbac1ad7",
+      "thumbnail": {
+        "path": "illustrations/thumbs/seismit.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "fa3f84cf7f4322f785912d95adc58df71e42a6d9a7969289c9f06625381d30af",
+        "bytes": 51992
+      }
+    },
+    {
+      "id": "shtavern",
+      "category": "environment",
+      "path": "illustrations/shtavern.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "7a14d5c054a966aa655edcb54fa0423f5c4e2c96c0157c55ce9dae5ef6e1b480",
+      "bytes": 396502,
+      "previousSha256": "15de9be157fca21075575956f618137107ce336a50908fbab841cc467161cd3f",
+      "thumbnail": {
+        "path": "illustrations/thumbs/shtavern.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "d744e500fe3f23e6aa9346a8941583ef79db251106d0cd861a5f3a215d4ea119",
+        "bytes": 51790
+      }
+    },
+    {
+      "id": "shtirn",
+      "category": "environment",
+      "path": "illustrations/shtirn.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "698da311b101e59d4e0f58856529577e6097d15935ccc5a976ac315fc2a66e10",
+      "bytes": 374864,
+      "previousSha256": "f4a288709afb121ee720967c7b3aabe22c38cf218d4de0995da870c6c761002c",
+      "thumbnail": {
+        "path": "illustrations/thumbs/shtirn.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "6599e62840036019bed58edea189b2e1e59d5bec40330b7c276d4385acc10053",
+        "bytes": 47848
+      }
+    },
+    {
+      "id": "staden-refuge",
+      "category": "environment",
+      "path": "illustrations/staden-refuge.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "256ceba121163e3fa4130d7215c871fb1f387200c70ae80d84677b483681e03b",
+      "bytes": 338326,
+      "previousSha256": "5be8a23907cb216a146b323b7ebda1dc9175c14f6163be6fffddea6205dcab85",
+      "thumbnail": {
+        "path": "illustrations/thumbs/staden-refuge.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "951954463bdd01ffca093eb2aaba82377b6160de16e72c519206ced118eaa1e5",
+        "bytes": 45936
+      }
+    },
+    {
+      "id": "staver",
+      "category": "environment",
+      "path": "illustrations/staver.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "4e0c2c134b45592e9d86f8fcfe178e32dddb7e31d763f670c62c1155bba37d41",
+      "bytes": 316172,
+      "previousSha256": "4b77489628f7b888d1c672a6d68fc10a8e8a5bd4b05bef92013cc86f6cfc2109",
+      "thumbnail": {
+        "path": "illustrations/thumbs/staver.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "cccbbaf8572579af2b84f8f98fe2e29a965e10b0ae7e6e4030cd76b81a43cb2c",
+        "bytes": 34156
+      }
+    },
+    {
+      "id": "ulgenton",
+      "category": "environment",
+      "path": "illustrations/ulgenton.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "cd35046c5758e49593531a30658796ac34707e58ff5b4b3d0ba4fd16231bb8fc",
+      "bytes": 325950,
+      "previousSha256": "64b751dceb38a51dfe3bebe569409e0ee216d09600c3c2bfb3f4795242d64d77",
+      "thumbnail": {
+        "path": "illustrations/thumbs/ulgenton.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "167e71bcd9f056ff847f7c99688feb791ef5227b3928b6ec6439d55abec251f5",
+        "bytes": 44194
+      }
+    },
+    {
+      "id": "union",
+      "category": "environment",
+      "path": "illustrations/union.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "2c443149988a303b98a9565df147f6cda14a1ca3fa909f19d89bde9d8862dab9",
+      "bytes": 305772,
+      "previousSha256": "e993fdf4fa0915adb72cfbbaec8f237cc315a46c2742629adbc74324fdbc669e",
+      "thumbnail": {
+        "path": "illustrations/thumbs/union.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "4c95ecc18686789a4766bb9937c87e56524a7211ed502d86d6f290627cca42ff",
+        "bytes": 29844
+      }
+    },
+    {
+      "id": "vargen",
+      "category": "environment",
+      "path": "illustrations/vargen.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "712e3bc6b5de1cfa54ebb6e9c9e83145f6c8b4abc4b054eb37ba67daaaa53c86",
+      "bytes": 333926,
+      "previousSha256": "97eb4b82c740924d357cfa47ae61be8b80e63a005490c088cbf254fe8d4fed88",
+      "thumbnail": {
+        "path": "illustrations/thumbs/vargen.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "8654812ab6d48d1925c64ac99c8c6c0bbeb6ee75fdeea0f2bc968736b454b7a0",
+        "bytes": 34224
+      }
+    },
+    {
+      "id": "vegeliad",
+      "category": "environment",
+      "path": "illustrations/vegeliad.webp",
+      "width": 1672,
+      "height": 940,
+      "sha256": "7a49ff193532b033bb2b13a8b2138e7ab7c9e1e2c4061ee1bb0f2ffedaaba93c",
+      "bytes": 423606,
+      "previousSha256": "6dc17da94a7a8f8f03d377f6b680e86431a7b85ab603470e971d150b52b6faf0",
+      "thumbnail": {
+        "path": "illustrations/thumbs/vegeliad.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "b01a37cc7d389b4f9297090553949dcf15b6de37c59175f219846fc1f976a381",
+        "bytes": 53594
+      }
+    },
+    {
+      "id": "verd",
+      "category": "environment",
+      "path": "illustrations/verd.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ae081aafd20590d47c63a26964af7abe26cd52b37fc0d43f912faacfec6edf37",
+      "bytes": 282106,
+      "previousSha256": "e4c19dc7f06d6c3fbda0bd0665d4519ff1fee0e9d65af9ee8932cd5088bf9652",
+      "thumbnail": {
+        "path": "illustrations/thumbs/verd.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "471cf214097680196f7525d3cc5dc50e37b5fab67b945d40f0ed19ce6c5b5ad7",
+        "bytes": 39926
+      }
+    },
+    {
+      "id": "vigerval",
+      "category": "environment",
+      "path": "illustrations/vigerval.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "acd2ef87c5a832b4e1637a4074e4b9a1b0308bf718a4118729c360c034816ded",
+      "bytes": 385558,
+      "previousSha256": "d874a52a8e87c7b30e0aaad2d2897766f7f8ccc3a0a3d3f5f0b4fc26d0b7de61",
+      "thumbnail": {
+        "path": "illustrations/thumbs/vigerval.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "2b5ee2a20586b5d3a92588b3c1329e4913817b98e81f82ce2e38862314ef21a6",
+        "bytes": 44674
+      }
+    },
+    {
+      "id": "virminyon",
+      "category": "environment",
+      "path": "illustrations/virminyon.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "bb58a2468a4707fd71a15971cc7eba27f41be778b2ae34db28f4261928c2243e",
+      "bytes": 343980,
+      "previousSha256": "be95081bdf98a9c710656457ad29f44d06f00fa1a3a572070e584c1149404b43",
+      "thumbnail": {
+        "path": "illustrations/thumbs/virminyon.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "29551bbd23703cbc19f7b505dffd3a76c1f0a0031c80825486c4212559b2ba45",
+        "bytes": 42798
+      }
+    },
+    {
+      "id": "yanden-crossing",
+      "category": "environment",
+      "path": "illustrations/yanden-crossing.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "b2d728bdd7746c5f3f5ab6166ed84c8c79cb1769575314c935bfb633e7b73169",
+      "bytes": 374294,
+      "previousSha256": "08ab9f71c88b246d069802720e058d3ef3ea7476b034d554aab36508c67e3ca3",
+      "thumbnail": {
+        "path": "illustrations/thumbs/yanden-crossing.webp",
+        "width": 440,
+        "height": 247,
+        "sha256": "53874f340019080b457aa3eea92660151f5c558507e04ed58cd87755daed9e3a",
+        "bytes": 38244
+      }
+    },
+    {
+      "id": "yanden",
+      "category": "environment",
+      "path": "illustrations/yanden.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "1c8761bdc776c78075b5d56c744dd3f7f56d0c78747030488ab11018822a86c7",
+      "bytes": 412468,
+      "previousSha256": "a2f3db0cfca899d35473a2931332e3c0880f7885cd10e57b0c08265a7b63944b",
+      "thumbnail": {
+        "path": "illustrations/thumbs/yanden.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "847d77a56ca33f4b741a807635e4aed048643b03e46c474709f50ec182561721",
+        "bytes": 38158
+      }
+    },
+    {
+      "id": "yanteym",
+      "category": "environment",
+      "path": "illustrations/yanteym.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "a3ac102cb823f40520b2b82d73744d8aaeed00992a2d9e18ed59e062f775671e",
+      "bytes": 404862,
+      "previousSha256": "7b275f3ece6992b41723211a0e1a08e075027986129284b24bdab77ff8032cb8",
+      "thumbnail": {
+        "path": "illustrations/thumbs/yanteym.webp",
+        "width": 510,
+        "height": 287,
+        "sha256": "0c7ee29094a311d8331e902b82579b8aa063d13c18080e37bf45afcf6f4f944e",
+        "bytes": 49026
+      }
+    },
+    {
+      "id": "amisala",
+      "category": "pantheon",
+      "path": "pantheon/amisala.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "b49eed303ef1295a0cbc6e01e7ec65d5cbb6da6f76da3dc05a765edf2e2d7c4e",
+      "bytes": 261300,
+      "previousSha256": "9400ffe3982aa81bf4d71876ab1cb2d3dff67d05954444ac739bc4de3e22f845",
+      "thumbnail": {
+        "path": "pantheon/thumbs/amisala.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "27b6e6a9e12b078977f22d7bbfbe856a7855c290297cc10dd3e7f6c64693e50f",
+        "bytes": 34882
+      }
+    },
+    {
+      "id": "amorph",
+      "category": "pantheon",
+      "path": "pantheon/amorph.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "0d918ee188ccf31e4e6a875f8a8799ec80796259131e3008d54391ce5f901557",
+      "bytes": 206706,
+      "previousSha256": "fd33fe824c09ec87c412fc4f05a28f668672a064fa0295e1abd4c579426631d5",
+      "thumbnail": {
+        "path": "pantheon/thumbs/amorph.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "a09b91a5056ddb22f7a3713a456b22b76fc289010d307ad406ba628443783de1",
+        "bytes": 30302
+      }
+    },
+    {
+      "id": "anie",
+      "category": "pantheon",
+      "path": "pantheon/anie.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "568fd5f2158b8d2c22bfcd889383899f762eafefbb9d10b7aedb8266bc15be84",
+      "bytes": 256718,
+      "previousSha256": "1ff4822ce241c11c3c78d07acb41238e18662be60c3d27dc4cf207148bf27944",
+      "thumbnail": {
+        "path": "pantheon/thumbs/anie.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "bc59f386a0662365e08b713b1287b8c361326f6def223c7acef3e18ca8f385d2",
+        "bytes": 32226
+      }
+    },
+    {
+      "id": "haavil",
+      "category": "pantheon",
+      "path": "pantheon/haavil.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "563c0a5b4955b053609789168cf0a86731801a8fb9f891f1c99151b2140a1dca",
+      "bytes": 259312,
+      "previousSha256": "ecb4f267b3b8f557362e7c7ff4d082a3571f17cd663c0617af16b75fa0ed679e",
+      "thumbnail": {
+        "path": "pantheon/thumbs/haavil.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "79cdd410bab406aabca29799ac46c98d956e0ffc9cac99111dceb8aa3f992f8c",
+        "bytes": 33256
+      }
+    },
+    {
+      "id": "harmaront",
+      "category": "pantheon",
+      "path": "pantheon/harmaront.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "22519f67987339aa9b5c2e5d46e99fadd3dfa8f3c1035c304125ee4e0f6ee78a",
+      "bytes": 325242,
+      "previousSha256": "7663ffec44f229621ee35c96ef7c77bd38b57a4078d0b67e23538bf11f7fb4f9",
+      "thumbnail": {
+        "path": "pantheon/thumbs/harmaront.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "bc4e45abfdce4b00cef3da07abf9d241f4e4bdd0a691045bdf815ee51bcb64e0",
+        "bytes": 40400
+      }
+    },
+    {
+      "id": "hel-naren",
+      "category": "pantheon",
+      "path": "pantheon/hel-naren.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "7c1247252a12092c7613b20443750bd88c807256b3d0c53c3f3d06fbff7df077",
+      "bytes": 311382,
+      "previousSha256": "ebe1bfdbc0bcb8cb8456108f3ddc5f32c85a8ca536c6d16b80e21b55823d472a",
+      "thumbnail": {
+        "path": "pantheon/thumbs/hel-naren.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "71b370292b714b4cdd3bd0db994626ba84b04c2606cab461c0f1d0130c3de8f9",
+        "bytes": 35680
+      }
+    },
+    {
+      "id": "hetvik",
+      "category": "pantheon",
+      "path": "pantheon/hetvik.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "a099f07b8ca8e1c0234589abcfb3333ead624666f3fb301887338787686abfff",
+      "bytes": 248728,
+      "previousSha256": "b5a6bedc73f1b2098dd9b56291498f56d98e174ba4160bf4b32fd11a4650a334",
+      "thumbnail": {
+        "path": "pantheon/thumbs/hetvik.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "a933f49bfe3b2eaa8d100c1ea713d2ea17de4391c475c0eb2591219dc49d6663",
+        "bytes": 31652
+      }
+    },
+    {
+      "id": "idrian",
+      "category": "pantheon",
+      "path": "pantheon/idrian.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "babbdd6f6261080a0f3bdd121f2915cf0181feb5abab2322d1e0c3e0b604efbb",
+      "bytes": 287352,
+      "previousSha256": "96426da5d659276756935a9b653b506f7d87a0ff57d61bee9c73e6617174deca",
+      "thumbnail": {
+        "path": "pantheon/thumbs/idrian.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "c90d80502c25a1b4f7905e329ab65c81d70b1568ca58648d6cecb8dcf953c746",
+        "bytes": 39356
+      }
+    },
+    {
+      "id": "iovl",
+      "category": "pantheon",
+      "path": "pantheon/iovl.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "ea5f00a8bdb733d2c87035f256545502ffaec764fe298e649afeca3484aafc5c",
+      "bytes": 335198,
+      "previousSha256": "e5e72134c3503f1397a1a4d3f7813291f0e7d1407a1a21800a971309949291e7",
+      "thumbnail": {
+        "path": "pantheon/thumbs/iovl.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "26c72e25eecbce12339f3cda504713078235d4b4dd1f544e108ea5aef62e68bc",
+        "bytes": 40156
+      }
+    },
+    {
+      "id": "laafel",
+      "category": "pantheon",
+      "path": "pantheon/laafel.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "0d785e6a8d414a098d841f1323b8ba94c195b0b0b58fd31b50b6129293e3144b",
+      "bytes": 316056,
+      "previousSha256": "e27fa1070ebf24cca21a8ad53084dcb482a3a96954f9a56a5e3792ac178fcc9a",
+      "thumbnail": {
+        "path": "pantheon/thumbs/laafel.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "9074f1cf92aa6978a7102b2066403da14d10fd5bc3ca80f696a074058c345d27",
+        "bytes": 36806
+      }
+    },
+    {
+      "id": "merfaviel",
+      "category": "pantheon",
+      "path": "pantheon/merfaviel.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "809c8d06f3565fd7ba13d5f0a10f1104d57b0147ca013a9f1cc454937ad59cee",
+      "bytes": 335510,
+      "previousSha256": "726a52918eb5fa7a5075091d02049aa4fde810b5151e14069c51f08afb8abd5b",
+      "thumbnail": {
+        "path": "pantheon/thumbs/merfaviel.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "122318b05e65ee77b7c440d0bf36a373fcc61e7fcebd478a0f40226f262d7763",
+        "bytes": 38578
+      }
+    },
+    {
+      "id": "near-horror",
+      "category": "pantheon",
+      "path": "pantheon/near-horror.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "c2645c04670ce91ef927b0cc5bcc17233407a9f743f1485bb1511cd261bf7029",
+      "bytes": 244282,
+      "previousSha256": "44219dbf6b908e39cc13d1c545adc6b2838eb371366c6242f3bc9f9a53d19080",
+      "thumbnail": {
+        "path": "pantheon/thumbs/near-horror.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "bdf283bb5bf77b2b45998034103af4d195a40bcfaf9fbd3319f443b702396c3d",
+        "bytes": 28146
+      }
+    },
+    {
+      "id": "neil",
+      "category": "pantheon",
+      "path": "pantheon/neil.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "cc27e887140209a2184c9d027dc478b25ee2db36918c3f1d26c4116a0262d8c1",
+      "bytes": 382598,
+      "previousSha256": "c67e6c3964f9e36108eaf1f74810cedd841f2f26bf182f3d7806966259daa385",
+      "thumbnail": {
+        "path": "pantheon/thumbs/neil.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "80cd562c297f922e6f85501a9a5c40ee6449ebc36190262e714d47eda769f10e",
+        "bytes": 43510
+      }
+    },
+    {
+      "id": "nera",
+      "category": "pantheon",
+      "path": "pantheon/nera.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "5299316a48e0f599c50b220be7b454d422dcbfffda822881a0d9f1fc5deace2d",
+      "bytes": 284860,
+      "previousSha256": "2819efd4a835c82cf17ede1110d4cc43659b1eda5b9f3d5e2de9b90322b06900",
+      "thumbnail": {
+        "path": "pantheon/thumbs/nera.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "da907a0789db1f7b06ad80a90472bbbe4ed5d2590fcb12f7dc08bd60a06d820b",
+        "bytes": 33760
+      }
+    },
+    {
+      "id": "safir",
+      "category": "pantheon",
+      "path": "pantheon/safir.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "ce011e9db32638c3402a97eaa36119e11f51feaadccc68ad0e6d9d8ea2a83026",
+      "bytes": 308664,
+      "previousSha256": "fda5b53630a5c48e1540718ad5fbb6fb676dc2717530cb53a29ee7796f9f6f6c",
+      "thumbnail": {
+        "path": "pantheon/thumbs/safir.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "e43b53b87dea24f6a08d14ab581b97bd4c2104717f2285637bdbef754e5f46ad",
+        "bytes": 37872
+      }
+    },
+    {
+      "id": "vetras",
+      "category": "pantheon",
+      "path": "pantheon/vetras.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "89335f4db70d807ec72e8c276906397b0ed86546702c745987ce7913f7199967",
+      "bytes": 272584,
+      "previousSha256": "5a4190146e8211f72884321516d02b04ecc4b591897e14bedd94f886b849dbc6",
+      "thumbnail": {
+        "path": "pantheon/thumbs/vetras.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "95bc9c33d5d902445f7cdc892b5ff37f9a301886844c50d403e42348e9dd5bc0",
+        "bytes": 32452
+      }
+    },
+    {
+      "id": "virvin",
+      "category": "pantheon",
+      "path": "pantheon/virvin.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "731363d05027d40c02279f757d19590136b1da69880f9f4175db95e3fefb7a19",
+      "bytes": 214604,
+      "previousSha256": "76005ef2b9c5dbf40c5b8bb1b44e6b5579b36c1fb275831608bcd60cb5e27727",
+      "thumbnail": {
+        "path": "pantheon/thumbs/virvin.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "f605eb773ef0599e76a4ec50a1bae93645f518c5879e324b09b891b7e95ac617",
+        "bytes": 23040
+      }
+    },
+    {
+      "id": "vistr",
+      "category": "pantheon",
+      "path": "pantheon/vistr.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "050ede6711fbe534d735fbe18f3f798a600689860ef2d642648c5a34c234f3a4",
+      "bytes": 284350,
+      "previousSha256": "e691facd6cf6dd3d05aabcbc6f34cbeda053edf12c391b8bd610f000d3bf1f51",
+      "thumbnail": {
+        "path": "pantheon/thumbs/vistr.webp",
+        "width": 360,
+        "height": 450,
+        "sha256": "72615a72b6271daae107a6f8455179f53684425ddcc4bc56c4949e6edefd6669",
+        "bytes": 38170
+      }
+    },
+    {
+      "id": "cartographer",
+      "category": "narrative",
+      "path": "narrative/portraits/cartographer.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "24b0c607acd4c901117b51c3aabfcee7f7c891f1ad929c32daaaadc369d7d0f7",
+      "bytes": 316074,
+      "previousSha256": "8b4156943c981293da3bc4404afc3f61e2a79688823bc2bc1a19c12d73a22385"
+    },
+    {
+      "id": "carver",
+      "category": "narrative",
+      "path": "narrative/portraits/carver.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "0a476e92d73282491a70b476bdf7b470c2268a97dac12e84d670b2356b2871d1",
+      "bytes": 238240,
+      "previousSha256": "60f7a9cdd2b1dc778cacd48b0f68c7ba540d18139c19f7ecd2542b6d44b3333b"
+    },
+    {
+      "id": "chronicler",
+      "category": "narrative",
+      "path": "narrative/portraits/chronicler.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "8e4149442759724a4e0e003f94de448c9958ada37d5d7376c3b05969ac24f9b5",
+      "bytes": 226594,
+      "previousSha256": "8f1a48e3fc18a4622041b479a992be51705277de283c5a7ae842d55cd87f219f"
+    },
+    {
+      "id": "curator",
+      "category": "narrative",
+      "path": "narrative/portraits/curator.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "0a2d5e00c2fe07630b5beaf85b802b449d1c9291c26273e34b11c3a773911d99",
+      "bytes": 348556,
+      "previousSha256": "b515a547d9d4d8672b1ca90e77f2370bc2e20b11441a2642ec7e282b42edef3a"
+    },
+    {
+      "id": "dockmaster",
+      "category": "narrative",
+      "path": "narrative/portraits/dockmaster.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "59c71a6422da3e5428f4d66a36fc9b7afdd2c7e9f472b454c2f95d4fcdc6c56a",
+      "bytes": 282968,
+      "previousSha256": "a4f4cf29eeaf91c0633cb1edd3dde7fa091a5cd0bd26030c58bbd6207b14639a"
+    },
+    {
+      "id": "guide",
+      "category": "narrative",
+      "path": "narrative/portraits/guide.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "d465604125ca84fd67228e3fab07b51ba5112344c4373e6993c48756b9319902",
+      "bytes": 313724,
+      "previousSha256": "34a7009ed262d3ba3d1e15cc1364421f0650259ac6bbf0bc271c6821149d954c"
+    },
+    {
+      "id": "market-clerk",
+      "category": "narrative",
+      "path": "narrative/portraits/market-clerk.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "057bc4f3b721df9538290a73eb1fb2862c447bdcba9c84fab1daaf90fcc722d5",
+      "bytes": 283350,
+      "previousSha256": "1d22668ef7f40d8d1ec9334c2479ad6ea2fbe862a74b68002ed1e65563f59f74"
+    },
+    {
+      "id": "pilot",
+      "category": "narrative",
+      "path": "narrative/portraits/pilot.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "997e2a8763888ee95fd36601d8c60a19aeac2399c56d855d14f438fc946750ce",
+      "bytes": 293486,
+      "previousSha256": "4755295e7d41e8ae52b97c8f1a9c728444a07b199640634241a316ca95f822ff"
+    },
+    {
+      "id": "scholar",
+      "category": "narrative",
+      "path": "narrative/portraits/scholar.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "1d246bb03d47e538f863721564f9416c45678a17828b31b61fcbbdadeef4559f",
+      "bytes": 354128,
+      "previousSha256": "227aab63eaa2b1d27fa62bf9f9296d42dac7ae851ebd0985dfa9c49204adc6c0"
+    },
+    {
+      "id": "traveller",
+      "category": "narrative",
+      "path": "narrative/portraits/traveller.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "be01d0f26ba9b7edee80bbb7b8591e6579fc91f97ebac87c35da1084dee40a1c",
+      "bytes": 354694,
+      "previousSha256": "6c425b9312f27181e3f857bc908d6e630a190a42dbd6fdfcc3df2e1a330ad551"
+    },
+    {
+      "id": "witness",
+      "category": "narrative",
+      "path": "narrative/portraits/witness.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "f39cb354da1fd860468b1853400fe2bdaecebf1fc3ee64b815e26742e7544795",
+      "bytes": 316858,
+      "previousSha256": "11c559cf2909fa0d05bf27b42a24fd4395e3a1f5115a3f5c3a37b55a0d1a0505"
+    }
+  ]
+}

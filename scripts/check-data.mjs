@@ -77,6 +77,30 @@ assert.equal(artworkManifest.length,53);
 assert.deepEqual(artworkManifest.map(x=>x.file).sort(),conceptArt.slice().sort());
 for(const x of artworkManifest){assert.ok(x.width>=1250&&x.height>=700,x.file);assert.equal(createHash('sha256').update(readFileSync('public/map/illustrations/'+x.file)).digest('hex'),x.sha256,x.file)}
 
+// A coherent art release: all 82 paintings plus their existing thumbnail derivatives.
+const restyle=json('public/map/illustration-restyle-manifest.json');
+assert.equal(restyle.version,'0.46.0');
+assert.equal(restyle.artworks.length,82);
+const restyledPaths=new Set(restyle.artworks.map(x=>x.path));
+assert.equal(restyledPaths.size,82);
+for(const [category,count] of [['environment',53],['pantheon',18],['narrative',11]]){
+  assert.equal(restyle.artworks.filter(x=>x.category===category).length,count);
+}
+for(const x of restyle.artworks){
+  assert.ok(x.width>=1122&&x.height>=940,x.path);
+  assert.notEqual(x.sha256,x.previousSha256,x.path);
+  const verify=e=>{
+    const asset='public/map/'+e.path;
+    assert.equal(statSync(asset).size,e.bytes,e.path);
+    assert.equal(createHash('sha256').update(readFileSync(asset)).digest('hex'),e.sha256,e.path);
+  };
+  verify(x);
+  if(x.category!=='narrative'){assert.ok(x.thumbnail,x.path);verify(x.thumbnail);}
+}
+for(const f of conceptArt)assert.ok(restyledPaths.has('illustrations/'+f),f);
+for(const f of readdirSync('public/map/pantheon').filter(x=>x.endsWith('.webp')))assert.ok(restyledPaths.has('pantheon/'+f),f);
+for(const f of readdirSync('public/map/narrative/portraits').filter(x=>x.endsWith('.webp')))assert.ok(restyledPaths.has('narrative/portraits/'+f),f);
+
 const cities=labels.filter(e=>e.kind==='city'||e.kind==='capital');
 assert.equal(cities.length,34);
 assert.ok(cities.every(e=>art[e.id]),'Every city and capital has a dedicated painting');

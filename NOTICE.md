@@ -23,3 +23,6 @@ The newly generated woodland, shoreline, snow and bark surfaces are original WEN
 
 ### Scanned natural models (CC0)
 Four separately sourced CC0 Poly Haven assets, including three pine variants and six moss rock variants, were optimized for WEND in Blender. Their original creator credits and modifications are recorded in [natural model provenance](docs/NATURAL-MODELS.md); the identified CC0 asset rights are not restricted by WEND's separate world and project notice.
+
+### Unified illustration direction (0.46)
+The 53 landscape and city paintings, 18 High One portraits, and 11 narrative portraits were individually reworked with AI assistance using the authors' existing WEND illustrations and Marco Venturi's own graphite/charcoal visual direction. [Illustration style and provenance](docs/ILLUSTRATION-STYLE.md). The original 2D cartography and sovereign crests remain unaltered.
