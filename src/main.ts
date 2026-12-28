@@ -516,7 +516,7 @@ async function toggleSound(){
   try{
     if(!audio)audio=createAtlasAudio(err=>{soundError=true;updateAudioUI();$('announce').textContent=t('audioError');console.warn('Atlas soundscape unavailable',err)});
     audio.setVolume(soundVolume);audio.setMusicEnabled(musicEnabled);audio.setNatureEnabled(natureEnabled);
-    soundEnabled=!soundEnabled;await audio.setEnabled(soundEnabled);audio.setRegion(region,Math.min(1,view.zoom/3));
+    audio.setRegion(region,Math.min(1,view.zoom/3));soundEnabled=!soundEnabled;await audio.setEnabled(soundEnabled);
   }catch(err){soundEnabled=false;soundError=true;console.warn('Audio unavailable',err)}
   finally{soundPending=false;updateAudioUI()}
 }
