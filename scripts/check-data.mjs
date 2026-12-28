@@ -29,6 +29,10 @@ for (const e of [...labels,...points]){
   }
 }
 for(const [id,asset] of Object.entries(art)){assert.ok(ids.has(id),id);hasAsset(asset)}
+const caravanData=json('src/caravan-routes.json');
+assert.equal(caravanData.routes.length,12,'Twelve illustrative merchant routes');
+assert.equal(createHash('sha256').update(readFileSync('public/map/roads.png')).digest('hex'),caravanData.roadSha256);
+for(const r of caravanData.routes){assert.ok(ids.has(r.from)&&ids.has(r.to)&&r.from!==r.to,r.id);assert.ok(r.points.length>=10&&r.points.every(p=>p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1)),r.id)}
 const bridgeData=json('src/bridge-anchors.json');
 assert.equal(bridgeData.anchors.length,9,'Nine derived road / river crossings');
 assert.equal(new Set(bridgeData.anchors.map(a=>a.id)).size,9);
@@ -105,7 +109,7 @@ for(const p of pantheon){loc(p.name,p.id);loc(p.ideal,p.id);loc(p.body,p.id);if(
 
 const collectionJS=ts.transpileModule(readFileSync('src/model-collection.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {collectionEntries}=await import('data:text/javascript;base64,'+Buffer.from(collectionJS).toString('base64'));
-assert.equal(collectionEntries.length,9);assert.equal(new Set(collectionEntries.map(e=>e.id)).size,9);
+assert.equal(collectionEntries.length,11);assert.equal(new Set(collectionEntries.map(e=>e.id)).size,11);
 for(const c of collectionEntries){loc(c.title,c.id);loc(c.description,c.id);hasAsset('map/3d/collection/'+c.id+'.webp')}
 
 hasAsset('flow/index.html');hasAsset('flow/flow.js');hasAsset('flow/flow.css');
@@ -125,4 +129,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones, 9 derived river crossings.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones, 9 derived river crossings, 12 traced merchant routes.');

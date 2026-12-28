@@ -20,7 +20,7 @@ export function createBridges(width:number,height:number,elevation:(x:number,y:n
   }
   const unit=new THREE.BoxGeometry(1,1,1)
   const geometries:THREE.BufferGeometry[]=[unit]
-  const bridges:{root:THREE.Group;x:number;y:number}[]=[]
+  const bridges:{root:THREE.Group;x:number;y:number;axis:THREE.Vector2;half:number;width:number;deck:(v:number)=>number}[]=[]
   const addBox=(root:THREE.Group,material:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number,rz=0)=>{
     const m=new THREE.Mesh(unit,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rz;root.add(m);return m
   }
@@ -108,12 +108,18 @@ export function createBridges(width:number,height:number,elevation:(x:number,y:n
       const list=batches.get(item.material)??[];list.push(part);batches.set(item.material,list);root.remove(item)
     }
     for(const [mat,parts]of batches){const merged=mergeGeometries(parts,false);if(merged){geometries.push(merged);root.add(new THREE.Mesh(merged,mat))}parts.forEach(g=>g.dispose())}
-    world.add(root);bridges.push({root,x,y})
+    world.add(root);bridges.push({root,x,y,axis,half,width:deckWidth,deck})
   }
   const update=(view:{x:number;y:number;zoom:number},visible:boolean)=>{
     world.visible=visible&&view.zoom>=1.85
     if(world.visible)for(const b of bridges)b.root.visible=Math.abs(b.x-view.x)<1.0/view.zoom+.13&&Math.abs(b.y-view.y)<.9/view.zoom+.15
   }
+  const deckAt=(x:number,y:number):number|undefined=>{
+    for(const b of bridges){
+      const dx=(x-b.x)*width,dz=(y-b.y)*height,along=dx*b.axis.x+dz*b.axis.y,across=dx*b.axis.y-dz*b.axis.x
+      if(Math.abs(along)<=b.half&&Math.abs(across)<=b.width*.55)return b.deck(along)
+    }
+  }
   const dispose=()=>{world.removeFromParent();geometries.forEach(g=>g.dispose());Object.values(materials).forEach(m=>m.dispose())}
-  return {world,update,dispose,count:bridges.length}
+  return {world,update,deckAt,dispose,count:bridges.length}
 }

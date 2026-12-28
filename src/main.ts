@@ -54,7 +54,7 @@ const title=(entry:Entry)=>titleFor(entry,lang);
 const canReveal=(entry:Entry)=>entry.spoiler!=='high'||layers.spoilers;
 const canRevealCodex=(entry:CodexEntry)=>!entry.spoiler||layers.spoilers;
 const featured=['temple-amligelme','great-yanden-crossing','battlefield-staden'];
-const groups:Record<string,Layer[]>={mapLayers:['roads','borders','occupation','labels','lore','details','spoilers'],lifeLayers:['water','ships','wildlife','birds','vegetation','mist']};
+const groups:Record<string,Layer[]>={mapLayers:['roads','borders','occupation','labels','lore','details','spoilers'],lifeLayers:['water','ships','caravans','wildlife','birds','vegetation','mist']};
 const iconFor=(entry:Entry)=>entry.type==='chronicle'?'battle':entry.kind==='country-heraldry'?'shield':isCity(entry)?'castle':['ocean','major-water','minor-water'].includes(entry.kind)?'wave':isLand(entry)?'mountain':'location';
 const storageLocale=()=>{document.documentElement.lang=lang;document.title=`WEND — ${t('atlas')}`};
 

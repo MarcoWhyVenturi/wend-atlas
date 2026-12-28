@@ -4,6 +4,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {settlementModel,hasSettlementModel} from './scene-architecture'
 import {heraldicModel} from './scene-heraldry'
 import {shipModel,animalModel,birdModel} from './scene-life-v3'
+import {createCaravanStudy} from './scene-caravans'
 import {collectionEntries,collectionWords,type CollectionEntry} from './model-collection'
 import {icon} from './ui-icons'
 import type {Lang} from './data'
@@ -47,7 +48,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   if(entry?.collection){q<HTMLElement>('#modelTitle').textContent=entry.collection.title[options.getLang()];q<HTMLElement>('[data-model-word=subtitle]').textContent=ct().motion;q<HTMLElement>('.model-disclaimer').textContent=ct().note;q<HTMLElement>('.model-life-description').textContent=entry.collection.description[options.getLang()];renderCatalog(entry.collection.id);motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+ (motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
 
  }
- function renderCatalog(id:string){const l=options.getLang(),catalog=q<HTMLElement>('.model-catalog'),w=ct();catalog.innerHTML=(['ship','animal','bird'] as const).map(k=>'<section><h3>'+w[k]+'</h3><div>'+collectionEntries.filter(e=>e.category===k).map(e=>'<button type="button" data-life-id="'+e.id+'" aria-pressed="'+(e.id===id)+'">'+'<img alt="" src="'+asset('map/3d/collection/'+e.id+'.webp')+'"><span>'+e.title[l]+'</span>'+'</button>').join('')+'</div></section>').join('')}
+ function renderCatalog(id:string){const l=options.getLang(),catalog=q<HTMLElement>('.model-catalog'),w=ct();catalog.innerHTML=(['ship','animal','bird','wagon'] as const).map(k=>'<section><h3>'+w[k]+'</h3><div>'+collectionEntries.filter(e=>e.category===k).map(e=>'<button type="button" data-life-id="'+e.id+'" aria-pressed="'+(e.id===id)+'">'+'<img alt="" src="'+asset('map/3d/collection/'+e.id+'.webp')+'"><span>'+e.title[l]+'</span>'+'</button>').join('')+'</div></section>').join('')}
  function setMotion(enabled:boolean){motion=enabled;updateLocale()}
  function setSpin(enabled:boolean){auto=enabled;if(controls)controls.autoRotate=enabled;spin.innerHTML=(enabled?icon('pause'):icon('play'))+'<span></span>';updateLocale()}
  function fit(){
@@ -59,7 +60,9 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   if(!camera||!controls)return
   camera.position.copy(initial);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update()
  }
+ let disposeStudy:(()=>void)|null=null
  function stop(){
+  disposeStudy?.();disposeStudy=null;
   if(frame)cancelAnimationFrame(frame);frame=0
   ro?.disconnect();ro=null;controls?.dispose();controls=null;model?.removeFromParent();model=null;animateLife=null;motionTime=0
   plane?.geometry.dispose();plane?.material.dispose();plane=null
@@ -97,7 +100,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    const key=new THREE.DirectionalLight('#fff0d1',next.collection?2.6:2.35);key.position.set(-4,7,5);scene.add(key)
    const fill=new THREE.DirectionalLight('#7899b6',next.collection?1.3:.94);fill.position.set(4,3,-3);scene.add(fill)
    const rim=new THREE.DirectionalLight('#ffc882',next.collection?1.1:.88);rim.position.set(-2,5,-5);scene.add(rim)
-   if(next.collection){const c=next.collection;model=new THREE.Group();if(c.category==='ship'){const life=shipModel(c.index);life.wake.visible=false;life.wake.removeFromParent();model.add(life.root);animateLife=t=>{life.animate(t,0);life.root.rotation.z=Math.sin(t*.75)*.033;life.root.rotation.x=Math.sin(t*.95)*.026}}else if(c.category==='animal'){const life=animalModel(!!c.deer,c.index);model.add(life.root);animateLife=t=>life.animate(t,0)}else{const life=birdModel(c.index);model.add(life.root);animateLife=t=>{const f=Math.sin(t*5.4)*.60;life.left.rotation.z=f;life.right.rotation.z=-f;life.animate(t,0)}}}else {model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id);const wheel=model.getObjectByName('atlas-water-wheel');if(wheel){animateLife=t=>{wheel.rotation.z=t*.45};motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;motionButton.hidden=false;motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}}
+   if(next.collection){const c=next.collection;model=new THREE.Group();if(c.category==='ship'){const life=shipModel(c.index);life.wake.visible=false;life.wake.removeFromParent();model.add(life.root);animateLife=t=>{life.animate(t,0);life.root.rotation.z=Math.sin(t*.75)*.033;life.root.rotation.x=Math.sin(t*.95)*.026}}else if(c.category==='animal'){const life=animalModel(!!c.deer,c.index);model.add(life.root);animateLife=t=>life.animate(t,0)}else if(c.category==='wagon'){const life=createCaravanStudy(c.index);model.add(life.root);animateLife=life.animate;disposeStudy=life.dispose}else{const life=birdModel(c.index);model.add(life.root);animateLife=t=>{const f=Math.sin(t*5.4)*.60;life.left.rotation.z=f;life.right.rotation.z=-f;life.animate(t,0)}}}else {model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id);const wheel=model.getObjectByName('atlas-water-wheel');if(wheel){animateLife=t=>{wheel.rotation.z=t*.45};motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;motionButton.hidden=false;motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}}
    model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model)
    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2)
    model.position.sub(center);model.position.y-=bounds.min.y-center.y
@@ -106,7 +109,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius
    plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:next.collection?.category==='bird'?.13:next.collection?.category==='animal'?.19:.25}));plane.rotation.x=-Math.PI/2;plane.position.y=next.collection?.category==='bird'?-radius*.34:-.012;plane.receiveShadow=true;scene.add(plane)
    camera=new THREE.PerspectiveCamera(36,1,.01,Math.max(20,radius*35))
-   const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='animal'?1.23:next.collection?.category==='ship'?1.1:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='animal'?1.18:next.collection?.category==='bird'?1.03:next.collection?.category==='ship'?1.0:.84,d=radius*(next.collection?1.92:2.06)
+   const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='wagon'?1.15:next.collection?.category==='animal'?1.23:next.collection?.category==='ship'?1.1:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='wagon'?1.08:next.collection?.category==='animal'?1.18:next.collection?.category==='bird'?1.03:next.collection?.category==='ship'?1.0:.84,d=radius*(next.collection?1.92:2.06)
    initial=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,polar,ang)).add(target);camera.position.copy(initial)
    controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=true;controls.dampingFactor=.09;controls.enablePan=false;controls.minDistance=radius*1.55;controls.maxDistance=radius*5.2;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI*.53;controls.autoRotateSpeed=.44;controls.addEventListener('start',()=>setSpin(false));controls.update()
    setSpin(!matchMedia('(prefers-reduced-motion: reduce)').matches)

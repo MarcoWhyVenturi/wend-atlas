@@ -7,6 +7,7 @@ import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShip
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
 import { createEcology } from './scene-ecology'
 import { createBridges } from './scene-bridges'
+import { createCaravans } from './scene-caravans'
 import { createStrategyTerrain } from './scene-terrain'
 import { heraldicModel } from './scene-heraldry'
 import {createLightingState,type AtlasLight} from './scene-lighting'
@@ -32,7 +33,7 @@ const isHistory=(k:string)=>['historic-site','battle','memorial','army','crossin
 const cityKind=(k:string)=>['city','capital','settlement','fortress'].includes(k)
 const symbol=(k:string)=>k==='capital'?'♜':k==='city'?'◆':k==='settlement'?'•':k==='country-heraldry'?'◈':k==='battle'?'⚔':k==='memorial'?'✦':k==='fortress'?'♜':k==='naval'?'◆':isHistory(k)?'✧':k==='ocean'||k.includes('water')?'≈':'◇'
 const markerPriority=(k:string)=>k==='capital'?10:isHistory(k)?9:k==='country-heraldry'?8:k==='city'?7:k==='landmark'?6:k==='regional'?5:k.includes('water')?4:k==='settlement'?3:1
-const initialLayers:Record<string,boolean>={terrain:true,roads:true,borders:true,occupation:true,labels:true,ships:true,wildlife:true,birds:true,water:true,vegetation:true,mist:true,lore:true,details:false}
+const initialLayers:Record<string,boolean>={terrain:true,roads:true,borders:true,occupation:true,labels:true,ships:true,wildlife:true,birds:true,caravans:true,water:true,vegetation:true,mist:true,lore:true,details:false}
 
 const nativeLabelClasses=new Set(['world-title','ocean','regional','occupation-labels','city','historic-site','settlement','major-water','capital','minor-water','landmark'])
 const occupationIds=new Set(['author-export-108','author-export-129'])
@@ -291,7 +292,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  const layerStates={...initialLayers}, markerRecords=new Map<string,MarkerElement>(), worldObjects=new THREE.Group(), shipGroup=new THREE.Group(), birdGroup=new THREE.Group(), herdGroup=new THREE.Group()
  scene.add(worldObjects,shipGroup,birdGroup,herdGroup)
  const routeGroup=new THREE.Group();routeGroup.name='Interpretive tour itinerary';scene.add(routeGroup)
- let routePoints:AtlasRoutePoint[]=[],routeActive=0,ecology:ReturnType<typeof createEcology>|null=null,bridges:ReturnType<typeof createBridges>|null=null
+ let routePoints:AtlasRoutePoint[]=[],routeActive=0,ecology:ReturnType<typeof createEcology>|null=null,bridges:ReturnType<typeof createBridges>|null=null,caravans:ReturnType<typeof createCaravans>|null=null
  let settlementLights:THREE.InstancedMesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>|null=null,settlementLightTexture:THREE.CanvasTexture|null=null
  function makeSettlementLights(){
   const towns=atlasSource.labels.filter(p=>cityKind(p.kind));const c=document.createElement('canvas');c.width=c.height=64;const cx=c.getContext('2d')!;const g=cx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,228,142,1)');g.addColorStop(.13,'rgba(255,206,111,.95)');g.addColorStop(.38,'rgba(239,146,53,.37)');g.addColorStop(1,'rgba(226,107,22,0)');cx.fillStyle=g;cx.fillRect(0,0,64,64);settlementLightTexture=new THREE.CanvasTexture(c);settlementLightTexture.colorSpace=THREE.SRGBColorSpace
@@ -501,6 +502,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
     bridges?.update(v,active&&layerStates.terrain!==false&&layerStates.roads!==false)
     if(bridges)root.dataset.visibleBridges=String(bridges.world.visible?bridges.world.children.filter(b=>b.visible).length:0)
+    if(caravans){root.dataset.visibleCaravans=String(caravans.update(t,v,active&&layerStates.caravans!==false&&layerStates.roads!==false&&layerStates.terrain!==false));root.dataset.caravanSample=caravans.getSample()}
     ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1)
     if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(s,camera.zoom>=2.05,visible,shipGroup,()=>shipModel(s.index));if(!visible)continue
@@ -605,7 +607,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const roadLayer=manifest.find(l=>l.id==='roads')
       if(roadsIm&&roadLayer){const g=document.createElement('canvas');g.width=2400;g.height=Math.round(2400*2411/4608);const c=g.getContext('2d')!;const sx=g.width/4608,sy=g.height/2411;c.drawImage(roadsIm,roadLayer.x*sx,roadLayer.y*sy,roadLayer.width*sx,roadLayer.height*sy);roadImage=c.getImageData(0,0,g.width,g.height);overlayImages.set('roads',roadsIm)}
       strategy=createStrategyTerrain(maskImage,W,H,geography,palette,roadImage)
-      strategyMesh=new THREE.Mesh(strategy.geometry,strategy.material);strategyMesh.name='Sculpted land relief';scene.add(strategyMesh,strategy.water,strategy.rivers,strategy.roads);makeSettlementLights();bridges=createBridges(W,H,elevation);scene.add(bridges.world);root.dataset.bridges=String(bridges.count)
+      strategyMesh=new THREE.Mesh(strategy.geometry,strategy.material);strategyMesh.name='Sculpted land relief';scene.add(strategyMesh,strategy.water,strategy.rivers,strategy.roads);makeSettlementLights();bridges=createBridges(W,H,elevation);scene.add(bridges.world);root.dataset.bridges=String(bridges.count);caravans=createCaravans(W,H,(x,y)=>bridges?.deckAt(x,y)??elevation(x,y)+.031);scene.add(caravans.world);root.dataset.caravans=String(caravans.count)
       const flatGeo=new THREE.PlaneGeometry(W,H);flatGeo.rotateX(-Math.PI/2)
       terrainMesh=new THREE.Mesh(flatGeo,new THREE.MeshBasicMaterial({map:flatTexture}));scene.add(terrainMesh)
       const overlayGeo=strategy.geometry.clone();const ov=overlayGeo.attributes.position;for(let i=0;i<ov.count;i++)ov.setY(i,ov.getY(i)+.078);ov.needsUpdate=true
@@ -653,7 +655,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     dispose(){
       if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
-      ecology?.dispose();bridges?.dispose();strategy?.dispose();settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();renderer.dispose();root.remove()
+      ecology?.dispose();bridges?.dispose();caravans?.dispose();strategy?.dispose();settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();renderer.dispose();root.remove()
     }
  }
 }
