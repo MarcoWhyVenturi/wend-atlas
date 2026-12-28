@@ -1,4 +1,7 @@
 const paths:Record<string,string>={
+  day:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+  dusk:'<path d="M2 16h20M4 20h16M6 13a6 6 0 0 1 12 0M12 2v3M3 7l2 2m14 0 2-2"/>',
+  night:'<path d="M20.4 15.2A8.9 8.9 0 0 1 8.8 3.6a9 9 0 1 0 11.6 11.6Z"/><path d="M18 2v6m-3-3h6"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
   orbit:'<circle cx="12" cy="12" r="4"/><path d="M3 12c0-5 4-9 9-9s9 4 9 9m-5-4 5 4 2-5M21 14c-2 4-5 7-9 7S4 18 3 14m5 3-5-3-1 5"/>',
   compass:'<circle cx="12" cy="12" r="8"/><path d="m12 1 2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2L12 1Z"/><circle cx="12" cy="12" r="1.5"/>',

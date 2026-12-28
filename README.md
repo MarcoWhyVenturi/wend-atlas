@@ -8,6 +8,10 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Actual strategy-map relief](docs/v04-world.webp)
 
+![The living relief at dusk](docs/v05-dusk-final.webp)
+
+![Moonlit seas and settlement lights](docs/v05-night-final.webp)
+
 ![Interactive illustrated dialogue](docs/v04-narrative.webp)
 
 ![Live 3D landmark inspector](docs/v04-model.webp)
@@ -28,6 +32,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 22 original landscape concepts.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with animated waves, coastal foam and reflections, dense instanced woods, clouds, and articulated ship, animal and bird models.
+- Three independent lighting presets with smooth transitions, responsive moonlit terrain, warmed sunset reflectance, and settlement lights; the original 2D chart always retains its original colors.
 - Regional climate and mountain relief, distinct shallow freshwater and animated marine water, more naturally shaded forests and cloud banks.
 - Ten branching, illustrated conversations with 60 localized nodes, six original guide portraits and 20 journal discoveries, with optional spoiler gates and saved progress.
 - An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, conditions, branching graph and portable JSON/CSV exports (not a native Articy project).

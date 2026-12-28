@@ -625,3 +625,12 @@ input[type=range]{width:100%;accent-color:#b78f52}
 /* Three complementary Chronicle views: events, codex and voiced stories. */
 .chronicle-tabs button{gap:4px;padding:5px 3px;font-size:11px}
 .chronicle-tabs button .icon{width:13px;height:13px}
+
+/* The light palette changes the rendered relief, never the 2D source. */
+.light-switch{display:flex;align-items:center;gap:1px;background:#101c24ed;border:1px solid #8f7650bb;padding:3px;box-shadow:0 3px 14px #0007;border-radius:2px}
+.light-switch[hidden]{display:none}
+.light-option{display:flex;align-items:center;justify-content:center;gap:5px;min-width:48px;padding:5px 6px;border:1px solid transparent;color:#c1b697;background:transparent;font:10px/1.2 Arial,sans-serif}
+.light-option .icon{width:16px;height:16px}.light-option:hover{color:#ffe8ba}.light-option[aria-pressed=true]{color:#ffe6ad;border-color:#a88b55;background:linear-gradient(105deg,#68533a,#302b23)}
+.map-window[data-mode="3d"][data-light=dusk] .wend-world-render{background-blend-mode:screen;background-color:#180d09!important}
+.map-window[data-mode="3d"][data-light=night] .wend-world-render{background-blend-mode:multiply;background-color:#90acd5!important}
+@media(max-width:650px){.light-option{min-width:34px;padding:4px 6px}.light-option span{display:none}.light-switch{padding:2px}}

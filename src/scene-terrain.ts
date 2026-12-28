@@ -1,3 +1,4 @@
+import type {LightingState} from './scene-lighting'
 import * as THREE from 'three'
 
 // Original 2D atlas remains untouched. This is an interpretive relief derived
@@ -122,7 +123,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  }
  geometry.setIndex(activeIndices)
 
- const uniforms={guide:{value:tex},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
+ const uniforms={lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
  const material=new THREE.ShaderMaterial({
    uniforms,side:THREE.FrontSide,
    vertexShader:`
@@ -130,7 +131,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     void main(){mapUV=vec2(uv.x,1.-uv.y);pWorld=position;nWorld=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
    `,
    fragmentShader:`
-    uniform sampler2D guide,geoMap,paletteMap; uniform vec2 worldSize; uniform float time,cloudsOn; uniform int cloudCount; uniform vec4 cloudBanks[8]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
+    uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;uniform sampler2D guide,geoMap,paletteMap; uniform vec2 worldSize; uniform float time,cloudsOn; uniform int cloudCount; uniform vec4 cloudBanks[8]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
     ${glslNoise}
     void main(){
       vec4 sampleMap=texture2D(guide,mapUV);if(sampleMap.r<.5)discard;
@@ -191,8 +192,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         vec3 grad=(r0*dFdx(bump)+r1*dFdy(bump))/det;
         n=normalize(n-grad*min(1.,.34/max(.001,length(grad))));
       }
-      vec3 sun=normalize(vec3(-.64,.85,-.52));
-      float lit=max(0.,dot(n,sun));float shade=.54+.60*lit;
+      vec3 sun=lightDirection;
+      float lit=max(0.,dot(n,sun));float shade=lightAmbient+lightDirect*lit;
       base*=shade;
       float cloudShadow=0.;
       for(int i=0;i<8;i++){
@@ -206,7 +207,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       base+=vec3(.045,.053,.049)*(1.-lit);
       float river=smoothstep(.26,.83,features.r);
       base=mix(base,mix(vec3(.10,.27,.28),vec3(.20,.36,.34),grain),river*.94);
-      gl_FragColor=vec4(base,1.);
+      gl_FragColor=vec4(base*landTint,1.);
       // The palette above is authored in display-space for a muted, tactile atlas.
     }
    `
@@ -225,7 +226,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    }
   `,
   fragmentShader:`
-   uniform sampler2D guide;uniform vec2 worldSize;uniform float time,waves; varying vec2 mapUV; varying vec3 pWorld;
+   uniform vec3 lightDirection,waterTint,reflectionTint;uniform float reflectionPower;uniform sampler2D guide;uniform vec2 worldSize;uniform float time,waves; varying vec2 mapUV; varying vec3 pWorld;
    ${glslNoise}
    void main(){
     vec4 s=texture2D(guide,clamp(mapUV,0.,1.));
@@ -252,14 +253,14 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     vec2 microGrad=(vec2(noise2(microUV+vec2(.09,0.)),noise2(microUV+vec2(0.,.09)))-micro)*.19;
     gradient=(gradient*.66+microGrad)*(.18+.82*closeWater)*waves*(1.-lake*.73);
     vec3 normal=normalize(vec3(-gradient.x,1.,-gradient.y));
-    vec3 eye=normalize(cameraPosition-pWorld),sun=normalize(vec3(-.64,.85,-.52));
+    vec3 eye=normalize(cameraPosition-pWorld),sun=lightDirection;
     float fresnel=.027+.62*pow(1.-max(0.,dot(normal,eye)),4.);
     float glint=pow(max(0.,dot(normal,normalize(sun+eye))),46.);
     float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),9.);
     float windPatches=smoothstep(.28,.77,fbm(p*.15+drift*.12));
     col=mix(col,vec3(.31,.42,.46),fresnel*.75);
-    col+=glint*vec3(.55,.55,.48)*(.025+.19*windPatches)*(.35+.65*closeWater);
-    col+=softGlint*vec3(.13,.15,.13)*.10;
+    col+=glint*reflectionTint*reflectionPower*(.025+.19*windPatches)*(.35+.65*closeWater);
+    col+=softGlint*reflectionTint*.024*reflectionPower;
     col+=(baseWave-.5)*vec3(.014,.030,.035)*(.18+.82*closeWater);
     // Foam clusters follow the recorded shoreline, not a global wave grid.
     float shoreBreak=noise2(p*2.9+vec2(time*.15,-time*.12)*waves);
@@ -273,7 +274,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float inward=min(min(mapUV.x,1.-mapUV.x),min(mapUV.y,1.-mapUV.y));
     float depthFade=clamp(.22+.78*smoothstep(-.11,.11,inward)+near*.44,0.,1.);
     col=mix(vec3(.012,.030,.043),col,depthFade);
-    gl_FragColor=vec4(col,s.r>.5?1.:edgeFade);
+    gl_FragColor=vec4(col*waterTint,s.r>.5?1.:edgeFade);
    }
   `
  })
@@ -281,6 +282,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const water=new THREE.Mesh(waterGeometry,waterMaterial);water.position.y=-.09;water.name='Animated deep ocean and coastal shelves'
  const setCloudBanks=(banks:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(8,banks.length);for(let i=0;i<uniforms.cloudCount.value;i++)uniforms.cloudBanks.value[i].copy(banks[i])}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
+ const setLighting=(l:LightingState)=>{uniforms.lightDirection.value.copy(l.sun);uniforms.landTint.value.copy(l.tint);uniforms.waterTint.value.copy(l.water);uniforms.reflectionTint.value.copy(l.reflection);uniforms.lightAmbient.value=l.ambient;uniforms.lightDirect.value=l.direct;uniforms.reflectionPower.value=l.glow}
  const dispose=()=>{geometry.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent()}
- return {geometry,material,water,elevation,region,climate,update,setCloudBanks,dispose}
+ return {geometry,material,water,elevation,region,climate,update,setLighting,setCloudBanks,dispose}
 }

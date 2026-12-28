@@ -1,5 +1,6 @@
 import './style.css';
 import {createAtlasScene} from './scene';
+import {lightingModes,type AtlasLight} from './scene-lighting';
 import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
 import {entries,places,chronicles,byId,initialLayers,langs,src,tr,titleFor,kindTitle,confidenceTitle,localizedEra,sourceTitle,normalize,isCity,isLand,type Entry,type Lang,type Layer,type Biome} from './data';
@@ -16,6 +17,7 @@ const storage={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return 
 let lang:Lang=langs.includes(storage.get('wend-atlas-language') as Lang)?storage.get('wend-atlas-language') as Lang:'en';
 let mode:'2d'|'3d'='3d';
 let orbitEnabled=false;
+let atlasLight:AtlasLight=lightingModes.includes(storage.get('wend-atlas-light') as AtlasLight)?storage.get('wend-atlas-light') as AtlasLight:'day';
 let tab:'world'|'chronicles'|'index'|'journeys'='world';
 let chronicleView:'events'|'codex'|'stories'='events';
 type CodexEntry=(typeof codexEntries)[number];
@@ -78,7 +80,7 @@ app.innerHTML=`
           <div class="view-tools"><div class="view-switch" role="group" aria-label="Map mode">
             <button id="mode3d" class="view-button" data-title="relief" type="button" aria-pressed="true">${icon('mountain')}<span><small>3D</small><b data-t="relief"></b></span></button>
             <button id="mode2d" class="view-button" data-title="flat" type="button" aria-pressed="false">${icon('map')}<span><small>2D</small><b data-t="flat"></b></span></button>
-          </div><button id="orbitToggle" type="button" class="camera-control" aria-pressed="true">${icon('lock')}<span data-t="cameraLocked"></span></button></div>
+          </div><button id="orbitToggle" type="button" class="camera-control" aria-pressed="true">${icon('lock')}<span data-t="cameraLocked"></span></button><div class="light-switch" id="lightSwitch" role="group" aria-label="Scene lighting">${lightingModes.map(k=>`<button type="button" class="light-option" data-light="${k}" aria-pressed="false" data-title="light-${k}">${icon(k)}<span data-t="light-${k}"></span></button>`).join('')}</div></div>
         </div>
         <div class="stage-controls" role="group" aria-label="Map controls">
           <button type="button" id="openLayers" class="tool-button" data-title="layerTitle" aria-expanded="false">${icon('layers')}</button>
@@ -152,7 +154,7 @@ function applyLocale(){
   $('searchInput').setAttribute('placeholder',t('searchPlaceholder'));
   $('clearSearch').setAttribute('aria-label',t('clear'));
   document.querySelectorAll<HTMLElement>('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
-  updateCameraUI();
+  updateCameraUI();updateLightingUI();
   if(fallback)$('mode3d').title=t('viewUnavailable');
   const fallbackNote=$('atlasScene').querySelector<HTMLElement>('.wend-map-render-note');if(fallbackNote&&fallback)fallbackNote.textContent=t('viewUnavailable');
   updateAudioUI();
@@ -542,7 +544,10 @@ function searchKeyboard(event:KeyboardEvent){
     document.querySelectorAll<HTMLElement>('[data-search-index]').forEach(b=>b.setAttribute('aria-selected',String(Number(b.dataset.searchIndex)===activeResult)));$('searchInput').setAttribute('aria-activedescendant',`sr-${activeResult}`);$('sr-'+activeResult)?.scrollIntoView({block:'nearest'});
   }else if(event.key==='Enter'&&queryResults.length){event.preventDefault();chooseResult(Math.max(activeResult,0))}
 }
+function updateLightingUI(){const group=$('lightSwitch');group.hidden=mode!=='3d'||fallback;group.setAttribute('aria-label',t('light-label'));group.querySelectorAll<HTMLButtonElement>('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===atlasLight)));$('mapFrame').dataset.light=mode==='3d'?atlasLight:'day'}
+function setAtlasLight(next:AtlasLight){if(fallback||mode!=='3d')return;atlasLight=next;storage.set('wend-atlas-light',atlasLight);scene?.setLighting?.(atlasLight);updateLightingUI();$('announce').textContent=t('light-'+atlasLight)}
 function updateCameraUI(){
+  updateLightingUI();
   const lock=$('orbitToggle');
   const locked=!orbitEnabled;
   lock.hidden=mode!=='3d'||fallback;
@@ -601,6 +606,7 @@ function bind(){
   $('clearSearch').addEventListener('click',()=>{$<HTMLInputElement>('searchInput').value='';renderSearch();$('searchInput').focus()});
   $('searchResults').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-search-index]');if(b)chooseResult(Number(b.dataset.searchIndex))});
   $('orbitToggle').addEventListener('click',()=>setOrbit(!orbitEnabled));
+  $('lightSwitch').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-light]');if(b&&lightingModes.includes(b.dataset.light as AtlasLight))setAtlasLight(b.dataset.light as AtlasLight)});
   $('mode3d').addEventListener('click',()=>setMode('3d'));$('mode2d').addEventListener('click',()=>setMode('2d'));
   $('zoomIn').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1.35)});$('zoomOut').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1/1.35)});$('resetMap').addEventListener('click',resetMap);
   $('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void $('mapSection').requestFullscreen().catch(()=>{})});
@@ -650,7 +656,7 @@ bind();
 applyLocale();
 try{
   scene=createAtlasScene($('atlasScene'),{onSelect:handleSceneSelect,onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();initialMobileView();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}});
-  scene.setLocale?.(lang);
+  scene.setLocale?.(lang);scene.setLighting?.(atlasLight);
   syncSceneMode();refreshMarkers(true);for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);
   setMode(fallback?'2d':'3d');
   window.setTimeout(()=>{$('sceneLoading').hidden=true;initialMobileView()},6500);
