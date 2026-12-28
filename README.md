@@ -4,16 +4,22 @@
 
 Explore a hand-painted fantasy continent as a living miniature: travel between settlements, inspect the history of kingdoms, sail across moving seas and discover the stories hidden along the roads. The atlas brings the authors' established geography and lore together with an interpretive three-dimensional presentation.
 
+[Explore the live atlas](https://marcowhyventuri.github.io/wend-atlas/).
+
 ![The live 3D atlas interface](docs/desktop-vigerval.webp)
+
+![Guided geographic journey](docs/v02-journey.webp)
 
 World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 
 ## What's inside
 
 - A WebGL relief view and an interactive flat-map fallback.
-- The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 16 original landscape concepts.
+- The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 22 original landscape concepts.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
-- Animated water, sailing ships, herds, bird flocks and 3D settlement markers.
+- Animated water, four distinct ship designs, articulated herds and bird flocks, wind-touched forest miniatures, drifting mist and 12 detailed architectural archetypes.
+- Four guided geographic journeys with 24 stops, cinematic camera movement, pause/resume and route overlays in both 3D and 2D.
+- A world codex of 13 illustrated thematic dossiers in all three languages, with linked locations and spoiler protection.
 - Optional atmospheric original score and regional soundscapes that follow the camera; independent controls for music and nature.
 - Desktop and touch-friendly layouts, zoom, pan, orbit, keyboard navigation and world reset.
 
@@ -44,9 +50,10 @@ The build creates a static `dist/` directory ready for deployment.
 
 ### Project structure
 
-- `src/scene.ts` / `src/scene-models.ts` – map rendering, terrain, interactive markers, and animated miniature models.
+- `src/scene.ts` / `src/scene-models.ts` / `src/scene-ecology.ts` – map rendering, terrain, interactive markers, and animated miniature models.
 - `src/main.ts` / `src/style.css` – atlas interface, localization controls, accessibility and navigation.
 - `src/atlas-public.json`, `src/places-lore.json`, `src/places-names.json`, `src/places-geo.json` – curated cartographic and world-lore data.
+- `src/codex.ts` / `src/journeys.ts` – localized cultural and historical dossiers and curated geographic journeys (not historical itineraries).
 - `src/sound.ts` – optional adaptive soundscape playback.
 - `public/map/` – selected map layers, derived terrain data and artwork required by the atlas.
 

@@ -2,15 +2,18 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import atlasSource from './atlas-public.json'
 import localizedNames from './places-names.json'
-import { settlementModel, shipModel, animalModel, birdModel, disposeModel } from './scene-models'
+import settlementGlyphs from './settlement-glyphs.json'
+import { settlementModel, shipModel, animalModel, birdModel, disposeModel, hasSettlementModel } from './scene-models'
+import { createEcology } from './scene-ecology'
 
 export type AtlasMarker={id:string;x:number;y:number;label:string;kind?:string}
 export type AtlasLocale='en'|'ru'|'uk'
 export type AtlasRegion='sea'|'forest'|'plains'|'mountain'
+export type AtlasRoutePoint={x:number;y:number}
 export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion}
 export type AtlasCallbacks={onSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void}
 export interface AtlasScene {
- setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
+ setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
  getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setMode(mode:'2d'|'3d'):void;reset():void;dispose():void
 }
 type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
@@ -22,11 +25,13 @@ const isHistory=(k:string)=>['historic-site','battle','memorial','army','crossin
 const cityKind=(k:string)=>['city','capital','settlement','fortress'].includes(k)
 const symbol=(k:string)=>k==='capital'?'♜':k==='city'?'◆':k==='settlement'?'•':k==='country-heraldry'?'◈':k==='battle'?'⚔':k==='memorial'?'✦':k==='fortress'?'♜':k==='naval'?'◆':isHistory(k)?'✧':k==='ocean'||k.includes('water')?'≈':'◇'
 const markerPriority=(k:string)=>k==='capital'?10:isHistory(k)?9:k==='country-heraldry'?8:k==='city'?7:k==='landmark'?6:k==='regional'?5:k.includes('water')?4:k==='settlement'?3:1
-const initialLayers:Record<string,boolean>={terrain:true,roads:true,borders:true,occupation:true,labels:true,ships:true,wildlife:true,birds:true,water:true,lore:true,details:false}
+const initialLayers:Record<string,boolean>={terrain:true,roads:true,borders:true,occupation:true,labels:true,ships:true,wildlife:true,birds:true,water:true,vegetation:true,mist:true,lore:true,details:false}
 
 const nativeLabelClasses=new Set(['world-title','ocean','regional','occupation-labels','city','historic-site','settlement','major-water','capital','minor-water','landmark'])
 const occupationIds=new Set(['author-export-108','author-export-129'])
 const originalAngles:Record<string,number>={'author-export-0':7,'author-export-2':-6,'author-export-3':13,'author-export-25':48,'author-export-34':46,'author-export-67':-47,'author-export-68':35,'author-export-77':-20,'author-export-82':-65,'author-export-84':-18,'author-export-94':17,'author-export-95':-7,'author-export-97':-15,'supp-irvainen-lands':7}
+const glyphRects=settlementGlyphs as Record<string,number[]>
+const glyphAnchor=(m:AtlasMarker,zoom:number)=>{const r=glyphRects[m.id];return zoom>=1.45&&r?{x:r[0]+r[2]*.5,y:r[1]+r[3]*.32}:{x:m.x,y:m.y}}
 const nameLookup=localizedNames as Record<string,{ru:string;uk:string}>
 function labelVisible(id:string,level:number,mode:'2d'|'3d',layers:Record<string,boolean>){
  if(layers.labels===false||layers[id]===false)return false
@@ -101,6 +106,7 @@ function installSceneStyles(root:HTMLElement){
  .wend-map-marker-name{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);font:600 12px/1.05 Georgia,serif;letter-spacing:.035em;padding:3px 6px;color:#f8e5b7;background:linear-gradient(#33271ce8,#1c211dea);border:1px solid #b69b6b94;border-radius:2px;text-shadow:0 1px 2px black;display:none;box-shadow:0 2px 4px #0008;pointer-events:none}
  .wend-map-marker:hover,.wend-map-marker:focus-visible{z-index:15!important;filter:brightness(1.28);outline:1px solid #ffe4a3}
  .wend-map-marker[hidden]{display:none}
+ .wend-world-render[data-scene-mode='2d'] .wend-map-marker[data-printed-label='true']:not([data-tour='true']):not(:hover):not(:focus-visible) .wend-map-marker-name,.wend-world-render[data-scene-mode='fallback'] .wend-map-marker[data-printed-label='true']:not([data-tour='true']):not(:hover):not(:focus-visible) .wend-map-marker-name{display:none!important}
  .wend-map-render-note{position:absolute;bottom:7px;left:8px;background:#101b18db;padding:5px 8px;color:#d6c5a0;font:11px Georgia,serif;border:1px solid #aa946055;pointer-events:none;z-index:4}
  `
  root.append(style);return style
@@ -113,7 +119,7 @@ function createRoot(container:HTMLElement){
  return {root,markerLayer}
 }
 function markerButton(marker:AtlasMarker,callbacks:AtlasCallbacks) {
- const b=document.createElement('button');b.type='button';b.className='wend-map-marker';b.dataset.id=marker.id;b.dataset.kind=marker.kind??'place'
+ const b=document.createElement('button');b.type='button';b.className='wend-map-marker';b.dataset.id=marker.id;b.dataset.kind=marker.kind??'place';if(glyphRects[marker.id])b.dataset.printedLabel='true'
  b.dataset.historical=isHistory(marker.kind??'')?'1':'0';b.title=marker.label;b.setAttribute('aria-label',marker.label)
  const icon=document.createElement('span');icon.textContent=symbol(marker.kind??'');icon.setAttribute('aria-hidden','true')
  const label=document.createElement('span');label.className='wend-map-marker-name';label.textContent=marker.label
@@ -132,11 +138,44 @@ function markerVisible(marker:AtlasMarker,zoom:number,layers:Record<string,boole
  return zoom>=3.0
 }
 type MarkerElement={data:AtlasMarker;button:HTMLButtonElement;model?:THREE.Group}
+function hideOverlappingLabels(items:{e:MarkerElement;x:number;y:number}[],w:number,h:number){
+ const available=items.filter(v=>!v.e.button.hidden&&v.e.button.dataset.tour!=='false')
+ const placed:{l:number;r:number;t:number;b:number}[]=[]
+ const overlaps=(a:{l:number;r:number;t:number;b:number},b:{l:number;r:number;t:number;b:number})=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
+ for(const {e,x,y} of available){
+   const button=e.button
+   if(button.dataset.tour==='true')continue
+   const selected=button.dataset.selected==='true'
+   if(button.dataset.showname!=='1'&&!selected)continue
+   const tw=Math.max(32,Math.min(335,e.data.label.length*6.9+14)),top=y+(['capital','fortress'].includes(e.data.kind??'')?16:14)
+   const box={l:x-tw/2,r:x+tw/2,t:top,b:top+21}
+   const hits=placed.some(p=>overlaps(box,p))||available.some(v=>v.e!==e&&overlaps(box,{l:v.x-12,r:v.x+12,t:v.y-12,b:v.y+12}))
+   if(!selected&&(hits||box.l<4||box.r>w-4||box.b>h-4)){button.dataset.showname='0';continue}
+   placed.push(box)
+ }
+}
 const loadImg=(path:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const im=new Image;im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Image failed: '+path));im.src=asset(path)})
 const loadLayerManifest=async()=>await fetch(asset('map/layers.json')).then(r=>{if(!r.ok)throw Error('Map manifest unavailable');return r.json() as Promise<MapLayer[]>})
 function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?:ReturnType<typeof createRoot>):AtlasScene{
  const {root,markerLayer}=rootParts??createRoot(container), layers={...initialLayers};root.dataset.sceneMode='fallback'
  const stage=document.createElement('div');setStyle(stage,{position:'absolute',transformOrigin:'center',pointerEvents:'none'});root.insertBefore(stage,markerLayer)
+ const routeSvg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ routeSvg.setAttribute('viewBox','0 0 4608 2411');routeSvg.setAttribute('aria-hidden','true');Object.assign(routeSvg.style,{position:'absolute',left:0,top:0,width:'4608px',height:'2411px',pointerEvents:'none',zIndex:'4'});stage.append(routeSvg)
+ const routeSet=(points:AtlasRoutePoint[],index=0)=>{
+  routeSvg.replaceChildren();if(points.length<1)return
+  const add=(tag:string,attrs:Record<string,string>)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);routeSvg.append(el)}
+  const pts=points.map(p=>[p.x*4608,p.y*2411].join(',')).join(' ')
+  add('polyline',{points:pts,fill:'none',stroke:'#152020','stroke-width':'7','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke',opacity:'.8'})
+  add('polyline',{points:pts,fill:'none',stroke:'#f6cc83','stroke-width':'2.6','stroke-dasharray':'6 6','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'})
+  points.forEach((p,k)=>add('circle',{cx:String(p.x*4608),cy:String(p.y*2411),r:k===index?'25':'16',fill:k===index?'#9e503c':'#342b20',stroke:'#f7d28b','stroke-width':'2','vector-effect':'non-scaling-stroke'}))
+ }
+ let mask:ImageData|null=null
+ const regionAt=(x:number,y:number):AtlasRegion=>{
+  if(!mask)return 'plains';const i=(Math.round(clamp(y,0,1)*(mask.height-1))*mask.width+Math.round(clamp(x,0,1)*(mask.width-1)))*4
+  return mask.data[i+1]<=190?'sea':mask.data[i]>=77?'mountain':mask.data[i+2]>=105?'forest':'plains'
+ }
+ let travelFrame=0
+ const cancelTravel=()=>{if(travelFrame)cancelAnimationFrame(travelFrame);travelFrame=0}
  const note=document.createElement('span');note.className='wend-map-render-note';note.textContent='2D · WebGL unavailable';root.append(note)
  const elements=new Map<string,MarkerElement>(), images=new Map<string,HTMLImageElement>();const localCanvas=document.createElement('canvas');localCanvas.width=4096;localCanvas.height=Math.round(4096*2411/4608);setStyle(localCanvas,{position:'absolute',left:'0',top:'0',width:'4608px',height:'2411px',pointerEvents:'none',zIndex:'3'});stage.append(localCanvas);localCanvas.hidden=true
  let locale:AtlasLocale='en',lastLocalized='',width=1,height=1,view:AtlasView={x:.5,y:.5,zoom:1},lastReported:AtlasView|null=null,fit=1,dead=false,drag:{x:number;y:number;vx:number;vy:number}|null=null
@@ -154,12 +193,18 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
       const stamp=locale+'|'+level+'|'+JSON.stringify(layers)
       if(lastLocalized!==stamp){lastLocalized=stamp;const lc=localCanvas.getContext('2d')!;lc.clearRect(0,0,localCanvas.width,localCanvas.height);for(const id of nativeLabelClasses)drawLocalizedLayer(lc,id,locale,localCanvas.width,localCanvas.height,level,'2d',layers)}
     }
-    for(const e of elements.values()){
-      const m=e.data,b=e.button;xset(b,'left',left+m.x*4608*scale);xset(b,'top',top+m.y*2411*scale)
-      b.hidden=!markerVisible(m,view.zoom,layers);b.dataset.labels=layers.labels?'on':'off';b.dataset.showname=view.zoom>2?'1':'0'
+    const occupied:{x:number;y:number}[]=[]
+    const sorted=[...elements.values()].sort((a,b)=>(markerPriority(b.data.kind??'')+(b.button.dataset.tour==='true'?100:0)+(b.button.dataset.selected==='true'?1000:0))-(markerPriority(a.data.kind??'')+(a.button.dataset.tour==='true'?100:0)+(a.button.dataset.selected==='true'?1000:0)))
+    for(const e of sorted){
+      const m=e.data,b=e.button,anchor=glyphAnchor(m,view.zoom),px=left+anchor.x*4608*scale,py=top+anchor.y*2411*scale;xset(b,'left',px);xset(b,'top',py)
+      b.hidden=!markerVisible(m,view.zoom,layers)||px<-20||px>width+20||py<-20||py>height+20||occupied.some(p=>Math.abs(p.x-px)<16&&Math.abs(p.y-py)<16)
+      if(!b.hidden)occupied.push({x:px,y:py})
+      b.dataset.labels=layers.labels?'on':'off';b.dataset.showname=view.zoom>2?'1':'0'
     }
-    if(!lastReported||lastReported.x!==view.x||lastReported.y!==view.y||lastReported.zoom!==view.zoom){lastReported={...view};callbacks.onView?.({...view})}
+    hideOverlappingLabels(sorted.map(e=>{const a=glyphAnchor(e.data,view.zoom);return {e,x:left+a.x*4608*scale,y:top+a.y*2411*scale}}),width,height)
+    if(!lastReported||lastReported.x!==view.x||lastReported.y!==view.y||lastReported.zoom!==view.zoom){lastReported={...view};callbacks.onView?.({...view,region:regionAt(view.x,view.y)})}
  }
+ loadImg('map/3d/elevation.png').then(im=>{if(dead)return;const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const c=cv.getContext('2d')!;c.drawImage(im,0,0);mask=c.getImageData(0,0,cv.width,cv.height);lastReported=null;apply()}).catch(()=>{})
  loadLayerManifest().then(ls=>{
    for(const l of ls){
      if(l.id==='lore-detail'&&layers.details===undefined)layers.details=false
@@ -167,21 +212,24 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
    }
    apply();callbacks.onReady?.()
  }).catch(()=>{stage.style.backgroundImage='url("'+asset('map/original.webp')+'")';stage.style.backgroundSize='100% 100%';apply();callbacks.onReady?.()})
- const px=(e:PointerEvent)=>{if(e.button!==0||e.target instanceof HTMLButtonElement)return;drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};root.setPointerCapture(e.pointerId)}
+ const px=(e:PointerEvent)=>{if(e.button!==0||e.target instanceof HTMLButtonElement)return;cancelTravel();drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};root.setPointerCapture(e.pointerId)}
  const pm=(e:PointerEvent)=>{if(!drag)return;view.x=clamp(drag.vx-(e.clientX-drag.x)/(4608*fit*view.zoom),0,1);view.y=clamp(drag.vy-(e.clientY-drag.y)/(2411*fit*view.zoom),0,1);apply()}
  const pu=()=>{drag=null}
- const wheel=(e:WheelEvent)=>{e.preventDefault();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0012),.8,14);apply()}
+ const wheel=(e:WheelEvent)=>{e.preventDefault();cancelTravel();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0012),.8,14);apply()}
  root.addEventListener('pointerdown',px);root.addEventListener('pointermove',pm);root.addEventListener('pointerup',pu);root.addEventListener('pointercancel',pu);root.addEventListener('wheel',wheel,{passive:false})
  const ro=new ResizeObserver(apply);ro.observe(root)
  const api:AtlasScene={
- is3dSupported:()=>false,
+ is3dSupported:()=>false,getRegionAt:regionAt,setRoute:routeSet,
  setLocale(lang){locale=lang;root.dataset.locale=lang;note.textContent=lang==='ru'?'2D · WebGL недоступен':lang==='uk'?'2D · WebGL недоступний':'2D · WebGL unavailable';const h=images.get('heraldry');if(h)h.src=asset(lang==='en'?'map/heraldry.png':'map/3d/heraldry-'+lang+'.png');lastLocalized='';apply()},
  setMarkers(ms){const ids=new Set(ms.map(m=>m.id));for(const [id,e]of elements)if(!ids.has(id)){e.button.remove();elements.delete(id)}
  for(const m of ms){let e=elements.get(m.id);if(!e){const button=markerButton(m,callbacks);markerLayer.append(button);e={data:m,button};elements.set(m.id,e)}else{e.data=m;updateMarkerButton(e.button,m)}}apply()},
- focus(x,y,zoom){view={x:clamp(x,0,1),y:clamp(y,0,1),zoom:clamp(zoom??view.zoom,.8,14)};apply()},
- zoomBy(factor){view.zoom=clamp(view.zoom*factor,.8,14);apply()},panBy(dx,dy){view.x=clamp(view.x+dx,0,1);view.y=clamp(view.y+dy,0,1);apply()},
- setLayer(id,v){layers[id]=v;apply()},setMode(){apply()},reset(){view={x:.5,y:.5,zoom:1};apply()},
- dispose(){if(dead)return;dead=true;ro.disconnect();root.remove()}
+ focus(x,y,zoom,durationMs){cancelTravel();const dest:AtlasView={x:clamp(x,0,1),y:clamp(y,0,1),zoom:clamp(zoom??view.zoom,.8,14)}
+ if(!durationMs||matchMedia('(prefers-reduced-motion: reduce)').matches){view=dest;apply();return}
+ const from={...view},started=performance.now();const step=(now:number)=>{if(dead)return;const t=clamp((now-started)/durationMs,0,1),v=t*t*(3-2*t);view={x:from.x+(dest.x-from.x)*v,y:from.y+(dest.y-from.y)*v,zoom:from.zoom+(dest.zoom-from.zoom)*v};apply();travelFrame=t<1?requestAnimationFrame(step):0};travelFrame=requestAnimationFrame(step)
+ },
+ zoomBy(factor){cancelTravel();view.zoom=clamp(view.zoom*factor,.8,14);apply()},panBy(dx,dy){cancelTravel();view.x=clamp(view.x+dx,0,1);view.y=clamp(view.y+dy,0,1);apply()},
+ setLayer(id,v){layers[id]=v;apply()},setMode(){apply()},reset(){cancelTravel();view={x:.5,y:.5,zoom:1};apply()},
+ dispose(){if(dead)return;dead=true;cancelTravel();ro.disconnect();root.remove()}
  };apply();return api
 }
 function xset(el:HTMLElement,k:'left'|'top',value:number){el.style[k]=value.toFixed(1)+'px'}
@@ -223,6 +271,21 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  controls.rotateSpeed=.42;controls.panSpeed=.95;controls.zoomSpeed=1.0;controls.target.set(0,0,0);controls.update()
  const layerStates={...initialLayers}, markerRecords=new Map<string,MarkerElement>(), worldObjects=new THREE.Group(), shipGroup=new THREE.Group(), birdGroup=new THREE.Group(), herdGroup=new THREE.Group()
  scene.add(worldObjects,shipGroup,birdGroup,herdGroup)
+ const routeGroup=new THREE.Group();routeGroup.name='Interpretive tour itinerary';scene.add(routeGroup)
+ let routePoints:AtlasRoutePoint[]=[],routeActive=0,ecology:ReturnType<typeof createEcology>|null=null
+ const clearRouteGeometry=()=>{for(const child of [...routeGroup.children]){routeGroup.remove(child);const m=child as THREE.Mesh|THREE.Line;m.geometry?.dispose();if(m.material&&!Array.isArray(m.material))m.material.dispose()}}
+ function setRoute(points:AtlasRoutePoint[],activeIndex=0){
+   routePoints=points;routeActive=activeIndex
+   if(fallback){fallback.setRoute?.(points,activeIndex);return}
+   clearRouteGeometry()
+   if(!points.length)return
+   const vertices:THREE.Vector3[]=[]
+   for(let i=0;i<points.length-1;i++){const a=points[i],b=points[i+1];const steps=Math.max(3,Math.ceil(Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)*4));for(let j=0;j<=steps;j++){if(i&&j===0)continue;const t=j/steps,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;vertices.push(new THREE.Vector3(worldX(x),elevation(x,y)+.24,worldZ(y)))}}
+   if(vertices.length>1){
+     const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(vertices),new THREE.LineDashedMaterial({color:'#f8ce8b',dashSize:.26,gapSize:.18,transparent:true,opacity:.94,depthTest:false}));line.computeLineDistances();line.renderOrder=9;routeGroup.add(line)
+   }
+   points.forEach((p,k)=>{const ring=new THREE.Mesh(new THREE.RingGeometry(k===activeIndex?.20:.13,k===activeIndex?.32:.21,32),new THREE.MeshBasicMaterial({color:k===activeIndex?'#fcdb91':'#b99862',side:THREE.DoubleSide,transparent:true,opacity:.92,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.position.set(worldX(p.x),elevation(p.x,p.y)+.3,worldZ(p.y));ring.renderOrder=10;routeGroup.add(ring)})
+ }
  const uniforms={atlasTime:{value:0},atlasThreeD:{value:1},atlasWaves:{value:1},atlasMask:{value:null as THREE.Texture|null}}
  let terrainMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null, overlayMesh:THREE.Mesh<THREE.BufferGeometry,THREE.Material>|null=null
  let locale:AtlasLocale='en';const loadingLocale=new Set<AtlasLocale>();
@@ -255,10 +318,17 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  const overlayCanvas=document.createElement('canvas');overlayCanvas.width=4096;overlayCanvas.height=Math.round(4096*2411/4608)
  const overlayTexture=configureMap(new THREE.CanvasTexture(overlayCanvas))
  const ctx=overlayCanvas.getContext('2d')!
+ // Non-destructive rendering-only mask. The original author map and flat view
+ // stay intact; only the painted building glyphs are omitted while their
+ // 3D replacements are visible, avoiding duplicate buildings on the relief.
+ const replacementCanvas=document.createElement('canvas');replacementCanvas.width=overlayCanvas.width;replacementCanvas.height=overlayCanvas.height
+ const replacementCtx=replacementCanvas.getContext('2d')!
  function composite(){
     if(!overlayImages.size)return
     const level=camera.zoom>=4.2?3:camera.zoom>=2.35?2:camera.zoom>=1.45?1:0
-    const key=mode+'|'+locale+'|'+level+'|'+JSON.stringify(layerStates)+'|'+overlayImages.size
+    const glyphLevel=mode==='2d'?0:camera.zoom>=3?3:camera.zoom>=1.7?2:camera.zoom>=1.45?1:0
+    const glyphIds=glyphLevel?[...markerRecords.values()].filter(e=>e.model&&glyphRects[e.data.id]&&markerVisible(e.data,camera.zoom,layerStates)).map(e=>e.data.id).sort():[]
+    const key=mode+'|'+locale+'|'+level+'|'+glyphLevel+'|'+glyphIds.join(',')+'|'+JSON.stringify(layerStates)+'|'+overlayImages.size
     if(key===lastDrawState)return;lastDrawState=key
     ctx.clearRect(0,0,overlayCanvas.width,overlayCanvas.height)
     const sx=overlayCanvas.width/4608,sy=overlayCanvas.height/2411
@@ -282,7 +352,16 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       if(!use)continue
       const imageId=l.id==='coast-ships-frame-cities'&&mode==='3d'?'coast-3d':l.id==='heraldry'&&locale!=='en'?'heraldry-'+locale:l.id
       const im=overlayImages.get(imageId)
-      if(im)ctx.drawImage(im,l.x*sx,l.y*sy,l.width*sx,l.height*sy)
+      if(im){
+        if(imageId==='coast-3d'&&glyphLevel){
+          replacementCtx.clearRect(0,0,replacementCanvas.width,replacementCanvas.height)
+          replacementCtx.drawImage(im,0,0,replacementCanvas.width,replacementCanvas.height)
+          for(const id of glyphIds){
+            const [x,y,w,h]=glyphRects[id];replacementCtx.clearRect(x*replacementCanvas.width,y*replacementCanvas.height,w*replacementCanvas.width,h*replacementCanvas.height)
+          }
+          ctx.drawImage(replacementCanvas,l.x*sx,l.y*sy,l.width*sx,l.height*sy)
+        }else ctx.drawImage(im,l.x*sx,l.y*sy,l.width*sx,l.height*sy)
+      }
     }overlayTexture.needsUpdate=true
  }
  function setLocale(lang:AtlasLocale){
@@ -319,15 +398,15 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(!force&&now-lastViewStamp<135)return
    lastView=v;lastViewStamp=now;root.dataset.region=v.region??'plains';callbacks.onView?.({...v})
  }
- type Transition={start:number;from:THREE.Vector3;to:THREE.Vector3;fromZoom:number;toZoom:number}
+ type Transition={start:number;duration:number;from:THREE.Vector3;to:THREE.Vector3;fromZoom:number;toZoom:number}
  let transition:Transition|null=null
- function focus(x:number,y:number,z?:number){
-   if(fallback){fallback.focus(x,y,z);return}
-   transition={start:performance.now(),from:controls.target.clone(),to:new THREE.Vector3(worldX(clamp(x,0,1)),0,worldZ(clamp(y,0,1))),fromZoom:camera.zoom,toZoom:clamp(z??camera.zoom,.72,14)}
+ function focus(x:number,y:number,z?:number,durationMs=550){
+   if(fallback){fallback.focus(x,y,z,durationMs);return}
+   transition={start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp(durationMs,1,4500),from:controls.target.clone(),to:new THREE.Vector3(worldX(clamp(x,0,1)),0,worldZ(clamp(y,0,1))),fromZoom:camera.zoom,toZoom:clamp(z??camera.zoom,.72,14)}
  }
  function updateTransition(now:number){
    if(!transition)return
-   const t=clamp((now-transition.start)/550,0,1),smooth=t*t*(3-2*t)
+   const t=clamp((now-transition.start)/transition.duration,0,1),smooth=t*t*(3-2*t)
    const at=transition.from.clone().lerp(transition.to,smooth),delta=at.clone().sub(controls.target)
    controls.target.copy(at);camera.position.add(delta)
    camera.zoom=THREE.MathUtils.lerp(transition.fromZoom,transition.toZoom,smooth);camera.updateProjectionMatrix()
@@ -383,22 +462,30 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     birdGroup.visible=active&&layerStates.birds!==false&&camera.zoom>=1.0
     herdGroup.visible=active&&layerStates.wildlife!==false&&camera.zoom>=1.8
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
+    ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false)
     if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;s.model.root.visible=visible;if(!visible)continue
        s.model.root.position.set(worldX(x),.068+Math.sin(t*1.2+s.phase)*.034,worldZ(y));s.model.root.rotation.y=Math.atan2(-Math.sin(a)*s.rx*W,Math.cos(a)*s.ry*H)
        s.model.root.rotation.z=Math.sin(t*.75+s.phase)*.045;s.model.root.rotation.x=Math.sin(t*.95+s.phase)*.04
-       s.model.sails.forEach((a,i)=>a.rotation.y=.10*Math.sin(t*1.17+s.phase+i));s.model.wake.scale.y=1;s.model.wake.scale.z=.85+.15*Math.sin(t*.9+s.phase)
+       s.model.sails.forEach((a,i)=>a.rotation.y=.10*Math.sin(t*1.17+s.phase+i));s.model.wake.scale.y=1;s.model.wake.scale.z=.85+.15*Math.sin(t*.9+s.phase);s.model.animate?.(t,s.phase)
     }
     if(herdGroup.visible)for(const h of herds){const a=t*h.speed+h.phase,x=h.cx+Math.cos(a)*h.rx+h.offsetX,y=h.cy+Math.sin(a)*h.ry+h.offsetY
        const visible=land(x,y)&&Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;h.model.root.visible=visible;if(!visible)continue
        const stride=t*(h.deer?9.0:7.7)+h.phase;h.model.root.position.set(worldX(x),elevation(x,y)+.04+Math.abs(Math.sin(stride))*.022,worldZ(y));h.model.root.rotation.y=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H)
-       h.model.legs.forEach((l,i)=>{const p=stride+([0,2.1,3.1,5.2][i]);l.pivot.rotation.x=Math.sin(p)*.73;l.shin.rotation.x=Math.max(0,Math.sin(p-.8))*.55});h.model.tail.rotation.x=Math.sin(stride*.6)*.24
+       h.model.legs.forEach((l,i)=>{const p=stride+([0,2.1,3.1,5.2][i]);l.pivot.rotation.x=Math.sin(p)*.73;l.shin.rotation.x=Math.max(0,Math.sin(p-.8))*.55});h.model.tail.rotation.x=Math.sin(stride*.6)*.24;h.model.animate?.(t,h.phase)
     }
     if(birdGroup.visible)for(const b of birds){const a=t*b.speed+b.phase,x=b.cx+Math.cos(a)*b.rx+b.offsetX,y=b.cy+Math.sin(a)*b.ry+b.offsetY,visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY
        b.model.root.visible=visible;if(!visible)continue
        b.model.root.position.set(worldX(x),elevation(x,y)+1.7+Math.sin(t*.8+b.phase)*.18,worldZ(y));b.model.root.rotation.y=Math.atan2(-Math.sin(a)*b.rx*W,Math.cos(a)*b.ry*H)
-       const f=Math.sin(t*5.4+b.offsetX*180+b.phase)*.60;b.model.left.rotation.z=f;b.model.right.rotation.z=-f
+       const f=Math.sin(t*5.4+b.offsetX*180+b.phase)*.60;b.model.left.rotation.z=f;b.model.right.rotation.z=-f;b.model.animate?.(t,b.phase)
     }
+ }
+ function alignHarbor(model:THREE.Group,m:AtlasMarker){
+   if(!mapData||!model.userData.harborFacing||model.userData.harborAligned)return
+   // Coast-aware orientation, preserving the exact geographic anchor.
+   let best=Infinity,bestAngle=0
+   for(let k=0;k<48;k++){const a=k*2*Math.PI/48;for(let r=.18;r<3;r+=.20){const x=m.x+Math.sin(a)*r/W,y=m.y+Math.cos(a)*r/H;if(!land(x,y)&&r<best){best=r;bestAngle=a;break}}}
+   model.rotation.y=bestAngle;model.userData.harborAligned=true
  }
  function layoutMarkers(){
    camera.updateMatrixWorld();
@@ -407,14 +494,14 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    for(const e of markerRecords.values()){
      const m=e.data,k=m.kind??'',y=elevation(m.x,m.y)
      const show=markerVisible(m,zoom,layerStates)
-     if(e.model){e.model.visible=mode==='3d'&&show&&cityKind(k)&&zoom>=1.35
-       e.model.position.set(worldX(m.x),y+.015,worldZ(m.y))}
+     if(e.model){e.model.visible=mode==='3d'&&show&&zoom>=1.45
+       e.model.position.set(worldX(m.x),y+.015,worldZ(m.y));alignHarbor(e.model,m)}
      if(!show){e.button.hidden=true;continue}
-     const lift=mode==='3d'&&e.model?.visible?((k==='capital'||k==='fortress') ? .91 : .49):.09
-     viewV.set(worldX(m.x),y+lift,worldZ(m.y)).project(camera)
+     const lift=mode==='3d'&&e.model?.visible?(typeof e.model.userData.atlasLift==='number'?e.model.userData.atlasLift:((k==='capital'||k==='fortress')?.91:.49)):.09
+     const anchor=mode==='2d'?glyphAnchor(m,zoom):{x:m.x,y:m.y};viewV.set(worldX(anchor.x),elevation(anchor.x,anchor.y)+lift,worldZ(anchor.y)).project(camera)
      const x=(viewV.x+1)*w*.5,sy=(-viewV.y+1)*h*.5
      if(viewV.z<-1||viewV.z>1||x<-20||x>w+20||sy<-20||sy>h+20){e.button.hidden=true;if(e.model)e.model.visible=false;continue}
-     candidates.push({e,x,y:sy,priority:markerPriority(k)})
+     candidates.push({e,x,y:sy,priority:markerPriority(k)+(e.button.dataset.tour==='true'?100:0)+(e.button.dataset.selected==='true'?1000:0)})
    }
    candidates.sort((a,b)=>b.priority-a.priority)
    const occupied:{x:number;y:number}[]=[]
@@ -423,9 +510,10 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const b=e.button;b.hidden=collides
       if(collides)continue
       occupied.push({x,y});xset(b,'left',x);xset(b,'top',y)
-      b.dataset.labels=layerStates.labels===false?'off':'on';b.dataset.showname=(zoom>=2.3&&priority>=7)||(zoom<1.6&&priority===10)?'1':'0'
+      b.dataset.labels=layerStates.labels===false?'off':'on';b.dataset.showname=(zoom>=2.3&&markerPriority(e.data.kind??'')>=7)||(zoom<1.6&&markerPriority(e.data.kind??'')===10)?'1':'0'
       b.style.zIndex=String(2+priority)
    }
+   hideOverlappingLabels(candidates,w,h)
  }
  let pointerDown:{x:number;y:number;button:number}|null=null
  const pointer=(e:PointerEvent)=>{pointerDown={x:e.clientX,y:e.clientY,button:e.button}}
@@ -436,13 +524,13 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     const hit=ray.intersectObjects(models,true)[0];if(hit){let o:THREE.Object3D|null=hit.object;while(o&&!o.userData.atlasId)o=o.parent;if(o?.userData.atlasId)callbacks.onSelect?.(o.userData.atlasId)}
  }
  renderer.domElement.addEventListener('pointerdown',pointer);renderer.domElement.addEventListener('pointerup',pointerUp);renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault())
- const start=performance.now();let lastFrame=0,lastLayout=0
+ const start=performance.now();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');let lastFrame=0,lastLayout=0
  function animate(now:number){
    if(disposed||fallback)return
    frame=requestAnimationFrame(animate)
    if(document.hidden&&now-lastFrame<180)return
    if(now-lastFrame<16)return;lastFrame=now
-   const t=(now-start)/1000;uniforms.atlasTime.value=t
+   const t=reducedMotion.matches?0:(now-start)/1000;uniforms.atlasTime.value=t
    updateTransition(now);controls.update()
    // Bound the pan target in canonical chart coordinates, not in arbitrary screen pixels.
    const nx=clamp(controls.target.x,-W*.53,W*.53),nz=clamp(controls.target.z,-H*.57,H*.57)
@@ -488,6 +576,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const overlayMat=new THREE.MeshBasicMaterial({map:overlayTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
       overlayMesh=new THREE.Mesh(overlayGeo,overlayMat);overlayMesh.renderOrder=3;scene.add(overlayMesh)
       makeLife()
+      ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>p.xy as [number,number])})
+      scene.add(ecology.vegetation,ecology.mist);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount)
+      if(routePoints.length)setRoute(routePoints,routeActive)
       await Promise.all([...manifest.filter(l=>l.id!=='terrain').map(async l=>{try{overlayImages.set(l.id,await loadImg(l.src))}catch{/* Optional layer unavailable */}}),loadImg('map/3d/coast-overlay.webp').then(i=>overlayImages.set('coast-3d',i)).catch(()=>{})])
       if(disposed)return
       if(!overlayImages.has('coast-3d')&&overlayImages.has('coast-ships-frame-cities'))overlayImages.set('coast-3d',overlayImages.get('coast-ships-frame-cities')!)
@@ -495,10 +586,10 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    }catch(error){
       console.warn('Terrain renderer switched to 2D fallback:',error);if(disposed)return
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove()
-      markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v)
+      markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v);fallback.setRoute?.(routePoints,routeActive)
    }
  }
- let lossHandler=()=>{if(disposed||fallback)return;cancelAnimationFrame(frame);controls.dispose();ro.disconnect();renderer.dispose();renderer.domElement.remove();markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v)}
+ let lossHandler=()=>{if(disposed||fallback)return;cancelAnimationFrame(frame);controls.dispose();ro.disconnect();renderer.dispose();renderer.domElement.remove();markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v);fallback.setRoute?.(routePoints,routeActive)}
  renderer.domElement.addEventListener('webglcontextlost',lossHandler,{once:true})
  frame=requestAnimationFrame(animate);void init()
  return {
@@ -507,12 +598,15 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const ids=new Set(ms.map(m=>m.id))
       for(const [id,old]of markerRecords)if(!ids.has(id)){old.button.remove();if(old.model)disposeModel(old.model);markerRecords.delete(id)}
       for(const marker of ms){let rec=markerRecords.get(marker.id)
-        if(!rec){const button=markerButton(marker,callbacks);markerLayer.append(button);rec={data:marker,button};if(cityKind(marker.kind??'')){rec.model=settlementModel(marker.kind!);rec.model.userData.atlasId=marker.id;rec.model.visible=false;worldObjects.add(rec.model)}markerRecords.set(marker.id,rec)}
+        if(!rec){const button=markerButton(marker,callbacks);markerLayer.append(button);rec={data:marker,button};if(hasSettlementModel(marker.kind??'',marker.id)){rec.model=settlementModel(marker.kind??'',marker.id)
+        const factor=marker.kind==='capital'?1.72:marker.kind==='city'?1.42:marker.kind==='settlement'?1.20:1.38
+        rec.model.scale.multiplyScalar(factor);rec.model.userData.atlasLift=(Number(rec.model.userData.atlasLift)||.6)*factor
+        rec.model.userData.atlasId=marker.id;rec.model.visible=false;worldObjects.add(rec.model)}markerRecords.set(marker.id,rec)}
         else {rec.data=marker;updateMarkerButton(rec.button,marker)}
       }
       layoutMarkers()
     },
-    focus,getRegionAt,setLocale,is3dSupported:()=>!fallback,
+    focus,setRoute,getRegionAt,setLocale,is3dSupported:()=>!fallback,
     zoomBy(factor){if(fallback){fallback.zoomBy(factor);return}const v=currentView();focus(v.x,v.y,(transition?.toZoom??v.zoom)*factor)},
     panBy(dx,dy){if(fallback){fallback.panBy(dx,dy);return}const v=currentView();focus(v.x+dx,v.y+dy,v.zoom)},
     setLayer(id,visible){layerStates[id]=visible;if(id==='water')uniforms.atlasWaves.value=visible?1:0;if(fallback){fallback.setLayer(id,visible);return}if(id==='terrain'&&terrainMesh)terrainMesh.visible=visible;lastDrawState='';composite();layoutMarkers()},
@@ -521,7 +615,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     dispose(){
       if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
-      terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();overlayTexture.dispose();uniforms.atlasMask.value?.dispose();renderer.dispose();root.remove()
+      ecology?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();overlayTexture.dispose();uniforms.atlasMask.value?.dispose();renderer.dispose();root.remove()
     }
  }
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import ts from 'typescript';
 import { createHash } from 'node:crypto';
 const json = p => JSON.parse(readFileSync(p, 'utf8'));
 const data = json('src/atlas-public.json');
@@ -28,6 +29,33 @@ for (const e of [...labels,...points]){
   }
 }
 for(const [id,asset] of Object.entries(art)){assert.ok(ids.has(id),id);hasAsset(asset)}
+const conceptArt=readdirSync('public/map/illustrations').filter(f=>f.endsWith('.webp'));
+assert.equal(conceptArt.length,22);
+const codexJS=ts.transpileModule(readFileSync('src/codex.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+const {codexEntries}=await import('data:text/javascript;base64,'+Buffer.from(codexJS).toString('base64'));
+assert.equal(codexEntries.length,13);
+assert.equal(new Set(codexEntries.map(d=>d.id)).size,13);
+for(const d of codexEntries){
+  for(const lng of ['en','ru','uk'])for(const field of ['title','subtitle','body'])assert.ok(d[field][lng].trim().length>4,d.id+' '+field+' '+lng);
+  hasAsset(d.art);assert.ok(d.places.length>3,d.id);for(const id of d.places)assert.ok(ids.has(id),id);
+}
+assert.equal(codexEntries.filter(d=>d.spoiler).length,3);
+const journeySource=ts.createSourceFile('journeys.ts',readFileSync('src/journeys.ts','utf8'),ts.ScriptTarget.Latest,true);
+let journeyCount=0,stopCount=0;
+function inspect(node){
+  if(ts.isVariableDeclaration(node)&&node.name.getText(journeySource)==='routes'&&node.initializer&&ts.isArrayLiteralExpression(node.initializer)){
+    journeyCount=node.initializer.elements.length;
+    for(const route of node.initializer.elements){
+      assert.ok(ts.isObjectLiteralExpression(route));
+      const stops=route.properties.find(p=>p.name?.getText(journeySource)==='stops')?.initializer;
+      assert.ok(stops&&ts.isArrayLiteralExpression(stops));
+      assert.ok(stops.elements.length>=4);
+      for(const stop of stops.elements){assert.ok(ts.isStringLiteral(stop)&&ids.has(stop.text),stop.getText(journeySource));stopCount++}
+    }
+  }
+  ts.forEachChild(node,inspect);
+}
+inspect(journeySource);assert.equal(journeyCount,4);assert.equal(stopCount,24);
 const layers=json('public/map/layers.json');
 for(const layer of layers){
   const bytes=readFileSync(path(layer.src));
@@ -44,4 +72,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, 16 concept scenes, '+layers.length+' exact map layer hashes, 6 integrated playback tracks.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks.');

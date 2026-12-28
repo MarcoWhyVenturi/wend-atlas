@@ -354,3 +354,173 @@ input[type=range]{width:100%;accent-color:#b78f52}
 .map-original-detail{margin:.55rem 0 .8rem}
 .map-detail-section[open] .map-original-detail{display:block}
 .overview-art img{object-fit:cover}
+
+/* Wayfinder: cinematic guided atlas journeys and illustrated world codex. */
+.inspector-nav{height:63px;align-items:stretch;gap:2px}
+.inspector-nav button[data-tab]{height:auto;min-height:46px;flex-direction:column;gap:5px;padding:7px 2px 6px;font-size:10px;line-height:1.1;min-width:0}
+.inspector-nav button[data-tab] .icon{width:18px;height:18px}
+.inspector-nav button[data-tab] span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.journey-invite{display:flex;align-items:center;gap:11px;width:100%;text-align:left;min-height:58px;padding:9px 10px;margin:13px 0 0;border:1px solid #a18953;background:linear-gradient(105deg,#5a3339,#302a2a 60%,#1a2929);box-shadow:inset 0 0 0 2px #302320,0 3px 12px #0004;color:#e7d1a3;border-radius:2px}
+.journey-invite:hover{border-color:#e1bb79;filter:brightness(1.12)}
+.journey-invite-icon{height:36px;width:36px;display:grid;place-items:center;border-radius:50%;border:1px solid #bea068;box-shadow:inset 0 0 0 2px #291e20;flex:none;background:#162321;color:#d8b878}
+.journey-invite-icon .icon{width:20px;height:20px}
+.journey-invite>span:nth-child(2){min-width:0;display:grid;gap:5px;flex:1}
+.journey-invite strong{font-size:15px;font-weight:400;line-height:1.1}
+.journey-invite small{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#bca882}
+.journey-invite>.icon{width:14px;height:14px;color:#d1b275}
+.journey-index-head h1{font-size:30px}
+.journey-index-head p{font:13px/1.5 Georgia,serif;color:#c9c0a7}
+.journey-cards{display:flex;flex-direction:column;gap:14px;margin-top:13px}
+.journey-card{display:block;position:relative;overflow:hidden;width:100%;padding:0;text-align:left;background:linear-gradient(130deg,#263531,#152125 76%);border:1px solid #927444;box-shadow:0 6px 16px #0004,inset 0 0 0 1px #343629;isolation:isolate;transition:border-color .18s,filter .18s}
+.journey-card:hover{border-color:#cfad6e;filter:brightness(1.12)}
+.journey-cover{position:relative;display:block;border-bottom:1px solid #92794c;overflow:hidden}
+.journey-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#09121690);pointer-events:none}
+.journey-cover>img{width:100%;height:144px;object-fit:cover;object-position:center 50%;filter:saturate(.86)}
+.journey-cover-chip{position:absolute;z-index:1;right:8px;bottom:8px;display:flex;align-items:center;gap:5px;border:1px solid #bd9b5d;background:#0e1c1de0;color:#f3dfb2;padding:5px 7px;font:10px/1.1 Georgia,serif;letter-spacing:.03em}
+.journey-cover-chip .icon{width:12px;height:12px}
+.journey-card-content{padding:14px 12px 11px;display:grid;gap:7px}
+.journey-mood{font:9px/1.3 Arial,sans-serif;letter-spacing:.12em;color:#c7a36c}
+.journey-card-content strong{font-size:20px;line-height:1.13;font-weight:400;color:#f1d9a7;text-shadow:0 1px 2px #000}
+.journey-summary{font-size:12px;line-height:1.45;color:#c9beaa}
+.journey-card-cta{margin-top:4px;padding:9px 0 1px;border-top:1px solid #675536;display:flex;align-items:center;justify-content:space-between;gap:6px;color:#e4c58d;font-size:12px}
+.journey-card-cta .icon{width:15px;height:15px}
+.journey-note{display:flex;align-items:flex-start;gap:8px;font:11px/1.5 Georgia,serif;color:#b8aa8d;margin:17px 0 0;border-top:1px solid #51452e;padding-top:13px}
+.journey-note>.icon{width:16px;height:16px;color:#bd9960;flex:none;margin-top:1px}
+.journey-active-head h1{margin:10px 0 7px;font-size:28px;line-height:1.13;color:#f1d8a4;font-weight:400;letter-spacing:-.03em;text-shadow:0 2px 3px #000}
+.journey-now{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:15px;font:9px/1.3 Arial,sans-serif;letter-spacing:.1em;color:#ab976e}
+.journey-now strong{color:#d7bd82;letter-spacing:.05em;font-size:10px;font-weight:500;white-space:nowrap}
+.journey-panel-controls{display:grid;gap:9px;margin:0 0 13px;border:1px solid #7c6542;background:linear-gradient(130deg,#263331,#172326);padding:10px}
+.journey-state-line{display:flex;align-items:center;gap:6px;font:10px/1.25 Arial,sans-serif;letter-spacing:.025em;color:#c8b791;min-width:0}
+.journey-status-dot{width:7px;height:7px;display:inline-block;flex:none;background:#7d6b4e;border:1px solid #b29a70;border-radius:50%}
+.journey-status-dot.playing{background:#c8a469;box-shadow:0 0 7px #e3b974aa}
+.journey-timer{margin-left:auto;font-variant-numeric:tabular-nums;color:#d4bd8a;font-size:10px}
+.journey-progress{height:5px;position:relative;border:1px solid #8c7047;background:#101719;overflow:hidden;--journey-completion:0%;isolation:isolate}
+.journey-progress-fill{height:100%;width:var(--journey-completion);background:linear-gradient(90deg,#8f5150,#d0ac70 50%,#f5dca4);box-shadow:0 0 7px #c7a569;transition:width .12s linear}
+.journey-controls{display:grid;grid-template-columns:35px minmax(0,1fr) 35px;gap:6px;align-items:stretch}
+.journey-controls button{height:37px;min-width:0;border:1px solid #9b7f4f;box-shadow:inset 0 0 0 2px #152122;color:#e9ce94;background:linear-gradient(#33413a,#182728);display:flex;justify-content:center;align-items:center;gap:6px;padding:4px 7px;font-size:11px;line-height:1.15}
+.journey-controls button .icon{width:17px;height:17px}
+.journey-controls button:disabled{opacity:.36}
+.journey-controls button:not(:disabled):hover{color:#fff0c6;border-color:#dfb77a;filter:brightness(1.15)}
+.journey-controls .journey-play{background:linear-gradient(180deg,#78464b,#492931);box-shadow:inset 0 0 0 2px #382529;color:#f1d7a6;padding-inline:6px}
+.journey-controls .journey-play span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.journey-detail-button{margin:0 0 3px;justify-content:flex-start}
+.journey-detail-button .icon:last-child{margin-left:auto}
+.journey-stop-list{list-style:none;margin:0;padding:0;display:grid;gap:3px;position:relative}
+.journey-stop-list::before{content:'';position:absolute;top:13px;bottom:13px;left:15px;width:1px;background:#796747;pointer-events:none}
+.journey-stop-list li{position:relative;min-width:0}
+.journey-stop-list button{display:flex;align-items:center;width:100%;min-height:49px;text-align:left;gap:9px;padding:6px 4px;border:1px solid transparent;color:#bba783;position:relative}
+.journey-stop-list button:hover{background:#4b343233;border-color:#695134}
+.journey-stop-list button.current{background:linear-gradient(100deg,#65383c65,#2a322b33);border-color:#a88956}
+.journey-stop-number{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1c2928;border:1px solid #92835c;color:#d4be8b;font:10px/1 Arial,sans-serif;position:relative;z-index:1;flex:none}
+.journey-stop-list .current .journey-stop-number{background:#744347;color:#ffe6b5;border-color:#dbb67e;box-shadow:0 0 6px #d1a96455}
+.journey-stop-list .visited .journey-stop-number{background:#403f31;color:#d7c297}
+.journey-stop-list button>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+.journey-stop-list button strong{font-size:13px;font-weight:400;line-height:1.2;color:#e6d0a2}
+.journey-stop-list button small{font:9px/1 Arial,sans-serif;color:#b3a689;letter-spacing:.035em;text-transform:uppercase}
+.journey-stop-list button>.icon{width:13px;height:13px;color:#b79966}
+.journey-hud{
+  position:absolute;z-index:11;left:50%;bottom:15px;transform:translateX(-50%);
+  width:min(520px,calc(100% - 100px));padding:12px 13px 11px;display:grid;gap:8px;
+  background:linear-gradient(155deg,#23332fe8,#172528f5 75%);border:1px solid #b39662;
+  box-shadow:inset 0 0 0 3px #142022,inset 0 0 0 4px #6c5c3c,0 6px 22px #0009;backdrop-filter:blur(7px)
+}
+.journey-hud::before,.journey-hud::after{width:11px;height:11px;border-color:#d5b476}
+.journey-hud-top{display:flex;gap:11px;align-items:center;min-width:0}
+.journey-hud-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid #a78c5c;box-shadow:inset 0 0 0 2px #172322;background:#202e2b;border-radius:50%;color:#d6b67c}
+.journey-hud-icon>.icon{width:19px;height:19px}
+.journey-hud-heading{display:grid;min-width:0;gap:3px;flex:1}
+.journey-hud-heading>small{font:9px/1.25 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d3b77f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journey-hud-place{padding:0;text-align:left;font:400 18px/1.2 Georgia,serif;color:#f3deb0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.journey-hud-place:hover{text-decoration:underline}
+.journey-hud-count{font-size:13px;color:#dcc28b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.journey-hud-count i{font-style:normal;color:#897752;padding:0 3px}
+.journey-hud-status{font:10px/1.2 Georgia,serif;color:#c3b08c;min-width:0;max-width:25%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.journey-hud-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,210px);gap:14px;align-items:center}
+.journey-hud-bottom>.journey-progress{height:6px}
+.journey-controls-hud{grid-template-columns:33px minmax(0,1fr) 33px 29px;gap:4px}
+.journey-controls-hud button{height:32px;padding-inline:5px}
+.journey-controls-hud .journey-exit-button{border-color:#75644a;background:#142121}
+.journey-controls-hud .journey-exit-button .icon{width:13px;height:13px}
+.journey-active .stage-bottom{display:none}
+.journey-active .map-window .wend-map-render-note{display:none}
+.journey-active #atlasScene .wend-map-marker[data-tour="false"],.journey-active #atlasScene .fallback-marker[data-tour="false"]{visibility:hidden!important;pointer-events:none}
+.journey-active #atlasScene .wend-map-marker[data-tour="true"],.journey-active #atlasScene .fallback-marker[data-tour="true"]{font:11px/1 Arial,sans-serif!important;position:absolute;text-align:center}
+.journey-active #atlasScene .wend-map-marker[data-tour="true"]>span:first-child{font-size:0}
+.journey-active #atlasScene .wend-map-marker[data-tour-order]::before,.journey-active #atlasScene .fallback-marker[data-tour-order]::before{
+  content:attr(data-tour-order);position:absolute;inset:0;display:grid;place-items:center;font-size:11px;line-height:1;font-family:Georgia,serif;color:#f9e3b4;font-weight:600;text-shadow:0 1px 2px #000
+}
+.journey-active #atlasScene .wend-map-marker[data-tour="true"]:not([data-selected="true"]):not(:hover):not(:focus-visible) .wend-map-marker-name{display:none!important}
+.journey-active #atlasScene .fallback-marker[data-tour-order]{font-size:0;background:#715036ee}
+.chronicle-tabs{display:flex;gap:5px;padding:4px;margin:0 0 11px;background:#111e20;border:1px solid #625232}
+.chronicle-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;min-height:34px;padding:5px 7px;font-size:12px;color:#b7aa8c;border:1px solid transparent}
+.chronicle-tabs button .icon{width:15px;height:15px}
+.chronicle-tabs button[aria-pressed="true"]{border-color:#9e7b49;background:linear-gradient(#67363c,#412b30);color:#f2d7a3}
+.chronicle-tabs button:hover{color:#f6e4af}
+.codex-cards{display:grid;gap:13px;margin:0 0 11px}
+.codex-card{display:block;width:100%;min-width:0;padding:0;text-align:left;position:relative;isolation:isolate;background:linear-gradient(130deg,#263732,#142126);border:1px solid #8b7145;box-shadow:0 4px 12px #0003;overflow:hidden}
+.codex-card:hover{filter:brightness(1.12);border-color:#ddb778}
+.codex-art{display:block;position:relative;border-bottom:1px solid #866b40}
+.codex-art img{width:100%;height:124px;object-fit:cover}
+.codex-art>span{position:absolute;bottom:7px;right:7px;color:#f1c192;background:#4c2928e8;border:1px solid #bc875e;font-size:10px;padding:5px 7px}
+.codex-card-content{display:grid;gap:6px;padding:12px 11px 10px;}
+.codex-card-content>small{font:9px/1.2 Arial,sans-serif;letter-spacing:.12em;color:#c4a36b}
+.codex-card-content>strong{font:400 19px/1.13 Georgia,serif;color:#f2d8a2}
+.codex-card-content>span{font-size:12px;line-height:1.4;color:#cbbfa9;}
+.codex-card-content>.codex-cta{display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding-top:7px;border-top:1px solid #695638;color:#dcc08b;font-size:11px}
+.codex-cta>.icon{width:12px;height:12px}
+.codex-card.compact{display:flex;align-items:stretch;min-height:88px}
+.codex-card.compact .codex-art{width:33%;min-width:82px;max-width:100px;flex:none;border-right:1px solid #79643f;border-bottom:none}
+.codex-card.compact .codex-art img{height:100%;width:100%;object-fit:cover}
+.codex-card.compact .codex-card-content{padding:9px 9px;gap:4px;flex:1;min-width:0}
+.codex-card.compact .codex-card-content>strong{font-size:14px;line-height:1.2}
+.codex-card.compact .codex-card-content>small{font-size:8px}
+.codex-card.compact .codex-card-content>span:not(.codex-cta){display:none}
+.codex-card.compact .codex-cta{border:none;padding:0;margin:3px 0 0;font-size:10px}
+.codex-subtitle{font:13px/1.45 Georgia,serif;color:#c8b18a;margin:0 0 14px}
+.codex-text p{color:#ded0b5;font-size:14px;line-height:1.62;margin:0 0 15px}
+@media(max-width:800px){
+  .inspector-nav{height:52px;margin:6px 11px 0}
+  .inspector-nav button[data-tab]{height:auto;min-height:43px;gap:4px;font-size:9px;padding:5px 2px 4px}
+  .inspector-nav button[data-tab] .icon{width:16px;height:16px}
+  .inspector-nav .mobile-close{align-self:center}
+  .journey-hud{bottom:11px;width:calc(100% - 20px);padding:11px 9px 9px;gap:7px;}
+  .journey-hud-top{gap:7px}
+  .journey-hud-icon{width:31px;height:31px}
+  .journey-hud-heading>small{font-size:8px;letter-spacing:.09em}
+  .journey-hud-place{font-size:15px}
+  .journey-hud-count{font-size:11px}
+  .journey-hud-status{display:none}
+  .journey-hud-bottom{grid-template-columns:minmax(0,1fr) minmax(158px,195px);gap:8px}
+  .journey-controls-hud{gap:3px;grid-template-columns:29px minmax(0,1fr) 29px 26px}
+  .journey-controls-hud button{height:33px;padding:3px 4px;font-size:10px;}
+  .journey-controls-hud .icon{width:16px;height:16px}
+  .drawer-open.journey-active .journey-hud{display:none}
+  .journey-active-head h1{font-size:25px}
+  .journey-cover>img{height:130px}
+  .journey-panel-controls{padding:9px}
+  .journey-active .map-window .stage-controls{top:91px}
+  .journey-active .map-window .wend-map-marker[data-tour-order]::before{font-size:9px}
+  .journey-active .map-window .wend-map-marker[data-selected="true"]::before{font-size:11px}
+  .codex-art img{height:133px}
+}
+@media(max-width:380px){
+  .inspector-nav button[data-tab]{font-size:8.5px;gap:3px}
+  .journey-hud-bottom{grid-template-columns:minmax(0,1fr) 168px}
+  .journey-controls-hud .journey-play>span{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.journey-progress-fill{transition:none}}
+.relief-only-note{border-left:2px solid #b48d53;padding:7px 8px;background:#6b4f241c;color:#d5bf95!important}
+/* Current place is already presented in the cinematic HUD and card. Keep the
+   numbered route symbols readable without duplicating long labels over stops. */
+.journey-active #atlasScene .wend-map-marker[data-tour="true"]:not(:hover):not(:focus-visible) .wend-map-marker-name{display:none!important}
+@media(max-height:850px){
+  .journey-cover>img{height:117px}
+  .journey-card-content{padding:10px 12px;gap:6px}
+  .journey-card-cta{padding-top:8px}
+}
+.codex-linked{display:flex;align-items:center;gap:7px;color:#e0c18b;background:#182a2b;border:1px solid #8f7448;padding:9px 10px;min-height:35px;font-size:11px;width:100%;margin:-3px 0 12px;text-align:left}
+.codex-linked>.icon{width:15px;height:15px}
+.codex-linked>.icon:last-child{margin-left:auto;width:13px;height:13px}
+.codex-linked:hover{border-color:#d3af6f;color:#f4dfaa}
+.scene-root .wend-map-marker[data-codex-related=true],.scene-root .fallback-marker[data-codex-related=true]{outline:1px solid #f1d69b;outline-offset:2px;box-shadow:0 0 8px 2px #d5ab6666}
+#codex-map-links{scroll-margin-top:8px}

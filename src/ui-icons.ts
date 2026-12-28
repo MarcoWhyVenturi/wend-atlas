@@ -22,6 +22,14 @@ const paths:Record<string,string>={
   wave:'<path d="M2 7c3-4 5-4 8 0s5 4 8 0 4-3 4-3M2 13c3-4 5-4 8 0s5 4 8 0 4-3 4-3M2 19c3-4 5-4 8 0s5 4 8 0 4-3 4-3"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2c-1.5 1-2 1.8-2 3M12 17h.1"/>',
   shield:'<path d="m12 2 8 3v8c0 4-4 7-8 9-4-2-8-5-8-9V5l8-3Z"/><path d="m12 6 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z"/>',
+  route:'<circle cx="5" cy="18.5" r="2.5"/><circle cx="19" cy="5.5" r="2.5"/><path d="M7.5 18.5H14a3.5 3.5 0 0 0 0-7h-4a3 3 0 0 1 0-6h6.5"/>',
+  play:'<path d="M8 4.5 20 12 8 19.5V4.5Z" fill="currentColor" stroke="none"/>',
+  pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  previous:'<path d="m15.5 6-6 6 6 6"/><path d="M5 5v14"/>',
+  next:'<path d="m8.5 6 6 6-6 6"/><path d="M19 5v14"/>',
+  replay:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+  stop:'<path d="M6 6h12v12H6z" fill="currentColor" stroke="none"/>',
+  scroll:'<path d="M6 3H19a2 2 0 0 1 2 2v12H8a3 3 0 0 0-3 3V5a2 2 0 0 1 2-2Zm2 14h13v2a2 2 0 0 1-2 2H8a2 2 0 1 1 0-4ZM9 7h8M9 10h8M9 13h5"/>',
   feather:'<path d="M3 21 17 7m-7 7-1-6C12 2 18 2 22 2c0 4-1 10-6 13l-6-1Z"/>'
 };
 export function icon(id:string,cls='') {return `<svg class="icon ${cls}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[id]??paths.location}</svg>`}

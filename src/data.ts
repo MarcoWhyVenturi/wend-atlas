@@ -14,7 +14,7 @@ export type Entry = {
   capitalStatus?:string|null;
 };
 export const langs:Lang[]=['en','uk','ru'];
-export const initialLayers={roads:true,borders:true,occupation:true,labels:true,lore:true,details:false,spoilers:false,ships:true,wildlife:true,birds:true,water:true};
+export const initialLayers={roads:true,borders:true,occupation:true,labels:true,lore:true,details:false,spoilers:false,ships:true,wildlife:true,birds:true,water:true,vegetation:true,mist:true};
 export type Layer = keyof typeof initialLayers;
 type Copy = Record<string,string>;
 const en:Copy = {
@@ -22,7 +22,7 @@ const en:Copy = {
   loading:'Unfolding the atlas…',loadingNote:'Preparing the painted world',onward:'Explore the world',over:'World overview',explore:'Choose a point on the map',
   introTitle:'A world shaped by centuries of battle',intro:'Cross the oceans, follow the roads and discover the lands, settlements and historical traces of WEND.',
   banner:'THE AGE OF BATTLES AND KINGS',worldTitle:'World of WEND',discover:'Discover the chronicle',numbers:'THE ATLAS',places:'Places',stories:'Historical sites',countries:'States & lands',
-  layerTitle:'Map layers',mapLayers:'Geography',lifeLayers:'Living world',roads:'Roads',borders:'State borders',occupation:'Occupied territories',labels:'Map labels',lore:'Historical sites',details:'Additional sites',spoilers:'Story spoilers',ships:'Sailing ships',wildlife:'Herds & wildlife',birds:'Bird flocks',water:'Sea & waves',
+  layerTitle:'Map layers',mapLayers:'Geography',lifeLayers:'Living world',roads:'Roads',borders:'State borders',occupation:'Occupied territories',labels:'Map labels',lore:'Historical sites',details:'Additional sites',spoilers:'Story spoilers',ships:'Sailing ships',wildlife:'Herds & wildlife',birds:'Bird flocks',water:'Sea & waves',vegetation:'Living woodland',mist:'Drifting mist',
   layerInfo:'Borders and named places follow the author’s map. Roads are a cartographic reconstruction. Animated life and elevation are interpretive.',resetLayers:'Restore layers',
   flat:'Flat map',relief:'Living relief',zoomIn:'Zoom in',zoomOut:'Zoom out',reset:'World view',map:'Map',fullScreen:'Fullscreen',exitFullScreen:'Exit fullscreen',
   compass:'North',viewLabel:'MAP VIEW',angle:'Drag to explore',angle3d:'Drag · scroll · right mouse to orbit',angle2d:'Drag · scroll to zoom',
@@ -51,7 +51,7 @@ const ru:Copy = {
   loading:'Разворачиваем атлас…',loadingNote:'Оживляем авторскую карту',onward:'Исследовать мир',over:'Обзор мира',explore:'Выберите точку на карте',
   introTitle:'Мир, выкованный веками сражений',intro:'Пересекайте океаны, следуйте по дорогам и открывайте земли, поселения и свидетельства истории Вэнда.',
   banner:'ЭПОХА СРАЖЕНИЙ И КОРОЛЕЙ',worldTitle:'Мир Вэнда',discover:'Откройте хронику',numbers:'АТЛАС МИРА',places:'Места',stories:'Исторические места',countries:'Державы и земли',
-  layerTitle:'Слои карты',mapLayers:'География',lifeLayers:'Живой мир',roads:'Дороги',borders:'Границы государств',occupation:'Захваченные земли',labels:'Названия',lore:'Исторические места',details:'Доп. исторические точки',spoilers:'Сюжетные спойлеры',ships:'Парусные корабли',wildlife:'Стада и животные',birds:'Стаи птиц',water:'Море и волны',
+  layerTitle:'Слои карты',mapLayers:'География',lifeLayers:'Живой мир',roads:'Дороги',borders:'Границы государств',occupation:'Захваченные земли',labels:'Названия',lore:'Исторические места',details:'Доп. исторические точки',spoilers:'Сюжетные спойлеры',ships:'Парусные корабли',wildlife:'Стада и животные',birds:'Стаи птиц',water:'Море и волны',vegetation:'Живые леса',mist:'Движущийся туман',
   layerInfo:'Границы и названия соответствуют авторской карте. Дороги — картографическая реконструкция. Рельеф и живой мир — художественная интерпретация.',resetLayers:'Восстановить слои',
   flat:'Плоская карта',relief:'Живой рельеф',zoomIn:'Приблизить',zoomOut:'Отдалить',reset:'Весь мир',map:'Карта',fullScreen:'На весь экран',exitFullScreen:'Выйти из полноэкранного режима',
   compass:'Север',viewLabel:'РЕЖИМ КАРТЫ',angle:'Перетаскивайте карту',angle3d:'Перетаскивание · колесо · ПКМ — поворот',angle2d:'Перетаскивание · колесо — масштаб',
@@ -80,7 +80,7 @@ const uk:Copy = {
   loading:'Розгортаємо атлас…',loadingNote:'Оживлюємо авторську мапу',onward:'Досліджувати світ',over:'Огляд світу',explore:'Оберіть точку на мапі',
   introTitle:'Світ, викарбуваний віками битв',intro:'Перетинайте океани, прямуйте дорогами та відкривайте землі, поселення і свідчення історії Венду.',
   banner:'ЕПОХА БИТВ І КОРОЛІВ',worldTitle:'Світ Венду',discover:'Відкрийте хроніку',numbers:'АТЛАС СВІТУ',places:'Місця',stories:'Історичні місця',countries:'Держави й землі',
-  layerTitle:'Шари мапи',mapLayers:'Географія',lifeLayers:'Живий світ',roads:'Дороги',borders:'Кордони держав',occupation:'Захоплені землі',labels:'Назви',lore:'Історичні місця',details:'Додаткові історичні точки',spoilers:'Сюжетні спойлери',ships:'Вітрильні кораблі',wildlife:'Стада й тварини',birds:'Зграї птахів',water:'Море і хвилі',
+  layerTitle:'Шари мапи',mapLayers:'Географія',lifeLayers:'Живий світ',roads:'Дороги',borders:'Кордони держав',occupation:'Захоплені землі',labels:'Назви',lore:'Історичні місця',details:'Додаткові історичні точки',spoilers:'Сюжетні спойлери',ships:'Вітрильні кораблі',wildlife:'Стада й тварини',birds:'Зграї птахів',water:'Море і хвилі',vegetation:'Живі ліси',mist:'Туман у русі',
   layerInfo:'Кордони й назви відповідають авторській мапі. Дороги — картографічна реконструкція. Рельєф і живий світ — художня інтерпретація.',resetLayers:'Відновити шари',
   flat:'Пласка мапа',relief:'Живий рельєф',zoomIn:'Наблизити',zoomOut:'Віддалити',reset:'Увесь світ',map:'Мапа',fullScreen:'На весь екран',exitFullScreen:'Вийти з повноекранного режиму',
   compass:'Північ',viewLabel:'РЕЖИМ МАПИ',angle:'Перетягуйте мапу',angle3d:'Перетягування · колесо · ПКМ — поворот',angle2d:'Перетягування · колесо — масштаб',

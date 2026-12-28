@@ -3,13 +3,20 @@ import {createAtlasScene} from './scene';
 import {createAtlasAudio} from './sound';
 import {entries,places,chronicles,byId,initialLayers,langs,src,tr,titleFor,kindTitle,confidenceTitle,localizedEra,sourceTitle,normalize,isCity,isLand,type Entry,type Lang,type Layer,type Biome} from './data';
 import {icon} from './ui-icons';
+import {routes,routesById,routeEntries,journeyStopMs,journeyPhrase,type JourneyRoute} from './journeys';
+import {codexEntries} from './codex';
 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const app=$('app');
 const storage={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}};
 let lang:Lang=langs.includes(storage.get('wend-atlas-language') as Lang)?storage.get('wend-atlas-language') as Lang:'en';
 let mode:'2d'|'3d'='3d';
-let tab:'world'|'chronicles'|'index'='world';
+let tab:'world'|'chronicles'|'index'|'journeys'='world';
+let chronicleView:'events'|'codex'='events';
+type CodexEntry=(typeof codexEntries)[number];
+let activeCodex:CodexEntry|null=null;
+type JourneyState={route:JourneyRoute;stops:Entry[];index:number;playing:boolean;elapsed:number;lastTick:number;complete:boolean};
+let journey:JourneyState|null=null;let journeyTimer:number|undefined;let journeyHUDSignature='';
 let filter:'all'|'realms'|'cities'|'landscapes'|'history'='all';
 let selected:Entry|null=null;
 let view={x:.5,y:.5,zoom:1};
@@ -20,19 +27,21 @@ if(!Number.isFinite(soundVolume)||soundVolume<0||soundVolume>1)soundVolume=.55;
 let region:Biome='plains';
 let drawerOpen=false;
 let popup:'layers'|'sound'|null=null;
-let queryResults:Entry[]=[];
+type SearchHit={type:'entry';entry:Entry}|{type:'codex';entry:CodexEntry};
+let queryResults:SearchHit[]=[];
 let activeResult=-1;
 let markerSignature='';
 let scene:ReturnType<typeof createAtlasScene>|null=null;
 let audio:ReturnType<typeof createAtlasAudio>|null=null;
 let fallback=false;let initialViewSet=false;
-const t=(k:string)=>tr(lang,k);
+const t=(k:string)=>journeyPhrase(lang,k)??tr(lang,k);
 const escapeHtml=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const e=(s:string)=>escapeHtml(s);
 const title=(entry:Entry)=>titleFor(entry,lang);
 const canReveal=(entry:Entry)=>entry.spoiler!=='high'||layers.spoilers;
+const canRevealCodex=(entry:CodexEntry)=>!entry.spoiler||layers.spoilers;
 const featured=['temple-amligelme','great-yanden-crossing','battlefield-staden'];
-const groups:Record<string,Layer[]>={mapLayers:['roads','borders','occupation','labels','lore','details','spoilers'],lifeLayers:['water','ships','wildlife','birds']};
+const groups:Record<string,Layer[]>={mapLayers:['roads','borders','occupation','labels','lore','details','spoilers'],lifeLayers:['water','ships','wildlife','birds','vegetation','mist']};
 const iconFor=(entry:Entry)=>entry.type==='chronicle'?'battle':entry.kind==='country-heraldry'?'shield':isCity(entry)?'castle':['ocean','major-water','minor-water'].includes(entry.kind)?'wave':isLand(entry)?'mountain':'location';
 const storageLocale=()=>{document.documentElement.lang=lang;document.title=`WEND — ${t('atlas')}`};
 
@@ -74,6 +83,7 @@ app.innerHTML=`
           <button type="button" id="openSound" class="tool-button" data-title="audio" aria-expanded="false">${icon('muted')}</button>
           <button type="button" id="fullscreen" class="tool-button fullscreen-control" data-title="fullScreen">${icon('maximize')}</button>
         </div>
+        <div id="journeyHud" class="journey-hud decorative-panel" hidden aria-label="Guided journey"></div>
         <div class="stage-bottom">
           <div class="region-indicator"><span class="region-pulse"></span><span class="small-label" data-t="scene"></span><span class="region-name" id="regionText"></span></div>
           <div class="zoom-readout"><span id="coordsText"></span><span class="zoom-divider"></span><span id="zoomText">100%</span></div>
@@ -81,6 +91,7 @@ app.innerHTML=`
         <aside id="layersPanel" class="map-popover decorative-panel" hidden>
           <div class="popover-head"><div><small class="small-label">ATLAS</small><h2 data-t="layerTitle"></h2></div><button id="closeLayers" class="icon-control" data-title="close">${icon('cross')}</button></div>
           <div id="layerOptions"></div>
+          <p class="layer-caption relief-only-note" id="reliefNote" data-t="reliefEffects" hidden></p>
           <p class="layer-caption" data-t="layerInfo"></p>
           <button id="resetLayers" class="text-control" data-t="resetLayers"></button>
         </aside>
@@ -103,6 +114,7 @@ app.innerHTML=`
         <button data-tab="world" type="button" aria-pressed="true">${icon('map')}<span data-t="world"></span></button>
         <button data-tab="chronicles" type="button" aria-pressed="false">${icon('book')}<span data-t="chronicles"></span></button>
         <button data-tab="index" type="button" aria-pressed="false">${icon('index')}<span data-t="index"></span></button>
+        <button data-tab="journeys" type="button" aria-pressed="false">${icon('route')}<span data-t="journeys"></span></button>
         <button id="mobileClose" class="mobile-close icon-control" type="button" data-title="close">${icon('cross')}</button>
       </nav>
       <div id="panelContent" class="inspector-content" aria-live="polite"></div>
@@ -133,10 +145,11 @@ function applyLocale(){
   renderPanel();
   renderSearch();
   refreshMarkers(true);
-  updateStatus();
+  updateStatus();renderJourneyHUD(true);
 }
 function updateStatus(){
-  $('statusLine').textContent=selected?`${t('locationSelected')} · ${title(selected)}`:t('over');
+  $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:t('over');
+  $('mobileOpen').querySelector('span')!.textContent=t(journey?'journeys':'index');
   $('coordsText').textContent=`X ${(view.x*100).toFixed(1)} · Y ${(view.y*100).toFixed(1)}`;
   $('zoomText').textContent=`${Math.round(view.zoom*100)}%`;
   $('zoomIn').toggleAttribute('disabled',view.zoom>=12);
@@ -149,6 +162,7 @@ function updateRegionLabel(){
   $('soundBiomeIcon').innerHTML=icon(region==='sea'?'wave':region==='city'?'castle':'mountain');
 }
 function renderLayers(){
+  $('reliefNote').hidden=mode==='3d'&&!fallback;
   $('layerOptions').innerHTML=Object.entries(groups).map(([key,items])=>`<section class="layer-list"><h3>${t(key)}</h3>${items.map(id=>`<button type="button" class="layer-row" role="switch" aria-checked="${layers[id]}" data-layer="${id}"><span>${t(id)}</span><span class="art-toggle" aria-hidden="true"></span></button>`).join('')}</section>`).join('');
 }
 function renderCard(entry:Entry,compact=false) {
@@ -159,10 +173,100 @@ function renderWelcome(){
   return `<div class="welcome-head"><div class="small-label accent"><b>◆</b> ${t('overviewLabel')}</div><h1>${t('introTitle')}</h1><p>${t('intro')}</p></div>
     <div class="overview-art"><img src="${src('map/illustrations/union.webp')}" alt=""/><span class="overview-art-caption">${icon('compass')} <span>WEND · ${t('atlas')}</span></span></div>
     <div class="atlas-numbers"><div><strong>${places.length}</strong><small>${t('places')}</small></div><div><strong>${chronicles.length}</strong><small>${t('stories')}</small></div></div>
+    <button type="button" class="journey-invite" data-action="journeys"><span class="journey-invite-icon">${icon('route')}</span><span><strong>${t('tourTitle')}</strong><small>${routes.length} · ${t('journeys')}</small></span>${icon('chevr')}</button>
     <div class="section-heading"><span>${t('discover')}</span><b>◆</b></div>
     <div class="entry-list featured-list">${featured.map(id=>byId.get(id)).filter((x):x is Entry=>!!x).map(x=>renderCard(x,true)).join('')}</div>
     <button type="button" class="primary-button browse-button" data-action="index">${t('browse')}${icon('arrow')}</button>`;
 }
+function renderJourneyCard(route:JourneyRoute){
+  const cover=byId.get(route.cover),stops=routeEntries(route).filter(canReveal);
+  const image=cover?.art??cover?.image??'map/overview.webp';
+  return `<button type="button" class="journey-card" data-journey-start="${e(route.id)}" ${stops.length?'':'disabled'}>
+    <span class="journey-cover"><img loading="eager" src="${e(src(image))}" alt=""/><span class="journey-cover-chip">${icon('route')}${stops.length} ${t('tourStops')} · ~${Math.ceil(stops.length*journeyStopMs/60000)} ${t('tourTime')}</span></span>
+    <span class="journey-card-content"><span class="journey-mood">${e(route.mood[lang])}</span><strong>${e(route.title[lang])}</strong><span class="journey-summary">${e(route.summary[lang])}</span><span class="journey-card-cta">${t('tourStart')}${icon('arrow')}</span></span>
+  </button>`;
+}
+function renderJourneyList(){
+  return `<div class="index-head journey-index-head"><div class="small-label accent">${icon('route')} ${t('tourLabel')}</div><h1>${t('tourTitle')}</h1><p>${t('tourIntro')}</p></div>
+    <div class="journey-cards">${routes.map(renderJourneyCard).join('')}</div>
+    <p class="journey-note">${icon('compass')}${t('tourNotice')}</p>`;
+}
+function journeyProgress(state:JourneyState){
+  return `<div class="journey-progress" role="progressbar" aria-label="${e(t('tourProgress'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-journey-progress><div class="journey-progress-fill"></div></div>`;
+}
+function journeyControls(state:JourneyState,hud=false){
+  const last=state.index===state.stops.length-1;
+  const playTitle=state.complete?t('tourReplay'):state.playing?t('tourPause'):t('tourPlay');
+  return `<div class="journey-controls ${hud?'journey-controls-hud':''}" role="group" aria-label="${t('tourLabel')}">
+    <button type="button" data-tour-action="prev" title="${e(t('tourPrev'))}" aria-label="${e(t('tourPrev'))}" ${state.index===0?'disabled':''}>${icon('previous')}</button>
+    <button type="button" class="journey-play" data-tour-action="play" title="${e(playTitle)}" aria-label="${e(playTitle)}">${icon(state.complete?'replay':state.playing?'pause':'play')}<span>${playTitle}</span></button>
+    <button type="button" data-tour-action="next" title="${e(t(last?'tourEnd':'tourNext'))}" aria-label="${e(t(last?'tourEnd':'tourNext'))}">${icon(last?'stop':'next')}</button>
+    ${hud?`<button type="button" data-tour-action="exit" class="journey-exit-button" title="${e(t('tourExit'))}" aria-label="${e(t('tourExit'))}">${icon('cross')}</button>`:''}
+  </div>`;
+}
+function journeyStatus(state:JourneyState){return t(state.complete?'tourFinished':state.playing?'tourPlaying':'tourPaused')}
+function renderActiveJourney(state:JourneyState){
+  const current=state.stops[state.index];
+  const image=current.art??current.image;
+  return `<div class="journey-active-head"><button class="back-link" type="button" data-tour-action="all">${icon('chevr')} ${t('tourAll')}</button>
+    <div class="small-label accent">${icon('route')}${e(state.route.title[lang])}</div>
+    <div class="journey-now"><span>${t('tourSelected')}</span><strong>${String(state.index+1).padStart(2,'0')} / ${String(state.stops.length).padStart(2,'0')}</strong></div>
+    <h1>${e(title(current))}</h1><div class="record-kind">${e(kindTitle(lang,current))}</div></div>
+    <div class="journey-panel-controls"><div class="journey-state-line"><span class="journey-status-dot" data-journey-dot></span><span data-journey-status>${journeyStatus(state)}</span><span class="journey-timer" data-journey-time></span></div>
+      ${journeyProgress(state)}${journeyControls(state)}</div>
+    <figure class="record-figure journey-art"><img src="${e(src(image))}" alt="${e(title(current))}"><figcaption>${t(current.art?'interpretiveArt':'mapIllustration')}</figcaption></figure>
+    <div class="record-text"><p>${e(current.description?.[lang]??t('mapDescription'))}</p></div>
+    <button type="button" data-tour-action="detail" class="primary-button journey-detail-button">${icon('book')}${t('tourDetails')}${icon('arrow')}</button>
+    <div class="section-heading"><span>${t('tourItinerary')}</span><b>◆</b></div>
+    <ol class="journey-stop-list">${state.stops.map((stop,index)=>`<li><button type="button" data-tour-stop="${index}" ${state.index===index?'aria-current="step"':''} class="${index===state.index?'current':index<state.index?'visited':''}"><span class="journey-stop-number">${String(index+1).padStart(2,'0')}</span><span><strong>${e(title(stop))}</strong><small>${e(kindTitle(lang,stop))}</small></span>${icon(index===state.index?'location':'chevr')}</button></li>`).join('')}</ol>
+    <p class="journey-note">${icon('compass')}${t('tourNotice')}</p>`;
+}
+function renderJourneyHUD(force=false){
+  const hud=$('journeyHud');const state=journey;
+  app.classList.toggle('journey-active',!!state);
+  if(!state){hud.hidden=true;journeyHUDSignature='';return;}
+  hud.hidden=false;hud.setAttribute('aria-label',t('tourLabel'));
+  const signature=[state.route.id,state.index,lang,state.playing,state.complete].join(':');
+  if(signature!==journeyHUDSignature||force){
+    const active=(document.activeElement instanceof HTMLElement&&hud.contains(document.activeElement))?document.activeElement.dataset.tourAction:null;
+    hud.innerHTML=`<div class="journey-hud-top"><span class="journey-hud-icon">${icon('route')}</span><span class="journey-hud-heading"><small>${e(state.route.title[lang])}</small><button type="button" data-tour-action="drawer" class="journey-hud-place" title="${e(t('tourDetails'))}">${e(title(state.stops[state.index]))}</button></span><span class="journey-hud-count">${String(state.index+1).padStart(2,'0')}<i>/</i>${String(state.stops.length).padStart(2,'0')}</span><span class="journey-hud-status" data-journey-status>${journeyStatus(state)}</span></div>
+      <div class="journey-hud-bottom">${journeyProgress(state)}${journeyControls(state,true)}</div>`;
+    journeyHUDSignature=signature;if(active)hud.querySelector<HTMLElement>('[data-tour-action="'+active+'"]')?.focus({preventScroll:true});
+  }
+  updateJourneyProgress();
+}
+function renderCodexCard(entry:CodexEntry,compact=false,eager=false){
+  return `<button type="button" data-codex="${e(entry.id)}" class="codex-card ${compact?'compact':''}">
+    <span class="codex-art"><img loading="${eager?'eager':'lazy'}" src="${e(src(entry.art))}" alt=""/>${entry.spoiler?`<span>${e(t('codexSpoiler'))}</span>`:''}</span>
+    <span class="codex-card-content"><small>${e(t('codexLabel'))}</small><strong>${e(entry.title[lang])}</strong><span>${e(entry.subtitle[lang])}</span><span class="codex-cta">${t('codexOpen')}${icon('chevr')}</span></span></button>`;
+}
+function renderCodexLinks(entry:Entry){
+  const related=codexEntries.filter(c=>canRevealCodex(c)&&c.places.includes(entry.id));
+  return related.length?`<div class="section-heading"><span>${t('codexRelated')}</span><b>◆</b></div><div class="codex-cards">${related.slice(0,3).map(c=>renderCodexCard(c,true)).join('')}</div>`:'';
+}
+function renderChronicleTabs(){
+  return `<div class="chronicle-tabs" role="group" aria-label="${t('chronicles')}"><button type="button" data-chronicle-view="events" aria-pressed="${chronicleView==='events'}">${icon('battle')}${t('events')}</button><button type="button" data-chronicle-view="codex" aria-pressed="${chronicleView==='codex'}">${icon('scroll')}${t('codex')}</button></div>`;
+}
+function renderSpoilerControl(){
+  return `<div class="history-switches"><button type="button" role="switch" aria-checked="${layers.spoilers}" data-layer="spoilers">${t('spoilers')}<span class="art-toggle"></span></button></div>`;
+}
+function renderCodexList(){
+  const list=codexEntries.filter(canRevealCodex);
+  return `<div class="index-head"><div class="small-label accent">${icon('scroll')} ${t('codexLabel')}</div><h1>${t('codexTitle')}</h1><p>${t('codexIntro')}</p></div>
+    ${renderChronicleTabs()}${renderSpoilerControl()}
+    <div class="codex-cards">${list.length?list.map((entry,index)=>renderCodexCard(entry,false,index<3)).join(''):`<p class="empty-results">${t('codexNoResults')}</p>`}</div>`;
+}
+function renderCodexDetail(entry:CodexEntry){
+  const related=entry.places.map(id=>byId.get(id)).filter((x):x is Entry=>!!x&&canReveal(x));
+  const hidden=!canRevealCodex(entry);
+  return `<div class="detail-head"><button type="button" class="back-link" data-action="codexBack">${icon('chevr')} ${t('codexBack')}</button>
+    <div class="small-label accent">${icon('scroll')} ${t('codexLabel')}</div><h1>${e(entry.title[lang])}</h1><p class="codex-subtitle">${e(entry.subtitle[lang])}</p>${!hidden&&related.length?`<button type="button" class="codex-linked" data-action="codexPlaces" title="${e(t('codexMapHint'))}">${icon('location')}${t('codexPlaces')} · ${related.length}${icon('chevr')}</button>`:''}</div>
+    <figure class="record-figure"><img src="${e(src(entry.art))}" alt="${e(entry.title[lang])}"><figcaption>${t('interpretiveArt')}</figcaption></figure>
+    ${hidden?`<p class="spoiler-warning">${t('spoilerWarning')}</p><button data-action="revealCodex" type="button" class="primary-button">${t('showDetails')}</button>`:
+      `<div class="record-text codex-text">${entry.body[lang].trim().split(/\n+/).filter(Boolean).map(p=>`<p>${e(p)}</p>`).join('')}</div>`}
+    ${!hidden&&related.length?`<div class="section-heading" id="codex-map-links"><span>${t('codexPlaces')}</span><b>◆</b></div><div class="entry-list">${related.map(item=>renderCard(item,true)).join('')}</div>`:''}`;
+}
+
 function renderDetail(entry:Entry){
   const hidden=!canReveal(entry), chronicle=entry.type==='chronicle';
   const related=matchingChronicles(entry);
@@ -179,11 +283,13 @@ function renderDetail(entry:Entry){
   ${!hidden&&entry.spoiler==='low'?`<div class="note"><span>◇</span>${t('lowSpoiler')}</div>`:''}
   ${entry.art?`<details class="source-section map-detail-section"><summary>${icon('map')}${t('mapDetail')}</summary><figure class="record-figure map-original-detail"><img loading="lazy" src="${e(src(entry.image))}" alt="${e(title(entry))}"><figcaption>${t('mapIllustration')}</figcaption></figure></details>`:''}
   <details class="source-section"><summary>${icon('book')}${t('sources')}</summary><ul>${entry.sources.map(s=>`<li>${e(sourceTitle(lang,s))}</li>`).join('')}</ul></details>
-  ${related.length?`<div class="section-heading"><span>${t('related')}</span><b>◆</b></div><div class="entry-list">${related.map(x=>renderCard(x,true)).join('')}</div>`:''}`;
+  ${related.length?`<div class="section-heading"><span>${t('related')}</span><b>◆</b></div><div class="entry-list">${related.map(x=>renderCard(x,true)).join('')}</div>`:''}
+  ${!hidden?renderCodexLinks(entry):''}`;
 }
 function renderChronicles(){
+  if(chronicleView==='codex')return renderCodexList();
   return `<div class="index-head"><div class="small-label accent"><b>◆</b> WEND</div><h1>${t('chronicles')}</h1><p>${t('historyEntries')} · ${chronicles.length}</p></div>
-  <div class="history-switches"><button type="button" role="switch" aria-checked="${layers.spoilers}" data-layer="spoilers">${t('spoilers')}<span class="art-toggle"></span></button></div>
+  ${renderChronicleTabs()}${renderSpoilerControl()}
   <div class="entry-list history-list">${chronicles.filter(canReveal).map(item=>renderCard(item)).join('')}</div>`;
 }
 function renderIndex(){
@@ -194,30 +300,127 @@ function renderIndex(){
 }
 function renderPanel(){
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
-  $('panelContent').innerHTML=selected?renderDetail(selected):tab==='chronicles'?renderChronicles():tab==='index'?renderIndex():renderWelcome();
+  const panel=$('panelContent');const active=(document.activeElement instanceof HTMLElement&&panel.contains(document.activeElement))?document.activeElement.dataset.tourAction:null;
+  panel.innerHTML=journey?renderActiveJourney(journey):activeCodex?renderCodexDetail(activeCodex):selected?renderDetail(selected):tab==='chronicles'?renderChronicles():tab==='index'?renderIndex():tab==='journeys'?renderJourneyList():renderWelcome();
+  if(active)panel.querySelector<HTMLElement>('[data-tour-action="'+active+'"]')?.focus({preventScroll:true});
+  updateJourneyProgress();
 }
 function openDrawer(){drawerOpen=true;$('inspector').classList.add('is-open');app.classList.add('drawer-open')}
 function closeDrawer(){drawerOpen=false;$('inspector').classList.remove('is-open');app.classList.remove('drawer-open')}
+function updateJourneyProgress(){
+  const state=journey;if(!state)return;
+  const fraction=Math.max(0,Math.min(1,state.elapsed/journeyStopMs));
+  const whole=Math.max(0,Math.min(100,100*(state.index+fraction)/state.stops.length));
+  document.querySelectorAll<HTMLElement>('[data-journey-progress]').forEach(el=>{el.style.setProperty('--journey-completion',whole.toFixed(1)+'%');el.setAttribute('aria-valuenow',String(Math.round(whole)));});
+  document.querySelectorAll<HTMLElement>('[data-journey-time]').forEach(el=>el.textContent=`0:${String(Math.max(0,Math.ceil((journeyStopMs-state.elapsed)/1000))).padStart(2,'0')}`);
+  document.querySelectorAll<HTMLElement>('[data-journey-dot]').forEach(el=>el.classList.toggle('playing',state.playing));
+}
+function stopJourneyTimer(){if(journeyTimer!==undefined){window.clearInterval(journeyTimer);journeyTimer=undefined;}}
+function startJourneyTimer(){
+  stopJourneyTimer();if(!journey?.playing)return;
+  journey.lastTick=performance.now();
+  journeyTimer=window.setInterval(()=>{
+    const state=journey;if(!state||!state.playing){stopJourneyTimer();return;}
+    const now=performance.now();state.elapsed+=Math.max(0,Math.min(1000,now-state.lastTick));state.lastTick=now;
+    if(state.elapsed>=journeyStopMs){
+      if(state.index+1<state.stops.length)moveJourneyStop(state.index+1);
+      else{state.elapsed=journeyStopMs;state.complete=true;state.playing=false;stopJourneyTimer();renderPanel();renderJourneyHUD(true);$('announce').textContent=t('tourFinished');}
+    }
+    updateJourneyProgress();
+  },150);
+}
+function updateTourLine(){
+  const current=journey;
+  scene?.setRoute?.(current?current.stops.map(item=>({x:item.xy[0],y:item.xy[1]})):[],current?.index);
+}
+function clearJourneyState(){
+  if(!journey)return;
+  journey=null;stopJourneyTimer();updateTourLine();renderJourneyHUD(true);
+}
+function finishJourney(keepPlace=false){
+  const current=journey?.stops[journey.index]??selected;
+  clearJourneyState();selected=keepPlace?current:null;activeCodex=null;
+  tab=keepPlace?(selected?.type==='chronicle'?'chronicles':'world'):'journeys';
+  renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();
+  if(keepPlace||!matchMedia('(max-width: 800px)').matches)openDrawer();else closeDrawer();
+  $('announce').textContent=t(keepPlace?'tourDetails':'tourAll');
+}
+function focusJourneyStop(entry:Entry){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const z=entry.kind==='country-heraldry'?2.45:entry.kind==='regional'||entry.kind.includes('water')?3.0:3.8;
+  scene?.focus(entry.xy[0],entry.xy[1],z,reduced?0:1700);
+}
+function moveJourneyStop(next:number){
+  const state=journey;if(!state||next<0||next>=state.stops.length)return;
+  state.index=next;state.elapsed=0;state.complete=false;state.lastTick=performance.now();
+  selected=state.stops[next];activeCodex=null;tab='journeys';
+  renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateTourLine();renderJourneyHUD(true);updateStatus();
+  focusJourneyStop(selected);
+  if(state.playing)startJourneyTimer();else stopJourneyTimer();
+  $('announce').textContent=`${state.index+1} / ${state.stops.length} · ${title(selected)}`;
+}
+function beginJourney(route:JourneyRoute){
+  const stops=routeEntries(route).filter(canReveal);
+  if(!stops.length){$('announce').textContent=t('tourUnavailable');return;}
+  clearJourneyState();
+  activeCodex=null;tab='journeys';journey={route,stops,index:0,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed:0,lastTick:performance.now(),complete:false};
+  if(matchMedia('(max-width: 800px)').matches)closeDrawer();else openDrawer();
+  showPopup(null);$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false');
+  moveJourneyStop(0);
+}
+function setJourneyPlaying(value:boolean){
+  const state=journey;if(!state)return;
+  if(value===state.playing&&!state.complete)return;
+  if(value&&state.complete){state.playing=true;moveJourneyStop(0);return;}
+  state.playing=value;state.lastTick=performance.now();
+  if(value)startJourneyTimer();else stopJourneyTimer();
+  renderPanel();renderJourneyHUD(true);updateJourneyProgress();
+}
+function runTourAction(action:string){
+  const state=journey;if(!state)return;
+  if(action==='play'){setJourneyPlaying(!state.playing||state.complete);return;}
+  if(action==='prev'){moveJourneyStop(state.index-1);return;}
+  if(action==='next'){if(state.index+1<state.stops.length)moveJourneyStop(state.index+1);else finishJourney(false);return;}
+  if(action==='exit'){finishJourney(false);return;}
+  if(action==='all'){finishJourney(false);openDrawer();return;}
+  if(action==='detail'){finishJourney(true);return;}
+  if(action==='drawer'){if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});openDrawer();$('panelContent').scrollTop=0;return;}
+}
+function selectCodex(entry:CodexEntry){
+  clearJourneyState();selected=null;activeCodex=entry;chronicleView='codex';tab='chronicles';
+  renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);openDrawer();updateStatus();
+  const anchor=canRevealCodex(entry)?entry.places.map(id=>byId.get(id)).find((place):place is Entry=>!!place&&canReveal(place)):null;
+  if(anchor)scene?.focus(anchor.xy[0],anchor.xy[1],anchor.kind==='country-heraldry'?2.4:3.3,matchMedia('(prefers-reduced-motion: reduce)').matches?0:1200);
+  $('announce').textContent=`${t('codexSelect')} · ${entry.title[lang]}`;
+}
+function handleSceneSelect(id:string){
+  const idx=journey?.stops.findIndex(stop=>stop.id===id)??-1;
+  if(journey&&idx>=0){setJourneyPlaying(false);if(idx!==journey.index)moveJourneyStop(idx);else openDrawer();return;}
+  const entry=byId.get(id);if(entry)selectEntry(entry);
+}
+
 function selectEntry(entry:Entry,focus=true){
+  clearJourneyState();activeCodex=null;
   selected=entry;tab=entry.type==='chronicle'?'chronicles':'world';
-  if(entry.type==='chronicle'&&!entry.visible){layers.details=true;layers.lore=true;}
+  if(entry.type==='chronicle'&&!entry.visible){layers.details=true;layers.lore=true;scene?.setLayer('details',true);}
   if(entry.type==='chronicle'&&entry.spoiler==='high'&&!layers.spoilers){selected=entry;}
-  if(entry.type==='chronicle')layers.lore=true;
+  if(entry.type==='chronicle'){layers.lore=true;scene?.setLayer('lore',true);}
   if(focus)scene?.focus(entry.xy[0],entry.xy[1],entry.kind==='country-heraldry'?2.3:3.35);
   renderLayers();renderPanel();$('panelContent').scrollTop=0;
   refreshMarkers(true);openDrawer();updateStatus();
   $('announce').textContent=`${t('locationSelected')} ${title(entry)}`;
 }
 function setTab(next:typeof tab){
-  selected=null;tab=next;openDrawer();renderPanel();$('panelContent').scrollTop=0;updateStatus();refreshMarkers(true);
+  if(next==='journeys'&&journey){openDrawer();renderPanel();return;}
+  clearJourneyState();activeCodex=null;selected=null;tab=next;openDrawer();renderPanel();$('panelContent').scrollTop=0;updateStatus();refreshMarkers(true);
 }
-function clearSelection(){selected=null;renderPanel();updateStatus();refreshMarkers(true);}
-function resetMap(){selected=null;tab='world';scene?.reset();renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
+function clearSelection(){clearJourneyState();selected=null;activeCodex=null;renderPanel();updateStatus();refreshMarkers(true);}
+function resetMap(){clearJourneyState();selected=null;activeCodex=null;tab='world';scene?.reset();renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
 function refreshMarkers(force=false){
   if(!scene)return;
   const zoomLevel=view.zoom>=5?4:view.zoom>=3?3:view.zoom>=1.9?2:view.zoom>=1.35?1:0;
   const visible=entries.filter(entry=>{
-    if(selected?.id===entry.id)return canReveal(entry);
+    if(selected?.id===entry.id||journey?.stops.some(stop=>stop.id===entry.id)||(activeCodex&&canRevealCodex(activeCodex)&&activeCodex.places.includes(entry.id)))return canReveal(entry);
     if(entry.type==='chronicle')return layers.lore&&canReveal(entry)&&(entry.visible||layers.details)&&(entry.zoom<=zoomLevel+1||entry.visible);
     if(entry.kind==='world-title')return false;
     if(entry.kind==='capital')return true;
@@ -225,17 +428,23 @@ function refreshMarkers(force=false){
     if(zoomLevel===0)return false;
     return entry.zoom<=zoomLevel+1;
   }).sort((a,b)=>b.priority-a.priority);
-  const sig=lang+':'+visible.map(v=>v.id).join(',');
+  const sig=lang+':'+visible.map(v=>v.id).join(',')+':'+(journey?.route.id??'')+':'+(selected?.id??'')+':'+(activeCodex?.id??'');
   if(sig===markerSignature&&!force)return;
   markerSignature=sig;
   scene?.setMarkers(visible.map(entry=>({id:entry.id,x:entry.xy[0],y:entry.xy[1],label:title(entry),kind:entry.type==='chronicle'?(entry.kind==='lore'?'historic-site':entry.kind):entry.kind})));
-  $('atlasScene').querySelectorAll<HTMLElement>('.wend-map-marker,[data-marker]').forEach(button=>{button.dataset.selected=String((button.dataset.id??button.dataset.marker)===selected?.id);});
+  $('atlasScene').querySelectorAll<HTMLElement>('.wend-map-marker,[data-marker]').forEach(button=>{
+    const id=button.dataset.id??button.dataset.marker;button.dataset.selected=String(id===selected?.id);if(activeCodex&&canRevealCodex(activeCodex)&&id&&activeCodex.places.includes(id))button.dataset.codexRelated='true';else delete button.dataset.codexRelated;
+    const idx=journey?.stops.findIndex(stop=>stop.id===id)??-1;
+    if(journey){button.dataset.tour=String(idx>=0);if(idx>=0){button.dataset.tourOrder=String(idx+1);button.removeAttribute('aria-hidden');button.tabIndex=0;}else{delete button.dataset.tourOrder;button.setAttribute('aria-hidden','true');button.tabIndex=-1;}}
+    else{delete button.dataset.tour;delete button.dataset.tourOrder;button.removeAttribute('aria-hidden');button.tabIndex=0;}
+  });
 }
 function toggleLayer(id:Layer,value=!layers[id]){
   layers[id]=value;scene?.setLayer(id,value);
-  if(id==='lore'&&!value&&selected?.type==='chronicle')selected=null;
-  if(id==='spoilers'&&!value&&selected?.spoiler==='high')selected=null;
-  renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();
+  if(id==='lore'&&!value&&selected?.type==='chronicle'&&!journey)selected=null;
+  if(id==='spoilers'&&!value&&selected?.spoiler==='high'&&!journey)selected=null;
+  if(id==='spoilers'&&!value&&activeCodex?.spoiler)activeCodex=null;
+  renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();renderJourneyHUD(true);
 }
 function updateAudioUI(){
   $('openSound').innerHTML=icon(soundEnabled?'audio':'muted');
@@ -258,6 +467,7 @@ async function toggleSound(){
   finally{soundPending=false;updateAudioUI()}
 }
 function showPopup(next:typeof popup){
+  if(next&&journey?.playing)setJourneyPlaying(false);
   popup=popup===next?null:next;
   $('layersPanel').hidden=popup!=='layers';$('soundPanel').hidden=popup!=='sound';
   $('openLayers').setAttribute('aria-expanded',String(popup==='layers'));$('openSound').setAttribute('aria-expanded',String(popup==='sound'));
@@ -279,17 +489,27 @@ function onView(next:{x:number,y:number,zoom:number,region?:Biome}){
   try{audio?.setRegion(region,Math.max(.1,Math.min(1,view.zoom/3)))}catch{}
   refreshMarkers();updateStatus();
 }
-function renderSearch(){
+function renderSearch(show=document.activeElement===$('searchInput')||!$('searchResults').hidden){
   const input=$<HTMLInputElement>('searchInput');const q=normalize(input.value);$('clearSearch').hidden=input.value.length===0;
   const box=$('searchResults');
-  if(!q){box.hidden=true;input.setAttribute('aria-expanded','false');queryResults=[];activeResult=-1;return;}
-  const score=(x:Entry)=>{const names=Object.values(x.names).concat(x.aliases).map(normalize);return names.some(n=>n===q)?200:names.some(n=>n.startsWith(q))?120:names.some(n=>n.includes(q))?70:0;};
-  queryResults=entries.filter(canReveal).map(x=>({x,n:score(x)})).filter(x=>x.n).sort((a,b)=>b.n-a.n||b.x.priority-a.x.priority).slice(0,16).map(x=>x.x);
-  activeResult=-1;box.hidden=false;input.setAttribute('aria-expanded','true');
-  box.innerHTML=`<div class="result-caption small-label">${t('searchResults')} · ${queryResults.length}</div>${queryResults.length?queryResults.map((entry,i)=>`<button class="search-result" id="sr-${i}" type="button" role="option" aria-selected="false" data-search-index="${i}">${icon(iconFor(entry))}<span><strong>${e(title(entry))}</strong><small>${e(kindTitle(lang,entry))}${entry.names.en!==title(entry)?' · '+e(entry.names.en):''}</small></span>${icon('chevr')}</button>`).join(''):`<p class="empty-results">${t('noMatches')}</p>`}`;
+  if(!q||!show){box.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');queryResults=[];activeResult=-1;return;}
+  const score=(names:string[])=>{const normalized=names.map(normalize);return normalized.some(n=>n===q)?200:normalized.some(n=>n.startsWith(q))?120:normalized.some(n=>n.includes(q))?70:0;};
+  const results:{hit:SearchHit;n:number;priority:number}[]=[
+    ...entries.filter(canReveal).map(entry=>({hit:{type:'entry' as const,entry},n:score(Object.values(entry.names).concat(entry.aliases)),priority:entry.priority})),
+    ...codexEntries.filter(canRevealCodex).map(entry=>({hit:{type:'codex' as const,entry},n:score(Object.values(entry.title).concat(Object.values(entry.subtitle))),priority:55})),
+  ];
+  queryResults=results.filter(item=>item.n).sort((a,b)=>b.n-a.n||b.priority-a.priority).slice(0,16).map(item=>item.hit);
+  activeResult=-1;box.hidden=false;input.setAttribute('aria-expanded','true');input.removeAttribute('aria-activedescendant');
+  box.innerHTML=`<div class="result-caption small-label">${t('searchResults')} · ${queryResults.length}</div>${queryResults.length?queryResults.map((hit,i)=>{
+    const name=hit.type==='entry'?title(hit.entry):hit.entry.title[lang],typeLabel=hit.type==='entry'?kindTitle(lang,hit.entry):t('codex'),glyph=hit.type==='entry'?iconFor(hit.entry):'scroll';
+    const english=hit.type==='entry'?hit.entry.names.en:hit.entry.title.en;
+    return `<button class="search-result" id="sr-${i}" type="button" role="option" aria-selected="false" data-search-index="${i}">${icon(glyph)}<span><strong>${e(name)}</strong><small>${e(typeLabel)}${english!==name?' · '+e(english):''}</small></span>${icon('chevr')}</button>`;
+  }).join(''):`<p class="empty-results">${t('noMatches')}</p>`}`;
 }
 function chooseResult(i:number){
-  const entry=queryResults[i];if(!entry)return;selectEntry(entry);$<HTMLInputElement>('searchInput').value=title(entry);$('searchResults').hidden=true;$('clearSearch').hidden=false;$('searchInput').setAttribute('aria-expanded','false');
+  const hit=queryResults[i];if(!hit)return;
+  if(hit.type==='entry')selectEntry(hit.entry);else selectCodex(hit.entry);
+  $<HTMLInputElement>('searchInput').value=hit.type==='entry'?title(hit.entry):hit.entry.title[lang];$('searchResults').hidden=true;$('clearSearch').hidden=false;$('searchInput').setAttribute('aria-expanded','false');$('searchInput').removeAttribute('aria-activedescendant');
 }
 function searchKeyboard(event:KeyboardEvent){
   if(event.key==='Escape'){$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false');return;}
@@ -301,12 +521,13 @@ function searchKeyboard(event:KeyboardEvent){
 }
 function syncSceneMode(){
   const notSupported=scene?.is3dSupported?.()===false||!!$('atlasScene').querySelector('[data-scene-mode="fallback"]');
-  if(notSupported&&!fallback){fallback=true;mode='2d';$('mode3d').setAttribute('disabled','');$('mode3d').setAttribute('aria-pressed','false');$('mode3d').setAttribute('title',t('viewUnavailable'));$('mode2d').setAttribute('aria-pressed','true');$('mapFrame').dataset.mode='2d';$('gestureHint').textContent=t('angle2d');$('announce').textContent=t('viewUnavailable');const n=$('atlasScene').querySelector<HTMLElement>('.wend-map-render-note');if(n)n.textContent=t('viewUnavailable');}
+  if(notSupported&&!fallback){fallback=true;mode='2d';$('mode3d').setAttribute('disabled','');$('mode3d').setAttribute('aria-pressed','false');$('mode3d').setAttribute('title',t('viewUnavailable'));$('mode2d').setAttribute('aria-pressed','true');$('mapFrame').dataset.mode='2d';$('gestureHint').textContent=t('angle2d');renderLayers();$('announce').textContent=t('viewUnavailable');const n=$('atlasScene').querySelector<HTMLElement>('.wend-map-render-note');if(n)n.textContent=t('viewUnavailable');}
 }
-function initialMobileView(){if(initialViewSet)return;initialViewSet=true;if(matchMedia('(max-width: 800px)').matches)requestAnimationFrame(()=>scene?.focus(.66,.52,2.6));}
+function initialMobileView(){if(initialViewSet)return;initialViewSet=true;if(!journey&&matchMedia('(max-width: 800px)').matches)requestAnimationFrame(()=>{if(!journey&&!selected)scene?.focus(.66,.52,2.6);});}
 function setMode(next:'2d'|'3d'){
+  if(journey?.playing)setJourneyPlaying(false);
   syncSceneMode();if(fallback&&next==='3d')return;
-  mode=next;$('mapFrame').dataset.mode=mode;scene?.setMode(mode);$('mode3d').setAttribute('aria-pressed',String(next==='3d'));$('mode2d').setAttribute('aria-pressed',String(next==='2d'));$('gestureHint').textContent=t(next==='3d'?'angle3d':'angle2d');refreshMarkers(true);
+  mode=next;$('mapFrame').dataset.mode=mode;scene?.setMode(mode);renderLayers();$('mode3d').setAttribute('aria-pressed',String(next==='3d'));$('mode2d').setAttribute('aria-pressed',String(next==='2d'));$('gestureHint').textContent=t(next==='3d'?'angle3d':'angle2d');refreshMarkers(true);
 }
 function installFallback(){
   fallback=true;mode='2d';$('mapFrame').dataset.mode='2d';$('mode3d').setAttribute('disabled','');$('mode3d').setAttribute('title',t('viewUnavailable'));$('mode3d').setAttribute('aria-pressed','false');$('mode2d').setAttribute('aria-pressed','true');
@@ -321,7 +542,7 @@ function installFallback(){
   };
   scene=fallbackScene as ReturnType<typeof createAtlasScene>;update();refreshMarkers(true);$('sceneLoading').hidden=true;initialMobileView();
   scroll.addEventListener('wheel',ev=>{ev.preventDefault();fallbackScene.zoomBy(ev.deltaY<0?1.2:1/1.2)},{passive:false});
-  scroll.addEventListener('click',ev=>{const button=(ev.target as HTMLElement).closest<HTMLElement>('[data-marker]');if(!button)return;const item=byId.get(button.dataset.marker!);if(item)selectEntry(item)});
+  scroll.addEventListener('click',ev=>{const button=(ev.target as HTMLElement).closest<HTMLElement>('[data-marker]');if(!button)return;handleSceneSelect(button.dataset.marker!)});
 }
 function bind(){
   $('brand').addEventListener('click',ev=>{ev.preventDefault();resetMap()});
@@ -335,46 +556,59 @@ function bind(){
   $('natureToggle').addEventListener('click',()=>{natureEnabled=!natureEnabled;audio?.setNatureEnabled(natureEnabled);updateAudioUI()});
   $('volume').addEventListener('input',()=>{soundVolume=Number($<HTMLInputElement>('volume').value);storage.set('wend-atlas-volume',String(soundVolume));audio?.setVolume(soundVolume);updateAudioUI()});
   $('resetLayers').addEventListener('click',()=>{layers={...initialLayers};for(const [k,v] of Object.entries(layers))scene?.setLayer(k,v);renderLayers();renderPanel();refreshMarkers(true)});
-  $('searchInput').addEventListener('input',renderSearch);
-  $('searchInput').addEventListener('focus',renderSearch);
+  $('searchInput').addEventListener('input',()=>renderSearch(true));
+  $('searchInput').addEventListener('focus',()=>{if(journey?.playing)setJourneyPlaying(false);renderSearch(true)});
   $('searchInput').addEventListener('keydown',searchKeyboard);
   $('clearSearch').addEventListener('click',()=>{$<HTMLInputElement>('searchInput').value='';renderSearch();$('searchInput').focus()});
   $('searchResults').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-search-index]');if(b)chooseResult(Number(b.dataset.searchIndex))});
   $('mode3d').addEventListener('click',()=>setMode('3d'));$('mode2d').addEventListener('click',()=>setMode('2d'));
-  $('zoomIn').addEventListener('click',()=>scene?.zoomBy(1.35));$('zoomOut').addEventListener('click',()=>scene?.zoomBy(1/1.35));$('resetMap').addEventListener('click',resetMap);
+  $('zoomIn').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1.35)});$('zoomOut').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1/1.35)});$('resetMap').addEventListener('click',resetMap);
   $('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void $('mapSection').requestFullscreen().catch(()=>{})});
   $('mobileOpen').addEventListener('click',()=>{if(drawerOpen)closeDrawer();else openDrawer()});$('mobileClose').addEventListener('click',closeDrawer);
   app.addEventListener('click',ev=>{
-    const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action]');
+    const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action],[data-journey-start],[data-tour-action],[data-tour-stop],[data-codex],[data-chronicle-view]');
     if(!el)return;
-    if(el.dataset.lang){lang=el.dataset.lang as Lang;storage.set('wend-atlas-language',lang);applyLocale();}
+    if(el.dataset.lang){const search=$<HTMLInputElement>('searchInput');const oldName=activeCodex?.title[lang]??(selected?title(selected):null);const updateSearch=oldName!==null&&search.value===oldName;lang=el.dataset.lang as Lang;storage.set('wend-atlas-language',lang);if(updateSearch)search.value=activeCodex?.title[lang]??(selected?title(selected):'');applyLocale();}
     else if(el.dataset.tab)setTab(el.dataset.tab as typeof tab);
+    else if(el.dataset.journeyStart){const route=routesById.get(el.dataset.journeyStart);if(route)beginJourney(route);}
+    else if(el.dataset.tourAction)runTourAction(el.dataset.tourAction);
+    else if(el.dataset.tourStop!==undefined){if(journey){setJourneyPlaying(false);moveJourneyStop(Number(el.dataset.tourStop));}}
+    else if(el.dataset.codex){const entry=codexEntries.find(item=>item.id===el.dataset.codex);if(entry&&canRevealCodex(entry))selectCodex(entry);}
+    else if(el.dataset.chronicleView){clearJourneyState();selected=null;activeCodex=null;tab='chronicles';chronicleView=el.dataset.chronicleView as typeof chronicleView;renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
     else if(el.dataset.layer)toggleLayer(el.dataset.layer as Layer);
     else if(el.dataset.entry){const item=byId.get(el.dataset.entry);if(item)selectEntry(item);}
     else if(el.dataset.filter){filter=el.dataset.filter as typeof filter;renderPanel();}
     else if(el.dataset.action==='clear')clearSelection();
     else if(el.dataset.action==='index')setTab('index');
+    else if(el.dataset.action==='journeys')setTab('journeys');
+    else if(el.dataset.action==='codexBack'){activeCodex=null;chronicleView='codex';tab='chronicles';renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
+    else if(el.dataset.action==='codexPlaces')$('codex-map-links')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    else if(el.dataset.action==='revealCodex'&&activeCodex){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true);}
     else if(el.dataset.action==='focus'&&selected){scene?.focus(selected.xy[0],selected.xy[1],3.5);if(matchMedia('(max-width: 800px)').matches)closeDrawer();}
     else if(el.dataset.action==='reveal'&&selected){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true)}
   });
   document.addEventListener('click',ev=>{const path=ev.composedPath();const inSelector=(selector:string)=>path.some(node=>node instanceof Element&&node.matches(selector));if(!inSelector('.search-container')){$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false')}if(popup&&!inSelector('.map-popover,#openLayers,#openSound'))showPopup(null)});
+  $('atlasScene').addEventListener('pointerdown',()=>{if(journey?.playing)setJourneyPlaying(false)},{capture:true});
+  $('atlasScene').addEventListener('wheel',()=>{if(journey?.playing)setJourneyPlaying(false)},{passive:true,capture:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&journey?.playing)setJourneyPlaying(false)});
   document.addEventListener('keydown',ev=>{
-    if(ev.key==='Escape'){showPopup(null);$('searchResults').hidden=true;closeDrawer();return;}
+    if(ev.key==='Escape'){const hadPopup=!!popup||!$('searchResults').hidden;showPopup(null);$('searchResults').hidden=true;if(journey&&!hadPopup&&(!matchMedia('(max-width: 800px)').matches||!drawerOpen)){finishJourney(false);}else closeDrawer();return;}
     if((ev.target as HTMLElement)?.closest('input,select,textarea,button,dialog'))return;
-    if(ev.key==='+'||ev.key==='='){ev.preventDefault();scene?.zoomBy(1.35)}
-    if(ev.key==='-'){ev.preventDefault();scene?.zoomBy(1/1.35)}
+    if(ev.key===' '&&journey){ev.preventDefault();setJourneyPlaying(!journey.playing||journey.complete);return;}
+    if(ev.key==='+'||ev.key==='='){ev.preventDefault();if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1.35)}
+    if(ev.key==='-'){ev.preventDefault();if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1/1.35)}
     if(ev.key==='Home'){ev.preventDefault();resetMap()}
     const offsets:Record<string,[number,number]>={ArrowLeft:[-.06,0],ArrowRight:[.06,0],ArrowUp:[0,-.06],ArrowDown:[0,.06]};
-    if(offsets[ev.key]){ev.preventDefault();scene?.panBy(...offsets[ev.key])}
+    if(offsets[ev.key]){ev.preventDefault();if(journey?.playing)setJourneyPlaying(false);scene?.panBy(...offsets[ev.key])}
   });
 }
 bind();
 applyLocale();
 try{
-  scene=createAtlasScene($('atlasScene'),{onSelect:id=>{const item=byId.get(id);if(item)selectEntry(item)},onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();initialMobileView();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}});
+  scene=createAtlasScene($('atlasScene'),{onSelect:handleSceneSelect,onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();initialMobileView();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}});
   scene.setLocale?.(lang);
   syncSceneMode();refreshMarkers(true);for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);
   setMode(fallback?'2d':'3d');
   window.setTimeout(()=>{$('sceneLoading').hidden=true;initialMobileView()},6500);
 }catch(err){console.warn('Relief unavailable, using original map',err);installFallback()}
-window.addEventListener('pagehide',()=>{scene?.dispose();audio?.dispose()});
+window.addEventListener('pagehide',()=>{stopJourneyTimer();scene?.dispose();audio?.dispose()});
