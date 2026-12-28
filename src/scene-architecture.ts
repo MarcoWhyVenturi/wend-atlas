@@ -98,7 +98,15 @@ const P:Palette[]=[
  {wall:'#a0a7a3',trim:'#bec4b8',shadow:'#616964',roof:'#404e5a',wood:'#64523e',plaster:'#b9b7a5',metal:'#787c6d',cloth:'#766777',floor:'#8e9384',snow:false},
  {wall:'#b7b19b',trim:'#cfcab0',shadow:'#797e71',roof:'#4a615a',wood:'#70523c',plaster:'#d7cbb1',metal:'#7c826b',cloth:'#a17a4b',floor:'#9d9580',snow:false}
 ]
-function palette(id:string,arch:string){const n=Number(id.split('-').at(-1));if(n===181)return {...P[2],wall:'#cfb88c',trim:'#e3cba1',shadow:'#967e5c',roof:'#915d43',floor:'#b4a080',metal:'#ad8c56'};if(n===141)return {...P[0],wall:'#b5a68a',trim:'#d4c2a0',roof:'#5b5147'};if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#a49a85',trim:'#c0b398',roof:'#514749'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(n===131)return {...P[0],wall:'#73797b',trim:'#aaa28f',shadow:'#4c5359',plaster:'#94938e',roof:'#283c49'};if(n===132)return {...P[2],wall:'#b7a58b',roof:'#824f3e'};if(n===133)return {...P[0],wall:'#a69b82',roof:'#495a5f'};if(arch==='ruined-city'&&[134,135].includes(n))return {...P[3],wall:'#81776a',trim:'#a29079',shadow:'#58544c',roof:'#625854'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
+function palette(id:string,arch:string){const n=Number(id.split('-').at(-1));if([179,180,182].includes(n))return {...P[2],wall:n===179?'#cbb084':n===180?'#c9b58d':'#c6ac83',trim:'#e0ca9a',shadow:'#8c795c',roof:n===179?'#9a644b':'#935f45',floor:'#b6a389'};
+if([157,158,159,160,161].includes(n))return {...(n===161?P[3]:P[2]),wall:n===161?'#828b8c':n===157?'#ab9980':n===158?'#bdb6a2':n===159?'#a79b81':'#b0a38a',trim:n===161?'#a8a99f':'#d0c0a1',roof:n===161?'#3b4651':n===158?'#575d5b':'#665145',cloth:'#73584b'};
+if([162,163,164].includes(n))return {...P[2],wall:n===162?'#c3b392':n===163?'#b4aa97':'#b6aa91',roof:n===163?'#4e5e60':'#955e44',trim:'#d0bf9e',cloth:'#696b53'};
+if(n===140||n===143)return {...P[4],wall:n===140?'#878e76':'#a2a08d',trim:'#b6b49b',roof:'#485447',wood:'#5f4f3c',plaster:'#a7a78d',cloth:'#64724e'};
+if(n===138)return {...P[4],wall:'#a19a84',roof:'#4e5b59',trim:'#c9c0a6'};
+if(n===144||n===151)return {...P[3],wall:n===144?'#a2a7a2':'#a8a18d',roof:'#46545d',trim:'#c1b7a0'};
+if(n===170)return {...P[3],wall:'#8f9996',roof:'#44575e',wood:'#665849',trim:'#b9c2b8'};
+if(n===154)return {...P[4],wall:'#a9a398',roof:'#535d61',trim:'#c6bba6'};
+if(n===181)return {...P[2],wall:'#cfb88c',trim:'#e3cba1',shadow:'#967e5c',roof:'#915d43',floor:'#b4a080',metal:'#ad8c56'};if(n===141)return {...P[0],wall:'#b5a68a',trim:'#d4c2a0',roof:'#5b5147'};if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#817a6a',trim:'#a99a82',roof:'#4e4546',shadow:'#57574f',cloth:'#963a34'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(n===131)return {...P[0],wall:'#73797b',trim:'#aaa28f',shadow:'#4c5359',plaster:'#94938e',roof:'#283c49'};if(n===132)return {...P[2],wall:'#b7a58b',roof:'#824f3e'};if(n===133)return {...P[0],wall:'#a69b82',roof:'#495a5f'};if(arch==='ruined-city'&&[134,135].includes(n))return {...P[3],wall:'#81776a',trim:'#a29079',shadow:'#58544c',roof:'#625854'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
 function foundation(g:Sculpt,p:Palette,w:number,d:number){g.b('stone',p.shadow,0,.012,0,w*1.04,.028,d*1.04);g.b('stone',p.trim,0,.031,0,w*1.015,.014,d*1.015)}
 function archPath(sh:THREE.Shape|THREE.Path,w:number,h:number,reverse=false,x=0,y=0){
  const r=w/2,spring=h*.53,arch=h-spring
@@ -131,7 +139,12 @@ function pitched(g:Sculpt,p:Palette,w:number,d:number,base:number,h:number,snow=
   for(const z of [-dd,dd])g.rod('wood',p.shadow,V(s*ww,base,z),V(0,base+h,z),.009)
   if(snow){
     const z0=-dd*.87,z1=dd*.84
-    for(let j=0;j<7;j++){const f0=.13+.19*(.5+.5*Math.sin(j*2.39+s)),f1=.13+.19*(.5+.5*Math.sin((j+1)*2.39+s));const zz0=THREE.MathUtils.lerp(z0,z1,j/7),zz1=THREE.MathUtils.lerp(z0,z1,(j+1)/7);const a=V(s*ww*f0,base+h*(1-f0)+.0025,zz0),b=V(s*ww*f1,base+h*(1-f1)+.0025,zz1),c=V(0,base+h+.0025,zz1),e=V(0,base+h+.0025,zz0);g.mesh(quad(a,b,c,e,s===1),'snow','#ccd7d0')}
+    for(let j=0;j<22;j++){
+     const fraction=(i:number)=>THREE.MathUtils.clamp(.48+.13*Math.sin(i*.47+s)+.065*Math.sin(i*.93+s*.6),.23,.78)
+     const f0=fraction(j),f1=fraction(j+1),zz0=THREE.MathUtils.lerp(z0,z1,j/22),zz1=THREE.MathUtils.lerp(z0,z1,(j+1)/22)
+     const a=V(s*ww*f0,base+h*(1-f0)+.0032,zz0),b=V(s*ww*f1,base+h*(1-f1)+.0032,zz1),c=V(0,base+h+.0035,zz1),e=V(0,base+h+.0035,zz0)
+     g.mesh(quad(a,b,c,e,s===1),'snow','#bccbd0')
+    }
   }
  }
  g.rod('slate',p.roof,V(0,base+h,-dd-.004),V(0,base+h,dd+.004),.011)
@@ -581,16 +594,226 @@ function karveHarbor(g:Sculpt,p:Palette,k:number){
  }
 }
 
+// Regional silhouettes inspired by the atlas's illustrated environments.
+function civicCapital(g:Sculpt,p:Palette,k:number){
+ road(g,p,0,.13,.65,.69)
+ const upper=terrace(g,p,0,-.24,.72,.35,.075)
+ const council=upper.at(0,0,-.01)
+ council.b('stone',p.wall,0,.13,0,.52,.26,.26,0,true)
+ hip(council,p,.53,.28,.27,.14)
+ colonnade(council,p,0,.144,5,.104,.16)
+ for(const side of [-1,1]){
+  squareTower(upper,p,side*.30,-.105,.118,.32,true,k+side+1)
+  house(g,p,side*.37,.04,.22,.25,.19,.11,-side*.05,false,k+2)
+  house(g,p,side*.35,.30,.19,.21,.16,.095,side*.11,false,k+3)
+  colonnade(g,p,side*.20,.29,3,.075,.10,Math.PI/2)
+  flag(g,p,side*.11,.23,-.09,.044,.095)
+ }
+ stairway(g,p,0,.035,.26,.17,.09,5)
+ g.c('stone',p.shadow,0,.028,.25,.065,.045);g.c('stone',p.trim,0,.06,.25,.074,.018);g.c('dark','#49656b',0,.07,.25,.054,.004)
+}
+function lowMerlons(g:Sculpt,p:Palette,x:number,y:number,z:number,len:number,depth:number,ry=0){
+ const a=g.at(x,y,z,ry),n=Math.max(3,Math.round(len/.056))
+ a.b('stone',p.shadow,0,-.012,0,len*1.02,.019,depth*1.1)
+ a.b('stone',p.trim,0,.001,0,len*1.04,.012,depth*1.10)
+ for(let i=0;i<n;i++){const xx=(-.5+(i+.5)/n)*len;a.b('stone',p.wall,xx,.024,0,len/n*.53,.043,depth,0,true);a.b('stone',p.trim,xx,.048,0,len/n*.62,.009,depth*1.1)}
+}
+function militaryWall(g:Sculpt,p:Palette,a:[number,number],b:[number,number],h=.16,d=.05){
+ const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),q=g.at((a[0]+b[0])/2,0,(a[1]+b[1])/2,-Math.atan2(dz,dx))
+ q.b('stone',p.shadow,0,.016,0,len,.032,d*1.3);q.b('stone',p.wall,0,.031+h*.5,0,len,h,d,0,true)
+ for(let i=0;i<Math.ceil(len/.21);i++){const x=(-.5+(i+.5)/Math.ceil(len/.21))*len;q.b('dark','#383935',x,h*.73,d*.505,.012,.038,.002)}
+ lowMerlons(q,p,0,h+.031,0,len,d)
+}
+function bastion(g:Sculpt,p:Palette,x:number,z:number,w:number,h:number,k:number){
+ const a=g.at(x,0,z);foundation(a,p,w,w)
+ a.b('stone',p.wall,0,h*.5,0,w,h,w,0,true)
+ for(const side of [-1,1]){
+  a.b('stone',p.trim,0,h*.80,side*w*.50,w*1.03,.023,.014)
+  windowArch(a,p,0,h*.33,side*w*.506,w*.19,h*.34,side>0?0:Math.PI,k%2===0)
+  windowArch(a,p,side*w*.506,h*.33,0,w*.19,h*.34,side*Math.PI/2,k%2===1)
+  lowMerlons(a,p,0,h,side*w*.49,w,.034)
+  lowMerlons(a,p,side*w*.49,h,0,w,.034,Math.PI/2)
+ }
+ for(const sx of [-1,1])for(const sz of [-1,1])a.b('stone',p.shadow,sx*w*.46,h*.40,sz*w*.46,.024,h*.80,.024,0,true)
+ a.b('paving',p.floor,0,h-.003,0,w*.92,.018,w*.92)
+}
+function warCapital(g:Sculpt,p:Palette,k:number){
+ // Broader stone blocks, recessed lancets, thin merlons and an austere keep.
+ const high=terrace(g,p,0,-.25,.72,.42,.10),keep=high.at(0,0,0)
+ keep.b('stone',p.wall,0,.19,0,.39,.38,.32,0,true)
+ keep.b('stone',p.trim,0,.349,0,.41,.018,.34)
+ keep.b('paving',p.floor,0,.379,0,.38,.019,.31)
+ door(keep,p,0,.018,.163,.09,.155)
+ for(const x of [-.13,0,.13])windowArch(keep,p,x,.214,.163,.038,.108,0,x===0)
+ for(const side of [-1,1]){
+  flag(keep,p,side*.145,.205,.172,.046,.12)
+  for(const z of [-.10,.10])windowArch(keep,p,side*.197,.19,z,.031,.084,side*Math.PI/2,false)
+  lowMerlons(keep,p,0,.389,side*.16,.4,.036)
+  lowMerlons(keep,p,side*.194,.389,0,.32,.036,Math.PI/2)
+  bastion(high,p,side*.30,-.05,.16,.43,k+side+1)
+  house(g,p,side*.37,.08,.22,.24,.17,.11,0,true,k+1)
+  militaryWall(g,p,[side*.51,-.49],[side*.51,.38],.18,.055)
+  bastion(g,p,side*.44,.38,.16,.31,k+2)
+  militaryWall(g,p,[side*.44,.38],[side*.17,.40],.17,.05)
+ }
+ militaryWall(g,p,[-.51,-.49],[.51,-.49],.18,.055)
+ gate(g,p,0,.40,.34,.245,.14)
+ for(const side of [-1,1])flag(g,p,side*.117,.246,.48,.042,.11)
+ stairway(g,p,0,.025,.20,.21,.11,6);road(g,p,0,.23,.28,.23)
+ for(const side of [-1,1])for(let i=0;i<3;i++)g.b('wood',p.wood,side*.19,.042,.16+i*.065,.041,.052,.039,0,true)
+}
+function mirrMarket(g:Sculpt,p:Palette,k:number){
+ // Old stone keep and later market frontage, reflected in the documented account.
+ roundTower(g,p,-.27,-.25,.145,.42,false,k);squareTower(g,p,.12,-.27,.15,.32,true,k+1)
+ wall(g,p,[-.43,-.43],[.39,-.43],.16,.05);wall(g,p,[-.44,-.42],[-.44,.05],.14,.043)
+ house(g,p,.34,-.13,.22,.27,.16,.105,.10,true,k+2)
+ house(g,p,-.35,.19,.21,.23,.16,.115,-.14,true,k+3)
+ house(g,p,.38,.24,.20,.23,.18,.105,.12,true,k+4)
+ road(g,p,0,.17,.62,.51);market(g,p,-.10,.10,k);market(g,{...p,cloth:'#526965'},.11,.29,k+2)
+ g.c('stone',p.shadow,-.13,.025,.32,.046,.05);g.c('stone',p.trim,-.13,.058,.32,.053,.015);g.c('dark','#445c60',-.13,.066,.32,.036,.004)
+}
+function courtPalace(g:Sculpt,p:Palette,k:number){
+ const high=terrace(g,p,0,-.25,.92,.50,.13)
+ const palace=high.at(0,0,-.035)
+ palace.b('stone',p.wall,0,.17,0,.43,.34,.30,0,true)
+ hip(palace,p,.46,.32,.35,.14);colonnade(palace,p,0,.157,4,.11,.19)
+ palace.b('stone',p.trim,0,.337,.156,.44,.019,.025)
+ for(let i=0;i<5;i++)windowArch(palace,p,(i-2)*.079,.204,.156,.041,.104,0,i%2===0)
+ for(const side of [-1,1]){
+  squareTower(high,p,side*.35,-.12,.155,.40,true,k+side+1)
+  house(high,p,side*.33,.13,.16,.15,.17,.10,0,false,k+2)
+  house(g,p,side*.33,.24,.22,.24,.19,.14,side*.07,true,k+3)
+  wall(g,p,[side*.49,-.45],[side*.49,.25],.115,.043)
+  for(let i=0;i<3;i++)smallTree(g,p,side*(.22+i*.08),.44,false,k+i)
+ }
+ stairway(g,p,0,.10,.26,.23,.145,8);road(g,p,0,.30,.37,.22)
+ colonnade(g,p,-.31,.37,3,.08,.11);colonnade(g,p,.31,.37,3,.08,.11)
+}
+function arcadedHouse(g:Sculpt,p:Palette,x:number,z:number,w:number,d:number,h:number,k:number,ry=0){
+ const a=g.at(x,0,z,ry);foundation(a,p,w,d)
+ a.b('stone',p.wall,0,.036+h/2,0,w,h,d,0,true)
+ a.b('stone',p.trim,0,h+.04,0,w*1.04,.019,d*1.04)
+ if(k%3===0){a.b('paving',p.floor,0,h+.053,0,w*.96,.017,d*.96);for(const side of [-1,1])a.b('stone',p.trim,0,h+.073,side*d*.48,w*1.02,.044,.017)}
+ else hip(a,p,w,d,h+.046,Math.min(.065,w*.24))
+ door(a,p,0,.035,d*.504,w*.33,h*.61)
+ for(const side of [-1,1])windowArch(a,p,side*w*.29,.035+h*.38,d*.507,w*.18,h*.40,0,side>0)
+ return a
+}
+function honarTown(g:Sculpt,p:Palette,k:number,coastal=false){
+ const a=terrace(g,p,0,-.18,.60,.33,.075)
+ arcadedHouse(a,p,0,-.035,.32,.25,.18,k)
+ arcadedHouse(a,p,-.21,.07,.15,.17,.14,k+1,-.1)
+ arcadedHouse(a,p,.21,.05,.16,.19,.16,k+2,.06)
+ colonnade(a,p,0,.171,4,.085,.11)
+ stairway(g,p,0,.10,.17,.20,.09,5)
+ for(const side of [-1,1]){
+  arcadedHouse(g,p,side*.29,.18,.18,.23,.14,k+3,side*.16)
+  arcadedHouse(g,p,side*.21,.35,.16,.16,.12,k+4,side*.19)
+  smallTree(g,p,side*.40,.24,true,k+side)
+  smallTree(g,p,side*.26,.43,false,k+3)
+ }
+ if(coastal){
+  for(const x of [-.15,.15]){
+   g.b('stone',p.shadow,x,.022,.45,.15,.045,.13)
+   g.b('wood',p.wood,x,.043,.56,.12,.022,.20)
+   for(let i=0;i<4;i++)g.c('wood',p.wood,x+(i%2?-.054:.054),.065,.49+Math.floor(i/2)*.10,.009,.12)
+  }
+ }else{road(g,p,0,.33,.20,.33);squareTower(g,p,.27,-.25,.11,.25,false,k)}
+}
+function tradePortCapital(g:Sculpt,p:Palette,k:number,cream=false){
+ const high=terrace(g,p,0,-.29,.92,.44,.12)
+ if(cream&&k%2){
+  roundTower(high,p,0,-.075,.145,.39,true,k)
+  for(const s of [-1,1])house(high,p,s*.30,-.02,.22,.23,.22,.12,s*.09,false,k+s+2)
+ }else{
+  house(high,p,0,-.035,.39,.32,.28,.17,Math.PI/2,false,k)
+  squareTower(high,p,.31,-.08,.139,.36,true,k+1);roundTower(high,p,-.31,-.08,.094,.32,false,k+2)
+ }
+ for(const s of [-1,1]){
+  house(g,p,s*.37,.01,.23,.29,.19,.125,s*.08,true,k+2)
+  house(g,p,s*.30,.24,.20,.18,.16,.10,-s*.11,true,k+3)
+  wall(g,p,[s*.50,-.5],[s*.50,.24],.14,.05)
+ }
+ stairway(g,p,0,-.015,.23,.21,.13,7);road(g,p,0,.24,.35,.31)
+ for(const x of [-.33,0,.33]){
+  g.b('stone',p.shadow,x,.025,.365,.18,.051,.12,0,true);g.b('wood',p.wood,x,.046,.51,.15,.026,.285)
+  for(let i=0;i<4;i++)for(const side of [-1,1])g.c('wood',p.wood,x+side*.065,.055,.40+i*.07,.009,.13)
+ }
+ market(g,{...p,cloth:'#ad8958'},0,.19,k)
+}
+function lakesideTown(g:Sculpt,p:Palette,k:number){
+ road(g,p,0,.02,.16,.60)
+ house(g,p,-.18,-.16,.22,.24,.19,.125,-.16,true,k)
+ house(g,p,.22,-.18,.20,.25,.18,.14,.10,true,k+1)
+ house(g,p,0,-.34,.25,.19,.20,.13,0,false,k+2)
+ house(g,p,-.24,.15,.18,.21,.145,.11,.18,true,k+3)
+ house(g,p,.23,.11,.18,.17,.14,.11,-.12,true,k+4)
+ for(const x of [-.17,.17]){
+  g.b('wood',p.wood,x,.035,.38,.11,.020,.28)
+  for(let j=0;j<3;j++)for(const side of [-1,1])g.c('wood',p.wood,x+side*.048,.05,.28+j*.1,.007,.082)
+ }
+ for(const side of [-1,1])smallTree(g,p,side*.36,-.03,false,k+side)
+}
+function woodlandHall(g:Sculpt,p:Palette,k:number){
+ road(g,p,0,.12,.19,.56)
+ house(g,p,0,-.13,.37,.36,.25,.21,Math.PI/2,true,k)
+ for(const s of [-1,1]){
+  house(g,p,s*.32,-.10,.20,.25,.16,.14,s*.21,true,k+2)
+  house(g,p,s*.24,.23,.18,.21,.14,.12,-s*.12,true,k+3)
+  smallTree(g,p,s*.43,.05,false,k+1)
+  smallTree(g,p,s*.42,.28,true,k+2)
+ }
+ for(let i=0;i<7;i++)g.b('wood',p.wood,-.39+i*.12,.048,-.39,.015,.096,.015,0,true)
+ market(g,{...p,cloth:'#627659'},0,.24,k+2)
+}
+function mountainTown(g:Sculpt,p:Palette,k:number){
+ const keep=terrace(g,p,0,-.23,.72,.36,.085)
+ house(keep,p,0,-.04,.34,.27,.25,.19,Math.PI/2,true,k)
+ squareTower(keep,p,-.26,-.06,.125,.32,true,k+1)
+ for(const s of [-1,1]){
+  house(g,p,s*.31,.02,.21,.23,.17,.14,s*.08,true,k+2)
+  house(g,p,s*.26,.27,.18,.20,.15,.13,-s*.08,true,k+3)
+  wall(g,p,[s*.44,-.43],[s*.44,.12],.113,.04)
+ }
+ stairway(g,p,0,.015,.20,.17,.098,6);road(g,p,0,.25,.21,.30)
+}
+function indramPort(g:Sculpt,p:Palette,k:number){
+ const upper=terrace(g,p,0,-.26,.76,.38,.075)
+ house(upper,p,-.17,-.04,.29,.27,.24,.13,-.08,false,k)
+ squareTower(upper,p,.20,-.07,.141,.32,true,k+1)
+ for(const s of [-1,1]){
+  house(g,p,s*.28,.08,.22,.25,.17,.10,s*.05,false,k+2+s)
+  house(g,p,s*.33,.30,.16,.18,.13,.08,-s*.21,true,k+3)
+ }
+ stairway(g,p,0,.00,.22,.15,.085,5);road(g,p,0,.24,.40,.30)
+ g.b('stone',p.shadow,0,.027,.42,.72,.055,.10)
+ for(const x of (k%2?[-.22,.20]:[-.30,0,.30])){
+  g.b('wood',p.wood,x,.046,.53,.12,.026,.24)
+  for(let j=0;j<3;j++)for(const s of [-1,1])g.c('wood',p.wood,x+s*.054,.063,.44+j*.087,.008,.12)
+ }
+}
+
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'outpost','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
-const capitals:Record<string,string>={'psd-137':'harbor-capital','psd-141':'seismit-trade-city','psd-145':'gothic','psd-146':'citadel','psd-147':'market-capital','psd-162':'harbor-capital','psd-168':'gothic','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-153':'gothic','psd-154':'district','psd-155':'walled-market','psd-163':'harbor','psd-164':'harbor-capital'}
+const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
+const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-143':'lakeside-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-177':'mountain-town','psd-179':'honar-town','psd-180':'honar-port','psd-182':'honar-port'}
+const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id=''){
- const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%4,key=arch+':'+p.wall+':'+k
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k
  if(!templates.has(key)){
   const g=new Sculpt()
-  if(arch==='tall-gothic-city')tallGothicCity(g,p,k)
+  if(arch==='asaliy-council')civicCapital(g,p,k)
+  else if(arch==='fer-military-citadel')warCapital(g,p,k)
+  else if(arch==='mirr-old-market')mirrMarket(g,p,k)
+  else if(arch==='vegeliad-court')courtPalace(g,p,k)
+  else if(arch==='arkheit-harbor-capital'||arch==='asgin-island-capital'||arch==='revirrium-port')tradePortCapital(g,p,k,arch!=='arkheit-harbor-capital')
+  else if(arch==='woodland-hall')woodlandHall(g,p,k)
+  else if(arch==='lakeside-town')lakesideTown(g,p,k)
+  else if(arch==='mountain-town')mountainTown(g,p,k)
+  else if(arch==='honar-town'||arch==='honar-port')honarTown(g,p,k,arch==='honar-port')
+  else if(arch==='indram-port')indramPort(g,p,k)
+  else if(arch==='tall-gothic-city')tallGothicCity(g,p,k)
   else if(arch==='seismit-trade-city')seismitTradeCity(g,p,k)
   else if(arch==='metronus-terraces')metronusTerraces(g,p,k)
   else if(arch==='karve-harbor')karveHarbor(g,p,k)
@@ -611,7 +834,7 @@ export function settlementModel(kind:string,id=''){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=arch==='harbor'||arch==='harbor-capital'||arch==='karve-harbor';templates.set(key,baked)
+  const baked=bake(g.root);if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

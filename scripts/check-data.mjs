@@ -3,6 +3,13 @@ import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
 const json = p => JSON.parse(readFileSync(p, 'utf8'));
+const pacingSource=ts.transpileModule(readFileSync('src/frame-pacing.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+const {pacedFrame}=await import('data:text/javascript;base64,'+Buffer.from(pacingSource).toString('base64'));
+for(const monitor of [60,75,90,120,144,165])for(const target of [30,60]){
+ let previous=0,rendered=0;
+ for(let i=1;i<=monitor*5;i++){const next=pacedFrame(i*1000/monitor,previous,1000/target);if(next!==null){previous=next;rendered++}}
+ assert.ok(Math.abs(rendered-target*5)<=1,'Frame pacing '+monitor+' Hz -> '+target+' FPS: '+rendered);
+}
 const data = json('src/atlas-public.json');
 const localizedNames = json('src/places-names.json');
 const placeLore = json('src/places-lore.json');

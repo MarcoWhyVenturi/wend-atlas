@@ -83,7 +83,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   if(!next.collection&&next.kind!=='country-heraldry'&&!hasSettlementModel(next.kind,next.id))return false
   if(dialog.open)stop()
   entry=next;if(!dialog.open)lastFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
-  const isLife=!!next.collection,signatureCity=!isLife&&['psd-131','psd-141','psd-173','psd-181'].includes(next.id);dialog.classList.toggle('signature-city',signatureCity);dialog.classList.toggle('living-collection',isLife);q<HTMLElement>('.model-catalog').hidden=!isLife;q<HTMLElement>('.model-life-description').hidden=!isLife;q<HTMLElement>('.model-coordinates').hidden=isLife;motionButton.hidden=!isLife;motion=isLife&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+  const isLife=!!next.collection,signatureCity=!isLife&&(['capital'].includes(next.kind)||['psd-131','psd-177','psd-179','psd-182'].includes(next.id));dialog.classList.toggle('signature-city',signatureCity);dialog.classList.toggle('living-collection',isLife);q<HTMLElement>('.model-catalog').hidden=!isLife;q<HTMLElement>('.model-life-description').hidden=!isLife;q<HTMLElement>('.model-coordinates').hidden=isLife;motionButton.hidden=!isLife;motion=isLife&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   q<HTMLElement>('#modelTitle').textContent=next.title
   const fig=q<HTMLElement>('.model-concept');fig.hidden=!next.art
   if(next.art){const img=fig.querySelector('img')!;img.src=asset(next.art);img.alt=next.title}

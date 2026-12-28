@@ -76,8 +76,9 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - An interactive pantheon relationships diagram with eighteen deity portraits, ten explicitly attested personal bonds and whole-allegiance attitudes, filters, directional arrows, and accessible full-portrait dossiers in all three languages. No unspecified individual feuds are inferred.
 - An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, single-flag and conjunctive conditions, a zoomable branching graph and portable JSON/CSV exports (not a native Articy project). A 92-path test matrix is derived from the authored graph, with replayable sequences, expected flags and discoveries, CSV export, and an undoable playthrough trail.
 - Relief-draped double-line political boundaries derived only from 873 original painted dots; the original dotted 2D layer remains byte-identical.
+- Corrected fractional frame pacing for 75–165 Hz displays and lightweight live render statistics. The 30 FPS economy and 60 FPS normal targets adapt to the actual available display callbacks.
 - More detailed rock strata, coastal antialiasing, calmer ocean shading with moving broken wave crests, richer canopy geometry and local ground shading, scattered rock outcrops and interpretive small fields near established settlements.
-- Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations; distinct Gothic fortifications, fortified market towns, ruined city districts, coastal harbors and an animated waterwheel at Eskop. Four signature multi-level city dioramas: Gothic Vigerval, the Seismit market precinct, domed and terraced Metronus, and the snowy harbor at Karve Lattun.
+- Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations; distinct Gothic fortifications, fortified market towns, ruined city districts, coastal harbors and an animated waterwheel at Eskop. Four signature multi-level city dioramas: Gothic Vigerval, the Seismit market precinct, domed and terraced Metronus, and the snowy harbor at Karve Lattun. Every capital has its own architectural silhouette, with regional harbor, northern, woodland, lake and sandstone town styles for the smaller cities.
 - An eleven-model living collection with four ship designs, horse and deer studies, three birds, and two articulated merchant wagons; real rendered thumbnails, independent movement and orbit controls, and localized descriptions.
 - Thirteen original coat-of-arms textures on convex, beveled 3D shields; responsive projected labels and a lockable north-oriented camera. The author’s map is never substituted with altered geography.
 - Four guided geographic journeys with 24 stops, cinematic camera movement, pause/resume and route overlays in both 3D and 2D.
@@ -111,12 +112,13 @@ npm run preview
 
 The build creates a static `dist/` directory ready for deployment.
 
-Production browser checks run automatically before deployment. To repeat them locally after a build:
+Production browser checks and the separate regional architecture gate both run automatically before deployment. To repeat them locally after a build:
 
 ```sh
 python -m pip install -r scripts/requirements-smoke.txt
 python -m playwright install chromium
 python scripts/smoke-browser.py
+python scripts/smoke-architecture.py
 ```
 
 The gate checks actual WebGL, the separate 2D mode, lighting, model inspection, an animated landmark, dialogue conditions, the mobile art viewer, the Pantheon and its spoiler gate, and no-WebGL fallback. It rejects shader, JavaScript and missing-resource errors; the deliberate disabled-WebGL context error is expected only in the fallback test.

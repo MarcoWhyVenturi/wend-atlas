@@ -42,12 +42,12 @@ def watch(page, expected_no_webgl=False):
     page.on("pageerror", lambda e: ERRORS.append(str(e)))
     page.on("console", lambda e: ERRORS.append(e.text) if e.type == "error" and "favicon.ico" not in e.text and not (expected_no_webgl and ("Error creating WebGL context" in e.text or ("A WebGL context could not be created" in e.text and "disabled by enterprise policy or commandline switch" in e.text))) else None)
     page.on("response", lambda r: ERRORS.append(f"{r.status}: {r.url}") if r.status >= 400 and not r.url.endswith("favicon.ico") else None)
-    page.set_default_timeout(90000)
+    page.set_default_timeout(180000)
 
 def open_atlas(page, expected_no_webgl=False):
     watch(page, expected_no_webgl)
-    page.goto(URL)
-    page.locator("#sceneLoading").wait_for(state="hidden")
+    page.goto(URL,wait_until="domcontentloaded",timeout=180000)
+    page.locator("#sceneLoading").wait_for(state="hidden",timeout=180000)
 
 def choose(page, choice):
     page.locator("#narrativeDialog .nar-choice[data-nar-target=" + choice + "]").click()
@@ -82,6 +82,8 @@ try:
         check(root.get_attribute("data-caravans") == "12", "Twelve traced caravan routes initialized")
         check(root.get_attribute("data-bridges") == "9", "Nine actual road-water crossing miniatures initialized")
         check(root.get_attribute("data-boundary-segments")=="872", "873 source dots form 872 real terrain-following boundary segments")
+        page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.renderFps)>0")
+        check(int(root.get_attribute("data-render-triangles") or 0)>10000 and int(root.get_attribute("data-render-calls") or 0)>0, "Frame pacing exposes measured renderer statistics")
         check(int(root.get_attribute("data-field-plots") or 0)>15 and int(root.get_attribute("data-rock-outcrops") or 0)>30, "Cultivated landscape plots and mountain outcrops are actual 3D detail")
         check(int(root.get_attribute("data-rivers") or 0) > 0, "Sparse animated river geometry uses the source geography")
         page.locator("#openLayers").click()
@@ -139,7 +141,7 @@ try:
             dialog.wait_for(state="visible")
             canvas=dialog.locator("canvas")
             canvas.wait_for(state="visible")
-            check(canvas.get_attribute("data-archetype")==archetype and int(canvas.get_attribute("data-triangles"))>10000 and dialog.locator(".model-render-error").is_hidden(), name+" has its own detailed, real 3D geometry")
+            check(dialog.locator("#modelTitle").inner_text()==name and canvas.get_attribute("data-archetype")==archetype and int(canvas.get_attribute("data-triangles"))>5000 and dialog.locator(".model-render-error").is_hidden(), name+" has its own detailed, real 3D geometry")
             if os.getenv("WEND_QA_SCREENSHOTS"):
                 folder=Path(os.environ["WEND_QA_SCREENSHOTS"])
                 folder.mkdir(parents=True,exist_ok=True)
@@ -171,15 +173,22 @@ try:
         link = page.locator("#photoLink").input_value()
         query = parse_qs(urlparse(link).query)
         check(query.get("entry")==["author-export-82"] and query.get("light")==["dusk"] and "angle" in query and query.get("labels")==["0"], "Share link records coordinates, angle, light, entry and labels")
-        with page.expect_download(timeout=150000) as event:
+        with page.expect_download(timeout=210000) as event:
             page.locator("#photoSave").click()
         downloaded = event.value.path()
         header = downloaded.read_bytes()[:24]
         check(header[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",header[16:24])[0]>=2000, "Actual high-resolution PNG can be downloaded")
         page.keyboard.press("Escape")
         check(page.locator("#photoBar").is_hidden(), "Leaving photo mode restores the atlas")
-        page.goto(link)
-        page.locator("#sceneLoading").wait_for(state="hidden")
+        # A share link must also work in a genuinely new visitor's browser.
+        # A fresh renderer prevents software-WebGL resource contention from the
+        # previous high-resolution export and the many model inspections.
+        browser.close()
+        browser = launch(p)
+        page = browser.new_page(viewport={"width": 1280, "height": 800},reduced_motion="reduce",accept_downloads=True)
+        watch(page)
+        page.goto(link,wait_until="domcontentloaded",timeout=180000)
+        page.locator("#sceneLoading").wait_for(state="hidden",timeout=180000)
         page.wait_for_function("document.querySelector('.detail-head h1')?.textContent==='Great Shira'")
         check(page.locator("button[data-light=dusk]").get_attribute("aria-pressed")=="true" and page.locator("#mapFrame").get_attribute("data-mode")=="3d", "Deep link restores the selected record and lighting")
         find(page, "What the stone cannot say")

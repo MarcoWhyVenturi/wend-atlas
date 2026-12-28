@@ -9,6 +9,7 @@ import { createEcology } from './scene-ecology'
 import { createBridges } from './scene-bridges'
 import { createBoundaryLines } from './scene-boundaries'
 import { createFarmland } from './scene-farmland'
+import { pacedFrame } from './frame-pacing'
 import { createCaravans } from './scene-caravans'
 import { createStrategyTerrain } from './scene-terrain'
 import { heraldicModel } from './scene-heraldry'
@@ -587,13 +588,13 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     const hit=ray.intersectObjects(models,true)[0];if(hit){let o:THREE.Object3D|null=hit.object;while(o&&!o.userData.atlasId)o=o.parent;if(o?.userData.atlasId)callbacks.onSelect?.(o.userData.atlasId)}
  }
  renderer.domElement.addEventListener('pointerdown',pointer);renderer.domElement.addEventListener('pointerup',pointerUp);renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault())
- const start=performance.now();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');let lastFrame=0,lastLayout=0
+ const start=performance.now();const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');let lastFrame=0,lastLayout=0,statsStart=performance.now(),framesRendered=0
  function animate(now:number){
    if(disposed||fallback)return
    frame=requestAnimationFrame(animate)
    if(document.body.classList.contains('model-inspector-open')||document.querySelector('dialog[open]'))return
    if(document.hidden&&now-lastFrame<180)return
-   if(now-lastFrame<(mode==='3d'&&quality==='low'?33:16))return;lastFrame=now
+   const paced=pacedFrame(now,lastFrame,mode==='3d'&&quality==='low'?1000/30:1000/60);if(paced===null)return;lastFrame=paced
    const l=lighting.step(Math.min(1,Math.max(0,(now-lastLightTime)/1000)),reducedMotion.matches);lastLightTime=now
    if(mode==='3d'){hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower;sun.color.copy(l.sunColor);sun.intensity=l.sunPower;sun.position.copy(l.sun).multiplyScalar(70);strategy?.setLighting(l)}
    if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92);root.dataset.settlementLights=settlementLights.visible?'on':'off'}
@@ -604,7 +605,8 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(nx!==controls.target.x||nz!==controls.target.z){camera.position.x+=nx-controls.target.x;camera.position.z+=nz-controls.target.z;controls.target.x=nx;controls.target.z=nz}
    updateLife(t);composite()
    if(now-lastLayout>34){layoutMarkers();notify();root.dataset.detailedLife=String([...ships,...herds,...birds].filter(e=>e.detail&&e.model===e.detail&&e.model.root.visible).length);lastLayout=now}
-   renderer.render(scene,camera)
+   renderer.render(scene,camera);framesRendered++
+   if(now-statsStart>=1000){root.dataset.renderFps=(framesRendered*1000/(now-statsStart)).toFixed(1);root.dataset.renderTriangles=String(renderer.info.render.triangles);root.dataset.renderCalls=String(renderer.info.render.calls);framesRendered=0;statsStart=now}
  }
  async function init(){
    try{
