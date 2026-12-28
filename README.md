@@ -14,6 +14,10 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![The independent original 2D map and illustrated destinations](docs/latest-welcome-2d.webp)
 
+![Living 3D geography and the new illustrated destinations](docs/latest-illustrated-destinations.webp)
+
+![Vigerval with a full illustrated city record](docs/latest-union-day.webp)
+
 ### The cartographic experience
 
 ![Honar: live geography, ships, roads, cultivated fields, real settlements and navigator](docs/latest-rural-coast.webp)
@@ -74,7 +78,8 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - Optional local 3D snow, coastal rain, dry-land dust and woodland pollen; a slow initial load includes a genuine independent 2D escape hatch.
 - Three independent lighting presets with smooth transitions, responsive moonlit terrain, warmed sunset reflectance, and settlement lights; the original 2D chart always retains its original colors.
 - Directional terrain shadows calculated from the actual 3D heightfield, valley occlusion, longer sunset shadows, moonlit slopes and shading across rivers and roads. The quality presets adjust ray-march samples.
-- Regional climate and mountain relief, separate animated 3D river surfaces following the exact recorded channels, distinct inland lakes and marine water, more naturally shaded forests and cloud banks.
+- Four coastal text anchors that lie off the derived terrain are visually grounded on the nearest supported shore; canonical 2D anchors and historical coordinates are unchanged.
+- Regional climate and mountain relief, eroded rock shoulders, differentiated wet meadows, cooler snow even at sunset, separate animated 3D river surfaces following the exact recorded channels, distinct inland lakes and marine water, more naturally shaded forests and cloud banks.
 - Weathered 3D road surfaces traced from the existing reconstructed road linework, nine real geometric stone and timber bridge miniatures at detected water crossings (illustrative, not new canon), and clear roads and riverbanks free of misplaced trees.
 - Twelve decorative merchant routes traced along the reconstructed road mask, with articulated horses, covered and open cargo wagons, moving wheels and harness traces, bridge-aware placement, and an independent visible layer. These are illustrative travellers, not new historical lore.
 - A cartographer’s photography studio with fullscreen composition, optional title frame and labels, PNG downloads rendered at up to double screen resolution (maximum 4096 px), and shareable view links restoring location, language, camera angle, map mode and light. Both WebGL and illustrated fallback support local export.

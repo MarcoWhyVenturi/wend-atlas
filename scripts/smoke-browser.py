@@ -91,6 +91,7 @@ try:
         check(root.get_attribute("data-bridges") == "9", "Nine actual road-water crossing miniatures initialized")
         check(root.get_attribute("data-boundary-segments")=="872", "873 source dots form 872 real terrain-following boundary segments")
         check(root.get_attribute("data-terrain-materials")=="3", "Three original detail textures loaded into the relief shader")
+        check(root.get_attribute("data-grounded-settlement-corrections")=="4" and root.get_attribute("data-water-anchored-settlements")=="0", "Four offshore source-text anchors have grounded 3D miniatures without moving canonical records")
         page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.visibleWakes)>0")
         check(int(root.get_attribute("data-visible-wakes") or 0)>0, "Ships carry actual animated foam wake meshes")
         page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.renderFps)>0")
@@ -114,6 +115,9 @@ try:
         check(page.locator(".detail-head h1").inner_text() == "Eskop", "Search and real place record")
         page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.visibleFields)>0")
         check(int(root.get_attribute("data-visible-fields") or 0)>0, "Local rural field geometry appears when approaching the map")
+        # At close map zoom the minor settlement records and their actual miniatures are loaded.
+        page.wait_for_function("document.querySelector('.wend-world-render')?.dataset.activeCorrectedSettlements==='4'")
+        check(all(page.locator(f'.wend-map-marker[data-id="{id}"]').get_attribute("data-model-grounded")=="true" for id in ["psd-165","psd-171","psd-175","psd-176"]), "All four formerly offshore miniatures have actual land-supported geometry at close zoom")
         check(int(root.get_attribute("data-rural-details") or 0)>100 and int(root.get_attribute("data-settlement-contacts") or 0)>0, "Fields include actual fences and miniature shelters, with terrain-conforming settlement shadows")
         page.locator("#openLayers").click()
         page.locator("[data-lens=political]").click()

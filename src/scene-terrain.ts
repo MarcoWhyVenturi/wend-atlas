@@ -116,9 +116,15 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
 
      const mountain=smooth(.19,.42,guide)
      const broad=Math.pow(guide,1.34)*2.0+mountain*(noise(x*.18,y*.18)-.5)*.48
-     const sharp=mountain*Math.pow(ridge,1.20)*(1.05+guide*3.75)*(.89+.20*erosion)
+     const sharp=mountain*Math.pow(ridge,1.18)*(1.05+guide*3.35)*(.88+.24*erosion)
+     // Erosion channels break the broad sculpt into interrupted rock shoulders.
+     // Their amplitude is capped by the original mountain guide, never by invented geography.
+     const fracture=1-Math.abs(noise(ru*2.7+8.4,rv*2.7-2.3)*2-1)
+     const shoulder=(noise(ru*4.3+4,rv*4.3-9)-.5)*.28
+     const ravines=mountain*guide*(Math.pow(fracture,2.4)*.28+shoulder)
+
      const rolling=(noise(x*.36,y*.36)-.48)*.34+(noise(x*1.6+9,y*1.6)-.5)*.095
-     let heightValue=.10+broad+sharp+rolling*(1-mountain*.55)
+     let heightValue=.10+broad+sharp+rolling*(1-mountain*.55)-ravines
      // Make valleys around recorded watercourses rather than paint a blue stroke
      // up the side of a generated ridge. No extra channel or position is invented.
      if(riverDistance){const valley=1-smooth(0,16,riverDistance[k]);heightValue=mix(heightValue,Math.min(heightValue,.21+guide*.36),valley*.96)}
@@ -197,8 +203,12 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       ash=clamp(ash*(.80+.36*patches),0.,1.);
 
       float wood=smoothstep(.19,.64,sampleMap.b);
-      vec3 grassy=mix(vec3(.25,.34,.20),vec3(.54,.51,.30),smoothstep(.17,.79,coarse));
-      grassy=mix(grassy,mix(vec3(.22,.33,.25),vec3(.57,.52,.32),broadPatch),.21);
+      vec3 grassy=mix(vec3(.20,.35,.19),vec3(.56,.53,.32),smoothstep(.14,.84,coarse));
+      grassy=mix(grassy,mix(vec3(.19,.34,.23),vec3(.58,.53,.31),smoothstep(.22,.76,broadPatch)),.28);
+      // Wet meadows and different annual growth on the same source biome.
+      float meadowBands=smoothstep(.30,.73,fbm(p*.56+warp*2.1));
+      float wetMeadow=(1.-dry)*(1.-ash)*(1.-cold*.6)*(1.-smoothstep(.5,1.4,alt));
+      grassy=mix(grassy,vec3(.27,.42,.23)*(.86+.27*coarse),wetMeadow*meadowBands*.24);
       grassy*=.93+.15*meadowPatch;
       vec3 drySoil=mix(vec3(.43,.33,.19),vec3(.66,.51,.29),coarse);
       vec3 ashSoil=mix(vec3(.19,.18,.17),vec3(.36,.31,.27),coarse);
@@ -215,8 +225,10 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float sediment=fbm(vec2(p.x*2.4,pWorld.y*4.2+p.y*.68));
       float fissures=1.-abs(noise2(vec2(p.x*3.7+p.y*1.4,pWorld.y*7.2+p.y*.82))*2.-1.);
       float cliff=smoothstep(.23,.66,slope);
-      vec3 stone=mix(vec3(.22,.27,.29),vec3(.54,.50,.43),smoothstep(.12,.90,grain*.58+sediment*.42));
-      stone*=1.-smoothstep(.69,.95,fissures)*cliff*.20*microFade;
+      vec3 stone=mix(vec3(.17,.22,.25),vec3(.56,.53,.45),smoothstep(.12,.90,grain*.48+sediment*.52));
+      float mineral=fbm(vec2(p.x*1.6+p.y*.6,alt*2.2+p.y*.32));
+      stone=mix(stone,vec3(.29,.35,.36),smoothstep(.33,.75,mineral)*cliff*.27);
+      stone*=1.-smoothstep(.67,.96,fissures)*cliff*.31*microFade;
       stone=mix(stone,mix(vec3(.38,.27,.18),vec3(.56,.42,.28),grain),dry*.58);
       stone=mix(stone,mix(vec3(.16,.15,.15),vec3(.33,.29,.27),grain),ash*.85);
       // Weathered bedding seams and broken mineral veins, projected in 3D
@@ -227,12 +239,15 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       stone*=1.-seam*.22*microFade;
       stone+=vec3(.037,.034,.025)*smoothstep(.36,.75,-strata)*microFade;
       base=mix(base,stone,rock);
-      float snowline=2.74+mapUV.y*1.05+(coarse-.5)*.76-cold*.83;
+      float snowline=2.88+mapUV.y*1.12+(coarse-.5)*.81-cold*1.17;
       float snow=smoothstep(snowline,snowline+.64,alt)*(1.-smoothstep(.45,.83,slope))*.96;
       snow=max(snow,smoothstep(snowline+.8,snowline+1.6,alt)*.56);
-      snow=max(snow,features.g*(1.-smoothstep(.60,.90,slope)*.4));
+      snow=max(snow,features.g*(1.-smoothstep(.60,.90,slope)*.32));
+      // Northern snow fills sheltered gullies; harsh rock remains exposed.
+      float driftSnow=clamp(cold*.68+features.g*.62,0.,1.)*smoothstep(.23,.85,alt)*(1.-smoothstep(.33,.73,slope))*(.52+.48*broadPatch);
+      snow=max(snow,driftSnow);
       float snowWeather=fbm(p*3.2+vec2(pWorld.y,alt*.7));
-      base=mix(base,mix(vec3(.66,.73,.77),vec3(.87,.87,.83),snowWeather),snow);
+      base=mix(base,mix(vec3(.59,.69,.76),vec3(.93,.94,.90),snowWeather),snow);
       // Three original painterly albedo tiles are detail materials only.
       // The actual geography and climate palette remain the registered map data.
       // Two rotated samples and mirrored wrapping suppress repetitive tile seams;
@@ -283,7 +298,11 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       base+=vec3(.045,.053,.049)*(1.-lit)*(1.-shadow*.45);
       float river=smoothstep(.26,.83,features.r);
       base=mix(base,mix(vec3(.10,.27,.28),vec3(.20,.36,.34),grain),river*.94);
-      gl_FragColor=vec4(base*landTint,1.);
+      // Snow reflects blue skylight even in warm dusk; the rest of the
+      // atlas retains its chosen day/night colour grade.
+      float warmGrade=clamp((landTint.r-landTint.b)*1.65,0.,1.);
+      vec3 snowTint=mix(landTint,vec3(1.04,.99,.96),snow*.76*warmGrade);
+      gl_FragColor=vec4(base*snowTint,1.);
       // The palette above is authored in display-space for a muted, tactile atlas.
     }
    `
@@ -344,7 +363,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),9.);
     float windPatches=smoothstep(.28,.77,fbm(p*.15+drift*.12));
     col=mix(col,vec3(.31,.42,.46),fresnel*.75);
-    col+=glint*reflectionTint*reflectionPower*(.025+.19*windPatches)*(.35+.65*closeWater);
+    col+=glint*reflectionTint*reflectionPower*(.025+.25*windPatches)*(.35+.65*closeWater);
     col+=softGlint*reflectionTint*.024*reflectionPower;
     col+=(baseWave-.5)*vec3(.014,.030,.035)*(.18+.82*closeWater);
     // Fine capillaries and broken wind patches only emerge when the visitor
@@ -352,7 +371,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float ripples=noise2(p*17.5+vec2(time*.35,-time*.23)*waves);
     float shimmer=smoothstep(.58,.82,noise2(p*21.0+vec2(-time*.34,time*.39)*waves));
     float ripplePatch=smoothstep(.32,.78,fbm(p*.42+drift*.12));
-    float surfaceDetail=(ripples-.5)*.021+(baseWave-.5)*.011;
+    float surfaceDetail=(ripples-.5)*.028+(baseWave-.5)*.014;
     float fineWater=closeWater*(1.-smoothstep(.055,.16,pixelWorld));
     col+=vec3(.55,1.,1.10)*surfaceDetail*fineWater*(1.-lake*.72);
     col+=reflectionTint*shimmer*ripplePatch*.028*fineWater*waves*(1.-lake*.80);
@@ -362,7 +381,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float wave2=sin(dot(p,vec2(-1.1,2.4))-waveWarp*.71+time*.44*waves);
     float comb=smoothstep(.77,.98,wave1*.73+wave2*.27);
     float openWave=comb*smoothstep(.37,.78,fbm(p*.39+drift*.15))*(1.-lake)*closeWater;
-    col+=reflectionTint*openWave*.073*waves;
+    col+=reflectionTint*openWave*.105*waves;
     // Foam clusters follow the recorded shoreline, not a global wave grid.
     float shoreBreak=noise2(p*2.9+vec2(time*.15,-time*.12)*waves);
     float foam=(1.-smoothstep(.4,2.4,d))*smoothstep(.20,.73,noise2(p*9.+time*.19*waves));

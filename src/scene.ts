@@ -314,7 +314,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  let settlementLights:THREE.InstancedMesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>|null=null,settlementLightTexture:THREE.CanvasTexture|null=null
  function makeSettlementLights(){
   const towns=atlasSource.labels.filter(p=>cityKind(p.kind));const c=document.createElement('canvas');c.width=c.height=64;const cx=c.getContext('2d')!;const g=cx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,228,142,1)');g.addColorStop(.13,'rgba(255,206,111,.95)');g.addColorStop(.38,'rgba(239,146,53,.37)');g.addColorStop(1,'rgba(226,107,22,0)');cx.fillStyle=g;cx.fillRect(0,0,64,64);settlementLightTexture=new THREE.CanvasTexture(c);settlementLightTexture.colorSpace=THREE.SRGBColorSpace
-  const geom=new THREE.PlaneGeometry(1,1);geom.rotateX(-Math.PI/2);const mat=new THREE.MeshBasicMaterial({map:settlementLightTexture,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});settlementLights=new THREE.InstancedMesh(geom,mat,towns.length);settlementLights.frustumCulled=false;settlementLights.renderOrder=4;const dummy=new THREE.Object3D();towns.forEach((town,i)=>{const [x,y]=town.xy;const size=town.kind==='capital'?.85:town.kind==='city'?.53:.36;dummy.position.set(worldX(x),elevation(x,y)+.155,worldZ(y));dummy.scale.set(size,1,size);dummy.updateMatrix();settlementLights!.setMatrixAt(i,dummy.matrix)});scene.add(settlementLights);settlementLights.visible=false
+  const geom=new THREE.PlaneGeometry(1,1);geom.rotateX(-Math.PI/2);const mat=new THREE.MeshBasicMaterial({map:settlementLightTexture,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});settlementLights=new THREE.InstancedMesh(geom,mat,towns.length);settlementLights.frustumCulled=false;settlementLights.renderOrder=4;const dummy=new THREE.Object3D();towns.forEach((town,i)=>{const [sourceX,sourceY]=town.xy;const {x,y}=settlementAnchor(sourceX,sourceY);const size=town.kind==='capital'?.85:town.kind==='city'?.53:.36;dummy.position.set(worldX(x),elevation(x,y)+.155,worldZ(y));dummy.scale.set(size,1,size);dummy.updateMatrix();settlementLights!.setMatrixAt(i,dummy.matrix)});scene.add(settlementLights);settlementLights.visible=false
  }
  const clearRouteGeometry=()=>{for(const child of [...routeGroup.children]){routeGroup.remove(child);const m=child as THREE.Mesh|THREE.Line;m.geometry?.dispose();if(m.material&&!Array.isArray(m.material))m.material.dispose()}}
  function setRoute(points:AtlasRoutePoint[],activeIndex=0){
@@ -349,6 +349,24 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  const land=(x:number,y:number)=>{
    if(!mapData||x<0||x>1||y<0||y>1)return false
    const i=(Math.round(y*(mapDataHeight-1))*mapDataWidth+Math.round(x*(mapDataWidth-1)))*4;return mapData[i+1]>190
+ }
+ // Painted name anchors occasionally sit just offshore in the lower-resolution
+ // elevation guide. Keep every authored coordinate and the 2D chart unchanged;
+ // ground only the visual miniature and its light on the closest supported shore.
+ const groundedAnchors=new Map<string,{x:number;y:number}>()
+ function settlementAnchor(x:number,y:number){
+   if(!mapData||land(x,y))return {x,y}
+   const key=x+','+y,cached=groundedAnchors.get(key);if(cached)return cached
+   const iw=mapDataWidth-1,ih=mapDataHeight-1,ix=Math.round(x*iw),iy=Math.round(y*ih)
+   let best=Infinity,result={x,y}
+   for(let dy=-18;dy<=18;dy++)for(let dx=-18;dx<=18;dx++){
+      if(dx*dx+dy*dy>18*18)continue
+      const px=ix+dx,py=iy+dy,nx=px/iw,ny=py/ih;if(!land(nx,ny))continue
+      let unsupported=0;for(let k=0;k<8;k++){const a=k*Math.PI/4;if(!land((px+Math.round(5*Math.cos(a)))/iw,(py+Math.round(5*Math.sin(a)))/ih))unsupported++}
+      const score=Math.hypot(dx,dy)+unsupported*2.5
+      if(score<best){best=score;result={x:nx,y:ny}}
+   }
+   groundedAnchors.set(key,result);return result
  }
  const width=()=>root.clientWidth||1,height=()=>root.clientHeight||1
  let fitStamp=''
@@ -560,20 +578,26 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    camera.updateMatrixWorld();
    const w=width(),h=height(),zoom=camera.zoom
    const candidates:{e:MarkerElement;x:number;y:number;priority:number}[]=[]
+   let groundedCorrections=0,waterAnchored=0
    for(const e of markerRecords.values()){
-     const m=e.data,k=m.kind??'',y=mode==='3d'?elevation(m.x,m.y):0
+     const m=e.data,k=m.kind??'',visual=cityKind(k)?settlementAnchor(m.x,m.y):{x:m.x,y:m.y},y=mode==='3d'?elevation(visual.x,visual.y):0
      const show=markerVisible(m,zoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
      if(e.model){
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
-       e.model.position.set(worldX(m.x),y+.015,worldZ(m.y))
+       e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
+       if(mapData&&cityKind(k)){
+         const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
+         if(!grounded)waterAnchored++;else if(!land(m.x,m.y))groundedCorrections++
+         e.button.dataset.modelGrounded=grounded?'true':'false'
+       }
        if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}
-       else {alignHarbor(e.model,m);if(strategy&&!e.contact)e.contact=settlementContacts.create(m.x,m.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
+       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});if(strategy&&!e.contact)e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
      }
      e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
      const lift=mode==='3d'&&e.model?.visible?(typeof e.model.userData.atlasLift==='number'?e.model.userData.atlasLift:((k==='capital'||k==='fortress')?.91:.49)):.09
-     const anchor=mode==='2d'?glyphAnchor(m,zoom):{x:m.x,y:m.y};viewV.set(worldX(anchor.x),(mode==='3d'?elevation(anchor.x,anchor.y):0)+lift,worldZ(anchor.y)).project(camera)
+     const anchor=mode==='2d'?glyphAnchor(m,zoom):visual;viewV.set(worldX(anchor.x),(mode==='3d'?elevation(anchor.x,anchor.y):0)+lift,worldZ(anchor.y)).project(camera)
      const x=(viewV.x+1)*w*.5,sy=(-viewV.y+1)*h*.5
      if(viewV.z<-1||viewV.z>1||x<-20||x>w+20||sy<-20||sy>h+20){e.button.hidden=true;if(e.model)e.model.visible=false;if(e.contact)e.contact.visible=false;continue}
      candidates.push({e,x,y:sy,priority:markerPriority(k)+(k==='country-heraldry'&&mode==='3d'?20:0)+(e.button.dataset.tour==='true'?100:0)+(e.button.dataset.selected==='true'?1000:0)})
@@ -589,6 +613,13 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       b.style.zIndex=String(2+priority)
    }
    root.dataset.settlementContacts=String(settlementContacts.group.children.filter(m=>m.visible).length)
+   if(mapData){
+     root.dataset.activeCorrectedSettlements=String(groundedCorrections);root.dataset.waterAnchoredSettlements=String(waterAnchored)
+     if(root.dataset.groundedSettlementCorrections===undefined){
+       const towns=atlasSource.labels.filter(p=>cityKind(p.kind))
+       root.dataset.groundedSettlementCorrections=String(towns.filter(p=>{const a=settlementAnchor(p.xy[0],p.xy[1]);return !land(p.xy[0],p.xy[1])&&land(a.x,a.y)}).length)
+     }
+   }
    hideOverlappingLabels(candidates,w,h)
  }
  let pointerDown:{x:number;y:number;button:number}|null=null
@@ -659,7 +690,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       syncWorldMode()
       phase('life');await yieldPaint();if(disposed)return
       makeLife()
-      ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>p.xy as [number,number])})
+      ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>{const a=cityKind(p.kind)?settlementAnchor(p.xy[0],p.xy[1]):{x:p.xy[0],y:p.xy[1]};return [a.x,a.y] as [number,number]})})
       scene.add(ecology.vegetation,ecology.mist,ecology.outcrops);root.dataset.rockOutcrops=String(ecology.rockCount);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
       if(routePoints.length)setRoute(routePoints,routeActive)
       phase('labels');await yieldPaint();if(disposed)return
