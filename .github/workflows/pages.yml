@@ -107,6 +107,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify real PNG export and restored share links
         run: python scripts/smoke-photo.py
+      - name: Verify scenic journeys, layout and independent 2D mode
+        run: python scripts/smoke-journey.py
   deploy:
     environment:
       name: github-pages

@@ -55,3 +55,45 @@ body{background:radial-gradient(ellipse at 48% -35%,#354144 0,#101b20 49%,#080d1
 /* The actual animated map object is inspectable; no persistent marker clutter. */
 .atlas-life-tooltip{position:absolute;z-index:5;pointer-events:none;max-width:175px;padding:5px 9px;color:#f3d49b;background:linear-gradient(140deg,#252a27,#10191a);border:1px solid #987446;box-shadow:0 3px 10px #0b100dbc;font:12px/1.35 var(--font-serif,Georgia,serif);border-radius:2px;white-space:nowrap}
 .atlas-life-tooltip[hidden]{display:none}
+
+/* Distinct tactile controls: compass medallion, square tool plates,
+   leather-inscribed map switch, restrained rectangular reading tabs. */
+.masthead .brand-mark{background:url('../public/ui/B-round.png') center/contain no-repeat!important;border:0;outline:0;box-shadow:0 4px 8px #0008;width:56px;height:56px}
+.masthead .brand-mark .metal-icon{width:29px;height:29px;filter:drop-shadow(0 1px 1px #100901)}
+.metal-icon{flex-shrink:0;filter:drop-shadow(0 1px 1px #000c)}
+.stage-controls{padding:5px 4px;gap:3px;border-image:url('../public/ui/B-card.png') 85 stretch;border-style:solid;border-width:2px;background-blend-mode:normal;background-color:#121a1e}
+.stage-controls .tool-button{width:38px;height:38px;border:0;border-radius:3px;background:linear-gradient(#191a18aa,#161d21a8),url('../public/ui/B-square.png') center/100% 100%;box-shadow:inset 0 0 0 1px #ad8f5a55,0 2px 3px #0007}
+.stage-controls .tool-button .metal-icon{width:23px;height:23px}
+.stage-controls .tool-button:hover,.stage-controls .tool-button[aria-expanded=true]{background:linear-gradient(#63482a55,#33251833),url('../public/ui/B-square.png') center/100% 100%;box-shadow:0 0 0 1px #bfa269,0 3px 5px #000a}
+.stage-controls .rail-divider{height:1px;margin:2px 4px;background:linear-gradient(90deg,transparent,#c49e5d,transparent)}
+.view-switch{border:5px solid transparent;border-image:url('../public/ui/B-banner.png') 44 92 stretch;gap:3px;padding:2px 3px;background:linear-gradient(#161c20e8,#0d171bea),var(--atlas-leather) center/150px}
+.view-switch .view-button{padding:7px 8px;min-height:43px}
+.view-switch .view-button .metal-icon{width:25px;height:25px}
+.view-switch .view-button[aria-pressed=true]{background:linear-gradient(135deg,#674934ef,#292725f5);border-color:#b6955b;box-shadow:inset 0 1px #e6c38c36,0 1px 3px #000b}
+.view-switch .view-button[aria-pressed=false]{background:#162027b0;border-color:#826d4c55}
+.inspector-nav{padding:4px;gap:3px;background:linear-gradient(#11181fee,#1b252bdc),var(--atlas-leather) center/200px}
+.inspector-nav button[data-tab]{min-height:49px;font-family:Georgia,serif;letter-spacing:.015em;font-size:11.5px}
+.inspector-nav button[data-tab] .metal-icon{width:23px;height:23px}
+.inspector-nav button[data-tab][aria-pressed=true]{background:linear-gradient(#572a30e8,#311d25ee),var(--atlas-leather) center/120px;border-color:#ac8955;box-shadow:inset 0 1px #e5bc7850,0 3px 5px #0007}
+.light-switch .metal-icon,.camera-control .metal-icon{width:18px;height:18px}
+.camera-control{border-color:#8c754d;background:linear-gradient(#19262eea,#10171cea),var(--atlas-leather) center/160px}
+.map-section::before{border-width:10px;opacity:.90}
+.inspector::before{filter:brightness(1.12)}
+.record-figure{box-shadow:0 0 0 2px #10181d,0 0 0 3px #766245,0 7px 16px #0009}
+.record-figure figcaption{letter-spacing:.09em;font-size:9px}
+.detail-head h1{line-height:1.06}
+@media(max-width:800px){
+ .masthead .brand-mark{width:39px;height:39px}.masthead .brand-mark .metal-icon{width:22px;height:22px}
+ .stage-controls{padding:3px 2px;gap:2px;border-width:3px}.stage-controls .tool-button{width:32px;height:32px}.stage-controls .tool-button .metal-icon{width:20px;height:20px}
+ .view-switch{border-width:3px}.view-switch .view-button{min-height:36px;padding:4px 5px}.view-switch .view-button .metal-icon{width:20px;height:20px}
+ .inspector-nav button[data-tab]{min-height:44px;font-size:10px}.inspector-nav button[data-tab] .metal-icon{width:20px;height:20px}
+ .map-section::before{border-width:7px}
+}
+.journey-camera-choice{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;margin-top:6px;padding:6px 8px;border:1px solid #907449;background:linear-gradient(#242e31,#171f25);color:#e9d4a8;font:12px Georgia,serif}
+.journey-camera-choice .icon{width:19px;height:19px}.journey-camera-choice span{flex:1;text-align:left}.journey-camera-choice i{width:14px;height:14px;border:1px solid #b59a66;background:#181c20;transform:rotate(45deg)}
+.journey-camera-choice[aria-pressed=true] i{background:linear-gradient(135deg,#f1d08c,#8f683b);box-shadow:0 0 6px #ba925766}
+
+/* Journey controls do not cover the navigator and compact labels never clip. */
+.journey-active .world-navigator{bottom:136px}
+.journey-hud .journey-play span{overflow:visible;text-overflow:clip}
+@media(max-width:800px){.journey-active .world-navigator,.journey-active .world-navigator.is-open{bottom:129px}.drawer-open.journey-active .world-navigator{bottom:75px}}

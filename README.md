@@ -213,3 +213,10 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - Eleven adapted CC0 Poly Haven nature variants, including six moss rocks, three pine forms, a boulder and a coastal cliff, optimized in Blender for nearby terrain. Full source UVs and normalized geometry, with 3D needle clusters and source foliage motion.
 - Real map rock and cliff detail follows the original relief and coastal land samples, preserving original geography. Heavy near forests have a bounded LOD budget and original fallback; source models never appear in the illustrated 2D chart.
 - Verified source attribution, geometry counts and binary hashes are recorded in [natural model provenance](docs/NATURAL-MODELS.md).
+
+### v0.38 — Scenic journeys and engraved atlas controls
+
+- Principal atlas controls now use custom sculpted SVG brass glyphs and existing WEND decorative medallion/plate assets; utility icons remain simple and legible. Refined desktop/mobile framing and non-overlapping journey controls.
+- More natural shallow shoreline color, real wave attenuation at land, softly reflected registered moving cloud banks, irregular moving whitewater and river flow/edge ripples. Source geography unchanged.
+- Optional scenic guided camera chooses close-up angles and levels per place, flies out/in on long transitions, and can be paused; reduced-motion users retain ordinary map-scale journeys by default. Geographic stops and historical source remain exactly as before.
+- Five further production-browser scenic journey checks cover the actual harbor and capital, reduced motion, HUD sizing, and independent 2D mode.

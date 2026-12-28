@@ -36,7 +36,7 @@ export type AtlasLoadingPhase='source'|'relief'|'life'|'labels'|'ready'
 export type AtlasCallbacks={onSelect?:(id:string)=>void;onLifeSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void;onProgress?:(phase:AtlasLoadingPhase)=>void}
 export interface AtlasScene {
  setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
- getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setLayers?(patch:Record<string,boolean>):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getFootprint?():AtlasRoutePoint[];getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number,duration?:number):void;reset():void;dispose():void
+ cancelMotion?():void;getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setLayers?(patch:Record<string,boolean>):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getFootprint?():AtlasRoutePoint[];getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number,duration?:number):void;reset():void;dispose():void
 }
 type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
 const W=120,H=W*2411/4608, MAX_ELEVATION=4.5
@@ -507,20 +507,20 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    const now=performance.now(),v=currentView()
    if(!force&&lastView&&Math.abs(lastView.x-v.x)<.0005&&Math.abs(lastView.y-v.y)<.0005&&Math.abs(lastView.zoom-v.zoom)<.008&&lastView.region===v.region)return
    if(!force&&now-lastViewStamp<135)return
-   lastView=v;lastViewStamp=now;root.dataset.region=v.region??'plains';callbacks.onView?.({...v})
+   lastView=v;lastViewStamp=now;root.dataset.cameraPhi=controls.getPolarAngle().toFixed(4);root.dataset.cameraTheta=controls.getAzimuthalAngle().toFixed(4);root.dataset.region=v.region??'plains';callbacks.onView?.({...v})
  }
- type Transition={start:number;duration:number;from:THREE.Vector3;to:THREE.Vector3;fromZoom:number;toZoom:number}
+ type Transition={start:number;duration:number;from:THREE.Vector3;to:THREE.Vector3;fromZoom:number;toZoom:number;viaZoom?:number}
  let transition:Transition|null=null;let angleTransition:{start:number;duration:number;fromPhi:number;fromTheta:number;phi:number;theta:number}|null=null
  function focus(x:number,y:number,z?:number,durationMs=550){
    if(fallback){fallback.focus(x,y,z,durationMs);return}
-   transition={start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp(durationMs,1,4500),from:controls.target.clone(),to:new THREE.Vector3(worldX(clamp(x,0,1)),mode==='3d'?elevation(x,y)*THREE.MathUtils.smoothstep(z??camera.zoom,7,13):0,worldZ(clamp(y,0,1))),fromZoom:camera.zoom,toZoom:clamp(z??camera.zoom,.72,mode==='3d'?24:14)}
+   const to=new THREE.Vector3(worldX(clamp(x,0,1)),mode==='3d'?elevation(x,y)*THREE.MathUtils.smoothstep(z??camera.zoom,7,13):0,worldZ(clamp(y,0,1))),endZoom=clamp(z??camera.zoom,.72,mode==='3d'?24:14),longFlight=mode==='3d'&&durationMs>=1900&&to.distanceTo(controls.target)>W*.12;transition={start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp(durationMs,1,4500),from:controls.target.clone(),to,fromZoom:camera.zoom,toZoom:endZoom,viaZoom:longFlight?Math.min(2.7,camera.zoom,endZoom):undefined}
  }
  function updateTransition(now:number){
    if(!transition)return
    const t=clamp((now-transition.start)/transition.duration,0,1),smooth=t*t*(3-2*t)
    const at=transition.from.clone().lerp(transition.to,smooth),delta=at.clone().sub(controls.target)
    controls.target.copy(at);camera.position.add(delta)
-   camera.zoom=THREE.MathUtils.lerp(transition.fromZoom,transition.toZoom,smooth);camera.updateProjectionMatrix()
+   if(transition.viaZoom!==undefined){const u=t<.46?t/.46:(t-.46)/.54,v=u*u*(3-2*u);camera.zoom=t<.46?THREE.MathUtils.lerp(transition.fromZoom,transition.viaZoom,v):THREE.MathUtils.lerp(transition.viaZoom,transition.toZoom,v)}else camera.zoom=THREE.MathUtils.lerp(transition.fromZoom,transition.toZoom,smooth);camera.updateProjectionMatrix()
    if(t>=1){transition=null;notify(true)}
  }
  function applyCameraAngle(phi:number,theta:number){const r=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(r,phi,theta)));controls.update();fitStamp='';fitProjection()}
@@ -835,7 +835,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       }
       layoutMarkers()
     },
-    focus,setRoute,getRegionAt,setLocale,setGraphics,captureFrame,getView:()=>fallback?.getView?.()??currentView(),getFootprint:footprint,getAngle:()=>({phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()}),setAngle(phi,theta,duration=0){if(fallback||mode!=='3d'||!Number.isFinite(phi+theta))return;phi=clamp(phi,reliefBounds.minPhi,reliefBounds.maxPhi);theta=clamp(theta,reliefBounds.minTheta,reliefBounds.maxTheta);if(duration>0&&!reducedMotion.matches){angleTransition={start:performance.now(),duration:Math.min(duration,3000),fromPhi:controls.getPolarAngle(),fromTheta:controls.getAzimuthalAngle(),phi,theta}}else{angleTransition=null;applyCameraAngle(phi,theta);notify(true)}},setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
+    focus,setRoute,cancelMotion(){transition=null;angleTransition=null},getRegionAt,setLocale,setGraphics,captureFrame,getView:()=>fallback?.getView?.()??currentView(),getFootprint:footprint,getAngle:()=>({phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()}),setAngle(phi,theta,duration=0){if(fallback||mode!=='3d'||!Number.isFinite(phi+theta))return;phi=clamp(phi,reliefBounds.minPhi,reliefBounds.maxPhi);theta=clamp(theta,reliefBounds.minTheta,reliefBounds.maxTheta);if(duration>0&&!reducedMotion.matches){angleTransition={start:performance.now(),duration:Math.min(duration,3000),fromPhi:controls.getPolarAngle(),fromTheta:controls.getAzimuthalAngle(),phi,theta}}else{angleTransition=null;applyCameraAngle(phi,theta);notify(true)}},setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
     zoomBy(factor){if(fallback){fallback.zoomBy(factor);return}const v=currentView();focus(v.x,v.y,(transition?.toZoom??v.zoom)*factor)},
     panBy(dx,dy){if(fallback){fallback.panBy(dx,dy);return}const v=currentView();focus(v.x+dx,v.y+dy,v.zoom)},
     setLayers(patch){Object.assign(layerStates,patch);if(fallback){fallback.setLayers?.(patch);return}syncWorldMode();lastDrawState='';composite();layoutMarkers()},

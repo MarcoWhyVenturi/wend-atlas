@@ -7,7 +7,7 @@ import {lightingModes,type AtlasLight} from './scene-lighting';
 import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
 import {entries,places,chronicles,byId,initialLayers,langs,src,tr,titleFor,kindTitle,confidenceTitle,localizedEra,sourceTitle,normalize,isCity,isLand,type Entry,type Lang,type Layer,type Biome} from './data';
-import {icon} from './ui-icons';
+import {icon,metalIcon} from './ui-icons';
 import {lensKinds,lensWords,lensIcons,lensLayers,lensVisible,labelLensKinds,labelLensVisible,type Lens} from './map-lenses';
 import {routes,routesById,routeEntries,journeyStopMs,journeyPhrase,type JourneyRoute} from './journeys';
 import {codexEntries} from './codex';
@@ -36,7 +36,7 @@ let chronicleView:'events'|'codex'|'stories'='events';
 type CodexEntry=(typeof codexEntries)[number];
 let activeCodex:CodexEntry|null=null;
 type JourneyState={route:JourneyRoute;stops:Entry[];index:number;playing:boolean;elapsed:number;lastTick:number;complete:boolean};
-let journey:JourneyState|null=null;let journeyTimer:number|undefined;let journeyHUDSignature='';
+let journeyCinematic=!matchMedia('(prefers-reduced-motion: reduce)').matches;let journey:JourneyState|null=null;let journeyTimer:number|undefined;let journeyHUDSignature='';
 let filter:'all'|'realms'|'cities'|'landscapes'|'history'|'illustrated'='all';
 let selected:Entry|null=null;
 let view={x:.5,y:.5,zoom:1};
@@ -69,7 +69,7 @@ const storageLocale=()=>{document.documentElement.lang=lang;document.title=`${t(
 app.innerHTML=`
   <header class="masthead">
     <a href="#" class="wordmark" id="brand" aria-label="WEND · The Living Atlas">
-      <span class="brand-mark">${icon('compass')}</span>
+      <span class="brand-mark">${metalIcon('compass')}</span>
       <span class="brand-text"><strong data-t="worldName">WEND</strong><small data-t="atlas"></small></span>
     </a>
     <div class="masthead-title"><div data-t="banner" class="small-label"></div><div class="heading-diamond"><span></span><b>◆</b><span></span></div></div>
@@ -87,26 +87,26 @@ app.innerHTML=`
       <div class="map-border-top"></div>
       <div class="map-window" id="mapFrame">
         <div id="atlasScene" class="scene-root" aria-label="Interactive world map" tabindex="0"></div>
-        <div class="scene-loading" id="sceneLoading" role="status"><div class="loading-compass">${icon('compass')}</div><span data-t="loading"></span><small data-t="loadingNote"></small><div class="loading-steps" id="loadingSteps" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span></span><span></span><span></span><span></span></div><button type="button" id="loadingFlat" hidden data-t="loadingFlat"></button></div>
+        <div class="scene-loading" id="sceneLoading" role="status"><div class="loading-compass">${metalIcon('compass')}</div><span data-t="loading"></span><small data-t="loadingNote"></small><div class="loading-steps" id="loadingSteps" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span></span><span></span><span></span><span></span></div><button type="button" id="loadingFlat" hidden data-t="loadingFlat"></button></div>
         <div class="stage-top">
           <div class="small-map-title"><span class="map-kicker" data-t="worldName">WEND</span><span class="map-local-title" data-t="atlas"></span><i></i></div>
           <div class="view-tools"><div class="view-switch" role="group" aria-label="Map mode">
-            <button id="mode3d" class="view-button" data-title="relief" type="button" aria-pressed="true">${icon('mountain')}<span><small>3D</small><b data-t="relief"></b></span></button>
-            <button id="mode2d" class="view-button" data-title="flat" type="button" aria-pressed="false">${icon('map')}<span><small>2D</small><b data-t="flat"></b></span></button>
-          </div><div class="camera-row"><button id="orbitToggle" type="button" class="camera-control" aria-pressed="true">${icon('lock')}<span data-t="cameraLocked"></span></button><button id="scenicToggle" type="button" class="camera-control scenic-control" aria-pressed="false">${icon('mountain')}<span>Scenic view</span></button></div><div class="light-switch" id="lightSwitch" role="group" aria-label="Scene lighting">${lightingModes.map(k=>`<button type="button" class="light-option" data-light="${k}" aria-pressed="false" data-title="light-${k}">${icon(k)}<span data-t="light-${k}"></span></button>`).join('')}</div></div>
+            <button id="mode3d" class="view-button" data-title="relief" type="button" aria-pressed="true">${metalIcon('mountain')}<span><small>3D</small><b data-t="relief"></b></span></button>
+            <button id="mode2d" class="view-button" data-title="flat" type="button" aria-pressed="false">${metalIcon('map')}<span><small>2D</small><b data-t="flat"></b></span></button>
+          </div><div class="camera-row"><button id="orbitToggle" type="button" class="camera-control" aria-pressed="true">${metalIcon('lock')}<span data-t="cameraLocked"></span></button><button id="scenicToggle" type="button" class="camera-control scenic-control" aria-pressed="false">${metalIcon('mountain')}<span>Scenic view</span></button></div><div class="light-switch" id="lightSwitch" role="group" aria-label="Scene lighting">${lightingModes.map(k=>`<button type="button" class="light-option" data-light="${k}" aria-pressed="false" data-title="light-${k}">${metalIcon(k)}<span data-t="light-${k}"></span></button>`).join('')}</div></div>
         </div>
         <div class="stage-controls" role="group" aria-label="Map controls">
-          <button type="button" id="openLayers" class="tool-button" data-title="layerTitle" aria-expanded="false">${icon('layers')}</button>
-          <button type="button" id="zoomIn" class="tool-button" data-title="zoomIn">${icon('plus')}</button>
-          <button type="button" id="zoomOut" class="tool-button" data-title="zoomOut">${icon('minus')}</button>
-          <button type="button" id="resetMap" class="tool-button" data-title="reset">${icon('home')}</button>
+          <button type="button" id="openLayers" class="tool-button" data-title="layerTitle" aria-expanded="false">${metalIcon('layers')}</button>
+          <button type="button" id="zoomIn" class="tool-button" data-title="zoomIn">${metalIcon('plus')}</button>
+          <button type="button" id="zoomOut" class="tool-button" data-title="zoomOut">${metalIcon('minus')}</button>
+          <button type="button" id="resetMap" class="tool-button" data-title="reset">${metalIcon('home')}</button>
           <span class="rail-divider"></span>
-          <button type="button" id="openSound" class="tool-button" data-title="audio" aria-expanded="false">${icon('muted')}</button>
-          <button type="button" id="openPhoto" class="tool-button" data-title="photoMode">${icon('camera')}</button>
-          <button type="button" id="fullscreen" class="tool-button fullscreen-control" data-title="fullScreen">${icon('maximize')}</button>
+          <button type="button" id="openSound" class="tool-button" data-title="audio" aria-expanded="false">${metalIcon('muted')}</button>
+          <button type="button" id="openPhoto" class="tool-button" data-title="photoMode">${metalIcon('camera')}</button>
+          <button type="button" id="fullscreen" class="tool-button fullscreen-control" data-title="fullScreen">${metalIcon('maximize')}</button>
         </div>
         <aside id="photoBar" class="photo-bar decorative-panel" hidden aria-label="Atlas studio">
-          <div class="photo-heading"><span>${icon('camera')}</span><div><small data-t="photoKicker"></small><strong data-t="photoMode"></strong></div></div>
+          <div class="photo-heading"><span>${metalIcon('camera')}</span><div><small data-t="photoKicker"></small><strong data-t="photoMode"></strong></div></div>
           <div class="photo-actions">
             <button id="photoLabels" type="button" class="photo-option" aria-pressed="true"><span data-t="photoLabels"></span></button>
             <button id="photoFrame" type="button" class="photo-option" aria-pressed="true"><span data-t="photoFrame"></span></button>
@@ -137,19 +137,19 @@ app.innerHTML=`
           <button id="natureToggle" type="button" class="layer-row" role="switch" aria-checked="true"><span data-t="nature"></span><span class="art-toggle"></span></button>
           <p id="soundError" class="note" role="alert" data-t="audioError" hidden></p>
           <label class="volume-control" for="volume"><span data-t="volume"></span><output id="volumeLabel"></output></label><input type="range" id="volume" min="0" max="1" value="0.55" step=".01"/>
-          <div class="biome-card"><span id="soundBiomeIcon">${icon('mountain')}</span><span id="soundBiomeText"></span></div>
+          <div class="biome-card"><span id="soundBiomeIcon">${metalIcon('mountain')}</span><span id="soundBiomeText"></span></div>
           <p class="layer-caption" data-t="soundHint"></p>
         </aside>
       </div>
-      <div class="map-foot"><span class="foot-dot"></span><span id="statusLine" data-t="over"></span><span class="foot-hint" id="gestureHint"></span><button id="mobileOpen" class="mobile-explore" type="button">${icon('book')} <span data-t="index"></span></button></div>
+      <div class="map-foot"><span class="foot-dot"></span><span id="statusLine" data-t="over"></span><span class="foot-hint" id="gestureHint"></span><button id="mobileOpen" class="mobile-explore" type="button">${metalIcon('book')} <span data-t="index"></span></button></div>
     </section>
     <aside class="inspector decorative-panel" id="inspector" aria-label="Atlas entries">
       <div class="mobile-grab"></div>
       <nav class="inspector-nav" aria-label="Atlas sections">
-        <button data-tab="world" type="button" aria-pressed="true">${icon('map')}<span data-t="world"></span></button>
-        <button data-tab="chronicles" type="button" aria-pressed="false">${icon('book')}<span data-t="chronicles"></span></button>
-        <button data-tab="index" type="button" aria-pressed="false">${icon('index')}<span data-t="index"></span></button>
-        <button data-tab="journeys" type="button" aria-pressed="false">${icon('route')}<span data-t="journeys"></span></button>
+        <button data-tab="world" type="button" aria-pressed="true">${metalIcon('map')}<span data-t="world"></span></button>
+        <button data-tab="chronicles" type="button" aria-pressed="false">${metalIcon('book')}<span data-t="chronicles"></span></button>
+        <button data-tab="index" type="button" aria-pressed="false">${metalIcon('index')}<span data-t="index"></span></button>
+        <button data-tab="journeys" type="button" aria-pressed="false">${metalIcon('route')}<span data-t="journeys"></span></button>
         <button id="mobileClose" class="mobile-close icon-control" type="button" data-title="close">${icon('cross')}</button>
       </nav>
       <div id="panelContent" class="inspector-content" aria-live="polite"></div>
@@ -263,10 +263,10 @@ function journeyProgress(state:JourneyState){
 }
 function journeyControls(state:JourneyState,hud=false){
   const last=state.index===state.stops.length-1;
-  const playTitle=state.complete?t('tourReplay'):state.playing?t('tourPause'):t('tourPlay');
+  const playTitle=state.complete?t('tourReplay'):state.playing?t('tourPause'):t('tourPlay');const compactPlay=({en:state.complete?'Replay':state.playing?'Pause':'Play',ru:state.complete?'Повтор':state.playing?'Пауза':'Пуск',uk:state.complete?'Повтор':state.playing?'Пауза':'Пуск'})[lang];
   return `<div class="journey-controls ${hud?'journey-controls-hud':''}" role="group" aria-label="${t('tourLabel')}">
     <button type="button" data-tour-action="prev" title="${e(t('tourPrev'))}" aria-label="${e(t('tourPrev'))}" ${state.index===0?'disabled':''}>${icon('previous')}</button>
-    <button type="button" class="journey-play" data-tour-action="play" title="${e(playTitle)}" aria-label="${e(playTitle)}">${icon(state.complete?'replay':state.playing?'pause':'play')}<span>${playTitle}</span></button>
+    <button type="button" class="journey-play" data-tour-action="play" title="${e(playTitle)}" aria-label="${e(playTitle)}">${icon(state.complete?'replay':state.playing?'pause':'play')}<span>${hud?compactPlay:playTitle}</span></button>
     <button type="button" data-tour-action="next" title="${e(t(last?'tourEnd':'tourNext'))}" aria-label="${e(t(last?'tourEnd':'tourNext'))}">${icon(last?'stop':'next')}</button>
     ${hud?`<button type="button" data-tour-action="exit" class="journey-exit-button" title="${e(t('tourExit'))}" aria-label="${e(t('tourExit'))}">${icon('cross')}</button>`:''}
   </div>`;
@@ -280,7 +280,7 @@ function renderActiveJourney(state:JourneyState){
     <div class="journey-now"><span>${t('tourSelected')}</span><strong>${String(state.index+1).padStart(2,'0')} / ${String(state.stops.length).padStart(2,'0')}</strong></div>
     <h1>${e(title(current))}</h1><div class="record-kind">${e(kindTitle(lang,current))}</div></div>
     <div class="journey-panel-controls"><div class="journey-state-line"><span class="journey-status-dot" data-journey-dot></span><span data-journey-status>${journeyStatus(state)}</span><span class="journey-timer" data-journey-time></span></div>
-      ${journeyProgress(state)}${journeyControls(state)}</div>
+      ${journeyProgress(state)}${journeyControls(state)}${mode==='3d'&&!fallback?`<button class="journey-camera-choice" type="button" data-tour-action="cinematic" aria-pressed="${journeyCinematic}">${metalIcon('mountain')}<span>${({en:'Scenic camera',ru:'Пейзажная камера',uk:'Пейзажна камера'})[lang]}</span><i></i></button>`:''}</div>
     <figure class="record-figure journey-art"><img src="${e(src(image))}" alt="${e(title(current))}"><figcaption>${t(current.art?'interpretiveArt':'mapIllustration')}</figcaption></figure>
     <div class="record-text"><p>${e(current.description?.[lang]??t('mapDescription'))}</p></div>
     <button type="button" data-tour-action="detail" class="primary-button journey-detail-button">${icon('book')}${t('tourDetails')}${icon('arrow')}</button>
@@ -420,8 +420,10 @@ function finishJourney(keepPlace=false){
 }
 function focusJourneyStop(entry:Entry){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const z=entry.kind==='country-heraldry'?2.45:entry.kind==='regional'||entry.kind.includes('water')?3.0:3.8;
-  scene?.focus(entry.xy[0],entry.xy[1],z,reduced?0:1700);
+  const scenic=journeyCinematic&&mode==='3d'&&!fallback;
+  const z=scenic?(entry.kind==='country-heraldry'?2.7:entry.kind==='capital'||entry.kind==='city'?9.8:entry.kind==='settlement'||entry.kind==='fortress'?11.3:entry.kind==='landmark'?8.8:entry.kind.includes('water')?6.2:5.8):(entry.kind==='country-heraldry'?2.45:entry.kind==='regional'||entry.kind.includes('water')?3.0:3.8);
+  if(scenic){const stop=journey?.index??0,phi=z>8?1.02:.78,theta=-.39+Math.sin(stop*1.62)*.22;scene?.setAngle?.(phi,theta,reduced?0:2100)}
+  scene?.focus(entry.xy[0],entry.xy[1],z,reduced?0:scenic?2400:1700);
 }
 function moveJourneyStop(next:number){
   const state=journey;if(!state||next<0||next>=state.stops.length)return;
@@ -446,11 +448,12 @@ function setJourneyPlaying(value:boolean){
   if(value===state.playing&&!state.complete)return;
   if(value&&state.complete){state.playing=true;moveJourneyStop(0);return;}
   state.playing=value;state.lastTick=performance.now();
-  if(value)startJourneyTimer();else stopJourneyTimer();
+  if(value)startJourneyTimer();else{stopJourneyTimer();scene?.cancelMotion?.();}
   renderPanel();renderJourneyHUD(true);updateJourneyProgress();
 }
 function runTourAction(action:string){
   const state=journey;if(!state)return;
+  if(action==='cinematic'){journeyCinematic=!journeyCinematic;state.elapsed=0;state.lastTick=performance.now();renderPanel();renderJourneyHUD(true);focusJourneyStop(state.stops[state.index]);return;}
   if(action==='play'){setJourneyPlaying(!state.playing||state.complete);return;}
   if(action==='prev'){moveJourneyStop(state.index-1);return;}
   if(action==='next'){if(state.index+1<state.stops.length)moveJourneyStop(state.index+1);else finishJourney(false);return;}
@@ -527,7 +530,7 @@ function toggleLayer(id:Layer,value=!layers[id]){
   renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();renderJourneyHUD(true);
 }
 function updateAudioUI(){
-  $('openSound').innerHTML=icon(soundEnabled?'audio':'muted');
+  $('openSound').innerHTML=metalIcon(soundEnabled?'audio':'muted');
   $('openSound').setAttribute('aria-label',t(soundEnabled?'soundOn':'soundOff'));
   $('openSound').title=t(soundError?'audioError':soundEnabled?'soundOn':'soundOff');
   $('openSound').classList.toggle('active',soundEnabled);$('openSound').classList.toggle('sound-error',soundError);
@@ -678,7 +681,7 @@ function updateCameraUI(){
   lock.setAttribute('aria-pressed',String(locked));
   lock.title=t(locked?'unlockCamera':'lockCamera');
   lock.setAttribute('aria-label',lock.title);
-  lock.innerHTML=icon(locked?'lock':'orbit')+ '<span>'+e(t(locked?'cameraLocked':'cameraFree'))+'</span>';
+  lock.innerHTML=metalIcon(locked?'lock':'orbit')+ '<span>'+e(t(locked?'cameraLocked':'cameraFree'))+'</span>';
   $('gestureHint').textContent=t(mode==='3d'?(locked?'angle3dLocked':'angle3d'):'angle2d');
 }
 function toggleScenic(){if(fallback||mode!=='3d'||!scene)return;const v=scene.getView?.(),a=scene.getAngle?.();if(!v||!a)return;if(journey?.playing)setJourneyPlaying(false);if(scenicFrom){const old=scenicFrom;scenicFrom=null;setOrbit(old.orbit);scene.setAngle?.(old.angle.phi,old.angle.theta,850);scene.focus(old.view.x,old.view.y,old.view.zoom,850)}else{scenicFrom={view:v,angle:a,orbit:orbitEnabled};setOrbit(true);scene.setAngle?.(1.08,-.38,950);scene.focus(v.x,v.y,Math.max(v.zoom,17),950)}updateCameraUI()}

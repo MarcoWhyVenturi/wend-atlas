@@ -351,7 +351,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         +sin(dot(xz,vec2(-.22,.74))-time*.45+phase*.7)*.031;
      float small=sin(dot(xz,vec2(2.22,3.33))+time*1.34+phase*.9)*.011
         +sin(dot(xz,vec2(-3.32,1.11))-time*1.04+phase*.7)*.008;
-     return waves*(swell+small+.052*(fbm(xz*.73+drift)-.5))*(1.-lake*.80);
+     float shoreAmplitude=mix(.22,1.,smoothstep(.4,7.,sampleMap.a*255.));
+     return waves*(swell+small+.052*(fbm(xz*.73+drift)-.5))*(1.-lake*.80)*shoreAmplitude;
    }
    void main(){
      mapUV=position.xz/worldSize+.5;vec3 p=position;
@@ -361,7 +362,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    }
   `,
   fragmentShader:`
-   uniform vec3 lightDirection,waterTint,reflectionTint;uniform float reflectionPower;uniform sampler2D guide;uniform vec2 worldSize;uniform float time,waves; varying vec2 mapUV; varying vec3 pWorld;
+   uniform vec3 lightDirection,waterTint,reflectionTint;uniform float reflectionPower;uniform sampler2D guide;uniform vec2 worldSize;uniform float time,waves,cloudsOn;uniform int cloudCount;uniform vec4 cloudBanks[8];varying vec2 mapUV; varying vec3 pWorld;
    ${glslNoise}
    ${glslReliefLight}
    void main(){
@@ -373,7 +374,13 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float lake=smoothstep(.72,.97,s.g)*(1.-smoothstep(.3,.55,s.r));
     float clouds=fbm(p*.095),small=fbm(p*1.8);
     vec3 col=mix(vec3(.018,.071,.105),vec3(.052,.183,.217),shelf*.92);
-    col=mix(col,vec3(.13,.35,.34),near*.85);
+    col=mix(col,vec3(.11,.31,.29),near*.85);
+    // A shallow, geography-derived sea floor tint (not a claim about the
+    // unknown underwater canon) and rippling refracted sun near the beach.
+    float shallow=(1.-smoothstep(.3,7.2,d))*(1.-lake*.55);
+    float sandPatch=fbm(p*3.3+fbm(p*.69)*3.7);
+    vec3 seabed=mix(vec3(.19,.28,.23),vec3(.36,.39,.26),smoothstep(.2,.83,sandPatch));
+    col=mix(col,seabed,shallow*.24);
     col*=.86+.25*clouds;
     col=mix(col,mix(vec3(.055,.18,.20),vec3(.13,.29,.26),near*.65),lake*.75);
     // Isotropic moving capillary fields replace the old long diagonal stripes.
@@ -400,6 +407,23 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),9.);
     float windPatches=smoothstep(.28,.77,fbm(p*.15+drift*.12));
     col=mix(col,vec3(.31,.42,.46),fresnel*.75);
+    // The same drifting cloud-bank coordinates shade land and reflect in
+    // actual displaced water. Trace the reflection ray to the cloud layer.
+    float reflectedCloud=0.;
+    if(cloudsOn>.5&&closeWater>.12&&shadowSteps>=6){
+      vec3 reflected=reflect(-eye,normal);
+      vec2 projected=p+reflected.xz*3.3/max(.08,reflected.y);
+      for(int i=0;i<8;i++){if(i>=cloudCount)break;vec4 bank=cloudBanks[i];
+        vec2 center=bank.xy+vec2(sin(time*.025+bank.w)*.013*worldSize.x,cos(time*.018+bank.w)*.009*worldSize.y);
+        vec2 q=(projected-center)/vec2(bank.z*.54,bank.z*.31);
+        reflectedCloud=max(reflectedCloud,(1.-smoothstep(.14,1.06,dot(q,q)))*(.62+.38*fbm(projected*.38+bank.w)));
+      }
+    }
+    col=mix(col,mix(vec3(.25,.34,.37),reflectionTint,.34),reflectedCloud*fresnel*.36);
+    vec2 causticWarp=vec2(fbm(p*.93+7.2),fbm(p*1.21-3.1))*3.6;
+    vec2 causticUV=p*5.2+causticWarp+vec2(time*.16,-time*.12)*waves;
+    float causticField=smoothstep(.65,.87,fbm(causticUV))*smoothstep(.23,.77,noise2(p*2.8+causticWarp));
+    col+=vec3(.09,.12,.075)*causticField*shallow*closeWater*(.45+.55*waves);
     float shimmerStreak=smoothstep(.2,.85,sin(dot(p,vec2(2.9,.9))+fbm(p*.62)*5.8-time*.60*waves)*.5+.5);
     col+=glint*reflectionTint*reflectionPower*(.004+.016*windPatches)*(.35+.65*closeWater)*(.18+.82*shimmerStreak);
     col+=softGlint*reflectionTint*.006*reflectionPower;
@@ -437,7 +461,13 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float rollingFoam=(1.-smoothstep(1.,7.0,d))*smoothstep(.48,.76,noise2(p*3.9+vec2(time*.20,time*-.14)));
     float breakLine=1.-smoothstep(.07,.33,abs(sin(d*1.45-time*1.0+fbm(p*.45)*3.8)));
     rollingFoam*=breakLine*closeWater*(1.-lake)*waves;
-    col=mix(col,vec3(.64,.71,.65),foam*.50+rollingFoam*.21);
+    // Fine broken whitewater follows shoreline distance continuously, rather
+    // than a broad solid white border. Its phase propagates shoreward.
+    float shoreBand=1.-smoothstep(.8,4.9,d);
+    float coastPhase=d*3.15+fbm(p*.82)*5.1-time*1.35*waves;
+    float advancing=pow(max(0.,cos(coastPhase)),12.)*shoreBand*closeWater*(1.-lake)*waves;
+    float gaps=smoothstep(.28,.77,fbm(p*3.5+vec2(time*.11,-time*.09)));
+    col=mix(col,vec3(.69,.75,.70),clamp(foam*.43+rollingFoam*.20+advancing*gaps*.38,0.,.76));
     float marginX=max(0.,abs(mapUV.x-.5)-.5)/.14,marginY=max(0.,abs(mapUV.y-.5)-.5)/.20;
     float edgeFade=1.-smoothstep(0.,1.,length(vec2(marginX,marginY)));
     // Seamless falloff beyond the canonical extent; no land or coastline changes.
@@ -497,6 +527,13 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       vec3 color=mix(vec3(.035,.13,.145),vec3(.11,.30,.31),smoothstep(.2,.82,broad)*(.55+.45*detail));
       color=mix(color,vec3(.27,.43,.38),bank*(.36+.32*broad));
       color+=vec3(.10,.17,.16)*foamLine*(.26+.74*bank);
+      // Local banks are shallow and reflect light unevenly. These small
+      // caustic and ripple patterns flow along the actual bank contours.
+      float bankSand=fbm(p*6.2+vec2(.7,1.8));color=mix(color,vec3(.24,.34,.22)*(.82+.32*bankSand),bank*.23);
+      float flowGlints=smoothstep(.68,.93,noise2(flow*2.8+vec2(-time*.15,time*.2)*waves))*detail*waves;
+      color+=vec3(.10,.16,.12)*flowGlints*(.19+.81*bank);
+      float rippleBank=pow(max(0.,sin(mask*17.+fbm(flow)*4.-time*1.2*waves)),10.)*bank*detail*waves;
+      color+=vec3(.12,.17,.15)*rippleBank*.32;
       color=mix(color,vec3(.38,.48,.45),sky*.32);
       color+=reflectionTint*glint*reflectionPower*.24;
       float rapids=smoothstep(.15,.48,length(nWorld.xz))*smoothstep(.72,.91,fine)*detail*waves;
