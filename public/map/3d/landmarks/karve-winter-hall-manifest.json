@@ -1,0 +1,20 @@
+{
+  "file": "karve-winter-hall.glb",
+  "bytes": 2364956,
+  "sha256": "20091ae9d62dcf5a542f2d314770d4d6ffdd8461241ab91548045719f1595634",
+  "triangles": 20322,
+  "surfaces": 12,
+  "sourceArtwork": "map/illustrations/karve-lattun.webp",
+  "sourceArtworkSha256": "454996e337bd9e157ee15bb5e5ca49977cca9b4ff0f5af021da99ba0b1f4218e",
+  "localOrigin": [
+    0,
+    0.091,
+    -0.31
+  ],
+  "localScale": [
+    1,
+    1,
+    1
+  ],
+  "geometry": "Northern stone great hall, four narrow spires, tall glass lancet and continuous wind-deposited snow."
+}

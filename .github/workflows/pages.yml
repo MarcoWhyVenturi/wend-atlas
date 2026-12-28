@@ -188,6 +188,8 @@ jobs:
             script: smoke-vessels-waterline.py
           - name: native landmark studio
             script: smoke-landmark-focus.py
+          - name: Asaliy and Karve regional landmarks
+            script: smoke-regional-signatures.py
           - name: projected close-view borders
             script: smoke-border-projection.py
           - name: skeletal caravan horses

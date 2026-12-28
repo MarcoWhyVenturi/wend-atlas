@@ -1,0 +1,20 @@
+{
+  "file": "asaliy-council-hall.glb",
+  "bytes": 2584648,
+  "sha256": "4a2c8b7e406ef751fc7b5e54d8b4210aa67de8a7da9657c8ff4374905fda8819",
+  "triangles": 23208,
+  "surfaces": 13,
+  "sourceArtwork": "map/illustrations/asaliy.webp",
+  "sourceArtworkSha256": "c28794440beaf58d5a8c3b15af73af313c2225c6b8716f2ec5c0ad3c752080c5",
+  "localOrigin": [
+    0,
+    0.086,
+    -0.25
+  ],
+  "localScale": [
+    1,
+    1,
+    1
+  ],
+  "geometry": "Warm sandstone five-bay Gothic civic arcade with central rose tracery and blue slate roofs."
+}
