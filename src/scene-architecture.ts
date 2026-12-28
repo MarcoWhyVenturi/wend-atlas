@@ -172,6 +172,27 @@ function weatherSignatureMaterial(m:THREE.MeshStandardMaterial){
  }
  m.needsUpdate=true
 }
+/** The authored textiles keep their original guild/fortress artwork. Each
+ *  real mesh vertex receives a stable bend amount; the pole stays fixed and
+ *  the cloth and its trim use the same movement field. */
+function animateNativeCloth(o:THREE.Mesh,top:number,bottom:number){
+ const materials=Array.isArray(o.material)?o.material:[o.material]
+ if(!materials.some(m=>m.name.startsWith('cloth-')))return
+ const p=o.geometry.getAttribute('position'),bend=new Float32Array(p.count)
+ for(let i=0;i<p.count;i++)bend[i]=THREE.MathUtils.clamp((top-p.getY(i))/(top-bottom),0,1)
+ o.geometry.setAttribute('nativeClothBend',new THREE.BufferAttribute(bend,1));o.userData.nativeCloth=true
+ const shaderMod=(shader:THREE.WebGLProgramParametersWithUniforms)=>{
+  shader.uniforms.bannerTime=bannerTime
+  shader.vertexShader='uniform float bannerTime;attribute float nativeClothBend;\n'+shader.vertexShader
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    float b=nativeClothBend,ph=position.x*24.;
+    transformed.z+=b*b*(sin(bannerTime*2.1+ph+b*3.1)*.007+sin(bannerTime*3.3-ph+b*5.0)*.003);
+    transformed.x+=b*sin(bannerTime*1.4+ph)*.002;
+  `)
+ }
+ for(const m of materials)if(m.name.startsWith('cloth-')){m.onBeforeCompile=shaderMod;m.customProgramCacheKey=()=>'wend-native-cloth';m.needsUpdate=true}
+ const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});depth.onBeforeCompile=shaderMod;depth.customProgramCacheKey=()=>'wend-native-cloth-depth';o.customDepthMaterial=depth
+}
 let signatureCathedral:THREE.Group|null=null,signaturePending:Promise<boolean>|null=null,signatureFailed=false
 export const vigervalCathedralReady=()=>!!signatureCathedral
 export const vigervalCathedralFailed=()=>signatureFailed
@@ -192,7 +213,7 @@ export const seismitHallFailed=()=>seismitHallLoadFailed
 export function preloadSeismitHall(){
  if(seismitHallPending)return seismitHallPending
  seismitHallPending=new GLTFLoader().loadAsync(new URL('map/3d/landmarks/seismit-merchant-hall.glb',document.baseURI).href).then(gltf=>{
-  let count=0;gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){count++;o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;weatherSignatureMaterial(m);if(m.name.startsWith('glass-'))signatureGlass.push(m)}}})
+  let count=0;gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){count++;o.castShadow=o.receiveShadow=true;animateNativeCloth(o,.163,.080);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;weatherSignatureMaterial(m);if(m.name.startsWith('glass-'))signatureGlass.push(m)}}})
   if(count<12)throw Error('Seismit authored merchant hall incomplete');seismitHall=gltf.scene;return true
  }).catch(error=>{seismitHallLoadFailed=true;console.warn('WEND Seismit optional hall fallback',error);return false});return seismitHallPending
 }
@@ -206,6 +227,16 @@ export function preloadMetronusPalace(){
   if(count<10)throw Error('Metronus authored palace incomplete');metronusPalace=gltf.scene;return true
  }).catch(error=>{metronusPalaceLoadFailed=true;console.warn('WEND Metronus optional palace fallback',error);return false});return metronusPalacePending
 }
+let ferKeep:THREE.Group|null=null,ferKeepPending:Promise<boolean>|null=null,ferKeepLoadFailed=false
+export const ferKeepReady=()=>!!ferKeep
+export const ferKeepFailed=()=>ferKeepLoadFailed
+export function preloadFerKeep(){
+ if(ferKeepPending)return ferKeepPending
+ ferKeepPending=new GLTFLoader().loadAsync(new URL('map/3d/landmarks/fer-citadel-keep.glb',document.baseURI).href).then(gltf=>{
+  let count=0;gltf.scene.traverse(o=>{if(o instanceof THREE.Mesh){count++;o.castShadow=o.receiveShadow=true;animateNativeCloth(o,.323,.170);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;weatherSignatureMaterial(m);if(m.name.startsWith('glass-')||m.name==='brazier-glow')signatureGlass.push(m)}}})
+  if(count<8)throw Error('Fer authored citadel keep incomplete');ferKeep=gltf.scene;return true
+ }).catch(error=>{ferKeepLoadFailed=true;console.warn('WEND Fer optional keep fallback',error);return false});return ferKeepPending
+}
 export function preloadVigervalCathedral(){
  if(signaturePending)return signaturePending
  const url=new URL('map/3d/landmarks/vigerval-cathedral.glb',document.baseURI).href
@@ -214,7 +245,7 @@ export function preloadVigervalCathedral(){
   if(count<9)throw Error('Vigerval authored component incomplete');signatureCathedral=gltf.scene;return true
  }).catch(error=>{signatureFailed=true;console.warn('Vigerval optional authored model fallback',error);return false});return signaturePending
 }
-export function setArchitectureLight(sky:number){const glass=mat('glass');glass.emissiveIntensity=.12+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*1.7;for(const m of signatureGlass)m.emissiveIntensity=.12+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*2.3}
+export function setArchitectureLight(sky:number){const glass=mat('glass');glass.emissiveIntensity=.12+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*1.7;for(const m of signatureGlass)m.emissiveIntensity=(m.name==='brazier-glow'?.65:.12)+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*2.3}
 
 class Sculpt{
  root=new THREE.Group()
@@ -899,9 +930,10 @@ function bastion(g:Sculpt,p:Palette,x:number,z:number,w:number,h:number,k:number
  for(const sx of [-1,1])for(const sz of [-1,1])a.b('stone',p.shadow,sx*w*.46,h*.40,sz*w*.46,.024,h*.80,.024,0,true)
  a.b('paving',p.floor,0,h-.003,0,w*.92,.018,w*.92)
 }
-function warCapital(g:Sculpt,p:Palette,k:number){
+function warCapital(g:Sculpt,p:Palette,k:number,authoredKeep=false){
  // Broader stone blocks, recessed lancets, thin merlons and an austere keep.
  const high=terrace(g,p,0,-.25,.72,.42,.10),keep=high.at(0,0,0)
+ if(!authoredKeep){
  keep.b('stone',p.wall,0,.19,0,.39,.38,.32,0,true)
  keep.b('stone',p.trim,0,.349,0,.41,.018,.34)
  keep.b('paving',p.floor,0,.379,0,.38,.019,.31)
@@ -912,6 +944,9 @@ function warCapital(g:Sculpt,p:Palette,k:number){
   for(const z of [-.10,.10])windowArch(keep,p,side*.197,.19,z,.031,.084,side*Math.PI/2,false)
   lowMerlons(keep,p,0,.389,side*.16,.4,.036)
   lowMerlons(keep,p,side*.194,.389,0,.32,.036,Math.PI/2)
+ }
+ }
+ for(const side of [-1,1]){
   bastion(high,p,side*.30,-.05,.16,.43,k+side+1)
   house(g,p,side*.37,.08,.22,.24,.17,.11,0,true,k+1)
   militaryWall(g,p,[side*.51,-.49],[side*.51,.38],.18,.055)
@@ -1087,12 +1122,12 @@ const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id='',enhanced=false){
- const authored=enhanced&&id==='psd-131'&&!!signatureCathedral,authoredGate=enhanced&&id==='psd-137'&&!!arkheitGate,authoredHall=enhanced&&id==='psd-141'&&!!seismitHall,authoredPalace=enhanced&&id==='psd-181'&&!!metronusPalace;
- const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':'')
+ const authored=enhanced&&id==='psd-131'&&!!signatureCathedral,authoredGate=enhanced&&id==='psd-137'&&!!arkheitGate,authoredHall=enhanced&&id==='psd-141'&&!!seismitHall,authoredPalace=enhanced&&id==='psd-181'&&!!metronusPalace,authoredKeep=enhanced&&id==='psd-146'&&!!ferKeep;
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':authoredKeep?':authored-fer-keep':'')
  if(!templates.has(key)){
   const g=new Sculpt()
   if(arch==='asaliy-council')civicCapital(g,p,k)
-  else if(arch==='fer-military-citadel')warCapital(g,p,k)
+  else if(arch==='fer-military-citadel')warCapital(g,p,k,authoredKeep)
   else if(arch==='mirr-old-market')mirrMarket(g,p,k)
   else if(arch==='vegeliad-court')courtPalace(g,p,k)
   else if(arch==='arkheit-harbor-capital'||arch==='asgin-island-capital'||arch==='revirrium-port')tradePortCapital(g,p,k,arch!=='arkheit-harbor-capital',authoredGate)
@@ -1122,7 +1157,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
+  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

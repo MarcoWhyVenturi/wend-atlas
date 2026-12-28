@@ -178,6 +178,8 @@ jobs:
             script: smoke-seismit-hall.py
           - name: Metronus domed palace
             script: smoke-metronus-palace.py
+          - name: Fer citadel keep and native standards
+            script: smoke-fer-keep.py
           - name: native landmark studio
             script: smoke-landmark-focus.py
           - name: projected close-view borders

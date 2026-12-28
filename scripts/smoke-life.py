@@ -13,6 +13,18 @@ class Quiet(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(DIST)))
 Thread(target=server.serve_forever,daemon=True).start()
 errors=[]
+def rendered_pose(page,canvas,previous=None,delta=0.40):
+    # On slow software rendering, fixed wall-clock sleeps can capture the
+    # same frame twice. Wait for actual post-render motion and test pixels.
+    page.wait_for_function("()=>Number(document.querySelector('dialog.model-viewer canvas')?.dataset.modelRenderTick)>1")
+    if previous is None:return canvas.screenshot()
+    for _ in range(4):
+        tick=int(canvas.get_attribute('data-model-render-tick'))
+        time=float(canvas.get_attribute('data-rendered-motion-time'))
+        page.wait_for_function("m=>{const c=document.querySelector('dialog.model-viewer canvas');return Number(c.dataset.modelRenderTick)>=m.tick+3 && Number(c.dataset.renderedMotionTime)>=m.time+m.delta}",arg={'tick':tick,'time':time,'delta':delta})
+        current=canvas.screenshot()
+        if current!=previous:return current
+    raise AssertionError('No actual pixel change after four distinct rendered motion intervals')
 try:
     with sync_playwright() as p:
         args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
@@ -35,11 +47,9 @@ try:
             assert int(canvas.get_attribute('data-triangles'))==50000
             assert int(canvas.get_attribute('data-joints'))==joints
             assert len(canvas.get_attribute('data-clips').split(','))==6
-            page.wait_for_timeout(400)
-            still=canvas.screenshot()
+            still=rendered_pose(page,canvas)
             dia.locator('[data-model-action=motion]').click()
-            page.wait_for_timeout(900)
-            moving=canvas.screenshot()
+            moving=rendered_pose(page,canvas,still)
             assert len(still)>10000 and len(moving)>10000 and still!=moving
             dia.locator('[data-model-action=motion]').click()
             assert dia.locator('[data-model-action=motion]').get_attribute('aria-pressed')=='false'
@@ -65,8 +75,8 @@ try:
             assert len(canvas.get_attribute('data-clips').split(','))==clips
             assert {'fly','glide','idle'}<=set(canvas.get_attribute('data-clips').split(','))
             assert 'CC BY 4.0' in dia.locator('.model-fauna-controls a').inner_text()
-            dia.locator('[data-model-action=motion]').click();page.wait_for_timeout(650);first=canvas.screenshot()
-            page.wait_for_timeout(750);second=canvas.screenshot();assert first!=second
+            dia.locator('[data-model-action=motion]').click();first=rendered_pose(page,canvas)
+            second=rendered_pose(page,canvas,first);assert first!=second
             select=dia.locator('[data-fauna-clip]');select.select_option('glide');assert select.input_value()=='glide'
             with page.expect_download(timeout=120000) as exported:
                 dia.locator('[data-model-action=export]').click()

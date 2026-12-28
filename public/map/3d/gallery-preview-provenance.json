@@ -288,17 +288,17 @@
     },
     "psd-181": {
       "file": "landmarks/psd-181.webp",
-      "sha256": "cdcc01f182f203d2e46bc622313057e7c14e83369de4d281fef8f2e4df56a93e",
+      "sha256": "c9af65d675cd4e5d97ea748b0fccb118254bb7d866acd774b723f1e32e4abc11",
       "sourceCapture": "psd-181-studio.png",
-      "crop": [
-        205,
-        41,
-        1147,
-        601
-      ],
       "captureSize": [
-        1352,
-        624
+        856,
+        462
+      ],
+      "crop": [
+        87,
+        32,
+        769,
+        438
       ]
     },
     "raven": {

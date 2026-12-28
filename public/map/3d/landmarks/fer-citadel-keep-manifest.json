@@ -1,0 +1,20 @@
+{
+  "file": "fer-citadel-keep.glb",
+  "bytes": 1857140,
+  "sha256": "d51d15fbee995d26d98d19875e5dde3b50282eb0cb7c04450211f8cf8e111293",
+  "triangles": 19543,
+  "surfaces": 10,
+  "sourceArtwork": "map/illustrations/fer.webp",
+  "sourceArtworkSha256": "e6a504889efec71cf1becfddc6af1fb5dc542b9c798d28488cd01ad159cf2cc9",
+  "localOrigin": [
+    0,
+    0.111,
+    -0.25
+  ],
+  "localScale": [
+    0.93,
+    0.93,
+    0.93
+  ],
+  "geometry": "Battered angular towers and fortress walls, recessed pointed gateway, weathered parapets, red cloth pennants and sculpted fire bowls."
+}

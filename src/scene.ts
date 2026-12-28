@@ -10,7 +10,7 @@ import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShip
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
 import {createVigervalPlatform} from './scene-vigerval-platform'
 import {createTownSmoke} from './scene-town-smoke'
-import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed,preloadArkheitGate,arkheitGateReady,arkheitGateFailed,preloadSeismitHall,seismitHallReady,seismitHallFailed,preloadMetronusPalace,metronusPalaceReady,metronusPalaceFailed} from './scene-architecture'
+import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed,preloadArkheitGate,arkheitGateReady,arkheitGateFailed,preloadSeismitHall,seismitHallReady,seismitHallFailed,preloadMetronusPalace,metronusPalaceReady,metronusPalaceFailed,preloadFerKeep,ferKeepReady,ferKeepFailed} from './scene-architecture'
 import {createFaunaShadows} from './scene-fauna-shadows'
 import {createRiggedFauna,preloadFauna,faunaReady,faunaFailed,type FaunaSpecies} from './scene-fauna'
 import { createEcology } from './scene-ecology'
@@ -706,7 +706,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    camera.updateMatrixWorld();
    const w=width(),h=height(),zoom=camera.zoom
    const candidates:{e:MarkerElement;x:number;y:number;priority:number}[]=[]
-   let groundedCorrections=0,waterAnchored=0,activeCathedral=0,activeArkheit=0,activeSeismit=0,activeMetronus=0
+   let groundedCorrections=0,waterAnchored=0,activeCathedral=0,activeArkheit=0,activeSeismit=0,activeMetronus=0,activeFer=0
    for(const e of markerRecords.values()){
      const m=e.data,k=m.kind??'',visual=cityKind(k)?settlementAnchor(m.x,m.y):{x:m.x,y:m.y};let y=mode==='3d'?elevation(visual.x,visual.y):0
      const show=markerVisible(m,zoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
@@ -752,6 +752,16 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
         next.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=o.receiveShadow=true});if(e.contact){settlementContacts.remove(e.contact);e.contact=undefined}disposeModel(prior);e.model=next;worldObjects.add(next)
        }if(authored)activeMetronus=1
      }
+     if(m.id==='psd-146'&&e.model){
+       const close=mode==='3d'&&quality!=='low'&&zoom>=16&&show&&Math.hypot(worldX(visual.x)-controls.target.x,worldZ(visual.y)-controls.target.z)<5;
+       if(close&&!ferKeepReady()&&!ferKeepFailed())void preloadFerKeep();
+       const authored=close&&ferKeepReady();
+       if(authored!==!!e.model.userData.signatureFerKeep){
+        const prior=e.model,next=settlementModel(m.kind??'capital',m.id,authored),factor=m.kind==='capital'?1.48:1.34;
+        next.scale.multiplyScalar(factor);next.userData.atlasLift=(Number(next.userData.atlasLift)||.6)*factor;next.userData.atlasId=m.id;next.position.copy(prior.position);next.rotation.copy(prior.rotation);next.userData.harborAligned=prior.userData.harborAligned;
+        next.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=o.receiveShadow=true});if(e.contact){settlementContacts.remove(e.contact);e.contact=undefined}disposeModel(prior);e.model=next;worldObjects.add(next)
+       }if(authored)activeFer=1
+     }
      if(e.model){
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
@@ -764,7 +774,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}
        else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});if(strategy&&!e.contact)e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
      }
-     if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
+     if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&(o.geometry.getAttribute('bannerBend')||o.geometry.getAttribute('nativeClothBend')))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
      const lift=mode==='3d'&&e.model?.visible?(typeof e.model.userData.atlasLift==='number'?e.model.userData.atlasLift:((k==='capital'||k==='fortress')?.91:.49)):.09
      const anchor=mode==='2d'?glyphAnchor(m,zoom):visual;viewV.set(worldX(anchor.x),(mode==='3d'?(m.id==='psd-131'?y:elevation(anchor.x,anchor.y)):0)+lift,worldZ(anchor.y)).project(camera)
@@ -785,7 +795,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    root.dataset.settlementContacts=String(settlementContacts.group.children.filter(m=>m.visible).length);root.dataset.animatedBanners=String([...markerRecords.values()].reduce((n,e)=>n+(e.model?.visible?(e.model.userData.bannerCount??0):0),0))
    if(mapData){
      root.dataset.activeCorrectedSettlements=String(groundedCorrections);root.dataset.waterAnchoredSettlements=String(waterAnchored)
-     root.dataset.signatureCathedral=String(activeCathedral);root.dataset.signatureArkheitGate=String(activeArkheit);root.dataset.signatureSeismitHall=String(activeSeismit);root.dataset.signatureMetronusPalace=String(activeMetronus);if(root.dataset.groundedSettlementCorrections===undefined){
+     root.dataset.signatureCathedral=String(activeCathedral);root.dataset.signatureArkheitGate=String(activeArkheit);root.dataset.signatureSeismitHall=String(activeSeismit);root.dataset.signatureMetronusPalace=String(activeMetronus);root.dataset.signatureFerKeep=String(activeFer);if(root.dataset.groundedSettlementCorrections===undefined){
        const towns=atlasSource.labels.filter(p=>cityKind(p.kind))
        root.dataset.groundedSettlementCorrections=String(towns.filter(p=>{const a=settlementAnchor(p.xy[0],p.xy[1]);return !land(p.xy[0],p.xy[1])&&land(a.x,a.y)}).length)
      }

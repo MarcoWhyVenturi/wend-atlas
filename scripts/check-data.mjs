@@ -127,6 +127,11 @@ assert.equal(createHash('sha256').update(readFileSync('public/'+palaceManifest.s
 const palaceModel=JSON.parse(palaceBytes.subarray(20,20+palaceBytes.readUInt32LE(12)).toString());assert.equal(palaceModel.meshes.length,palaceManifest.surfaces);
 assert.equal(palaceModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+palaceModel.accessors[p.indices].count/3,0),0),palaceManifest.triangles);
 assert.ok(palaceModel.asset.copyright.includes('WEND')&&palaceModel.materials.some(m=>m.name==='dome-panel')&&palaceModel.materials.some(m=>m.name==='glass-amber'));
+const keepManifest=json('public/map/3d/landmarks/fer-citadel-keep-manifest.json');
+const keepBytes=readFileSync('public/map/3d/landmarks/'+keepManifest.file);assert.equal(keepBytes.length,keepManifest.bytes);assert.equal(createHash('sha256').update(keepBytes).digest('hex'),keepManifest.sha256);
+assert.equal(createHash('sha256').update(readFileSync('public/'+keepManifest.sourceArtwork)).digest('hex'),keepManifest.sourceArtworkSha256);
+const keepModel=JSON.parse(keepBytes.subarray(20,20+keepBytes.readUInt32LE(12)).toString());assert.equal(keepModel.meshes.length,keepManifest.surfaces);
+assert.equal(keepModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+keepModel.accessors[p.indices].count/3,0),0),keepManifest.triangles);assert.ok(keepModel.asset.copyright.includes('WEND')&&keepModel.materials.some(m=>m.name==='cloth-red')&&keepModel.materials.some(m=>m.name==='brazier-glow'));
 const cities=labels.filter(e=>e.kind==='city'||e.kind==='capital');
 assert.equal(cities.length,34);
 assert.ok(cities.every(e=>art[e.id]),'Every city and capital has a dedicated painting');
