@@ -92,6 +92,12 @@ for(const c of narrativeConversations){
 }
 assert.equal(nodeCount,100);assert.equal(discoveryCount,40);assert.ok(reachablePaths>=40);
 hasAsset('map/3d/regional-palette.png');
+const pantheonJS=ts.transpileModule(readFileSync('src/pantheon.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+const {pantheon}=await import('data:text/javascript;base64,'+Buffer.from(pantheonJS).toString('base64'));
+const deityIds=new Set(pantheon.map(p=>p.id));assert.equal(deityIds.size,18);assert.equal(pantheon.length,18);
+for(const alignment of ['dark','light','neutral'])assert.equal(pantheon.filter(p=>p.alignment===alignment).length,6);
+for(const p of pantheon){loc(p.name,p.id);loc(p.ideal,p.id);loc(p.body,p.id);if(p.spoiler)loc(p.spoiler,p.id);for(const link of p.links??[]){assert.ok(deityIds.has(link.id),link.id);loc(link.label,p.id)}for(const id of p.places??[])assert.ok(ids.has(id),id);hasAsset('map/pantheon/'+p.id+'.webp');hasAsset('map/pantheon/thumbs/'+p.id+'.webp')}
+
 const collectionJS=ts.transpileModule(readFileSync('src/model-collection.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {collectionEntries}=await import('data:text/javascript;base64,'+Buffer.from(collectionJS).toString('base64'));
 assert.equal(collectionEntries.length,9);assert.equal(new Set(collectionEntries.map(e=>e.id)).size,9);
@@ -114,4 +120,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones.');
