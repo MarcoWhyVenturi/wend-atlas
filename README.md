@@ -28,6 +28,8 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![The Great Shira and its tributaries in the 3D relief](docs/v12-great-shira.webp)
 
+![Stone and timber bridges over the interpreted road network](docs/v13-bridges.webp)
+
 ![Animated ship in the living collection](docs/v06-gallery-carrack-final.webp)
 
 ![Articulated horse in the living collection](docs/v06-gallery-horse-final.webp)
@@ -51,6 +53,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with multidirectional geometric swell, wind ripples, coastal foam and reflections, dense instanced woods, eight ray-marched volumetric cloud banks with internal light and parallax, and articulated ship, animal and bird models.
 - Three independent lighting presets with smooth transitions, responsive moonlit terrain, warmed sunset reflectance, and settlement lights; the original 2D chart always retains its original colors.
 - Regional climate and mountain relief, separate animated 3D river surfaces following the exact recorded channels, distinct inland lakes and marine water, more naturally shaded forests and cloud banks.
+- Weathered 3D road surfaces traced from the existing reconstructed road linework, nine real geometric stone and timber bridge miniatures at detected water crossings (illustrative, not new canon), and clear roads and riverbanks free of misplaced trees.
 - Three localized graphics presets (economy, balanced, high), adjusting actual renderer resolution, cloud ray-march samples and woodland density; the illustrated 2D chart is unaffected.
 - Fifteen branching, illustrated conversations with 100 localized nodes, eight original guide portraits and 40 journal discoveries, with optional spoiler gates and saved progress.
 - An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, single-flag and conjunctive conditions, a zoomable branching graph and portable JSON/CSV exports (not a native Articy project).

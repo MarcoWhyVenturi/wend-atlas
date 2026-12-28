@@ -29,6 +29,11 @@ for (const e of [...labels,...points]){
   }
 }
 for(const [id,asset] of Object.entries(art)){assert.ok(ids.has(id),id);hasAsset(asset)}
+const bridgeData=json('src/bridge-anchors.json');
+assert.equal(bridgeData.anchors.length,9,'Nine derived road / river crossings');
+assert.equal(new Set(bridgeData.anchors.map(a=>a.id)).size,9);
+for(const [source,hash] of Object.entries(bridgeData.sourceSha256))assert.equal(createHash('sha256').update(readFileSync(source)).digest('hex'),hash,source);
+for(const a of bridgeData.anchors){assert.ok(a.xy.every(v=>Number.isFinite(v)&&v>=0&&v<=1),a.id);assert.ok(Math.abs(Math.hypot(...a.axis)-1)<.001,a.id);assert.ok(a.spanPixels>0&&a.overlapPixels>=3,a.id)}
 const heraldicIds=labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id);
 assert.equal(heraldicIds.length,13);
 for(const id of heraldicIds)hasAsset('map/3d/crests/'+id+'.png');
@@ -120,4 +125,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones, 9 derived river crossings.');

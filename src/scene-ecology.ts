@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import {createCloudVolume} from './scene-clouds'
 import type {LightingState} from './scene-lighting'
 type Region='sea'|'plains'|'forest'|'mountain'
-type AtlasCoords={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};excluded:[number,number][]}
+type AtlasCoords={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;excluded:[number,number][]}
 const mulberry=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 const tau=2*Math.PI
 // Compact natural silhouettes, not oversized game props. Alternate ragged
@@ -60,7 +60,7 @@ export function createEcology(coords:AtlasCoords){
    const edge=surround/6
    const density=region==='forest'?(.26+.62*edge)*(.73+.37*clusters):region==='plains'?.012+.055*Math.max(0,clusters-.40)+.16*edge*edge:alt<1.65?.045+.11*edge:.006
    const climaticDensity=density*(1-climate.ash*.91)*(1-climate.dry*.48)*(1-climate.cold*.64)
-   if(rng()>climaticDensity||alt>2.35)continue
+   if(rng()>climaticDensity||alt>2.35||coords.clearSurface?.(x,y))continue
    if(coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.48))continue
    const kind=(y<.38||region==='mountain'||alt>1.05)?(rng()<.92?0:1):(rng()<.58?0:1)
    const scale=(.20+rng()*.22)*(region==='forest'?1:.82)*(1-.39*climate.dry-.18*climate.cold),angle=rng()*tau

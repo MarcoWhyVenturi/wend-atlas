@@ -6,6 +6,7 @@ import settlementGlyphs from './settlement-glyphs.json'
 import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShipModel, animalModel as farAnimalModel, birdModel as farBirdModel } from './scene-models'
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
 import { createEcology } from './scene-ecology'
+import { createBridges } from './scene-bridges'
 import { createStrategyTerrain } from './scene-terrain'
 import { heraldicModel } from './scene-heraldry'
 import {createLightingState,type AtlasLight} from './scene-lighting'
@@ -290,7 +291,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  const layerStates={...initialLayers}, markerRecords=new Map<string,MarkerElement>(), worldObjects=new THREE.Group(), shipGroup=new THREE.Group(), birdGroup=new THREE.Group(), herdGroup=new THREE.Group()
  scene.add(worldObjects,shipGroup,birdGroup,herdGroup)
  const routeGroup=new THREE.Group();routeGroup.name='Interpretive tour itinerary';scene.add(routeGroup)
- let routePoints:AtlasRoutePoint[]=[],routeActive=0,ecology:ReturnType<typeof createEcology>|null=null
+ let routePoints:AtlasRoutePoint[]=[],routeActive=0,ecology:ReturnType<typeof createEcology>|null=null,bridges:ReturnType<typeof createBridges>|null=null
  let settlementLights:THREE.InstancedMesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>|null=null,settlementLightTexture:THREE.CanvasTexture|null=null
  function makeSettlementLights(){
   const towns=atlasSource.labels.filter(p=>cityKind(p.kind));const c=document.createElement('canvas');c.width=c.height=64;const cx=c.getContext('2d')!;const g=cx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,228,142,1)');g.addColorStop(.13,'rgba(255,206,111,.95)');g.addColorStop(.38,'rgba(239,146,53,.37)');g.addColorStop(1,'rgba(226,107,22,0)');cx.fillStyle=g;cx.fillRect(0,0,64,64);settlementLightTexture=new THREE.CanvasTexture(c);settlementLightTexture.colorSpace=THREE.SRGBColorSpace
@@ -361,6 +362,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       // surface; no baked mountains, forests, castles, coast artwork, heraldry or text.
       if(mode==='3d'){
         if(!['borders','roads','occupation'].includes(l.id))continue
+        if(l.id==='roads'&&strategy?.roadTriangleCount)continue
         const im=overlayImages.get(l.id);if(im){ctx.globalAlpha=l.id==='roads'?.86:l.id==='occupation'?.67:.88;ctx.filter=l.id==='borders'?'saturate(.66) brightness(.96)':'none';ctx.drawImage(im,l.x*sx,l.y*sy,l.width*sx,l.height*sy);ctx.globalAlpha=1;ctx.filter='none'}
         continue
       }
@@ -385,7 +387,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  function syncWorldMode(){
     const relief=mode==='3d',show=layerStates.terrain!==false
     if(strategyMesh)strategyMesh.visible=relief&&show
-    if(strategy){strategy.water.visible=relief&&show;strategy.rivers.visible=relief&&show;root.dataset.rivers=String(relief&&show?strategy.riverTriangleCount:0)}
+    if(strategy){strategy.water.visible=relief&&show;strategy.rivers.visible=relief&&show;strategy.roads.visible=relief&&show&&layerStates.roads!==false;root.dataset.roads=String(strategy.roads.visible?strategy.roadTriangleCount:0);root.dataset.rivers=String(relief&&show?strategy.riverTriangleCount:0)}
     if(terrainMesh)terrainMesh.visible=!relief&&show
     if(overlayMesh)overlayMesh.visible=relief&&show
     if(flatOverlayMesh)flatOverlayMesh.visible=!relief&&show
@@ -497,6 +499,8 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     birdGroup.visible=active&&layerStates.birds!==false&&camera.zoom>=1.75
     herdGroup.visible=active&&layerStates.wildlife!==false&&camera.zoom>=2.05
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
+    bridges?.update(v,active&&layerStates.terrain!==false&&layerStates.roads!==false)
+    if(bridges)root.dataset.visibleBridges=String(bridges.world.visible?bridges.world.children.filter(b=>b.visible).length:0)
     ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1)
     if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(s,camera.zoom>=2.05,visible,shipGroup,()=>shipModel(s.index));if(!visible)continue
@@ -586,7 +590,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  }
  async function init(){
    try{
-      const [mapTex,maskIm,manifest,geographyIm,paletteIm]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),loadLayerManifest(),loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null)])
+      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),loadLayerManifest(),loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null)])
       if(disposed){mapTex.dispose();return}
       flatTexture=configureMap(mapTex)
       const canvas=document.createElement('canvas');canvas.width=maskIm.width;canvas.height=maskIm.height
@@ -597,8 +601,11 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       if(geographyIm){const g=document.createElement('canvas');g.width=geographyIm.width;g.height=geographyIm.height;const gc=g.getContext('2d')!;gc.drawImage(geographyIm,0,0);geography=gc.getImageData(0,0,g.width,g.height)}
       let palette:ImageData|undefined
       if(paletteIm){const g=document.createElement('canvas');g.width=paletteIm.width;g.height=paletteIm.height;const gc=g.getContext('2d')!;gc.drawImage(paletteIm,0,0);palette=gc.getImageData(0,0,g.width,g.height)}
-      strategy=createStrategyTerrain(maskImage,W,H,geography,palette)
-      strategyMesh=new THREE.Mesh(strategy.geometry,strategy.material);strategyMesh.name='Sculpted land relief';scene.add(strategyMesh,strategy.water,strategy.rivers);makeSettlementLights()
+      let roadImage:ImageData|undefined
+      const roadLayer=manifest.find(l=>l.id==='roads')
+      if(roadsIm&&roadLayer){const g=document.createElement('canvas');g.width=2400;g.height=Math.round(2400*2411/4608);const c=g.getContext('2d')!;const sx=g.width/4608,sy=g.height/2411;c.drawImage(roadsIm,roadLayer.x*sx,roadLayer.y*sy,roadLayer.width*sx,roadLayer.height*sy);roadImage=c.getImageData(0,0,g.width,g.height);overlayImages.set('roads',roadsIm)}
+      strategy=createStrategyTerrain(maskImage,W,H,geography,palette,roadImage)
+      strategyMesh=new THREE.Mesh(strategy.geometry,strategy.material);strategyMesh.name='Sculpted land relief';scene.add(strategyMesh,strategy.water,strategy.rivers,strategy.roads);makeSettlementLights();bridges=createBridges(W,H,elevation);scene.add(bridges.world);root.dataset.bridges=String(bridges.count)
       const flatGeo=new THREE.PlaneGeometry(W,H);flatGeo.rotateX(-Math.PI/2)
       terrainMesh=new THREE.Mesh(flatGeo,new THREE.MeshBasicMaterial({map:flatTexture}));scene.add(terrainMesh)
       const overlayGeo=strategy.geometry.clone();const ov=overlayGeo.attributes.position;for(let i=0;i<ov.count;i++)ov.setY(i,ov.getY(i)+.078);ov.needsUpdate=true
@@ -607,10 +614,10 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       flatOverlayMesh=new THREE.Mesh(flatGeo.clone(),overlayMat.clone());flatOverlayMesh.position.y=.028;flatOverlayMesh.renderOrder=3;scene.add(flatOverlayMesh)
       syncWorldMode()
        makeLife()
-      ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,climate:strategy.climate,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>p.xy as [number,number])})
+      ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>p.xy as [number,number])})
       scene.add(ecology.vegetation,ecology.mist);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
       if(routePoints.length)setRoute(routePoints,routeActive)
-      await Promise.all(manifest.filter(l=>l.id!=='terrain').map(async l=>{try{overlayImages.set(l.id,await loadImg(l.src))}catch{/* Optional layer unavailable */}}))
+      await Promise.all(manifest.filter(l=>l.id!=='terrain'&&!overlayImages.has(l.id)).map(async l=>{try{overlayImages.set(l.id,await loadImg(l.src))}catch{/* Optional layer unavailable */}}))
       if(disposed)return
       renderer.render(scene,camera);ready=true;root.dataset.sceneMode=mode;root.dataset.orbit=orbitEnabled?'unlocked':'locked';root.dataset.terrain3d='sculpted';root.dataset.crests=String(atlasSource.labels.filter(e=>e.kind==='country-heraldry').length);root.dataset.ships=String(ships.length);root.dataset.animals=String(herds.length);root.dataset.birds=String(birds.length);lastDrawState='';composite();layoutMarkers();callbacks.onReady?.();notify(true)
    }catch(error){
@@ -640,13 +647,13 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     focus,setRoute,getRegionAt,setLocale,setGraphics,setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
     zoomBy(factor){if(fallback){fallback.zoomBy(factor);return}const v=currentView();focus(v.x,v.y,(transition?.toZoom??v.zoom)*factor)},
     panBy(dx,dy){if(fallback){fallback.panBy(dx,dy);return}const v=currentView();focus(v.x+dx,v.y+dy,v.zoom)},
-    setLayer(id,visible){layerStates[id]=visible;if(fallback){fallback.setLayer(id,visible);return}if(id==='terrain')syncWorldMode();lastDrawState='';composite();layoutMarkers()},
+    setLayer(id,visible){layerStates[id]=visible;if(fallback){fallback.setLayer(id,visible);return}if(id==='terrain'||id==='roads')syncWorldMode();lastDrawState='';composite();layoutMarkers()},
     setMode,
     reset(){if(fallback){fallback.reset();return}const d=camera.position.distanceTo(controls.target),phi=mode==='3d'?fitPhi:.001,theta=mode==='3d'?fitTheta:0;camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,phi,theta)));controls.update();focus(.5,.5,1)},
     dispose(){
       if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
-      ecology?.dispose();strategy?.dispose();settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();renderer.dispose();root.remove()
+      ecology?.dispose();bridges?.dispose();strategy?.dispose();settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();renderer.dispose();root.remove()
     }
  }
 }

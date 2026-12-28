@@ -40,7 +40,7 @@ float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return noise2(p)*.57+noise2(p*2.11+11.4)*.29+noise2(p*4.18-6.1)*.14;}
 `
-export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData,palette?:ImageData){
+export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData,palette?:ImageData,roadImage?:ImageData){
  const w=mask.width,h=mask.height,d=mask.data,count=w*h
  const land=new Uint8Array(count)
  for(let i=0;i<count;i++)land[i]=d[i*4+1]>190?1:0
@@ -67,6 +67,14 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const riverCells=new Uint8Array(count)
  if(geography)for(let j=0;j<h;j++)for(let i=0;i<w;i++)riverCells[j*w+i]=geographyAt(i,j,0)>.22?1:0
  const riverDistance=geography?distanceField(w,h,riverCells,false):null
+ const roadW=roadImage?.width??1,roadH=roadImage?.height??1,roadData=new Uint8Array(roadW*roadH)
+ if(roadImage)for(let i=0;i<roadData.length;i++)roadData[i]=roadImage.data[i*4+3]
+ const roadAt=(x:number,y:number)=>roadData[Math.round(clamp(y)*(roadH-1))*roadW+Math.round(clamp(x)*(roadW-1))]/255
+ const roadCells=new Uint8Array(count)
+ if(roadImage)for(let j=0;j<h;j++)for(let i=0;i<w;i++)roadCells[j*w+i]=roadAt(i/(w-1),j/(h-1))>.15?1:0
+ const roadDistance=roadImage?distanceField(w,h,roadCells,false):null
+ const roadTexture=new THREE.DataTexture(roadData,roadW,roadH,THREE.RedFormat);roadTexture.magFilter=THREE.LinearFilter;roadTexture.minFilter=THREE.LinearFilter;roadTexture.needsUpdate=true
+
  const geoTex=new THREE.DataTexture(geoData,geoW,geoH,THREE.RGBAFormat)
  geoTex.magFilter=THREE.LinearFilter;geoTex.minFilter=THREE.LinearFilter;geoTex.needsUpdate=true
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
@@ -113,7 +121,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  pos.needsUpdate=true;geometry.computeVertexNormals()
  // Skip open-ocean surface cells entirely; the separate water mesh fills them.
  // Keep a conservative two-native-pixel land margin so tiny canonical islands survive.
- const activeIndices:number[]=[],riverIndices:number[]=[]
+ const activeIndices:number[]=[],riverIndices:number[]=[],roadIndices:number[]=[]
  const spanX=sx+1
  for(let j=0;j<sy;j++)for(let i=0;i<sx;i++){
    const k=idx((i+.5)/sx,(j+.5)/sy)
@@ -123,10 +131,11 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    // A sparse subset of the real relief triangles. Sample a conservative
    // margin so narrow tributaries cannot fall through between vertices.
    if(geography&&riverDistance&&riverDistance[k]<6.5)riverIndices.push(a,b,e,b,c,e)
+   if(roadImage&&roadDistance&&roadDistance[k]<6.5)roadIndices.push(a,b,e,b,c,e)
  }
  geometry.setIndex(activeIndices)
 
- const uniforms={lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
+ const uniforms={lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},roadMask:{value:roadTexture},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
  const material=new THREE.ShaderMaterial({
    uniforms,side:THREE.FrontSide,
    vertexShader:`
@@ -306,23 +315,18 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  // Recorded river pixels become their own slightly raised water surface,
  // aligned to the same triangle interpolation as the sculpted valley.
  // The mask clips the geometry exactly; roads and borders remain above it.
- const riverGeometry=new THREE.BufferGeometry()
- const riverPositions:number[]=[],riverUV:number[]=[],riverNormals:number[]=[],riverFaces:number[]=[]
- const vertexMap=new Map<number,number>(),norm=geometry.attributes.normal
- for(const v of riverIndices){
-   let k=vertexMap.get(v)
-   if(k===undefined){
-     k=vertexMap.size;vertexMap.set(v,k)
-     riverPositions.push(pos.getX(v),pos.getY(v)+.025,pos.getZ(v))
-     riverUV.push(uv.getX(v),uv.getY(v))
-     riverNormals.push(norm.getX(v),norm.getY(v),norm.getZ(v))
+ const sparseSurface=(indices:number[],offset:number)=>{
+   const geo=new THREE.BufferGeometry(),positions:number[]=[],uvs:number[]=[],normals:number[]=[],faces:number[]=[]
+   const vertexMap=new Map<number,number>(),norm=geometry.attributes.normal
+   for(const v of indices){
+     let k=vertexMap.get(v)
+     if(k===undefined){k=vertexMap.size;vertexMap.set(v,k);positions.push(pos.getX(v),pos.getY(v)+offset,pos.getZ(v));uvs.push(uv.getX(v),uv.getY(v));normals.push(norm.getX(v),norm.getY(v),norm.getZ(v))}
+     faces.push(k)
    }
-   riverFaces.push(k)
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));geo.setIndex(faces)
+   return geo
  }
- riverGeometry.setAttribute('position',new THREE.Float32BufferAttribute(riverPositions,3))
- riverGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(riverUV,2))
- riverGeometry.setAttribute('normal',new THREE.Float32BufferAttribute(riverNormals,3))
- riverGeometry.setIndex(riverFaces)
+ const riverGeometry=sparseSurface(riverIndices,.025)
  const riverMaterial=new THREE.ShaderMaterial({
    uniforms,side:THREE.FrontSide,transparent:true,depthWrite:false,
    vertexShader:`
@@ -358,9 +362,43 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    `
  })
  const rivers=new THREE.Mesh(riverGeometry,riverMaterial);rivers.name='Animated freshwater channels traced from the original chart';rivers.renderOrder=2
+ const roadGeometry=sparseSurface(roadIndices,.031)
+ const roadMaterial=new THREE.ShaderMaterial({
+   uniforms,side:THREE.FrontSide,transparent:true,depthWrite:false,
+   vertexShader:`
+    varying vec2 mapUV;varying vec3 pWorld,nWorld;
+    void main(){mapUV=vec2(uv.x,1.-uv.y);pWorld=position;nWorld=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+   `,
+   fragmentShader:`
+    uniform sampler2D roadMask,geoMap,guide,paletteMap;uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;
+    varying vec2 mapUV;varying vec3 pWorld,nWorld;
+    ${glslNoise}
+    void main(){
+      float a=texture2D(roadMask,mapUV).r,water=texture2D(geoMap,mapUV).r;
+      if(a<.045||texture2D(guide,mapUV).r<.5||water>.56)discard;
+      vec2 p=pWorld.xz;
+      float px=max(length(dFdx(p)),length(dFdy(p)));
+      float close=1.-smoothstep(.05,.20,px);
+      float coarse=fbm(p*4.2),fine=noise2(p*36.),stones=noise2(p*58.);
+      vec3 biome=texture2D(paletteMap,mapUV).rgb;
+      vec3 dirt=mix(vec3(.40,.30,.20),vec3(.66,.52,.33),coarse);
+      dirt=mix(dirt,vec3(.39,.34,.27),biome.g*.75);
+      dirt=mix(dirt,vec3(.60,.49,.35),biome.r*.65);
+      float shoulder=1.-smoothstep(.19,.73,a);
+      dirt=mix(dirt,dirt*.76,shoulder*.65);
+      dirt*=1.+.17*(fine-.5)*close;
+      dirt+=vec3(.14,.12,.09)*smoothstep(.76,.89,stones)*close;
+      float shade=lightAmbient+lightDirect*max(0.,dot(normalize(nWorld),lightDirection));
+      float alpha=smoothstep(.05,.64,a)*(1.-smoothstep(.23,.56,water));
+      gl_FragColor=vec4(dirt*shade*landTint,alpha*.96);
+    }
+   `
+ })
+ const roads=new THREE.Mesh(roadGeometry,roadMaterial);roads.name='Weathered terrain-following roads traced from reconstructed linework';roads.renderOrder=2
+ const clearSurface=(x:number,y:number)=>{const k=idx(x,y);return (roadDistance?.[k]??1e6)<2.8||(riverDistance?.[k]??1e6)<2.8}
  const setCloudBanks=(banks:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(8,banks.length);for(let i=0;i<uniforms.cloudCount.value;i++)uniforms.cloudBanks.value[i].copy(banks[i])}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
  const setLighting=(l:LightingState)=>{uniforms.lightDirection.value.copy(l.sun);uniforms.landTint.value.copy(l.tint);uniforms.waterTint.value.copy(l.water);uniforms.reflectionTint.value.copy(l.reflection);uniforms.lightAmbient.value=l.ambient;uniforms.lightDirect.value=l.direct;uniforms.reflectionPower.value=l.glow}
- const dispose=()=>{geometry.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent()}
- return {geometry,material,water,rivers,riverTriangleCount:riverFaces.length/3,elevation,region,climate,update,setLighting,setCloudBanks,dispose}
+ const dispose=()=>{geometry.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();roads.removeFromParent()}
+ return {geometry,material,water,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setLighting,setCloudBanks,dispose}
 }

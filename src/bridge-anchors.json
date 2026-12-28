@@ -1,0 +1,128 @@
+{
+  "source": "source geography / reconstructed road linework; interpretive bridges",
+  "sourceSha256": {
+    "public/map/roads.png": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+    "public/map/3d/geography.png": "588b67a07f4077ddaa745c2d3106fd6a318e4ba1fbdeb08660c88bc354c8955f"
+  },
+  "maskWidth": 2400,
+  "maskHeight": 1256,
+  "anchors": [
+    {
+      "id": "crossing-01",
+      "xy": [
+        0.7266602,
+        0.560175
+      ],
+      "axis": [
+        0.981734,
+        0.190258
+      ],
+      "spanPixels": 11.77,
+      "overlapPixels": 44
+    },
+    {
+      "id": "crossing-02",
+      "xy": [
+        0.7385224,
+        0.5995091
+      ],
+      "axis": [
+        0.336952,
+        -0.941522
+      ],
+      "spanPixels": 9.54,
+      "overlapPixels": 11
+    },
+    {
+      "id": "crossing-03",
+      "xy": [
+        0.6021936,
+        0.604515
+      ],
+      "axis": [
+        0.697467,
+        -0.716617
+      ],
+      "spanPixels": 5.24,
+      "overlapPixels": 13
+    },
+    {
+      "id": "crossing-04",
+      "xy": [
+        0.7320947,
+        0.6075799
+      ],
+      "axis": [
+        0.997419,
+        0.071796
+      ],
+      "spanPixels": 8.91,
+      "overlapPixels": 29
+    },
+    {
+      "id": "crossing-05",
+      "xy": [
+        0.7189154,
+        0.6136475
+      ],
+      "axis": [
+        0.929041,
+        -0.369976
+      ],
+      "spanPixels": 3.79,
+      "overlapPixels": 8
+    },
+    {
+      "id": "crossing-06",
+      "xy": [
+        0.5955176,
+        0.6211896
+      ],
+      "axis": [
+        0.662088,
+        -0.749426
+      ],
+      "spanPixels": 3.82,
+      "overlapPixels": 9
+    },
+    {
+      "id": "crossing-07",
+      "xy": [
+        0.7782746,
+        0.6241715
+      ],
+      "axis": [
+        0.277125,
+        -0.960834
+      ],
+      "spanPixels": 7.87,
+      "overlapPixels": 17
+    },
+    {
+      "id": "crossing-08",
+      "xy": [
+        0.6872773,
+        0.6352876
+      ],
+      "axis": [
+        0.916021,
+        -0.40113
+      ],
+      "spanPixels": 7.99,
+      "overlapPixels": 21
+    },
+    {
+      "id": "crossing-09",
+      "xy": [
+        0.6012899,
+        0.6576598
+      ],
+      "axis": [
+        0.789961,
+        0.613157
+      ],
+      "spanPixels": 10.47,
+      "overlapPixels": 27
+    }
+  ]
+}
