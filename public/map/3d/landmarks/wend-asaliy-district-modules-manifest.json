@@ -1,0 +1,13 @@
+{
+  "file": "wend-asaliy-district-modules.glb",
+  "bytes": 993484,
+  "sha256": "5658162ecd259d800076907610193e622d57de18f27f37407c2361f1fe7ed8f0",
+  "triangles": 5860,
+  "surfaces": 19,
+  "moduleNames": [
+    "Asaliy civic townhouse",
+    "Asaliy artisan arcade"
+  ],
+  "sourceArtwork": "map/illustrations/asaliy.webp",
+  "sourceArtworkSha256": "c28794440beaf58d5a8c3b15af73af313c2225c6b8716f2ec5c0ad3c752080c5"
+}

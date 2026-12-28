@@ -43,6 +43,24 @@ budget of contour-aligned native fracture shelves.
 ![Actual Honar WebGL scene](v65-honar-city-day.webp)
 ![Authored Honar houses](v65-honar-district-modules.webp)
 
+Asaliy's outskirts now use an independent civic kit (5,860 triangles across
+19 material batches): limestone townhouses, real open market arcades,
+blue-gray slate and arched windows. Fallback uses the original terrain-aware
+district geometry if the optional asset is unavailable. This is a local
+interpretation of the existing artwork, not new named settlements.
+
+![Asaliy native civic kit](v68-asaliy-districts-blender.webp)
+![Asaliy in the actual atlas](v68-asaliy-civic-day.webp)
+
+Karve Lattun has its own local population of snow-laden firs, with
+individually modeled branches and irregular patches of raised snow geometry.
+The existing registered land and terrain exclusions remain authoritative.
+Wind-scoured snowfields in the real terrain material connect the trunks to
+the original winter painting. The independent vegetation toggle hides these
+trees; the illustrated 2D mode never changes.
+
+![Karve actual winter harbor](v69-karve-snow-firs-day.webp)
+
 ## Interactive living collection
 
 The detailed horses in merchant wagons use the existing skinned horse asset

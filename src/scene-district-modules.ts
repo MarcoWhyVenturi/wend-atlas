@@ -1,13 +1,14 @@
 import * as THREE from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-type ModuleKind='Gothic townhouse'|'Merchant workshop'|'Northern stone lodge'|'Honar courtyard house'|'Honar terracotta lodge'
+type ModuleKind='Gothic townhouse'|'Merchant workshop'|'Northern stone lodge'|'Honar courtyard house'|'Honar terracotta lodge'|'Asaliy civic townhouse'|'Asaliy artisan arcade'
 export type DistrictModulePlace={kind:ModuleKind;x:number;y:number;z:number;w:number;h:number;d:number;turn:number;tint:THREE.Color}
 type Part={geometry:THREE.BufferGeometry;material:THREE.MeshStandardMaterial}
 type Module={parts:Part[];size:THREE.Vector3}
-const northernKinds:ModuleKind[]=['Gothic townhouse','Merchant workshop','Northern stone lodge'];const warmKinds:ModuleKind[]=['Honar courtyard house','Honar terracotta lodge'];const kinds=[...northernKinds,...warmKinds]
-let pending:Promise<void>|null=null,assets:Map<ModuleKind,Module>|null=null,warmPending:Promise<void>|null=null,warmAssets:Map<ModuleKind,Module>|null=null
+const northernKinds:ModuleKind[]=['Gothic townhouse','Merchant workshop','Northern stone lodge'];const warmKinds:ModuleKind[]=['Honar courtyard house','Honar terracotta lodge'];const civicKinds:ModuleKind[]=['Asaliy civic townhouse','Asaliy artisan arcade'];const kinds=[...northernKinds,...warmKinds,...civicKinds]
+let pending:Promise<void>|null=null,assets:Map<ModuleKind,Module>|null=null,warmPending:Promise<void>|null=null,warmAssets:Map<ModuleKind,Module>|null=null,civicPending:Promise<void>|null=null,civicAssets:Map<ModuleKind,Module>|null=null
 export const districtModulesReady=()=>!!assets
 export const warmDistrictModulesReady=()=>!!warmAssets
+export const civicDistrictModulesReady=()=>!!civicAssets
 /** Load the original, optimized Blender architecture kit only at close zoom.
  * The canonical atlas remains usable when the optional module asset fails. */
 function loadKit(fileName:string,required:ModuleKind[],accept:(models:Map<ModuleKind,Module>)=>void){
@@ -36,13 +37,14 @@ function loadKit(fileName:string,required:ModuleKind[],accept:(models:Map<Module
 }
 export function preloadDistrictModules(){if(!pending)pending=loadKit('wend-district-modules.glb',northernKinds,loaded=>{assets=loaded});return pending}
 export function preloadWarmDistrictModules(){if(!warmPending)warmPending=loadKit('wend-honar-district-modules.glb',warmKinds,loaded=>{warmAssets=loaded});return warmPending}
+export function preloadCivicDistrictModules(){if(!civicPending)civicPending=loadKit('wend-asaliy-district-modules.glb',civicKinds,loaded=>{civicAssets=loaded});return civicPending}
 export function createDistrictModuleBatches(places:DistrictModulePlace[]){
- if((!assets&&!warmAssets)||!places.length)return null
+ if((!assets&&!warmAssets&&!civicAssets)||!places.length)return null
  const group=new THREE.Group();group.name='Authored modular architecture · Blender LOD'
  const meshes:THREE.InstancedMesh[]=[],glass:THREE.MeshStandardMaterial[]=[],dummy=new THREE.Object3D()
  let triangles=0,lightCount=0,built=0
  for(const kind of kinds){
-  const model=assets?.get(kind)??warmAssets?.get(kind),list=places.filter(p=>p.kind===kind);if(!model||!list.length)continue;built+=list.length
+  const model=assets?.get(kind)??warmAssets?.get(kind)??civicAssets?.get(kind),list=places.filter(p=>p.kind===kind);if(!model||!list.length)continue;built+=list.length
   for(const part of model.parts){
    const m=part.material.clone(),isLit=m.emissiveIntensity>0&&m.emissive.getHex()!==0
    if(isLit){glass.push(m);lightCount+=list.length}

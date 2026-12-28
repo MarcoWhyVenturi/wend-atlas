@@ -12,3 +12,8 @@ for label,(fname,color) in specs.items():
  h=np.asarray(Image.open(hfile).convert('L').resize((512,512)),dtype=np.float32)/255;dx=(np.roll(h,-1,axis=1)-np.roll(h,1,axis=1))*2.8;dy=(np.roll(h,-1,axis=0)-np.roll(h,1,axis=0))*2.8
  n=np.stack([-dx,dy,np.ones_like(dx)],axis=-1);n/=np.linalg.norm(n,axis=-1,keepdims=True)
  Image.fromarray(np.clip((n*.5+.5)*255,0,255).astype('uint8')).save(out/(label+'-normal.png'))
+
+# Optional original Asaliy civic palette, preserving all existing surface frequencies.
+if len(sys.argv)>2 and sys.argv[2]=="asaliy":
+ for label,target in [('masonry',(167,151,117)),('trim',(207,189,149)),('slate',(71,88,101)),('slate_warm',(92,105,113)),('paving',(143,132,108))]:
+  path=out/(label+'.png');rgb=np.asarray(Image.open(path).convert('RGB'),dtype=np.float32);lum=rgb@np.array([.2126,.7152,.0722]);factor=lum/lum.mean();Image.fromarray(np.clip(factor[:,:,None]*np.array(target)[None,None,:],0,255).astype('uint8')).save(path)

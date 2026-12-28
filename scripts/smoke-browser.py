@@ -17,7 +17,7 @@ from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-DIST = ROOT / "dist"
+DIST = Path(os.environ.get("WEND_QA_DIST", str(ROOT / "dist")))
 if not (DIST / "index.html").exists():
     sys.exit("Build the production atlas first: npm run build")
 

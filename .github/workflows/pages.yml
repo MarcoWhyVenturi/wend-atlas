@@ -190,6 +190,10 @@ jobs:
             script: smoke-landmark-focus.py
           - name: Asaliy and Karve regional landmarks
             script: smoke-regional-signatures.py
+          - name: Asaliy civic stone districts
+            script: smoke-asaliy-district.py
+          - name: native northern snow firs
+            script: smoke-winter-firs.py
           - name: projected close-view borders
             script: smoke-border-projection.py
           - name: skeletal caravan horses

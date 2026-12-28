@@ -226,20 +226,23 @@ def honar_lodge():
     hip_roof(m,.60,.24,.75,.07,0,-d*.64)
     m.chimney(-.23,.17,.97)
     return m
-models=[honar_house(),honar_lodge()]
-objects=[]
-for idx,model in enumerate(models):
-    objs=model.build(((idx-.5)*1.45,0,0));objects+=objs
-bpy.ops.object.select_all(action='DESELECT')
-for o in objects:o.select_set(True)
-bpy.context.view_layer.objects.active=objects[0]
-bpy.ops.export_scene.gltf(filepath=str(OUT/'WEND-honar-district-modules.glb'),export_format='GLB',use_selection=True,export_apply=True,export_yup=True)
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'WEND-honar-district-modules.blend'))
-scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=False;scene.render.resolution_x=1200;scene.render.resolution_y=760;scene.render.resolution_percentage=100
-world=bpy.data.worlds.new('Honar sunlight');scene.world=world;world.use_nodes=True;world.node_tree.nodes.get('Background').inputs[0].default_value=(.20,.23,.26,1);world.node_tree.nodes.get('Background').inputs[1].default_value=.52
-def aim(obj,point):obj.rotation_euler=(Vector(point)-obj.location).to_track_quat('-Z','Y').to_euler()
-bpy.ops.object.light_add(type='AREA',location=(-3,-4,6));light=bpy.context.object;light.data.energy=580;light.data.size=4;light.data.color=(1,.84,.65);aim(light,(0,0,.5))
-bpy.ops.object.light_add(type='AREA',location=(3,2,4));light=bpy.context.object;light.data.energy=420;light.data.size=3;light.data.color=(.67,.78,1);aim(light,(0,0,.5))
-bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.006));ground=bpy.context.object;m=bpy.data.materials.new('Review stage');m.diffuse_color=(.06,.075,.085,1);ground.data.materials.append(m)
-bpy.ops.object.camera_add(location=(3.5,-6.0,3.4));cam=bpy.context.object;cam.data.type='ORTHO';cam.data.ortho_scale=3.7;aim(cam,(0,0,.55));scene.camera=cam;scene.view_settings.view_transform='AgX'
-scene.render.filepath=str(OUT/'honar-district-modules-render.png');bpy.ops.render.render(write_still=True)
+def build_and_render(models,stem,stage_title):
+    objects=[]
+    for idx,model in enumerate(models):
+        objs=model.build(((idx-.5)*1.45,0,0));objects+=objs
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:o.select_set(True)
+    bpy.context.view_layer.objects.active=objects[0]
+    bpy.ops.export_scene.gltf(filepath=str(OUT/(stem+'.glb')),export_format='GLB',use_selection=True,export_apply=True,export_yup=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/(stem+'.blend')))
+    scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=False;scene.render.resolution_x=1200;scene.render.resolution_y=760;scene.render.resolution_percentage=100
+    world=bpy.data.worlds.new(stage_title);scene.world=world;world.use_nodes=True;world.node_tree.nodes.get('Background').inputs[0].default_value=(.20,.23,.26,1);world.node_tree.nodes.get('Background').inputs[1].default_value=.52
+    def aim(obj,point):obj.rotation_euler=(Vector(point)-obj.location).to_track_quat('-Z','Y').to_euler()
+    bpy.ops.object.light_add(type='AREA',location=(-3,-4,6));light=bpy.context.object;light.data.energy=580;light.data.size=4;light.data.color=(1,.84,.65);aim(light,(0,0,.5))
+    bpy.ops.object.light_add(type='AREA',location=(3,2,4));light=bpy.context.object;light.data.energy=420;light.data.size=3;light.data.color=(.67,.78,1);aim(light,(0,0,.5))
+    bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.006));ground=bpy.context.object;m=bpy.data.materials.new('Review stage');m.diffuse_color=(.06,.075,.085,1);ground.data.materials.append(m)
+    bpy.ops.object.camera_add(location=(3.5,-6.0,3.4));cam=bpy.context.object;cam.data.type='ORTHO';cam.data.ortho_scale=3.7;aim(cam,(0,0,.55));scene.camera=cam;scene.view_settings.view_transform='AgX'
+    scene.render.filepath=str(OUT/(stem+'-render.png'));bpy.ops.render.render(write_still=True)
+
+if __name__=="__main__":
+    build_and_render([honar_house(),honar_lodge()],"WEND-honar-district-modules","Honar sunlight")

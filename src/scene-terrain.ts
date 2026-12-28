@@ -292,6 +292,16 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       // Northern snow fills sheltered gullies; harsh rock remains exposed.
       float driftSnow=clamp(cold*.68+features.g*.62,0.,1.)*smoothstep(.23,.85,alt)*(1.-smoothstep(.33,.73,slope))*(.52+.48*broadPatch);
       snow=max(snow,driftSnow);
+      // Karve's own illustrated winter harbor has lower coastal snowfields,
+      // broken by wind-scoured ground and the original wet shoreline. This
+      // affects only the real 3D material; never source geography or 2D art.
+      float karveDistance=length((mapUV-vec2(.47701,.22608))*worldSize);
+      float karveWinter=(1.-smoothstep(2.75,4.9,karveDistance))*smoothstep(.004,.020,sampleMap.a);
+      if(karveWinter>.001){
+        float windSnow=smoothstep(.24,.70,coarse*.39+grain*.22+fbm(p*2.7)*.39);
+        float snowPatches=karveWinter*windSnow*(1.-smoothstep(.34,.79,slope))*.84;
+        snow=max(snow,snowPatches);
+      }
       // Snow settles in channels and sheltered slopes, but real steep rock
       // shoulders break through the snow cover. The regional snow mask stays
       // authoritative; this is local terrain interpretation.
