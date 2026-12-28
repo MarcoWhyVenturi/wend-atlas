@@ -14,7 +14,7 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Full-size concept painting in the atlas](docs/v07-vigerval-lightbox.webp)
 
-![Interactive illustrated dialogue](docs/v04-narrative.webp)
+![Interactive illustrated dialogue at Shtirn](docs/v08-shtirn-opening.webp)
 
 ![Live 3D landmark inspector](docs/v04-model.webp)
 
@@ -22,7 +22,7 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Articulated horse in the living collection](docs/v06-gallery-horse-final.webp)
 
-![Dialogue graph and playable preview](docs/v04-flow.webp)
+![Dialogue graph and playable preview](docs/v08-flow-synthesis-fit.webp)
 
 ![A close-up of Asaliy in the living relief](docs/v03-city.webp)
 
@@ -41,8 +41,8 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with animated waves, coastal foam and reflections, dense instanced woods, clouds, and articulated ship, animal and bird models.
 - Three independent lighting presets with smooth transitions, responsive moonlit terrain, warmed sunset reflectance, and settlement lights; the original 2D chart always retains its original colors.
 - Regional climate and mountain relief, distinct shallow freshwater and animated marine water, more naturally shaded forests and cloud banks.
-- Ten branching, illustrated conversations with 60 localized nodes, six original guide portraits and 20 journal discoveries, with optional spoiler gates and saved progress.
-- An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, conditions, branching graph and portable JSON/CSV exports (not a native Articy project).
+- Fifteen branching, illustrated conversations with 100 localized nodes, eight original guide portraits and 40 journal discoveries, with optional spoiler gates and saved progress.
+- An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, single-flag and conjunctive conditions, a zoomable branching graph and portable JSON/CSV exports (not a native Articy project).
 - Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations.
 - A nine-model living collection with four ship designs, horse and deer studies, and three birds; real rendered thumbnails, independent movement and orbit controls, and localized descriptions.
 - Thirteen original coat-of-arms textures on convex, beveled 3D shields; responsive projected labels and a lockable north-oriented camera. The author’s map is never substituted with altered geography.

@@ -66,7 +66,7 @@ const {narrativeConversations,narrativeSpeakers}=await import('data:text/javascr
 const exportGraph=json('public/flow/graph.json');
 assert.deepEqual(exportGraph.conversations,narrativeConversations,'Run npm run export:narrative after authoring.');
 assert.deepEqual(exportGraph.speakers,narrativeSpeakers);
-assert.equal(narrativeConversations.length,10);
+assert.equal(narrativeConversations.length,15);
 let nodeCount=0,discoveryCount=0,reachablePaths=0;
 const codexIds=new Set(codexEntries.map(d=>d.id)),conversationIds=new Set();
 const loc=(x,id)=>{for(const l of ['en','ru','uk'])assert.ok(typeof x[l]==='string'&&x[l].trim(),id+' '+l)};
@@ -80,17 +80,17 @@ for(const c of narrativeConversations){
  for(const n of c.nodes){
    nodeCount++;assert.ok(narrativeSpeakers[n.speaker],n.id);loc(n.body,n.id);
    for(const d of n.discoveries??[]){discoveryCount++;assert.ok(!allDiscoveries.has(d.id));allDiscoveries.add(d.id);loc(d.title,d.id);loc(d.description,d.id);for(const id of d.entryIds)assert.ok(ids.has(id),id);for(const id of d.codexIds)assert.ok(codexIds.has(id),id)}
-   for(const v of n.choices){assert.ok(nodes.has(v.next),v.next);assert.ok(!v.requiresFlag||flags.has(v.requiresFlag),v.id);loc(v.label,v.id);allChoices.add(n.id+':'+v.id);}
+   for(const v of n.choices){assert.ok(nodes.has(v.next),v.next);assert.ok(!v.requiresFlag||flags.has(v.requiresFlag),v.id);assert.ok((v.requiresFlags??[]).every(f=>flags.has(f)),v.id);loc(v.label,v.id);allChoices.add(n.id+':'+v.id);}
  }
  const seen=new Set,reachable=new Set,choices=new Set,pending=[{id:c.startNodeId,flags:new Set()}];let end=0;
  while(pending.length){const state=pending.pop(),hash=state.id+'|'+[...state.flags].sort().join(',');if(seen.has(hash))continue;seen.add(hash);
    const n=nodes.get(state.id);assert.ok(n,state.id);reachable.add(n.id);if(!n.choices.length){end++;continue}
-   const valid=n.choices.filter(a=>!a.requiresFlag||state.flags.has(a.requiresFlag));assert.ok(valid.length,'No exit '+n.id)
+   const valid=n.choices.filter(a=>(!a.requiresFlag||state.flags.has(a.requiresFlag))&&(a.requiresFlags??[]).every(f=>state.flags.has(f)));assert.ok(valid.length,'No exit '+n.id)
    for(const a of valid){choices.add(n.id+':'+a.id);const next=new Set(state.flags);if(a.grantsFlag)next.add(a.grantsFlag);pending.push({id:a.next,flags:next})}
  }
  reachablePaths+=end;assert.equal(reachable.size,nodes.size,'Unreachable node '+c.id);assert.equal(choices.size,allChoices.size,'Unreachable choice '+c.id);assert.ok(end>0);
 }
-assert.equal(nodeCount,60);assert.equal(discoveryCount,20);assert.ok(reachablePaths>=20);
+assert.equal(nodeCount,100);assert.equal(discoveryCount,40);assert.ok(reachablePaths>=40);
 hasAsset('map/3d/regional-palette.png');
 const collectionJS=ts.transpileModule(readFileSync('src/model-collection.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {collectionEntries}=await import('data:text/javascript;base64,'+Buffer.from(collectionJS).toString('base64'));
