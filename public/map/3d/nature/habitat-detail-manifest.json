@@ -1,0 +1,18 @@
+[
+  {
+    "file": "habitat-pine-02.glb",
+    "source_archive": "WEND-v37-Natural-Models-GLB.zip",
+    "source_entry": "study/pine-02-study.glb",
+    "sha256": "a7c900e4c83e83007a308ed3ade380432113d3ff682188c09874edf4b4387b02",
+    "bytes": 10276196,
+    "license": "CC0 1.0, Poly Haven; authorship retained in asset metadata"
+  },
+  {
+    "file": "habitat-moss-rock-01.glb",
+    "source_archive": "WEND-v37-Natural-Models-GLB.zip",
+    "source_entry": "study/moss-rock-01-study.glb",
+    "sha256": "39e23af2aedb1bfb144cc09cfa4ce1f4c044051d3eeb834d19f26fa403ce10cf",
+    "bytes": 723020,
+    "license": "CC0 1.0, Poly Haven; authorship retained in asset metadata"
+  }
+]

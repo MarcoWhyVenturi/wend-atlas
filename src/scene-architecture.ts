@@ -585,33 +585,53 @@ function tallGothicCity(g:Sculpt,p:Palette,k:number){
  // variation in the masonry come from the WEND architectural surface system.
  flag(g,p,-.225,.285,.667,.063,.135);flag(g,p,.225,.285,.667,.063,.135)
 }
+function merchantRoof(g:Sculpt,p:Palette,w:number,d:number,base:number,rh:number){
+ const hw=w/2+.022,hd=d/2+.022
+ // Subtle raised slate joints and individually varied weathered rows.
+ for(const side of [-1,1])for(let j=0;j<8;j++){
+  const u=j/8,v=(j+.09)/8,y0=base+rh*(1-u)+.003,y1=base+rh*(1-v)+.003
+  const step=hd/4
+  for(let i=0;i<8;i++){const z=-hd+i*step+(j%2?.008:0),end=Math.min(hd,z+step*.92);if(end<=z)continue
+   const tint=new THREE.Color(p.roof).multiplyScalar(.83+.24*(.5+.5*Math.sin(j*7.1+i*2.8+side)))
+   g.mesh(quad(V(side*hw*u,y0,z),V(side*hw*u,y0,end),V(side*hw*v,y1,end),V(side*hw*v,y1,z),side<0),'slate','#'+tint.getHexString(),0,0,0,0,[.3,.11])
+  }
+ }
+ for(const z of [-hd+.022,hd-.022])g.rod('metal',p.metal,V(0,base+rh,z),V(0,base+rh+.042,z),.0035)
+}
 function seismitTradeCity(g:Sculpt,p:Palette,k:number){
- // The road divides the old citadel from an unmistakable open trading precinct.
- const upper=terrace(g,p,0,-.31,.84,.43,.085)
- house(upper,p,0,-.01,.36,.32,.27,.16,Math.PI/2,false,k)
- squareTower(upper,p,.285,-.03,.13,.45,true,k+2)
- squareTower(upper,p,-.285,-.03,.13,.33,false,k+1)
- stairway(g,p,0,-.02,.23,.16,.096,5)
- const warm={...p,roof:'#52463b',cloth:'#85453a'}
- road(g,warm,0,.19,.63,.37)
- market(g,warm,-.14,.17,k+1);market(g,{...warm,cloth:'#536b65'},.13,.28,k+3)
+ // The source names Seismit as an international market. An actual vaulted
+ // merchant arcade, market square and elaborate gables distinguish this
+ // interpretive model from the fortress and cathedral capitals.
+ p={...p,wall:'#8d8372',trim:'#c1b099',shadow:'#59574f',roof:'#3d4444',wood:'#5f4131',plaster:'#c3b29c',metal:'#8f795a',cloth:'#914e3c',floor:'#8b8170'}
+ const upper=terrace(g,p,0,-.32,.88,.44,.078),hall=upper.at(0,.007,-.035),w=.45,d=.29,rh=.155
+ foundation(hall,p,w,d)
+ colonnade(hall,p,0,d*.48,4,.111,.118,0);colonnade(hall,p,0,-d*.48,4,.111,.118,Math.PI)
+ for(const side of [-1,1])colonnade(hall,p,side*w*.49,0,3,.095,.118,side*Math.PI/2)
+ hall.b('wood',p.wood,0,.146,0,w*.99,.025,d*.99);hall.b('plaster',p.plaster,0,.205,0,w*1.025,.105,d*1.04)
  for(const side of [-1,1]){
-  house(g,warm,side*.42,-.02,.19,.23,.22,.13,side*.03,true,k+2)
-  house(g,warm,side*.43,.27,.18,.23,.17,.11,-side*.15,true,k+3)
-  squareTower(g,warm,side*.47,-.42,.11,.28,false,k)
+  timber(hall,p,w*1.04,.105,side===1?0:Math.PI,0,.153,side*d*.526);timber(hall,p,d*1.04,.105,side*Math.PI/2,side*w*.518,.153,0)
+  for(let j=0;j<4;j++)windowArch(hall,p,(-.37+j*.245)*w,.183,side*d*.531,.037,.059,side===1?0:Math.PI,(j+k)%3!==1)
  }
- // A well and stone fountains form a central focal point at the open entrance.
- g.c('stone',p.shadow,0,.032,.08,.042,.046);g.c('stone',p.trim,0,.063,.08,.049,.020);g.c('dark','#52656c',0,.074,.08,.033,.003)
- // Open, lower market walls and square watch gates distinguish this town from Vigerval.
+ hall.b('stone',p.trim,0,.264,0,w*1.06,.019,d*1.09);pitched(hall,p,w,d,.272,rh,false);merchantRoof(hall,p,w,d,.272,rh)
+ for(let j=0;j<3;j++){
+  const x=(j-1)*.139,q=hall.at(x,.263,d*.30),gw=.115,gd=.142,gh=.043+j%2*.018,r=.094+j%2*.021
+  q.b('plaster',p.plaster,0,gh*.5,0,gw,gh,gd);pitched(q,{...p,roof:j===1?'#2e4145':'#53514b'},gw,gd,gh,r,false,.007);windowArch(q,p,0,.012,gd*.51,.033,.054,0,true)
+  q.rod('wood',p.wood,V(-gw*.49,.012,gd*.53),V(0,gh+r*.78,gd*.53),.005);q.rod('wood',p.wood,V(gw*.49,.012,gd*.53),V(0,gh+r*.78,gd*.53),.005)
+ }
+ squareTower(upper,p,.327,-.044,.115,.41,true,k+2);squareTower(upper,{...p,roof:'#544c40'},-.327,-.042,.115,.285,true,k+1)
+ const warm={...p,roof:'#574b3c',cloth:'#995b43'}
  for(const side of [-1,1]){
-  wall(g,p,[side*.52,-.51],[side*.52,.39],.11,.043)
-  wall(g,p,[side*.52,.39],[side*.20,.45],.105,.043)
-  squareTower(g,p,side*.516,-.47,.13,.225,false,k+1)
-  squareTower(g,p,side*.195,.465,.12,.235,false,k+3)
-  flag(g,warm,side*.195,.235,.53,.043,.095)
+  house(g,warm,side*.42,-.01,.17,.22,.205+.025*(side>0?1:0),.12,side*.03,true,k+2)
+  house(g,{...warm,roof:side>0?'#3f5151':'#685147'},side*.425,.26,.17,.22,.17,.105,-side*.10,true,k+3)
+  house(g,{...warm,roof:'#514a40'},side*.475,-.25,.122,.17,.16,.085,side*.12,true,k+4)
+  const sign=g.at(side*.325,.045,.26,side*Math.PI/2);sign.rod('wood',p.wood,V(0,.11,0),V(0,.11,.08),.006);sign.rod('metal',p.metal,V(0,.105,.073),V(0,.075,.073),.0025);sign.b('metal',p.metal,0,.072,.073,.037,.025,.006);sign.b('glass','#c59a53',0,.067,.079,.026,.017,.003)
+  for(let q=0;q<3;q++){const x=side*(.29+q*.028),z=.065+(q%2)*.028;g.c('wood',p.wood,x,.021,z,.013,.038,.011);g.c('metal',p.metal,x,.011,z,.014,.004);g.c('metal',p.metal,x,.031,z,.014,.004)}
  }
- wall(g,p,[-.51,-.51],[.51,-.51],.12,.043)
- road(g,p,0,.49,.25,.25)
+ stairway(g,p,0,-.02,.23,.16,.088,5);road(g,warm,0,.21,.63,.38)
+ market(g,warm,-.15,.175,k+1);market(g,{...warm,cloth:'#526965'},.15,.29,k+3)
+ g.c('stone',p.shadow,0,.027,.087,.045,.041);g.c('stone',p.trim,0,.052,.087,.052,.018);g.c('dark','#4b6264',0,.063,.087,.039,.004);g.c('stone',p.trim,0,.087,.087,.011,.053);g.c('stone',p.trim,0,.115,.087,.021,.009)
+ for(const side of [-1,1]){wall(g,p,[side*.52,-.51],[side*.52,.39],.093,.043);wall(g,p,[side*.52,.39],[side*.20,.45],.092,.043);squareTower(g,p,side*.516,-.47,.112,.208,false,k+1);squareTower(g,p,side*.195,.465,.110,.225,false,k+3);flag(g,warm,side*.195,.226,.53,.043,.095)}
+ wall(g,p,[-.51,-.51],[.51,-.51],.103,.043);road(g,p,0,.49,.25,.25)
 }
 function colonnade(g:Sculpt,p:Palette,x:number,z:number,n:number,span=.105,h=.135,ry=0){
  const a=g.at(x,0,z,ry),len=n*span,w=span*.75,d=.057

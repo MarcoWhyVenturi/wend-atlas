@@ -44,6 +44,12 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![The actual model inspector with clear mobile framing](docs/latest-model-viewer-mobile.webp)
 
+![Actual WebGL animal habitat, with rigged motion and scanned vegetation](docs/latest-wildlife-habitat.webp)
+
+![Seismit trading hall and fortified marketplace in the real atlas](docs/latest-seismit-market.webp)
+
+The model inspector offers live, optional natural habitats for three land animals. View the rigged animal in context or return to the neutral studio; the original model export remains independent. See [habitat provenance and motion notes](docs/HABITATS.md).
+
 ### Narrative design
 
 ![The session-local drafting desk: trilingual node and choice editing, destinations and flags](docs/latest-narrative-drafting.webp)

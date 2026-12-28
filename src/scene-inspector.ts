@@ -10,6 +10,7 @@ import {collectionEntries,collectionWords,type CollectionEntry} from './model-co
 import {icon} from './ui-icons'
 import type {Lang} from './data'
 import './model-inspector.css'
+import type {createWildlifeHabitat} from './scene-wildlife-habitat'
 
 type ModelEntry={id:string;kind:string;title:string;art?:string;xy:[number,number];collection?:CollectionEntry}
 const words={
@@ -30,7 +31,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
     </div><div class="model-gesture" data-model-word="help"></div></div>
     <aside class="model-side"><p class="model-disclaimer" data-model-word="interpretation"></p>
       <figure class="model-concept" hidden><img alt=""><figcaption data-model-word="reference"></figcaption></figure>
-      <nav class="model-catalog" hidden></nav><p class="model-life-description" hidden></p><div class="model-fauna-controls" hidden><label><span></span><select data-fauna-clip></select></label><a href="https://grab3d.com/" target="_blank" rel="noopener noreferrer">Grab3D · CC0</a></div><div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
+      <p class="model-life-description" hidden></p><div class="model-fauna-controls" hidden><label><span></span><select data-fauna-clip></select></label><button type="button" data-model-action="habitat" class="fauna-habitat-toggle" aria-pressed="false" hidden></button><a href="https://grab3d.com/" target="_blank" rel="noopener noreferrer">Grab3D · CC0</a></div><nav class="model-catalog" hidden></nav><div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
       <div class="model-export-box"><button type="button" data-model-action="export">${icon('download')}<span></span></button><p class="model-export-note" aria-live="polite"></p></div><button class="model-return" type="button" data-model-action="close">${icon('chevr')}<span data-model-word="close"></span></button>
     </aside>
   </div>`
@@ -61,11 +62,23 @@ export function createModelInspector(options:{getLang:()=>Lang}){
  }
  function reset(){
   if(!camera||!controls)return
-  camera.position.copy(initial);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update()
+  camera.position.copy(initial);if(habitatStage)camera.position.sub(target).multiplyScalar(.83).add(target);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update()
  }
+ let habitatStage:Awaited<ReturnType<typeof createWildlifeHabitat>>|null=null,habitatRequested=false,habitatToken=0,studyRadius=1;let habitatLights:{key:THREE.DirectionalLight;hemi:THREE.HemisphereLight;fill:THREE.DirectionalLight;rim:THREE.DirectionalLight;base:number[];keyPos:THREE.Vector3}|null=null;const habitatButton=q<HTMLButtonElement>('[data-model-action=habitat]');
  let activeFauna:FaunaSpecies|null=null,riggedStudy:ReturnType<typeof createRiggedFauna>=null,faunaClip='walk';const faunaControls=q<HTMLElement>('.model-fauna-controls'),faunaSelect=q<HTMLSelectElement>('[data-fauna-clip]');
  const clipWords:Record<string,Record<Lang,string>>={walk:{en:'Walk',ru:'Шаг',uk:'Крок'},run:{en:'Run',ru:'Бег',uk:'Біг'},idle:{en:'Idle',ru:'Покой',uk:'Спокій'},canter:{en:'Canter',ru:'Галоп',uk:'Галоп'},jump:{en:'Jump',ru:'Прыжок',uk:'Стрибок'},'look-around':{en:'Look around',ru:'Осмотреться',uk:'Озирнутися'},howl:{en:'Howl',ru:'Вой',uk:'Виття'},browse:{en:'Browse leaves',ru:'Кормиться',uk:'Живитися'},fly:{en:'Flight',ru:'Полет',uk:'Політ'},glide:{en:'Glide',ru:'Планирование',uk:'Планерування'},peck:{en:'Peck',ru:'Клевать',uk:'Клювати'},call:{en:'Call',ru:'Голос',uk:'Голос'},'bank turn':{en:'Bank turn',ru:'Вираж',uk:'Віраж'},'take off':{en:'Take off',ru:'Взлет',uk:'Зліт'},land:{en:'Land',ru:'Посадка',uk:'Посадка'},sniff:{en:'Sniff',ru:'Принюхаться',uk:'Принюхатися'}}
- function renderFaunaControls(){faunaControls.hidden=!riggedStudy;if(!riggedStudy)return;const l=options.getLang();faunaControls.querySelector('label span')!.textContent=({en:'Skeletal animation',ru:'Скелетная анимация',uk:'Скелетна анімація'})[l];faunaSelect.innerHTML=riggedStudy.clips.filter(n=>n!=='death').map(n=>'<option value="'+n+'">'+(clipWords[n]?.[l]??n)+'</option>').join('');faunaSelect.value=faunaClip;const credit=faunaControls.querySelector('a')!;const bird=activeFauna&&isAvian(activeFauna);credit.href=bird?'https://vinish.dev/free-3d-models/':'https://grab3d.com/';credit.textContent=bird?({en:'Vinish.dev · CC BY 4.0 · optimized for WEND',ru:'Vinish.dev · CC BY 4.0 · адаптация WEND',uk:'Vinish.dev · CC BY 4.0 · адаптація WEND'})[l]:({en:'Base mesh & motion: Grab3D · CC0 · adapted for WEND',ru:'Основа и анимации: Grab3D · CC0 · адаптация WEND',uk:'Основа й анімації: Grab3D · CC0 · адаптація WEND'})[l]}
+ const habitatWords={en:{on:'Return to studio',off:'Explore natural habitat',loading:'Building habitat…'},ru:{on:'Вернуться в студию',off:'Живая среда обитания',loading:'Загрузка окружения…'},uk:{on:'Повернутися до студії',off:'Живе середовище існування',loading:'Завантаження середовища…'}} as const
+ function renderHabitatControl(){const l=options.getLang();habitatButton.hidden=!activeFauna||isAvian(activeFauna);habitatButton.disabled=habitatRequested&&!habitatStage;habitatButton.textContent=habitatRequested?(habitatStage?habitatWords[l].on:habitatWords[l].loading):habitatWords[l].off;habitatButton.setAttribute('aria-pressed',String(!!habitatStage))}
+ function clearHabitat(){habitatRequested=false;habitatToken++;habitatStage?.dispose();habitatStage=null;if(scene){scene.background=null;scene.fog=null;if(activeFauna)scene.environmentIntensity=.55}if(habitatLights){const l=habitatLights;[l.key.intensity,l.hemi.intensity,l.fill.intensity,l.rim.intensity]=l.base;l.key.position.copy(l.keyPos);const c=l.key.shadow.camera;c.left=-studyRadius*1.6;c.right=studyRadius*1.6;c.top=studyRadius*1.6;c.bottom=-studyRadius*1.6;c.updateProjectionMatrix()}if(plane)plane.visible=true;if(renderer){renderer.domElement.dataset.habitat='studio';renderer.domElement.dataset.habitatTrees='0';renderer.domElement.dataset.habitatProps='0';renderer.domElement.dataset.habitatGrass='0';renderer.domElement.dataset.habitatDetailTrees='0';if(activeFauna)renderer.toneMappingExposure=.96}if(controls)controls.maxDistance=studyRadius*5.2;dialog.classList.remove('habitat-active');renderHabitatControl()}
+ async function toggleHabitat(){
+  if(!activeFauna||isAvian(activeFauna)||!scene||!renderer||!controls)return;
+  if(habitatRequested){clearHabitat();reset();return}
+  habitatRequested=true;const token=++habitatToken,owner=scene,species=activeFauna;renderHabitatControl()
+  try{const module=await import('./scene-wildlife-habitat');const next=await module.createWildlifeHabitat(studyRadius,species);if(!dialog.open||token!==habitatToken||scene!==owner||!renderer||!controls){next.dispose();return}
+   habitatStage=next;scene.add(next.group);scene.background=next.background;scene.fog=next.fog;scene.environmentIntensity=.27;renderer.toneMappingExposure=.88;if(habitatLights){const l=habitatLights;l.key.intensity=2.85;l.hemi.intensity=.78;l.fill.intensity=.55;l.rim.intensity=.38;l.key.position.copy(new THREE.Vector3(-studyRadius*3.9,studyRadius*3.35,studyRadius*3.1));const c=l.key.shadow.camera;c.left=-studyRadius*2.3;c.right=studyRadius*2.3;c.top=studyRadius*2.3;c.bottom=-studyRadius*2.3;c.updateProjectionMatrix()}if(plane)plane.visible=false;controls.maxDistance=studyRadius*3.4;setSpin(false);reset();dialog.classList.add('habitat-active');renderer.domElement.dataset.habitat='natural-3d';renderer.domElement.dataset.habitatTrees=String(next.trees);renderer.domElement.dataset.habitatProps=String(next.props);renderer.domElement.dataset.habitatGrass=String(next.grass);renderer.domElement.dataset.habitatDetailTrees=String(next.detailTrees);renderHabitatControl()
+  }catch(e){console.warn('Habitat unavailable:',e);if(token===habitatToken)clearHabitat()}
+ }
+ function renderFaunaControls(){faunaControls.hidden=!riggedStudy;if(!riggedStudy)return;renderHabitatControl();const l=options.getLang();faunaControls.querySelector('label span')!.textContent=({en:'Skeletal animation',ru:'Скелетная анимация',uk:'Скелетна анімація'})[l];faunaSelect.innerHTML=riggedStudy.clips.filter(n=>n!=='death').map(n=>'<option value="'+n+'">'+(clipWords[n]?.[l]??n)+'</option>').join('');faunaSelect.value=faunaClip;const credit=faunaControls.querySelector('a')!;const bird=activeFauna&&isAvian(activeFauna);credit.href=bird?'https://vinish.dev/free-3d-models/':'https://grab3d.com/';credit.textContent=bird?({en:'Vinish.dev · CC BY 4.0 · optimized for WEND',ru:'Vinish.dev · CC BY 4.0 · адаптация WEND',uk:'Vinish.dev · CC BY 4.0 · адаптація WEND'})[l]:({en:'Base mesh & motion: Grab3D · CC0 · adapted for WEND',ru:'Основа и анимации: Grab3D · CC0 · адаптация WEND',uk:'Основа й анімації: Grab3D · CC0 · адаптація WEND'})[l]}
  faunaSelect.addEventListener('change',()=>{faunaClip=faunaSelect.value;riggedStudy?.setClip(faunaClip,0);motionTime=0;animateLife?.(0);setMotion(true)})
  let exporting=false;const exportButton=q<HTMLButtonElement>('[data-model-action=export]');const exportNote=q<HTMLElement>('.model-export-note');
  let disposeStudy:(()=>void)|null=null
@@ -76,7 +89,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    finally{exporting=false;exportButton.disabled=false}
  }
  function stop(){
-  disposeStudy?.();disposeStudy=null;riggedStudy=null;activeFauna=null;faunaControls.hidden=true;
+  clearHabitat();habitatLights=null;disposeStudy?.();disposeStudy=null;riggedStudy=null;activeFauna=null;faunaControls.hidden=true;
   if(frame)cancelAnimationFrame(frame);frame=0
   ro?.disconnect();ro=null;controls?.dispose();controls=null;model?.removeFromParent();model=null;animateLife=null;motionTime=0
   plane?.geometry.dispose();plane?.material.dispose();plane=null;groundTexture?.dispose();groundTexture=null
@@ -90,13 +103,13 @@ export function createModelInspector(options:{getLang:()=>Lang}){
  dialog.addEventListener('click',e=>{
   const action=(e.target as HTMLElement).closest<HTMLElement>('[data-model-action]')?.dataset.modelAction
   const life=(e.target as HTMLElement).closest<HTMLElement>('[data-life-id]')?.dataset.lifeId;if(life){openCollection(life);return}
-  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='motion')setMotion(!motion);else if(action==='reset')reset();else if(action==='export')void downloadModel()
+  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='motion')setMotion(!motion);else if(action==='reset')reset();else if(action==='export')void downloadModel();else if(action==='habitat')void toggleHabitat()
  })
  function openCollection(id='longship'){const item=collectionEntries.find(e=>e.id===id)??collectionEntries[0];return open({id:item.id,kind:'collection',title:item.title[options.getLang()],xy:[0,0],collection:item})}
  function open(next:ModelEntry){
   if(!next.collection&&next.kind!=='country-heraldry'&&!hasSettlementModel(next.kind,next.id))return false
   if(dialog.open)stop()
-  entry=next;if(!dialog.open)lastFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
+  entry=next;q<HTMLElement>('.model-side').scrollTop=0;if(!dialog.open)lastFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
   const isLife=!!next.collection,signatureCity=!isLife&&(['capital'].includes(next.kind)||['psd-131','psd-177','psd-179','psd-182'].includes(next.id));dialog.classList.toggle('signature-city',signatureCity);dialog.classList.toggle('living-collection',isLife);q<HTMLElement>('.model-catalog').hidden=!isLife;q<HTMLElement>('.model-life-description').hidden=!isLife;q<HTMLElement>('.model-coordinates').hidden=isLife;motionButton.hidden=!isLife;motion=isLife&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   q<HTMLElement>('#modelTitle').textContent=next.title
   const fig=q<HTMLElement>('.model-concept');fig.hidden=!next.art
@@ -117,7 +130,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=next.collection?.species?.96:next.collection?1.25:1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
    renderer.domElement.setAttribute('aria-label',next.title);host.append(renderer.domElement)
    scene=new THREE.Scene();room=new RoomEnvironment();pmrem=new THREE.PMREMGenerator(renderer);environment=pmrem.fromScene(room,.07);scene.environment=environment.texture;scene.environmentIntensity=next.collection?.55:.38
-   scene.add(new THREE.HemisphereLight('#d6e4f5','#544035',next.collection?.species==='raven'?1.68:next.collection?.species?1.14:next.collection?1.45:1.22))
+   const hemi=new THREE.HemisphereLight('#d6e4f5','#544035',next.collection?.species==='raven'?1.68:next.collection?.species?1.14:next.collection?1.45:1.22);scene.add(hemi)
    const key=new THREE.DirectionalLight('#fff0d1',next.collection?.species?2.12:next.collection?2.6:2.35);key.position.set(-4,7,5);scene.add(key)
    const fill=new THREE.DirectionalLight('#7899b6',next.collection?.species==='raven'?1.32:next.collection?.species?.8:next.collection?1.3:.94);fill.position.set(4,3,-3);scene.add(fill)
    const rim=new THREE.DirectionalLight('#ffc882',next.collection?.species?.82:next.collection?1.1:.88);rim.position.set(-2,5,-5);scene.add(rim)
@@ -126,11 +139,11 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;triangles+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3}})
    renderer.domElement.dataset.archetype=String(model.userData.modelArchetype??'study');if(model.userData.heraldicRelief)renderer.domElement.dataset.heraldicRelief=String(model.userData.heraldicRelief)
    renderer.domElement.dataset.triangles=String(Math.round(triangles));if(activeFauna&&riggedStudy){renderer.domElement.dataset.riggedFauna=activeFauna;renderer.domElement.dataset.joints=String(riggedStudy.bones.length);renderer.domElement.dataset.clips=riggedStudy.clips.join(',')}scene.add(model)
-   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2)
+   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2);studyRadius=radius;renderer.domElement.dataset.habitat='studio'
    model.position.sub(center);model.position.y-=bounds.min.y-center.y
    target=new THREE.Vector3(0,size.y*(signatureCity?.44:.51),0)
    key.position.copy(new THREE.Vector3(-radius*3,radius*5,radius*3));key.target.position.copy(target);scene.add(key.target);key.castShadow=true
-   key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius
+   key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius;if(activeFauna&&!isAvian(activeFauna))habitatLights={key,hemi,fill,rim,base:[key.intensity,hemi.intensity,fill.intensity,rim.intensity],keyPos:key.position.clone()}
    if(activeFauna&&!isAvian(activeFauna)){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d')!,gradient=ctx.createRadialGradient(128,128,40,128,128,128);gradient.addColorStop(0,'rgba(83,94,77,1)');gradient.addColorStop(.67,'rgba(62,76,64,.88)');gradient.addColorStop(1,'rgba(34,49,44,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,256,256);let seed=2001;for(let i=0;i<1800;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed/4294967296*256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed/4294967296*256;const r=Math.hypot(x-128,y-128);if(r>100)continue;ctx.fillStyle=i%3===0?'rgba(198,183,143,.16)':'rgba(18,30,21,.10)';ctx.fillRect(x,y,1.5,1.5)}groundTexture=new THREE.CanvasTexture(c);groundTexture.colorSpace=THREE.SRGBColorSpace;plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.40,72),new THREE.MeshStandardMaterial({map:groundTexture,roughness:1,transparent:true,depthWrite:false,side:THREE.DoubleSide}));plane.rotation.x=-Math.PI/2;plane.position.y=-.004;plane.receiveShadow=true;scene.add(plane)}else{plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:next.collection?.category==='bird'?.13:next.collection?.category==='animal'?.19:.25}));plane.rotation.x=-Math.PI/2;plane.position.y=next.collection?.category==='bird'?-radius*.34:-.012;plane.receiveShadow=true;scene.add(plane)}
    camera=new THREE.PerspectiveCamera(36,1,.01,Math.max(20,radius*35))
    const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='wagon'?1.15:next.collection?.category==='animal'?1.14:next.collection?.category==='ship'?1.1:next.collection?.category==='bird'?.45:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='wagon'?1.08:next.collection?.category==='animal'?1.39:next.collection?.category==='bird'?1.18:next.collection?.category==='ship'?1.0:signatureCity?1.02:.84,d=radius*(next.collection?.category==='animal'?2.75:next.collection?.category==='bird'?1.92:next.collection?1.92:signatureCity?2.52:2.06)
@@ -139,10 +152,10 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    setSpin(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    ro=new ResizeObserver(fit);ro.observe(host);fit()
    let prev=performance.now()
-   function render(now:number){if(!dialog.open||!renderer||!scene||!camera||!controls)return;frame=requestAnimationFrame(render);const dt=Math.min(.1,(now-prev)/1000);prev=now;if(motion&&animateLife){motionTime+=dt;animateLife(motionTime);renderer.domElement.dataset.motionTime=motionTime.toFixed(3)}if(Number(renderer.domElement.dataset.animatedBanners)>0)setArchitectureWind(motionTime);if(riggedStudy)renderer.domElement.dataset.groundError=String(riggedStudy.root.userData.groundError??'');controls.update(dt);renderer.render(scene,camera)}
+   function render(now:number){if(!dialog.open||!renderer||!scene||!camera||!controls)return;frame=requestAnimationFrame(render);const dt=Math.min(.1,(now-prev)/1000);prev=now;if(motion&&animateLife){motionTime+=dt;animateLife(motionTime);renderer.domElement.dataset.motionTime=motionTime.toFixed(3)}if(Number(renderer.domElement.dataset.animatedBanners)>0)setArchitectureWind(motionTime);habitatStage?.update(motionTime);if(riggedStudy)renderer.domElement.dataset.groundError=String(riggedStudy.root.userData.groundError??'');controls.update(dt);renderer.render(scene,camera)}
    frame=requestAnimationFrame(render)
   }catch(e){console.warn('Model-inspection relief unavailable:',e);stop();error.hidden=false;exportButton.hidden=true;q<HTMLElement>('.model-viewer-tools').hidden=true}
-  q<HTMLButtonElement>('.model-close').focus({preventScroll:true});return true
+  q<HTMLElement>('.model-side').scrollTop=0;q<HTMLButtonElement>('.model-close').focus({preventScroll:true});return true
  }
  return {open,openCollection,close,isOpen:()=>dialog.open,updateLocale}
 }

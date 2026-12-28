@@ -226,4 +226,13 @@ for(const r of nature.files){
  if(r.name==='nature-pines.glb')assert.ok(j.materials.some(m=>m.alphaMode==='MASK'));
 }
 assert.ok(natureStats['nature-boulder.glb']<=1200&&natureStats['nature-moss.glb']<=3600&&natureStats['nature-cliff.glb']<=4000&&natureStats['nature-pines.glb']<13000&&natureStats['nature-needles.glb']<14500);
+const habitatDetails=json('public/map/3d/nature/habitat-detail-manifest.json');
+assert.deepEqual(habitatDetails.map(x=>x.file).sort(),['habitat-moss-rock-01.glb','habitat-pine-02.glb']);
+for(const item of habitatDetails){
+ const bytes=readFileSync('public/map/3d/nature/'+item.file);
+ assert.equal(bytes.length,item.bytes); assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256);
+ assert.equal(bytes.subarray(0,4).toString(),'glTF'); assert.equal(bytes.readUInt32LE(8),bytes.length);
+ const model=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+ assert.ok(model.asset.copyright.includes('Poly Haven')&&model.asset.copyright.includes('CC0'));
+}
 console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');

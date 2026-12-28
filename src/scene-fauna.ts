@@ -42,14 +42,23 @@ export function createRiggedFauna(s:FaunaSpecies,index:number,q:FaunaQuality='ma
  function plant(){if(avian&&['fly','glide','bank turn','take off','land','flap wings'].includes(selected)){model.position.y=baseY;root.userData.groundError=0;return}model.position.y=baseY;root.updateWorldMatrix(true,false);root.updateMatrixWorld(true);groundInverse.copy(root.matrixWorld).invert();let min=Infinity;for(const sample of footSamples){const mat=new THREE.Matrix4().multiplyMatrices(groundInverse,sample.mesh.matrixWorld);for(const i of sample.ids){sample.mesh.getVertexPosition(i,footV).applyMatrix4(mat);min=Math.min(min,footV.y)}}if(Number.isFinite(min)){const onGround=!['run','canter','jump'].includes(selected);const correction=onGround?min:Math.min(0,min);model.position.y=baseY-THREE.MathUtils.clamp(correction,-.18,.18);root.userData.groundError=Number((min-(baseY-model.position.y)).toFixed(4));model.updateMatrixWorld(true)}}
  const mixer=new THREE.AnimationMixer(model),clips=source.gltf.animations.map(sourceClip=>{const clip=sourceClip.clone();for(const tr of clip.tracks){if(/^root\.position$/i.test(tr.name)||(avian&&s==='raven'&&/^hips\.position$/i.test(tr.name))){const bone=model.getObjectByName(tr.name.slice(0,-9))??model.getObjectByName('root');if(bone)for(let k=0;k<tr.values.length;k+=3){tr.values[k]=bone.position.x;tr.values[k+2]=bone.position.z}}}return clip}),actions=new Map<string,THREE.AnimationAction>()
  for(const clip of clips){const a=mixer.clipAction(clip);a.setLoop(THREE.LoopRepeat,Infinity);actions.set(clip.name.toLowerCase(),a)}
- let selected=avian?'fly':'walk',last=0,transition=0,clockOffset=index*.07;const choose=(n:string)=>actions.has(n)?n:(actions.has('walk')?'walk':clips[0].name.toLowerCase())
+ let selected=avian?'fly':'walk',last=0,transition=0,clockOffset=index*.07,mapPhase=index*.07;const choose=(n:string)=>actions.has(n)?n:(actions.has('walk')?'walk':clips[0].name.toLowerCase())
  let action=actions.get(choose(selected))!;action.play();action.setEffectiveWeight(1)
- function setClip(n:string,fade=.24){n=choose(n);if(n===selected)return;const next=actions.get(n)!;next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();if(fade>0)next.crossFadeFrom(action,fade,false);else action.stop();action=next;selected=n;transition=fade;clockOffset=-last}
+ function setClip(n:string,fade=.24){n=choose(n);if(n===selected)return;const next=actions.get(n)!;next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();if(fade>0)next.crossFadeFrom(action,fade,false);else action.stop();action=next;selected=n;transition=fade;clockOffset=-last;mapPhase=0}
  // Animation clocks are independent per individual; direct sampling remains
  // deterministic for gallery replay, while strategy movement uses clip changes.
- function animate(t:number,phase=0,requested?:string){
+ function animate(t:number,phase=0,requested?:string,rate=1){
    if(requested)setClip(requested,q==='study'?0:.28)
    const dt=t-last;if(dt<0)clockOffset=-t;last=t
+   // Map gait sampling follows actual travel pace. The gallery remains
+   // independently deterministic and its six source clips are unchanged.
+   if(q==='map'&&!avian){
+     const pace=THREE.MathUtils.clamp(rate,.52,1.42),elapsed=dt<0?0:Math.min(dt,.25)
+     action.setEffectiveTimeScale(pace)
+     if(dt>=0&&dt<.25&&transition>0){mixer.update(elapsed);transition=Math.max(0,transition-elapsed);mapPhase=action.time}
+     else{if(dt<0)mapPhase=index*.07;else mapPhase+=elapsed*pace;for(const a of actions.values())if(a!==action)a.stop();action.play();action.setEffectiveWeight(1);const dur=action.getClip().duration;action.time=((mapPhase%dur)+dur)%dur;mixer.update(0);transition=0}
+     root.userData.mapGait=selected;root.userData.mapPace=pace;plant();return
+   }
    if(dt>=0&&dt<.25&&transition>0){mixer.update(dt);transition=Math.max(0,transition-dt)}else{for(const a of actions.values())if(a!==action)a.stop();action.play();action.setEffectiveWeight(1);action.time=((t+phase*.12+clockOffset)%action.getClip().duration+action.getClip().duration)%action.getClip().duration;mixer.update(0);transition=0}plant()
  }
  animate(0,index*.37)
