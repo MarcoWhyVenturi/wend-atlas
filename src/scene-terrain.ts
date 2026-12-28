@@ -65,7 +65,8 @@ float valleyShade(vec2 uv,float height,vec2 worldSize){
   return smoothstep(.035,.32,avg-height);
 }
 `
-export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData,palette?:ImageData,roadImage?:ImageData){
+export type TerrainMaterials={meadow:THREE.Texture;granite:THREE.Texture;earth:THREE.Texture}
+export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData,palette?:ImageData,roadImage?:ImageData,materials?:TerrainMaterials){
  const w=mask.width,h=mask.height,d=mask.data,count=w*h
  const land=new Uint8Array(count)
  for(let i=0;i<count;i++)land[i]=d[i*4+1]>190?1:0
@@ -164,7 +165,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  }
  geometry.setIndex(activeIndices)
 
- const uniforms={reliefMap:{value:reliefTex},reliefMax:{value:reliefMax},shadowSteps:{value:8},lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},roadMask:{value:roadTexture},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
+ const neutralMaterial=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1,THREE.RGBAFormat);neutralMaterial.needsUpdate=true
+ const uniforms={materialMeadow:{value:materials?.meadow??neutralMaterial},materialGranite:{value:materials?.granite??neutralMaterial},materialEarth:{value:materials?.earth??neutralMaterial},microDetail:{value:materials?1:0},reliefMap:{value:reliefTex},reliefMax:{value:reliefMax},shadowSteps:{value:8},lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},roadMask:{value:roadTexture},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
  const material=new THREE.ShaderMaterial({
    uniforms,side:THREE.FrontSide,
    vertexShader:`
@@ -172,9 +174,10 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     void main(){mapUV=vec2(uv.x,1.-uv.y);pWorld=position;nWorld=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
    `,
    fragmentShader:`
-    uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;uniform sampler2D guide,geoMap,paletteMap; uniform vec2 worldSize; uniform float time,cloudsOn; uniform int cloudCount; uniform vec4 cloudBanks[8]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
+    uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;uniform sampler2D guide,geoMap,paletteMap,materialMeadow,materialGranite,materialEarth; uniform vec2 worldSize; uniform float time,cloudsOn,microDetail; uniform int cloudCount; uniform vec4 cloudBanks[8]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
     ${glslNoise}
     ${glslReliefLight}
+    float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
     void main(){
       vec4 sampleMap=texture2D(guide,mapUV);if(sampleMap.r<.5)discard;
       vec3 n=normalize(nWorld);vec2 p=pWorld.xz;vec2 features=texture2D(geoMap,mapUV).rg;
@@ -230,13 +233,31 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       snow=max(snow,features.g*(1.-smoothstep(.60,.90,slope)*.4));
       float snowWeather=fbm(p*3.2+vec2(pWorld.y,alt*.7));
       base=mix(base,mix(vec3(.66,.73,.77),vec3(.87,.87,.83),snowWeather),snow);
+      // Three original painterly albedo tiles are detail materials only.
+      // The actual geography and climate palette remain the registered map data.
+      // Two rotated samples and mirrored wrapping suppress repetitive tile seams;
+      // triplanar rock sampling remains vertical on real cliff geometry.
+      float materialBump=0.;
+      if(microDetail>.01&&pixelWorld<.25){
+        vec2 uv0=p*.78+warp*.30,uv1=vec2(p.y,-p.x)*1.13+vec2(.37,.83);
+        float m0=luma(texture2D(materialMeadow,uv0).rgb),m1=luma(texture2D(materialMeadow,uv1).rgb);
+        float meadow=mix(m0,m1,.46)/.3143;
+        float earth=mix(luma(texture2D(materialEarth,uv0*.86).rgb),luma(texture2D(materialEarth,uv1*.72).rgb),.42)/.5833;
+        vec3 weights=pow(abs(n),vec3(3.0));weights/=max(.001,weights.x+weights.y+weights.z);
+        float granite=(luma(texture2D(materialGranite,pWorld.zy*.91).rgb)*weights.x+luma(texture2D(materialGranite,pWorld.xz*.91).rgb)*weights.y+luma(texture2D(materialGranite,pWorld.xy*.91).rgb)*weights.z)/.3095;
+        float sampleValue=mix(mix(meadow,earth,dry),granite,rock);
+        float detailFade=(1.-smoothstep(.055,.22,pixelWorld))*microDetail;
+        base*=mix(1.,clamp(sampleValue,.50,1.65),detailFade*.59*(1.-snow*.80));
+        materialBump=(sampleValue-1.)*.013*detailFade;
+      }
+
       float beach=1.-smoothstep(.006,.022,sampleMap.a);base=mix(base,vec3(.56,.50,.34),beach*.73);
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
       base*=.92+.15*grain+.13*(fine-.5)*fineFade;
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry));
       // Screen-space bump derivative: geometry supplies the main slope,
       // micro relief is bounded and fades at distant map scales.
-      float bump=(grain-.5)*.036*microFade+(fine-.5)*.009*fineFade+strata*.010*microFade*rock+((sediment-.5)*.045+(fissures-.5)*.013)*cliff*microFade;
+      float bump=(grain-.5)*.036*microFade+(fine-.5)*.009*fineFade+strata*.010*microFade*rock+((sediment-.5)*.045+(fissures-.5)*.013)*cliff*microFade+materialBump;
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);
@@ -455,7 +476,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const setCloudBanks=(banks:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(8,banks.length);for(let i=0;i<uniforms.cloudCount.value;i++)uniforms.cloudBanks.value[i].copy(banks[i])}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
  const setLighting=(l:LightingState)=>{uniforms.lightDirection.value.copy(l.sun);uniforms.landTint.value.copy(l.tint);uniforms.waterTint.value.copy(l.water);uniforms.reflectionTint.value.copy(l.reflection);uniforms.lightAmbient.value=l.ambient;uniforms.lightDirect.value=l.direct;uniforms.reflectionPower.value=l.glow}
- const setQuality=(q:'low'|'balanced'|'high')=>{uniforms.shadowSteps.value=q==='low'?4:q==='balanced'?6:8;return uniforms.shadowSteps.value}
- const dispose=()=>{geometry.dispose();reliefTex.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();roads.removeFromParent()}
+ const setQuality=(q:'low'|'balanced'|'high')=>{uniforms.shadowSteps.value=q==='low'?4:q==='balanced'?6:8;uniforms.microDetail.value=materials?(q==='low'?0:q==='balanced'?.72:1):0;return uniforms.shadowSteps.value}
+ const dispose=()=>{neutralMaterial.dispose();if(materials)Object.values(materials).forEach(t=>t.dispose());geometry.dispose();reliefTex.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();roads.removeFromParent()}
  return {geometry,material,water,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setLighting,setQuality,setCloudBanks,dispose}
 }

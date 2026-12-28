@@ -12,6 +12,7 @@ import {narrativeConversations,type NarrativeConversation} from './narrative-dat
 import {createModelInspector} from './scene-inspector';
 import {collectionWords} from './model-collection';
 import {createArtGallery,artWords,illustratedPlaces} from './art-gallery';
+import {createChronologyUI,archiveWords} from './chronology-ui';
 import {createPantheonUI} from './pantheon-ui';
 import {pantheon,pantheonCopy,type Deity} from './pantheon';
 
@@ -158,7 +159,8 @@ app.innerHTML=`
 `;
 const modelInspector=createModelInspector({getLang:()=>lang});
 const divineUI=createPantheonUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getSpoilers:()=>layers.spoilers,lookup:id=>byId.get(id),onPlace:entry=>selectEntry(entry)});
-const artGallery=createArtGallery({getLang:()=>lang,getEntries:()=>illustratedPlaces(places,canReveal).sort((a,b)=>title(a).localeCompare(title(b),lang)),onPlace:entry=>selectEntry(entry)});
+const chronologyUI=createChronologyUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,getSpoilers:()=>layers.spoilers,setSpoilers:v=>toggleLayer('spoilers',v),onPlace:entry=>selectEntry(entry)});
+const artGallery=createArtGallery({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getEntries:()=>illustratedPlaces(places,canReveal).sort((a,b)=>title(a).localeCompare(title(b),lang)),onPlace:entry=>selectEntry(entry)});
 narrative=createNarrativeUI({
   getLang:()=>lang,getSpoilers:()=>layers.spoilers,
   setLanguage:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},
@@ -185,7 +187,7 @@ function applyLocale(){
   renderPanel();
   renderSearch();
   refreshMarkers(true);
-  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();artGallery.refresh();divineUI.refresh();
+  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();artGallery.refresh();divineUI.refresh();chronologyUI.refresh();
 }
 function updateStatus(){
   $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:t('over');
@@ -342,13 +344,14 @@ function renderChronicles(){
   if(chronicleView==='stories')return renderChronicleTabs()+renderSpoilerControl()+(narrative?.renderIndex()??'');
   return `<div class="index-head"><div class="small-label accent"><b>◆</b> WEND</div><h1>${t('chronicles')}</h1><p>${t('historyEntries')} · ${chronicles.length}</p></div>
   ${renderChronicleTabs()}${renderSpoilerControl()}
+  <button type="button" class="journey-invite" data-action="chronology"><span class="journey-invite-icon">${icon('book')}</span><span><strong>${archiveWords[lang].open}</strong><small>${archiveWords[lang].sub}</small></span>${icon('chevr')}</button>
   <div class="entry-list history-list">${chronicles.filter(canReveal).map(item=>renderCard(item)).join('')}</div>`;
 }
 function renderIndex(){
   const list=(filter==='illustrated'?illustratedPlaces(places,canReveal):filter==='history'?chronicles.filter(canReveal):places.filter(x=>filter==='all'||filter==='realms'&&x.kind==='country-heraldry'||filter==='cities'&&isCity(x)||filter==='landscapes'&&isLand(x))).slice().sort((a,b)=>title(a).localeCompare(title(b),lang));
   return `<div class="index-head"><div class="small-label accent"><b>◆</b> WEND</div><h1>${filter==='illustrated'?artWords[lang].title:t('index')}</h1><p>${filter==='illustrated'?artWords[lang].sub:t(filter==='history'?'historyEntries':'worldEntries')} · ${list.length}</p></div>
   <div class="filter-row">${(['all','realms','cities','landscapes','history','illustrated'] as const).map(f=>`<button type="button" data-filter="${f}" aria-pressed="${filter===f}">${f==='illustrated'?artWords[lang].title:t(f)}</button>`).join('')}</div>
-  ${filter==='illustrated'?`<p class="gallery-intro">${artWords[lang].interpretation}</p><div class="gallery-list">${list.map(item=>`<button type="button" class="gallery-card" data-art-open="${e(item.id)}"><img loading="lazy" alt="" src="${e(src(item.art!.replace('map/illustrations/','map/illustrations/thumbs/')))}"><span class="gallery-card-text"><small>${e(kindTitle(lang,item))}</small><strong>${e(title(item))}</strong></span>${icon('maximize')}</button>`).join('')}</div>`:`<div class="entry-list index-list">${list.map(item=>renderCard(item,true)).join('')}</div>`}`;
+  ${filter==='illustrated'?`<p class="gallery-intro">${artWords[lang].interpretation}</p><button type="button" class="art-index-open-btn" data-action="art-index">${icon('maximize')} ${({en:"Open full gallery",ru:"Открыть большую галерею",uk:"Відкрити велику галерею"})[lang]}</button><div class="gallery-list">${list.map(item=>`<button type="button" class="gallery-card" data-art-open="${e(item.id)}"><img loading="lazy" alt="" src="${e(src(item.art!.replace('map/illustrations/','map/illustrations/thumbs/')))}"><span class="gallery-card-text"><small>${e(kindTitle(lang,item))}</small><strong>${e(title(item))}</strong></span>${icon('maximize')}</button>`).join('')}</div>`:`<div class="entry-list index-list">${list.map(item=>renderCard(item,true)).join('')}</div>`}`;
 }
 function renderPanel(){
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
@@ -729,6 +732,8 @@ function bind(){
     else if(el.dataset.action==='clear')clearSelection();
     else if(el.dataset.action==='index')setTab('index');
     else if(el.dataset.action==='illustrated'){filter='illustrated';setTab('index');}
+    else if(el.dataset.action==='art-index'){if(journey?.playing)setJourneyPlaying(false);artGallery.openIndex();}
+    else if(el.dataset.action==='chronology'){if(journey?.playing)setJourneyPlaying(false);chronologyUI.open();}
     else if(el.dataset.action==='pantheon'){if(journey?.playing)setJourneyPlaying(false);divineUI.open();}
     else if(el.dataset.action==='journeys')setTab('journeys');
     else if(el.dataset.action==='collection'&&!fallback){if(journey?.playing)setJourneyPlaying(false);modelInspector.openCollection();}

@@ -59,6 +59,7 @@ const heraldicIds=labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id);
 assert.equal(heraldicIds.length,13);
 for(const id of heraldicIds)hasAsset('map/3d/crests/'+id+'.png');
 hasAsset('map/3d/geography.png');hasAsset('map/3d/celestial-sky.webp');
+for(const name of ['meadow','granite','dry-earth'])hasAsset('map/3d/materials/'+name+'.webp');
 const conceptArt=readdirSync('public/map/illustrations').filter(f=>f.endsWith('.webp'));
 assert.equal(conceptArt.length,53);
 const cities=labels.filter(e=>e.kind==='city'||e.kind==='capital');
@@ -66,6 +67,16 @@ assert.equal(cities.length,34);
 assert.ok(cities.every(e=>art[e.id]),'Every city and capital has a dedicated painting');
 assert.equal(new Set(cities.map(e=>art[e.id])).size,cities.length,'City paintings must not be shared');
 for(const file of conceptArt)hasAsset("map/illustrations/thumbs/"+file);
+const atlasModule=async file=>import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText).toString('base64'));
+const {archiveGroups}=await atlasModule('src/chronology-data.ts');
+assert.equal(archiveGroups.length,6);
+const archiveIds=archiveGroups.flatMap(g=>g.ids);
+assert.deepEqual(archiveIds.slice().sort(),points.map(x=>x.id).sort());
+for(const g of archiveGroups)for(const l of ['en','uk','ru'])assert.ok(g.title[l].length&&g.note[l].length);
+const {historicalPeople}=await atlasModule('src/historical-people.ts');
+assert.equal(historicalPeople.length,7);assert.equal(new Set(historicalPeople.map(x=>x.id)).size,7);
+for(const p of historicalPeople){hasAsset(p.art);assert.ok(p.source.startsWith('WEND bestiary'));for(const id of p.placeIds)assert.ok(ids.has(id),id);for(const l of ['en','uk','ru']){assert.ok(p.name[l].length&&p.role[l].length&&p.summary[l].length);if(p.spoiler)assert.ok(p.spoiler[l].length)}}
+
 const codexJS=ts.transpileModule(readFileSync('src/codex.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {codexEntries}=await import('data:text/javascript;base64,'+Buffer.from(codexJS).toString('base64'));
 assert.equal(codexEntries.length,13);

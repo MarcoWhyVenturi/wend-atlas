@@ -77,6 +77,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, single-flag and conjunctive conditions, a zoomable branching graph and portable JSON/CSV exports (not a native Articy project). A 92-path test matrix is derived from the authored graph, with replayable sequences, expected flags and discoveries, CSV export, and an undoable playthrough trail.
 - Relief-draped double-line political boundaries derived only from 873 original painted dots; the original dotted 2D layer remains byte-identical.
 - Corrected fractional frame pacing for 75–165 Hz displays and lightweight live render statistics. The 30 FPS economy and 60 FPS normal targets adapt to the actual available display callbacks.
+- Original painted meadow, granite and dry-earth material tiles, blended into the 3D relief using mirrored triplanar texture sampling while preserving the original map climate and coastline.
 - More detailed rock strata, coastal antialiasing, calmer ocean shading with moving broken wave crests, richer canopy geometry and local ground shading, scattered rock outcrops and interpretive small fields near established settlements.
 - Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations; distinct Gothic fortifications, fortified market towns, ruined city districts, coastal harbors and an animated waterwheel at Eskop. Four signature multi-level city dioramas: Gothic Vigerval, the Seismit market precinct, domed and terraced Metronus, and the snowy harbor at Karve Lattun. Every capital has its own architectural silhouette, with regional harbor, northern, woodland, lake and sandstone town styles for the smaller cities.
 - An eleven-model living collection with four ship designs, horse and deer studies, three birds, and two articulated merchant wagons; real rendered thumbnails, independent movement and orbit controls, and localized descriptions.
@@ -84,6 +85,8 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - Four guided geographic journeys with 24 stops, cinematic camera movement, pause/resume and route overlays in both 3D and 2D.
 - A trilingual Pantheon of all 18 High Ones, with the approved divine portraits, three allegiances, documented relationship links, related map places, and spoiler-protected history.
 - A world codex of 13 illustrated thematic dossiers in all three languages, with linked locations and spoiler protection.
+- A full illustrated gallery of 53 environment concepts, including every city and capital, with localized search, realm/city/landscape filters and full-size art previews.
+- The Archive of Ages groups all 20 canonical historical records into six evidence-based sections, keeping uncertain sequences and map variants distinct, and documents seven figures from the WEND bestiary with related locations and spoiler controls.
 - Optional atmospheric original score and regional soundscapes that follow the camera; independent controls for music and nature.
 - Desktop and touch-friendly layouts, zoom, pan, orbit, keyboard navigation and world reset.
 
