@@ -806,7 +806,23 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(mode==='3d'){hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower;sun.color.copy(l.sunColor);sun.intensity=l.sunPower;sun.position.copy(l.sun).multiplyScalar(70).add(controls.target);sun.target.position.copy(controls.target);sun.target.updateMatrixWorld(true);strategy?.setLighting(l);setArchitectureLight(l.sky);sun.shadow.intensity=THREE.MathUtils.lerp(.66,.48,l.sky/2);fill.intensity=.72+l.sky*.22;fill.target.position.copy(controls.target);fill.target.updateMatrixWorld(true);fill.position.copy(controls.target).add(fillOffset);ambientFill.intensity=.44+l.sky*.28;settlementContacts.update(l.sun,l.sky)}
    if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92)*(1-.66*THREE.MathUtils.smoothstep(camera.zoom,9,24));root.dataset.settlementLights=settlementLights.visible?'on':'off'}
    const t=reducedMotion.matches?0:(now-start)/1000;setArchitectureWind(t);strategy?.update(t,layerStates.water!==false,mode==='3d'&&layerStates.mist!==false)
-   updateTransition(now);updateAngleTransition(now);controls.update();const focusX=controls.target.x/W+.5,focusY=controls.target.z/H+.5,ground=elevation(focusX,focusY),nearVigerval=vigervalPlatform&&vigervalPlatformXY?1-THREE.MathUtils.smoothstep(Math.hypot((focusX-vigervalPlatformXY.x)*W,(focusY-vigervalPlatformXY.y)*H),.35,1.3):0;const targetLevel=mode==='3d'&&camera.zoom>7?THREE.MathUtils.lerp(ground,(vigervalPlatform?.top??ground)+.06,nearVigerval)*THREE.MathUtils.smoothstep(camera.zoom,7,13):0;const lift=(targetLevel-controls.target.y)*.12;if(Math.abs(lift)>.0005){controls.target.y+=lift;camera.position.y+=lift;controls.update()}fitProjection()
+   updateTransition(now);updateAngleTransition(now);controls.update()
+   const focusX=controls.target.x/W+.5,focusY=controls.target.z/H+.5,ground=elevation(focusX,focusY);
+   const nearVigerval=vigervalPlatform&&vigervalPlatformXY?1-THREE.MathUtils.smoothstep(Math.hypot((focusX-vigervalPlatformXY.x)*W,(focusY-vigervalPlatformXY.y)*H),.35,1.3):0
+   let targetLevel=mode==='3d'&&camera.zoom>7?THREE.MathUtils.lerp(ground,(vigervalPlatform?.top??ground)+.06,nearVigerval)*THREE.MathUtils.smoothstep(camera.zoom,7,13):0
+   // Preserve the normal terrain camera, but at close selected-city details
+   // frame the actual vertical silhouette, not only the feet of the landmark.
+   // Manual panning disengages this blend as the target leaves its footprint.
+   let framing='terrain';
+   if(mode==='3d'&&camera.zoom>=19){
+     const selected=[...markerRecords.values()].find(e=>e.button.dataset.selected==='true'&&e.model?.visible&&cityKind(e.data.kind??''))
+     if(selected?.model){
+       const m=selected.model,dist=Math.hypot(m.position.x-controls.target.x,m.position.z-controls.target.z),weight=(1-THREE.MathUtils.smoothstep(dist,.18,.82))*THREE.MathUtils.smoothstep(camera.zoom,19,32);
+       if(weight>.02){const center=m.position.y+Math.max(.1,Number(m.userData.atlasLift??.25)-.07)*.38;targetLevel=THREE.MathUtils.lerp(targetLevel,center,weight);framing=selected.data.id}
+     }
+   }
+   root.dataset.closeFraming=framing;root.dataset.cameraTargetHeight=controls.target.y.toFixed(3)
+   const lift=(targetLevel-controls.target.y)*.12;if(Math.abs(lift)>.0005){controls.target.y+=lift;camera.position.y+=lift;controls.update()}fitProjection()
    // Bound the pan target in canonical chart coordinates, not in arbitrary screen pixels.
    const nx=clamp(controls.target.x,-W*.53,W*.53),nz=clamp(controls.target.z,-H*.57,H*.57)
    if(nx!==controls.target.x||nz!==controls.target.z){camera.position.x+=nx-controls.target.x;camera.position.z+=nz-controls.target.z;controls.target.x=nx;controls.target.z=nz}

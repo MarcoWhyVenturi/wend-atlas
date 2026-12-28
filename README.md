@@ -58,7 +58,7 @@ Historical archive and relationship graph: [archive](docs/latest-archive-people.
 
 ![Arkheit’s native river gate and working quays](docs/v52-arkheit-day.webp)
 
-Explore the [authored Arkheit river gate](docs/ARKHEIT-RIVER-GATE.md).
+Explore the [authored Arkheit river gate](docs/ARKHEIT-RIVER-GATE.md) and the [close-view framing and refined shore water](docs/CLOSE-COMPOSITION-AND-SHORE.md).
 
 The [geological city shelf, chimney smoke and freshwater current](docs/VIGERVAL-GEOLOGICAL-SHELF.md) refine the living 3D settlement without moving its original cartographic anchor.
 

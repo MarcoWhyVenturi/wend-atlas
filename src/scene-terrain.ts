@@ -376,8 +376,14 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         +sin(dot(xz,vec2(-.22,.74))-time*.45+phase*.7)*.031;
      float small=sin(dot(xz,vec2(2.22,3.33))+time*1.34+phase*.9)*.011
         +sin(dot(xz,vec2(-3.32,1.11))-time*1.04+phase*.7)*.008;
-     float shoreAmplitude=mix(.22,1.,smoothstep(.4,7.,sampleMap.a*255.));
-     return waves*(swell+small+.052*(fbm(xz*.73+drift)-.5))*(1.-lake*.80)*shoreAmplitude;
+     // Hidden water vertices beneath land must not carry full ocean swell:
+     // interpolation across the dry/wet triangle otherwise raises a jagged
+     // ring on quiet inland shores. Freeze the dry edge and ease into swell
+     // using the actual offshore distance, not distance *inland*.
+     float wet=1.-smoothstep(.28,.66,sampleMap.r);
+     float offshore=sampleMap.a*255.*wet;
+     float shoreAmplitude=mix(.035,1.,smoothstep(.25,9.5,offshore))*wet;
+     return waves*(swell+small+.052*(fbm(xz*.73+drift)-.5))*(1.-lake*.82)*shoreAmplitude;
    }
    void main(){
      mapUV=position.xz/worldSize+.5;vec3 p=position;
@@ -429,7 +435,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     vec3 normal=normalize(vec3(-gradient.x,1.,-gradient.y));
     vec3 geometricNormal=normalize(cross(dFdx(pWorld),dFdy(pWorld)));
     geometricNormal*=geometricNormal.y<0.?-1.:1.;
-    normal=normalize(mix(normal,geometricNormal,.27*closeWater));
+    normal=normalize(mix(normal,geometricNormal,.14*closeWater*(1.-near*.90)*(1.-lake*.85)));
     vec3 eye=normalize(vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z)),sun=lightDirection;
     float fresnel=.041+.72*pow(1.-max(0.,dot(normal,eye)),4.);
     float glint=pow(max(0.,dot(normal,normalize(sun+eye))),43.);
@@ -486,21 +492,21 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float lakeRipple=sin(dot(p,vec2(3.7,9.4))+fbm(p*.70)*5.2-time*.61*waves);
     float lakeGlints=smoothstep(.63,.98,lakeRipple)*smoothstep(.30,.76,noise2(p*2.6))*lake*closeWater*waves;
     col+=vec3(.10,.15,.17)*lakeGlints*(.39+.61*fresnel);
-    // Foam clusters follow the recorded shoreline, not a global wave grid.
-    float shoreBreak=noise2(p*2.9+vec2(time*.15,-time*.12)*waves);
-    float foam=(1.-smoothstep(.4,2.4,d))*smoothstep(.20,.73,noise2(p*9.+time*.19*waves));
-    foam+=(1.-smoothstep(1.,12.,d))*smoothstep(.72,.94,shoreBreak)*.08;
-    foam*=1.-lake*.92;
-    float rollingFoam=(1.-smoothstep(1.,7.0,d))*smoothstep(.48,.76,noise2(p*3.9+vec2(time*.20,time*-.14)));
-    float breakLine=1.-smoothstep(.07,.33,abs(sin(d*1.45-time*1.0+fbm(p*.45)*3.8)));
+    // Coarse chamfer distances are exactly registered but produce angular
+    // iso-lines when drawn as bright narrow foam bands. Warp only the
+    // visual foam coordinate (never the shore geometry), and break the
+    // crests into irregular patches that wash ashore.
+    float waveShore=max(0.,d+(fbm(p*3.4+vec2(time*.08,-time*.05)*waves)-.5)*3.4*(1.-smoothstep(4.,12.,d)));
+    float shoreBreak=fbm(p*3.9+vec2(time*.15,-time*.12)*waves);
+    float clusters=smoothstep(.34,.77,shoreBreak)*smoothstep(.27,.82,noise2(p*8.7+vec2(time*.11,-time*.15)*waves));
+    float foam=(1.-smoothstep(.20,3.8,waveShore))*clusters;
+    foam*=1.-lake*.99;
+    float rollingFoam=(1.-smoothstep(.9,6.8,waveShore))*smoothstep(.48,.80,noise2(p*5.2+vec2(time*.20,-time*.14)));
+    float breakLine=1.-smoothstep(.06,.34,abs(sin(waveShore*1.32-time*1.0+fbm(p*1.3)*5.8)));
     rollingFoam*=breakLine*closeWater*(1.-lake)*waves;
-    // Fine broken whitewater follows shoreline distance continuously, rather
-    // than a broad solid white border. Its phase propagates shoreward.
-    float shoreBand=1.-smoothstep(.8,4.9,d);
-    float coastPhase=d*3.15+fbm(p*.82)*5.1-time*1.35*waves;
-    float advancing=pow(max(0.,cos(coastPhase)),12.)*shoreBand*closeWater*(1.-lake)*waves;
-    float gaps=smoothstep(.28,.77,fbm(p*3.5+vec2(time*.11,-time*.09)));
-    col=mix(col,vec3(.69,.75,.70),clamp(foam*.43+rollingFoam*.20+advancing*gaps*.38,0.,.76));
+    float gaps=smoothstep(.35,.84,fbm(p*5.8+vec2(time*.11,-time*.09)));
+    float advancing=pow(max(0.,cos(waveShore*2.8+fbm(p*1.6)*6.7-time*1.35*waves)),10.)*(1.-smoothstep(.8,4.9,waveShore))*closeWater*(1.-lake)*waves;
+    col=mix(col,vec3(.63,.72,.70),clamp(foam*.29+rollingFoam*.16+advancing*gaps*.24,0.,.51));
     float marginX=max(0.,abs(mapUV.x-.5)-.5)/.14,marginY=max(0.,abs(mapUV.y-.5)-.5)/.20;
     float edgeFade=1.-smoothstep(0.,1.,length(vec2(marginX,marginY)));
     // Seamless falloff beyond the canonical extent; no land or coastline changes.
