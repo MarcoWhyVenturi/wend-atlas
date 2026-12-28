@@ -1,0 +1,14 @@
+{
+  "file": "nature-pines-medium.glb",
+  "triangles": 12510,
+  "bytes": 1840064,
+  "sha256": "9558ae356fb5d8f679fc852352bb1795b03918cbd4d3fb42c74631d0f0caa0d7",
+  "sources": [
+    "nature-pines.glb",
+    "nature-needles.glb"
+  ],
+  "sourceSha256": [
+    "4604882f5dd69fc6d2fa3dc57ce751dcf063b1fd2b2be646ea2b86e3d9f63569",
+    "72dbdf1b92e241ae7d21e250c28377384bf085eacc02606dd625f42f49730bf2"
+  ]
+}

@@ -148,7 +148,7 @@ function geom(points:number[],uv?:number[]){const g=new THREE.BufferGeometry();g
 function quad(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,d:THREE.Vector3,reverse=false){return geom((reverse?[a,c,b,a,d,c]:[a,b,c,a,c,d]).flatMap(v=>v.toArray()),reverse?[0,0,1,1,1,0,0,0,0,1,1,1]:[0,0,1,0,1,1,0,0,1,1,0,1])}
 function bake(root:THREE.Group){
  const batches=new Map<Surface,{pos:number[];nor:number[];uv:number[];col:number[];bend:number[]}>()
- const a=new THREE.Vector3(),n=a.clone(),l=a.clone(),tm=new THREE.Matrix3(),color=new THREE.Color(),pig=new THREE.Color()
+ const a=new THREE.Vector3(),n=a.clone(),l=a.clone(),tm=new THREE.Matrix3(),color=new THREE.Color(),pig=new THREE.Color(),lamps:{position:number[];priority:number}[]=[]
  root.updateMatrixWorld(true)
  root.traverse(o=>{
   if(!(o instanceof THREE.Mesh))return
@@ -156,6 +156,9 @@ function bake(root:THREE.Group){
   let q=batches.get(s);if(!q){q={pos:[],nor:[],uv:[],col:[],bend:[]};batches.set(s,q)}
   const g=o.geometry,p=g.getAttribute('position'),norm=g.getAttribute('normal'),uv=g.getAttribute('uv'),ix=g.index
   if(!g.boundingBox)g.computeBoundingBox();const bounds=g.boundingBox!,dy=Math.max(.001,bounds.max.y-bounds.min.y)
+  // Keep exact local glass / lantern anchors before batched meshes are merged.
+  if(s==='glass'){const center=bounds.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld),explicit=o.userData.localLantern===true;
+    if(explicit||center.y<.34){const normal=new THREE.Vector3(0,0,1).transformDirection(o.matrixWorld);center.addScaledVector(normal,explicit?.037:.025);lamps.push({position:center.toArray(),priority:explicit?2:1})}}
   tm.getNormalMatrix(o.matrixWorld);pig.set(hex)
   const t=s==='stone'?.285:s==='slate'?.20:s==='wood'?.34:s==='paving'?.28:1
   for(let i=0;i<(ix?ix.count:p.count);i++){const j=ix?ix.getX(i):i;l.fromBufferAttribute(p,j);a.copy(l).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(norm,j).applyMatrix3(tm).normalize()
@@ -165,7 +168,7 @@ function bake(root:THREE.Group){
     color.copy(pig).multiplyScalar(ao);q.col.push(color.r,color.g,color.b);if(s==='banner')q.bend.push(1-f)
   }
  })
- const out=new THREE.Group()
+ const out=new THREE.Group();out.userData.lanternAnchors=lamps
  for(const [s,q]of batches){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.col,3));if(s==='banner')g.setAttribute('bannerBend',new THREE.Float32BufferAttribute(q.bend,1));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat(s));m.name='Wend architecture · '+s;out.add(m)}
  return out
 }
@@ -611,7 +614,7 @@ function tallGothicCity(g:Sculpt,p:Palette,k:number){
   house(lower,p,side*.41,.43,.18,.17,.19,.13,side*.10,true,k+7)
   house(lower,p,side*.22,.46,.14,.15,.18,.09,side*.03,false,k+8)
   // Processional route flanked by arched stone galleries and wrought sign poles.
-  for(let j=0;j<3;j++){const x=side*.19,z=.045+j*.07;lower.b('stone',p.trim,x,.052,z,.025,.104,.023);lower.rod('metal',p.metal,V(x,.104,z),V(x,.145,z),.004);lower.b('metal',p.metal,x,.137,z,.018,.016,.017);lower.b('glass','#d7a959',x,.139,z+.010,.012,.014,.006)}
+  for(let j=0;j<3;j++){const x=side*.19,z=.045+j*.07;lower.b('stone',p.trim,x,.052,z,.025,.104,.023);lower.rod('metal',p.metal,V(x,.104,z),V(x,.145,z),.004);lower.b('metal',p.metal,x,.137,z,.018,.016,.017);lower.b('glass','#d7a959',x,.139,z+.010,.012,.014,.006).userData.localLantern=true}
  }
  road(lower,p,0,.38,.185,.41);stairway(lower,p,0,.07,.165,.24,.149,9);stairway(middle,p,0,.04,.175,.16,.103,7);
  market(lower,p,-.46,.025,k+3);market(lower,{...p,cloth:'#6b5141'},.46,.025,k+7)
@@ -662,7 +665,7 @@ function seismitTradeCity(g:Sculpt,p:Palette,k:number){
   house(g,warm,side*.42,-.01,.17,.22,.205+.025*(side>0?1:0),.12,side*.03,true,k+2)
   house(g,{...warm,roof:side>0?'#3f5151':'#685147'},side*.425,.26,.17,.22,.17,.105,-side*.10,true,k+3)
   house(g,{...warm,roof:'#514a40'},side*.475,-.25,.122,.17,.16,.085,side*.12,true,k+4)
-  const sign=g.at(side*.325,.045,.26,side*Math.PI/2);sign.rod('wood',p.wood,V(0,.11,0),V(0,.11,.08),.006);sign.rod('metal',p.metal,V(0,.105,.073),V(0,.075,.073),.0025);sign.b('metal',p.metal,0,.072,.073,.037,.025,.006);sign.b('glass','#c59a53',0,.067,.079,.026,.017,.003)
+  const sign=g.at(side*.325,.045,.26,side*Math.PI/2);sign.rod('wood',p.wood,V(0,.11,0),V(0,.11,.08),.006);sign.rod('metal',p.metal,V(0,.105,.073),V(0,.075,.073),.0025);sign.b('metal',p.metal,0,.072,.073,.037,.025,.006);sign.b('glass','#c59a53',0,.067,.079,.026,.017,.003).userData.localLantern=true
   for(let q=0;q<3;q++){const x=side*(.29+q*.028),z=.065+(q%2)*.028;g.c('wood',p.wood,x,.021,z,.013,.038,.011);g.c('metal',p.metal,x,.011,z,.014,.004);g.c('metal',p.metal,x,.031,z,.014,.004)}
  }
  stairway(g,p,0,-.02,.23,.16,.088,5);road(g,warm,0,.21,.63,.38)

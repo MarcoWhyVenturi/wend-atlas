@@ -263,6 +263,15 @@ const broadleafGLB=JSON.parse(broadleafBytes.subarray(20,20+broadleafBytes.readU
 assert.ok(broadleafGLB.asset.copyright.includes('Poly Haven')&&broadleafGLB.asset.copyright.includes('CC0'));
 assert.equal(broadleafGLB.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+broadleafGLB.accessors[p.indices].count/3,0),0),broadleaf.triangles);assert.ok(broadleaf.triangles>=16800&&broadleaf.triangles<=19200);
 assert.ok(broadleafGLB.materials.some(m=>m.alphaMode==='MASK'&&m.doubleSided));
+for(const item of [json('public/map/3d/nature/broadleaf-medium-manifest.json'),json('public/map/3d/nature/pines-medium-manifest.json')]){
+ const bytes=readFileSync('public/map/3d/nature/'+item.file);assert.equal(bytes.length,item.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256);
+ const j=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+ assert.ok(j.asset.copyright.includes('Poly Haven')&&j.asset.copyright.includes('CC0'));
+ assert.equal(j.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+j.accessors[p.indices].count/3,0),0),item.triangles);
+ assert.ok(j.materials.some(m=>m.alphaMode==='MASK'));
+ if(item.file.includes('broadleaf')){assert.equal(item.triangles,9500);assert.equal(item.sourceSha256,broadleaf.sha256)}
+ else{assert.ok(item.triangles<14000);item.sources.forEach((f,i)=>assert.equal(createHash('sha256').update(readFileSync('public/map/3d/nature/'+f)).digest('hex'),item.sourceSha256[i]))}
+}
 const habitatDetails=json('public/map/3d/nature/habitat-detail-manifest.json');
 assert.deepEqual(habitatDetails.map(x=>x.file).sort(),['habitat-moss-rock-01.glb','habitat-pine-02.glb']);
 for(const item of habitatDetails){
