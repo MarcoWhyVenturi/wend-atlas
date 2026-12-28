@@ -18,6 +18,9 @@ export function createFarmland(o:Options){
  const city=o.places.filter(p=>['city','capital','settlement'].includes(p.kind)&&!['psd-134','psd-135'].includes(p.id))
  const plots:{x:number;y:number;radius:number}[]=[]
  const base:number[]=[],baseColor:number[]=[],row:number[]=[],rowColor:number[]=[]
+ const closePlots:{x:number;y:number;positions:number[];colors:number[]}[]=[]
+ const wind={value:0};const cropMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.91,side:THREE.DoubleSide})
+ cropMaterial.onBeforeCompile=shader=>{shader.uniforms.fieldWind=wind;shader.vertexShader='uniform float fieldWind;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x += sin(fieldWind*1.85+position.x*8.0+position.z*5.0)*uv.y*.003; transformed.z += cos(fieldWind*1.25+position.z*7.0)*uv.y*.002;')}
  const posts:{x:number;y:number;z:number;size:number;color:THREE.Color}[]=[],rails:{a:THREE.Vector3;b:THREE.Vector3;color:THREE.Color}[]=[],hay:{x:number;y:number;z:number;angle:number;color:THREE.Color}[]=[],sheds:{x:number;y:number;z:number;angle:number;color:THREE.Color}[]=[]
  const dist=(x:number,y:number,a:number,b:number)=>Math.hypot((x-a)*W,(y-b)*H)
  const tint=(color:string)=>new THREE.Color(color)
@@ -43,7 +46,7 @@ export function createFarmland(o:Options){
      }
      if(!valid||Math.max(...samples)-Math.min(...samples)>.18||plots.some(q=>dist(x,y,q.x,q.y)<radius+q.radius+.065))continue
      plots.push({x,y,radius});accepted++
-     const palette=colors[Math.floor(rng()*colors.length)],mul=.89+rng()*.21,soil=tint(palette[0]).multiplyScalar(mul),furrow=tint(palette[1]).multiplyScalar(mul)
+     const palette=colors[Math.floor(rng()*colors.length)],mul=.89+rng()*.21,soil=tint(palette[0]).lerp(tint('#6b5137'),.55).multiplyScalar(mul),furrow=tint(palette[1]).lerp(tint('#81654a'),.30).multiplyScalar(mul)
      const point=(u:number,v:number,lift:number)=>{const [xx,yy]=uv(u,v);return [(xx-.5)*W,surface(xx,yy)+lift,(yy-.5)*H]}
      const face=(positions:number[],colorArray:number[],col:THREE.Color,a:number[],b:number[],c:number[])=>{positions.push(...a,...b,...c);for(let k=0;k<3;k++)colorArray.push(col.r,col.g,col.b)}
      const quad=(positions:number[],colorArray:number[],col:THREE.Color,u0:number,u1:number,v0:number,v1:number,lift:number)=>{
@@ -77,9 +80,33 @@ export function createFarmland(o:Options){
      }
      if(accepted===1&&rng()>.38){const pp=point(-w*.25,-h*.26,.06);sheds.push({x:pp[0],y:pp[1],z:pp[2],angle:theta,color:tint(cl.dry>.40?'#9b7650':'#75624a')})}
      const nr=Math.max(4,Math.round(w/.052))
+     const crop={x,y,positions:[] as number[],colors:[] as number[]};closePlots.push(crop)
+     // A separate local sequence preserves the exact established field, fence and
+     // hay placement. Raised ridges and leaf shapes are decorative, not new lore.
+     let seed=(Math.round(x*1e6)^Math.round(y*1e8))>>>0
+     const variety=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
+     const leaf=(u:number,v:number,angle:number,ht:number,color:THREE.Color)=>{
+       const len=.012+variety()*.010,dx=Math.cos(angle)*len,dz=Math.sin(angle)*len
+       const b=point(u,v,.037),tip=point(u+dx,v+dz,.037+ht),l=point(u+dx*.34-dz*.34,v+dz*.34+dx*.34,.037+ht*.59),r=point(u+dx*.34+dz*.34,v+dz*.34-dx*.34,.037+ht*.59)
+       face(crop.positions,crop.colors,color,b,l,tip);face(crop.positions,crop.colors,color.clone().multiplyScalar(.83),b,tip,r)
+     }
      for(let k=0;k<nr;k++){
        const u=-w/2+(k+.5)*w/nr,strip=Math.min(.014,w/nr*.28)
-       for(let j=0;j<6;j++){const v0=-h*.46+j*h*.92/6,v1=v0+h*.92/6;quad(row,rowColor,furrow,u-strip,u+strip,v0,v1,.025)}
+       for(let j=0;j<6;j++){
+         const v0=-h*.46+j*h*.92/6,v1=v0+h*.92/6
+         const ridge=(v:number)=>point(u+.002*Math.sin(v*23+k),v,.036)
+         const a=point(u-strip,v0,.020),b=ridge(v0),c=point(u-strip,v1,.020),d=ridge(v1),e=point(u+strip,v0,.020),f=point(u+strip,v1,.020)
+         const shade=furrow.clone().multiplyScalar(.80+.12*variety()),sun=furrow.clone().multiplyScalar(1.08+.09*variety())
+         face(row,rowColor,shade,a,c,b);face(row,rowColor,shade,b,c,d);face(row,rowColor,sun,b,d,e);face(row,rowColor,sun,e,d,f)
+       }
+       const count=Math.floor(h/.023)
+       for(let j=1;j<count;j++){
+         if(variety()<.13)continue
+         const v=-h*.46+j*h*.92/count,offset=(variety()-.5)*strip*.6
+         const green=tint(palette[0]).lerp(tint('#59723b'),palette[0]==='#ab9560'?.21:.61).multiplyScalar(.88+variety()*.32)
+         const ht=.019+variety()*.020
+         for(let k=0;k<3;k++)leaf(u+offset,v,k*2.094+variety()*.5,ht,green)
+       }
      }
    }
  }
@@ -87,12 +114,29 @@ export function createFarmland(o:Options){
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();g.computeBoundingSphere()
    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.name=name;group.add(m);return m
  }
- const ground=mesh(base,baseColor,'Colored field patches'),furrows=mesh(row,rowColor,'Terrain-following crop rows')
+ const ground=mesh(base,baseColor,'Colored field patches'),furrows=mesh(row,rowColor,'Raised terrain-following agricultural ridges')
+ const closeMeshes=closePlots.map(p=>{
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p.positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(p.colors,3))
+   // Every pair of leaf faces has a fixed root and a flexible tip.
+   const flex=new Float32Array(p.positions.length/3*2);for(let i=0;i<flex.length/2;i++){flex[i*2+1]=[0,.56,1,0,1,.56][i%6]}
+   geo.setAttribute('uv',new THREE.BufferAttribute(flex,2));geo.computeVertexNormals();geo.computeBoundingSphere()
+   const mesh=new THREE.Mesh(geo,cropMaterial);mesh.name='Close-view sculpted crop leaves';mesh.visible=false;group.add(mesh)
+   return {...p,mesh}
+ })
+ let last='';let active=0
+ function update(v:{x:number;y:number;zoom:number},t:number,enabled:boolean,quality:string){
+   wind.value=t
+   const key=[Math.round(v.x*3000),Math.round(v.y*3000),Math.round(v.zoom*15),enabled,quality].join(':')
+   if(key===last)return active;last=key;active=0
+   const show=enabled&&v.zoom>=8.5&&quality!=='low',range=Math.max(1.3,52/v.zoom)
+   for(const p of closeMeshes){p.mesh.visible=show&&dist(p.x,p.y,v.x,v.y)<range;if(p.mesh.visible)active+=p.mesh.geometry.attributes.position.count/6}
+   return active
+ }
  const obj=new THREE.Object3D(),matRural=new THREE.MeshStandardMaterial({color:'#fff',roughness:.92})
- const postMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.011,.014,.073,6),matRural,posts.length)
+ const postMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.007,.009,.058,7),matRural,posts.length)
  posts.forEach((p,i)=>{obj.position.set(p.x,p.y,p.z);obj.rotation.set(0,0,0);obj.scale.set(p.size,p.size,p.size);obj.updateMatrix();postMesh.setMatrixAt(i,obj.matrix);postMesh.setColorAt(i,p.color)})
  postMesh.name='Decorative field fence posts';group.add(postMesh)
- const railMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.012,.012,1),matRural,rails.length)
+ const railMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.008,.009,1),matRural,rails.length)
  rails.forEach((r,i)=>{const d=r.b.clone().sub(r.a);obj.position.copy(r.a).add(r.b).multiplyScalar(.5);obj.position.y+=.005;obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d.clone().normalize());obj.scale.set(1,1,d.length());obj.updateMatrix();railMesh.setMatrixAt(i,obj.matrix);railMesh.setColorAt(i,r.color)})
  railMesh.name='Weathered timber field rails';group.add(railMesh)
  const baleMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.033,.035,.067,10),matRural,hay.length)
@@ -105,5 +149,5 @@ export function createFarmland(o:Options){
  shedWalls.name='Small field shelter walls';shedRoofs.name='Small pitched field shelter roofs';group.add(shedWalls,shedRoofs)
  for(const m of [postMesh,railMesh,baleMesh,shedWalls,shedRoofs])m.computeBoundingSphere()
 
- return {group,count:plots.length,details:posts.length+rails.length+hay.length+sheds.length,dispose(){for(const m of [ground,furrows]){m.geometry.dispose();m.material.dispose()}for(const m of [postMesh,railMesh,baleMesh,shedWalls,shedRoofs]){m.geometry.dispose();m.dispose()}matRural.dispose();group.removeFromParent()}}
+ return {group,count:plots.length,details:posts.length+rails.length+hay.length+sheds.length,detailSample:closePlots[0]?[closePlots[0].x,closePlots[0].y]:[],update,dispose(){for(const p of closeMeshes)p.mesh.geometry.dispose();cropMaterial.dispose();for(const m of [ground,furrows]){m.geometry.dispose();m.material.dispose()}for(const m of [postMesh,railMesh,baleMesh,shedWalls,shedRoofs]){m.geometry.dispose();m.dispose()}matRural.dispose();group.removeFromParent()}}
 }
