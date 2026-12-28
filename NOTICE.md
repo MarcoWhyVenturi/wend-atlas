@@ -9,3 +9,5 @@ The geographic layout and selected historical data are based on authorial materi
 The runtime soundtrack and environment recordings were generated specifically for this atlas using ElevenLabs, under the subscription used for this project. They are integrated playback assets, not a standalone sound library, sample pack, or offer of redistribution rights. The original generation masters are not included. Third-party dependencies retain their own licences; see their respective published licence texts and metadata.
 
 No separate open-source license for the project has been granted here. All reuse beyond rights supplied by applicable law or by an individual dependency's licence requires the corresponding rights holder's permission.
+
+The atlas also includes adapted wildlife meshes from Grab3D under CC0 1.0; see [FAUNA-ASSET-PROVENANCE](docs/FAUNA-ASSET-PROVENANCE.md) for exact sources, AI-assistance disclosure and changes. The CC0 status of those separately identified upstream assets is not restricted by WEND's project rights notice.

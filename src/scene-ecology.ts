@@ -8,33 +8,38 @@ const mulberry=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t
 const tau=2*Math.PI
 // Compact natural silhouettes, not oversized game props. Alternate ragged
 // needle tiers and vertex-muted leaf masses are shared by the instanced groves.
-function pineGeometry(){
- const positions:number[]=[],colors:number[]=[],indices:number[]=[],segments=9
- const rings=[[.07,.042],[.19,.14],[.23,.095],[.33,.12],[.37,.073],[.48,.091],[.51,.048],[.66,.06],[.70,.028],[.87,.001]]
+function pineGeometry(alpine=false){
+ const positions:number[]=[],colors:number[]=[],indices:number[]=[],segments=14,seed=alpine?2.418:.631
+ // A tapering trunk silhouette and individually irregular needle whorls.
+ // The lower branches sag; narrower upper tiers catch light at different angles.
+ const rings=alpine?[[.07,.038],[.16,.105],[.22,.055],[.31,.100],[.36,.053],[.45,.082],[.50,.044],[.60,.064],[.65,.032],[.76,.041],[.81,.018],[.96,.001]]:[[.07,.040],[.16,.173],[.205,.072],[.28,.159],[.329,.067],[.41,.137],[.455,.057],[.55,.099],[.59,.049],[.67,.075],[.73,.026],[.83,.037],[.89,.012],[.96,.001]]
  for(let j=0;j<rings.length;j++)for(let k=0;k<segments;k++){
-   const [h,r]=rings[j],a=k*tau/segments+j*.48,rr=r*(.88+.17*Math.sin(k*3+j*2))
-   positions.push(Math.cos(a)*rr,h+Math.sin(k*2.87+j)*.018,Math.sin(a)*rr)
-   const light=.72+j*.025+.09*Math.sin(k*2.6+j);colors.push(light*.95,light*1.04,light*.89)
+   const [h,r]=rings[j],a=k*tau/segments+j*.33,spokes=.78+.18*Math.sin(k*2.69+j*.92+seed)+.11*Math.sin(k*4.2+j*1.7),rr=r*spokes;
+   const asym=.022*Math.sin(h*4.6+seed),lz=h-(j%2?.002:.035)*Math.max(0,Math.sin(k*2.69+j*.92+seed));
+   positions.push(Math.cos(a)*rr+asym,lz+Math.sin(k*2.87+j)*.013,Math.sin(a)*rr+.012*Math.sin(h*5+seed));
+   const light=.56+j*.027+.10*Math.sin(k*2.6+j+seed);colors.push(light*.94,light*1.05,light*.84)
  }
  for(let j=0;j<rings.length-1;j++)for(let k=0;k<segments;k++){const a=j*segments+k,b=j*segments+(k+1)%segments,c=a+segments,d=b+segments;indices.push(a,c,b,b,c,d)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals()
  return g
 }
-function deciduousGeometry(){
- // Irregular overlapping canopy masses: real silhouettes at close zoom,
- // without the cost of individual leaves across an entire continent.
+function deciduousGeometry(willow=false){
+ // Real asymmetric crowns with more lobes, shade in the interior and exposed
+ // leaves above. An open oval river tree complements the broad, dense oak.
  const lobes:Array<[number,number,number,number,number,number]>=[
-  [0,.43,0,.19,.24,.19],[-.13,.42,.006,.13,.145,.14],[.12,.48,.03,.15,.17,.13],
-  [.015,.43,-.14,.145,.15,.126],[-.01,.40,.13,.145,.125,.15],
-  [-.056,.625,-.032,.13,.144,.13],[.08,.59,.06,.118,.13,.13]
+  [0,.43,0,.16,.24,.16],[-.12,.39,.006,.12,.14,.13],[.12,.47,.03,.14,.15,.12],
+  [.015,.43,-.14,.135,.14,.12],[-.01,.39,.13,.135,.125,.14],
+  [-.056,.60,-.032,.12,.15,.12],[.08,.58,.06,.11,.13,.12],
+  [-.17,.49,-.03,.095,.11,.09],[.16,.40,-.05,.09,.082,.10],[.04,.57,-.12,.085,.095,.08],[-.055,.50,.17,.083,.09,.085],[.025,.71,.012,.072,.095,.073]
  ]
  const parts=lobes.map(([cx,cy,cz,sx,sy,sz],j)=>{
+   if(willow){cx*=1.20;cz*=1.13;cy=.12+cy*.82;sy*=1.10;sx*=.90;sz*=.93}
    const g=new THREE.IcosahedronGeometry(1,j===0?1:0),p=g.attributes.position,colors:number[]=[]
    for(let i=0;i<p.count;i++){
-     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.11*Math.sin(x*11+z*18+y*6+j*2.33)
+     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.13*Math.sin(x*11+z*18+y*6+j*2.33)
      p.setXYZ(i,cx+x*sx*n,cy+y*sy*n,cz+z*sz*n)
-     const c=.69+.15*(cy/.75)+.11*y+.06*Math.sin(x*9+y*5+z*10+j)
-     colors.push(c,c*1.035,c*.92)
+     const c=.49+.24*(cy/.75)+.18*y+.09*Math.sin(x*9+y*5+z*10+j)
+     colors.push(c*.97,c*1.045,c*.84)
    }
    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g
  })
@@ -68,8 +73,8 @@ export function createEcology(coords:AtlasCoords){
    const a=coords.elevation(i/gx,j/gz),b=coords.elevation(i/gx,(j+1)/gz),e=coords.elevation((i+1)/gx,j/gz),c=coords.elevation((i+1)/gx,(j+1)/gz)
    return u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)
  }
- const palettes=[['#3b5036','#4c5c37','#344d39','#566544','#425d45'],['#61734b','#556b3c','#6c7950','#4f6240','#626b40']]
- const gridsX=640,gridsY=Math.round(gridsX*coords.height/coords.width)
+ const palettes=[['#456343','#4a6243','#39563c','#57734a','#416448'],['#6a8146','#54783e','#74934f','#4b653d','#85964e'],['#395448','#3c6554','#476459','#506d5e','#607971'],['#6e8d46','#89a356','#607e3e','#79935c','#5a713d']]
+ const gridsX=590,gridsY=Math.round(gridsX*coords.height/coords.width)
  const treeGroups=new Map<string,Tree[]>(),dummy=new THREE.Object3D(),tileCountX=12,tileCountY=7
  let treeCount=0
  // Stratified fine-scale canopy, with correlated gaps and variation rather
@@ -88,14 +93,14 @@ export function createEcology(coords:AtlasCoords){
    const climaticDensity=density*(1-climate.ash*.91)*(1-climate.dry*.48)*(1-climate.cold*.64)
    if(rng()>climaticDensity||alt>2.35||coords.clearSurface?.(x,y))continue
    if(coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.48))continue
-   const kind=(y<.38||region==='mountain'||alt>1.05)?(rng()<.92?0:1):(rng()<.58?0:1)
+   const coldWood=y<.38||region==='mountain'||alt>1.05;const conifer=rng()<(coldWood?.90:.53);const kind=conifer?(coldWood||rng()<.42?2:0):(rng()<.28?3:1)
    const scale=(.20+rng()*.22)*(region==='forest'?1:.82)*(1-.39*climate.dry-.18*climate.cold),angle=rng()*tau
    const tint=new THREE.Color(palettes[kind][Math.floor(rng()*palettes[kind].length)])
    tint.lerp(new THREE.Color('#83804b'),climate.dry*.48).lerp(new THREE.Color('#707464'),climate.ash*.72).lerp(new THREE.Color('#9cae9f'),climate.cold*.48)
    const tx=Math.floor(x*tileCountX),ty=Math.floor(y*tileCountY),key=tx+','+ty+','+kind
    const batch=treeGroups.get(key)??[];batch.push({x,y,scale,angle,kind,tint});treeGroups.set(key,batch);treeCount++
  }
- const leafGeos=[pineGeometry(),deciduousGeometry()],stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
+ const leafGeos=[pineGeometry(),deciduousGeometry(),pineGeometry(true),deciduousGeometry(true)],stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
  const canopyTexture=canopyShadow(),canopyGeo=new THREE.PlaneGeometry(.75,.75);canopyGeo.rotateX(-Math.PI/2)
  const canopyMat=new THREE.MeshBasicMaterial({map:canopyTexture,transparent:true,opacity:.52,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
  const leafMaterial=new THREE.MeshStandardMaterial({color:'#b9c7a0',roughness:1,metalness:0,vertexColors:true})

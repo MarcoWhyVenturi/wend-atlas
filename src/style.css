@@ -715,3 +715,5 @@ input[type=range]{width:100%;accent-color:#b78f52}
 
 /* Keep automatic 3D labels out of the fixed map controls; hover/focus still reveals the name. */
 #atlasScene .wend-map-marker[data-chrome-hidden="true"]:not(:hover):not(:focus-visible) .wend-map-marker-name{display:none!important}
+.scenic-control{border-color:#b19a6b9c;color:#e9d5a8;background:linear-gradient(135deg,#2c423b,#15282a);font-size:10px}.scenic-control[aria-pressed=true]{border-color:#e1bb76;background:linear-gradient(135deg,#68502d,#332e28);color:#fae1ae}.scenic-control[hidden]{display:none}
+.camera-row{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}.camera-row .camera-control[hidden]{display:none}

@@ -101,7 +101,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - Terrain-conforming contact shadows beneath existing settlement models, with 1,890 decorative rural elements such as fences, bales and miniature shelters around established cities.
 - More detailed rock strata, coastal antialiasing, calmer ocean shading with moving broken wave crests, richer canopy geometry and local ground shading, scattered rock outcrops and interpretive small fields near established settlements.
 - Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations; distinct Gothic fortifications, fortified market towns, ruined city districts, coastal harbors and an animated waterwheel at Eskop. Four signature multi-level city dioramas: Gothic Vigerval, the Seismit market precinct, domed and terraced Metronus, and the snowy harbor at Karve Lattun. Every capital has its own architectural silhouette, with regional harbor, northern, woodland, lake and sandstone town styles for the smaller cities.
-- A searchable full 3D gallery of 34 exhibits: eleven living models, ten signature city miniatures, and thirteen original heraldic symbols with direct relief inspection.
+- A searchable full 3D gallery of 35 exhibits: twelve living models, ten signature city miniatures, and thirteen original heraldic symbols with direct relief inspection.
 - Download actual model geometry and materials as GLB, with sampled articulated transform animation when available. Continuous procedural sail/cloth vertex deformation is preserved only as a static pose in exported files, not claimed as a baked cloth animation.
 - An eleven-model living collection with four ship designs, horse and deer studies, three birds, and two articulated merchant wagons; real rendered thumbnails, independent movement and orbit controls, and localized descriptions.
 - Thirteen original coat-of-arms textures on convex, beveled 3D shields; responsive projected labels and a lockable north-oriented camera. The author’s map is never substituted with altered geography.
@@ -169,3 +169,9 @@ The gate checks actual WebGL, the separate 2D mode, lighting, model inspection, 
 This is a standalone companion atlas, not the source code of the WEND or EPOCH browser MMORPGs or their Android project. No server credentials, player records, private database exports, or game source repositories are included.
 
 See [NOTICE](NOTICE.md) for authorship and asset-use information. This repository is public for viewing and portfolio purposes; publication does not grant blanket reuse of the world, illustrations, soundscape or branding.
+
+### Visual terrain and wildlife pass
+
+- A deterministic offline 16-bit relief reconstruction with thermal weathering and illustrative drainage, generated from the exact original coastline and river masks. Original 2D layers are unchanged.
+- Three distinct skinned, PBR wildlife species in two quality levels, with six selectable animation clips including WEND-specific feeding or sniffing motion. [CC0 source attribution and Blender adaptation workflow](docs/FAUNA-ASSET-PROVENANCE.md).
+- Terrain-checked, regionally styled city outskirts appear at close zoom. A dedicated scenic camera preset allows deeper terrain exploration without replacing the illustrated 2D map.

@@ -4,6 +4,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {settlementModel,hasSettlementModel} from './scene-architecture'
 import {heraldicModel} from './scene-heraldry'
 import {shipModel,animalModel,birdModel} from './scene-life-v3'
+import {createRiggedFauna,faunaReady,faunaFailed,preloadFauna,getFaunaSource,type FaunaSpecies} from './scene-fauna'
 import {createCaravanStudy} from './scene-caravans'
 import {collectionEntries,collectionWords,type CollectionEntry} from './model-collection'
 import {icon} from './ui-icons'
@@ -29,7 +30,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
     </div><div class="model-gesture" data-model-word="help"></div></div>
     <aside class="model-side"><p class="model-disclaimer" data-model-word="interpretation"></p>
       <figure class="model-concept" hidden><img alt=""><figcaption data-model-word="reference"></figcaption></figure>
-      <nav class="model-catalog" hidden></nav><p class="model-life-description" hidden></p><div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
+      <nav class="model-catalog" hidden></nav><p class="model-life-description" hidden></p><div class="model-fauna-controls" hidden><label><span></span><select data-fauna-clip></select></label><a href="https://grab3d.com/" target="_blank" rel="noopener noreferrer">Grab3D · CC0</a></div><div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
       <div class="model-export-box"><button type="button" data-model-action="export">${icon('download')}<span></span></button><p class="model-export-note" aria-live="polite"></p></div><button class="model-return" type="button" data-model-action="close">${icon('chevr')}<span data-model-word="close"></span></button>
     </aside>
   </div>`
@@ -38,7 +39,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
  const host=q<HTMLDivElement>('.model-render-host'),error=q<HTMLDivElement>('.model-render-error'),spin=q<HTMLButtonElement>('[data-model-action="spin"]')
  let renderer:THREE.WebGLRenderer|null=null,scene:THREE.Scene|null=null,camera:THREE.PerspectiveCamera|null=null,controls:OrbitControls|null=null
  let model:THREE.Group|null=null,ro:ResizeObserver|null=null,frame=0,environment:THREE.WebGLRenderTarget|null=null,room:RoomEnvironment|null=null,pmrem:THREE.PMREMGenerator|null=null
- let plane:THREE.Mesh<THREE.CircleGeometry,THREE.ShadowMaterial>|null=null,auto=false,lastFocus:HTMLElement|null=null,entry:ModelEntry|null=null
+ let plane:THREE.Mesh<THREE.CircleGeometry,THREE.Material>|null=null,groundTexture:THREE.CanvasTexture|null=null,auto=false,lastFocus:HTMLElement|null=null,entry:ModelEntry|null=null
  let target=new THREE.Vector3(),initial=new THREE.Vector3();let motion=false,motionTime=0,animateLife:((t:number)=>void)|null=null
  const txt=()=>words[options.getLang()];const ct=()=>collectionWords[options.getLang()];const motionButton=q<HTMLButtonElement>('[data-model-action=motion]')
  function updateLocale(){
@@ -47,7 +48,7 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   spin.querySelector('span')!.textContent=auto?t.auto:t.stopped;spin.setAttribute('aria-pressed',String(auto))
   if(!motionButton.hidden){motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
   const ew=exportWords[options.getLang()];exportButton.querySelector('span')!.textContent=ew.download;if(!exporting)exportNote.textContent=ew.hint;
-  if(entry?.collection){q<HTMLElement>('#modelTitle').textContent=entry.collection.title[options.getLang()];q<HTMLElement>('[data-model-word=subtitle]').textContent=ct().motion;q<HTMLElement>('.model-disclaimer').textContent=ct().note;q<HTMLElement>('.model-life-description').textContent=entry.collection.description[options.getLang()];renderCatalog(entry.collection.id);motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+ (motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
+  renderFaunaControls();if(entry?.collection){q<HTMLElement>('#modelTitle').textContent=entry.collection.title[options.getLang()];q<HTMLElement>('[data-model-word=subtitle]').textContent=ct().motion;q<HTMLElement>('.model-disclaimer').textContent=ct().note;q<HTMLElement>('.model-life-description').textContent=entry.collection.description[options.getLang()];renderCatalog(entry.collection.id);motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+ (motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
 
  }
  function renderCatalog(id:string){const l=options.getLang(),catalog=q<HTMLElement>('.model-catalog'),w=ct();catalog.innerHTML=(['ship','animal','bird','wagon'] as const).map(k=>'<section><h3>'+w[k]+'</h3><div>'+collectionEntries.filter(e=>e.category===k).map(e=>'<button type="button" data-life-id="'+e.id+'" aria-pressed="'+(e.id===id)+'">'+'<img alt="" src="'+asset('map/3d/collection/'+e.id+'.webp')+'"><span>'+e.title[l]+'</span>'+'</button>').join('')+'</div></section>').join('')}
@@ -62,19 +63,23 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   if(!camera||!controls)return
   camera.position.copy(initial);camera.zoom=1;camera.updateProjectionMatrix();controls.target.copy(target);controls.update()
  }
+ let activeFauna:FaunaSpecies|null=null,riggedStudy:ReturnType<typeof createRiggedFauna>=null,faunaClip='walk';const faunaControls=q<HTMLElement>('.model-fauna-controls'),faunaSelect=q<HTMLSelectElement>('[data-fauna-clip]');
+ const clipWords:Record<string,Record<Lang,string>>={walk:{en:'Walk',ru:'Шаг',uk:'Крок'},run:{en:'Run',ru:'Бег',uk:'Біг'},idle:{en:'Idle',ru:'Покой',uk:'Спокій'},canter:{en:'Canter',ru:'Галоп',uk:'Галоп'},jump:{en:'Jump',ru:'Прыжок',uk:'Стрибок'},'look-around':{en:'Look around',ru:'Осмотреться',uk:'Озирнутися'},howl:{en:'Howl',ru:'Вой',uk:'Виття'},browse:{en:'Browse leaves',ru:'Кормиться',uk:'Живитися'},sniff:{en:'Sniff',ru:'Принюхаться',uk:'Принюхатися'}}
+ function renderFaunaControls(){faunaControls.hidden=!riggedStudy;if(!riggedStudy)return;const l=options.getLang();faunaControls.querySelector('label span')!.textContent=({en:'Skeletal animation',ru:'Скелетная анимация',uk:'Скелетна анімація'})[l];faunaSelect.innerHTML=riggedStudy.clips.filter(n=>n!=='death').map(n=>'<option value="'+n+'">'+(clipWords[n]?.[l]??n)+'</option>').join('');faunaSelect.value=faunaClip;faunaControls.querySelector('a')!.textContent=({en:'Base mesh & motion: Grab3D · CC0 · adapted for WEND',ru:'Основа и анимации: Grab3D · CC0 · адаптация WEND',uk:'Основа й анімації: Grab3D · CC0 · адаптація WEND'})[l]}
+ faunaSelect.addEventListener('change',()=>{faunaClip=faunaSelect.value;riggedStudy?.setClip(faunaClip,0);motionTime=0;animateLife?.(0);setMotion(true)})
  let exporting=false;const exportButton=q<HTMLButtonElement>('[data-model-action=export]');const exportNote=q<HTMLElement>('.model-export-note');
  let disposeStudy:(()=>void)|null=null
  async function downloadModel(){
    if(!model||exporting||!entry)return;exporting=true;exportButton.disabled=true;const w=exportWords[options.getLang()],id=entry.id,source=model,anim=animateLife,t=motionTime;exportNote.textContent=w.busy;
-   try{const {exportStudy}=await import('./scene-export');const exported=await exportStudy(source,anim,t);const href=URL.createObjectURL(new Blob([exported.buffer],{type:'model/gltf-binary'})),a=document.createElement('a');a.href=href;a.download='WEND-'+id+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(href),10000);if(entry?.id===id)exportNote.textContent=w.done+(exported.tracks?' · '+exported.tracks+' '+w.channels:'');}
+   try{const fauna=activeFauna?getFaunaSource(activeFauna,'study'):undefined;const exported=fauna?{buffer:fauna.buffer,tracks:fauna.gltf.animations.reduce((n,c)=>n+c.tracks.length,0)}:await (await import('./scene-export')).exportStudy(source,anim,t);const href=URL.createObjectURL(new Blob([exported.buffer],{type:'model/gltf-binary'})),a=document.createElement('a');a.href=href;a.download='WEND-'+id+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(href),10000);if(entry?.id===id)exportNote.textContent=w.done+(exported.tracks?' · '+exported.tracks+' '+w.channels:'');}
    catch(err){console.warn('WEND model export unavailable',err);if(entry?.id===id)exportNote.textContent=w.error}
    finally{exporting=false;exportButton.disabled=false}
  }
  function stop(){
-  disposeStudy?.();disposeStudy=null;
+  disposeStudy?.();disposeStudy=null;riggedStudy=null;activeFauna=null;faunaControls.hidden=true;
   if(frame)cancelAnimationFrame(frame);frame=0
   ro?.disconnect();ro=null;controls?.dispose();controls=null;model?.removeFromParent();model=null;animateLife=null;motionTime=0
-  plane?.geometry.dispose();plane?.material.dispose();plane=null
+  plane?.geometry.dispose();plane?.material.dispose();plane=null;groundTexture?.dispose();groundTexture=null
   room?.dispose();room=null;environment?.dispose();environment=null;pmrem?.dispose();pmrem=null
   renderer?.dispose();renderer?.forceContextLoss();renderer=null;host.replaceChildren();scene=null;camera=null
   document.body.classList.remove('model-inspector-open')
@@ -100,34 +105,41 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   error.hidden=true;exportButton.hidden=false;q<HTMLElement>('.model-viewer-tools').hidden=false
   updateLocale()
   if(!dialog.open)dialog.showModal();document.body.classList.add('model-inspector-open')
+  const species=next.collection?.species;
+  if(species&&!faunaReady(species,'study')&&!faunaFailed(species,'study')){
+    const loading=document.createElement('div');loading.className='model-fauna-loading';loading.setAttribute('role','status');loading.textContent=({en:'Loading detailed animal…',ru:'Загрузка детальной модели…',uk:'Завантаження детальної моделі…'})[options.getLang()];host.replaceChildren(loading);exportButton.disabled=true;
+    void preloadFauna(species,'study').then(()=>{if(dialog.open&&entry===next){exportButton.disabled=false;open(next)}});return true
+  }
+  exportButton.disabled=false;
+  if(species==='wolf'&&faunaFailed(species,'study')){error.hidden=false;exportButton.hidden=true;return true}
   try{
    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setClearColor('#111d20',0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace
-   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=next.collection?1.25:1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
+   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=next.collection?.species?.96:next.collection?1.25:1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
    renderer.domElement.setAttribute('aria-label',next.title);host.append(renderer.domElement)
    scene=new THREE.Scene();room=new RoomEnvironment();pmrem=new THREE.PMREMGenerator(renderer);environment=pmrem.fromScene(room,.07);scene.environment=environment.texture;scene.environmentIntensity=next.collection?.55:.38
-   scene.add(new THREE.HemisphereLight('#d6e4f5','#544035',next.collection?1.45:1.22))
-   const key=new THREE.DirectionalLight('#fff0d1',next.collection?2.6:2.35);key.position.set(-4,7,5);scene.add(key)
-   const fill=new THREE.DirectionalLight('#7899b6',next.collection?1.3:.94);fill.position.set(4,3,-3);scene.add(fill)
-   const rim=new THREE.DirectionalLight('#ffc882',next.collection?1.1:.88);rim.position.set(-2,5,-5);scene.add(rim)
-   if(next.collection){const c=next.collection;model=new THREE.Group();if(c.category==='ship'){const life=shipModel(c.index);life.wake.visible=false;life.wake.removeFromParent();life.wake.geometry.dispose();life.wake.material.dispose();model.add(life.root);animateLife=t=>{life.animate(t,0);life.root.rotation.z=Math.sin(t*.75)*.033;life.root.rotation.x=Math.sin(t*.95)*.026}}else if(c.category==='animal'){const life=animalModel(!!c.deer,c.index);model.add(life.root);animateLife=t=>life.animate(t,0)}else if(c.category==='wagon'){const life=createCaravanStudy(c.index);model.add(life.root);animateLife=life.animate;disposeStudy=life.dispose}else{const life=birdModel(c.index);model.add(life.root);animateLife=t=>{const f=Math.sin(t*5.4)*.60;life.left.rotation.z=f;life.right.rotation.z=-f;life.animate(t,0)}}}else {model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id);const wheel=model.getObjectByName('atlas-water-wheel');if(wheel){animateLife=t=>{wheel.rotation.z=t*.45};motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;motionButton.hidden=false;motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}}
+   scene.add(new THREE.HemisphereLight('#d6e4f5','#544035',next.collection?.species?1.14:next.collection?1.45:1.22))
+   const key=new THREE.DirectionalLight('#fff0d1',next.collection?.species?2.12:next.collection?2.6:2.35);key.position.set(-4,7,5);scene.add(key)
+   const fill=new THREE.DirectionalLight('#7899b6',next.collection?.species?.8:next.collection?1.3:.94);fill.position.set(4,3,-3);scene.add(fill)
+   const rim=new THREE.DirectionalLight('#ffc882',next.collection?.species?.82:next.collection?1.1:.88);rim.position.set(-2,5,-5);scene.add(rim)
+   if(next.collection){const c=next.collection;model=new THREE.Group();if(c.category==='ship'){const life=shipModel(c.index);life.wake.visible=false;life.wake.removeFromParent();life.wake.geometry.dispose();life.wake.material.dispose();model.add(life.root);animateLife=t=>{life.animate(t,0);life.root.rotation.z=Math.sin(t*.75)*.033;life.root.rotation.x=Math.sin(t*.95)*.026}}else if(c.category==='animal'){const rig=c.species?createRiggedFauna(c.species,c.index,'study'):null;if(rig){riggedStudy=rig;activeFauna=c.species!;faunaClip='walk';model.add(rig.root);animateLife=t=>rig.animate(t,0,faunaClip);disposeStudy=rig.dispose;renderFaunaControls()}else{const life=animalModel(!!c.deer,c.index);model.add(life.root);animateLife=t=>life.animate(t,0)}}else if(c.category==='wagon'){const life=createCaravanStudy(c.index);model.add(life.root);animateLife=life.animate;disposeStudy=life.dispose}else{const life=birdModel(c.index);model.add(life.root);animateLife=t=>{const f=Math.sin(t*5.4)*.60;life.left.rotation.z=f;life.right.rotation.z=-f;life.animate(t,0)}}}else {model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id);const wheel=model.getObjectByName('atlas-water-wheel');if(wheel){animateLife=t=>{wheel.rotation.z=t*.45};motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;motionButton.hidden=false;motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+(motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}}
    let triangles=0
    model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;triangles+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3}})
    renderer.domElement.dataset.archetype=String(model.userData.modelArchetype??'study')
-   renderer.domElement.dataset.triangles=String(Math.round(triangles));scene.add(model)
+   renderer.domElement.dataset.triangles=String(Math.round(triangles));if(activeFauna&&riggedStudy){renderer.domElement.dataset.riggedFauna=activeFauna;renderer.domElement.dataset.joints=String(riggedStudy.bones.length);renderer.domElement.dataset.clips=riggedStudy.clips.join(',')}scene.add(model)
    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2)
    model.position.sub(center);model.position.y-=bounds.min.y-center.y
    target=new THREE.Vector3(0,size.y*(signatureCity?.44:.51),0)
    key.position.copy(new THREE.Vector3(-radius*3,radius*5,radius*3));key.target.position.copy(target);scene.add(key.target);key.castShadow=true
    key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius
-   plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:next.collection?.category==='bird'?.13:next.collection?.category==='animal'?.19:.25}));plane.rotation.x=-Math.PI/2;plane.position.y=next.collection?.category==='bird'?-radius*.34:-.012;plane.receiveShadow=true;scene.add(plane)
+   if(activeFauna){const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d')!,gradient=ctx.createRadialGradient(128,128,40,128,128,128);gradient.addColorStop(0,'rgba(83,94,77,1)');gradient.addColorStop(.67,'rgba(62,76,64,.88)');gradient.addColorStop(1,'rgba(34,49,44,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,256,256);let seed=2001;for(let i=0;i<1800;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const x=seed/4294967296*256;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const y=seed/4294967296*256;const r=Math.hypot(x-128,y-128);if(r>100)continue;ctx.fillStyle=i%3===0?'rgba(198,183,143,.16)':'rgba(18,30,21,.10)';ctx.fillRect(x,y,1.5,1.5)}groundTexture=new THREE.CanvasTexture(c);groundTexture.colorSpace=THREE.SRGBColorSpace;plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.40,72),new THREE.MeshStandardMaterial({map:groundTexture,roughness:1,transparent:true,depthWrite:false,side:THREE.DoubleSide}));plane.rotation.x=-Math.PI/2;plane.position.y=-.004;plane.receiveShadow=true;scene.add(plane)}else{plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:next.collection?.category==='bird'?.13:next.collection?.category==='animal'?.19:.25}));plane.rotation.x=-Math.PI/2;plane.position.y=next.collection?.category==='bird'?-radius*.34:-.012;plane.receiveShadow=true;scene.add(plane)}
    camera=new THREE.PerspectiveCamera(36,1,.01,Math.max(20,radius*35))
-   const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='wagon'?1.15:next.collection?.category==='animal'?1.23:next.collection?.category==='ship'?1.1:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='wagon'?1.08:next.collection?.category==='animal'?1.18:next.collection?.category==='bird'?1.03:next.collection?.category==='ship'?1.0:signatureCity?1.02:.84,d=radius*(next.collection?1.92:signatureCity?2.52:2.06)
+   const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='wagon'?1.15:next.collection?.category==='animal'?1.14:next.collection?.category==='ship'?1.1:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='wagon'?1.08:next.collection?.category==='animal'?1.39:next.collection?.category==='bird'?1.03:next.collection?.category==='ship'?1.0:signatureCity?1.02:.84,d=radius*(next.collection?.category==='animal'?2.75:next.collection?1.92:signatureCity?2.52:2.06)
    initial=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,polar,ang)).add(target);camera.position.copy(initial)
    controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=true;controls.dampingFactor=.09;controls.enablePan=false;controls.minDistance=radius*1.55;controls.maxDistance=radius*5.2;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI*.53;controls.autoRotateSpeed=.44;controls.addEventListener('start',()=>setSpin(false));controls.update()
    setSpin(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    ro=new ResizeObserver(fit);ro.observe(host);fit()
    let prev=performance.now()
-   function render(now:number){if(!dialog.open||!renderer||!scene||!camera||!controls)return;frame=requestAnimationFrame(render);const dt=Math.min(.1,(now-prev)/1000);prev=now;if(motion&&animateLife){motionTime+=dt;animateLife(motionTime)}controls.update(dt);renderer.render(scene,camera)}
+   function render(now:number){if(!dialog.open||!renderer||!scene||!camera||!controls)return;frame=requestAnimationFrame(render);const dt=Math.min(.1,(now-prev)/1000);prev=now;if(motion&&animateLife){motionTime+=dt;animateLife(motionTime)}if(riggedStudy)renderer.domElement.dataset.groundError=String(riggedStudy.root.userData.groundError??'');controls.update(dt);renderer.render(scene,camera)}
    frame=requestAnimationFrame(render)
   }catch(e){console.warn('Model-inspection relief unavailable:',e);stop();error.hidden=false;exportButton.hidden=true;q<HTMLElement>('.model-viewer-tools').hidden=true}
   q<HTMLButtonElement>('.model-close').focus({preventScroll:true});return true

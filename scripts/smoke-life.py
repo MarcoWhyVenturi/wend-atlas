@@ -28,11 +28,13 @@ try:
         assert int(root.get_attribute('data-visible-wakes') or 0)>0
         page.locator('[data-action=collection]').click()
         dia=page.locator('dialog.model-viewer')
-        for name,minimum in [('horse',30000),('deer',24000)]:
+        for name,species,joints in [('horse','horse',53),('deer','stag',48),('wolf','wolf',34)]:
             dia.locator('[data-life-id='+name+']').click()
-            canvas=dia.locator('canvas');canvas.wait_for(state='visible')
+            canvas=dia.locator('canvas[data-rigged-fauna='+species+']');canvas.wait_for(state='visible')
             assert dia.locator('.model-render-error').is_hidden()
-            assert int(canvas.get_attribute('data-triangles'))>=minimum
+            assert int(canvas.get_attribute('data-triangles'))==50000
+            assert int(canvas.get_attribute('data-joints'))==joints
+            assert len(canvas.get_attribute('data-clips').split(','))==6
             page.wait_for_timeout(400)
             still=canvas.screenshot()
             dia.locator('[data-model-action=motion]').click()
@@ -42,20 +44,22 @@ try:
             dia.locator('[data-model-action=motion]').click()
             assert dia.locator('[data-model-action=motion]').get_attribute('aria-pressed')=='false'
             print('PASS:',name,'sculpted geometry and independent actual pose changes',flush=True)
-            if name=='horse':
-                with page.expect_download(timeout=120000) as exported:
-                    dia.locator('[data-model-action=export]').click()
-                data=exported.value.path().read_bytes()
-                magic,version,total=struct.unpack_from('<4sII',data,0)
-                n,kind=struct.unpack_from('<I4s',data,12)
-                model=json.loads(data[20:20+n])
-                assert magic==b'glTF' and version==2 and total==len(data) and kind==b'JSON'
-                assert len(model.get('meshes',[]))>10 and len(model.get('animations',[]))==1
-                assert len(model['animations'][0]['channels'])>=8
-                print('PASS: downloaded actual GLB geometry, materials and baked animation channels',flush=True)
+            # A WEND-specific clip is selectable and can be replayed deterministically.
+            select=dia.locator('[data-fauna-clip]');select.select_option('sniff' if species=='wolf' else 'browse')
+            page.wait_for_timeout(1000);assert select.input_value() in ('browse','sniff')
+            assert dia.locator('[data-model-action=motion]').get_attribute('aria-pressed')=='true'
+            with page.expect_download(timeout=120000) as exported:
+                dia.locator('[data-model-action=export]').click()
+            data=exported.value.path().read_bytes();magic,version,total=struct.unpack_from('<4sII',data,0)
+            n,kind=struct.unpack_from('<I4s',data,12);model=json.loads(data[20:20+n])
+            assert magic==b'glTF' and version==2 and total==len(data) and kind==b'JSON'
+            assert len(model.get('skins',[]))==1 and len(model['skins'][0]['joints'])==joints
+            assert len(model.get('animations',[]))==6 and all(len(a['channels'])>=joints for a in model['animations'])
+            assert any(a['name']==('sniff' if species=='wolf' else 'browse') for a in model['animations'])
+            print('PASS:',name,'downloaded skinned GLB, all six named animation clips',flush=True)
         page.keyboard.press('Escape')
         assert not errors,errors
-        print('ALL 3 SCULPTED WILDLIFE AND EXPORT CHECKS PASSED',flush=True)
+        print('ALL 6 SKINNED WILDLIFE AND EXPORT CHECKS PASSED',flush=True)
         b.close()
 finally:
     server.shutdown()

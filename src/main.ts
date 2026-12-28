@@ -27,7 +27,7 @@ const storage={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return 
 const sharedParams=new URLSearchParams(location.search);const sharedLang=sharedParams.get('lang') as Lang;const sharedLight=sharedParams.get('light') as AtlasLight;
 let lang:Lang=langs.includes(sharedLang)?sharedLang:langs.includes(storage.get('wend-atlas-language') as Lang)?storage.get('wend-atlas-language') as Lang:'en';
 let mode:'2d'|'3d'='3d';
-let orbitEnabled=false;
+let orbitEnabled=false;let scenicFrom:{view:{x:number;y:number;zoom:number};angle:{phi:number;theta:number};orbit:boolean}|null=null;
 let atlasGraphics:AtlasGraphics=graphicsModes.includes(storage.get('wend-atlas-graphics') as AtlasGraphics)?storage.get('wend-atlas-graphics') as AtlasGraphics:matchMedia('(max-width: 800px)').matches?'balanced':'high';
 let atlasLight:AtlasLight=lightingModes.includes(sharedLight)?sharedLight:lightingModes.includes(storage.get('wend-atlas-light') as AtlasLight)?storage.get('wend-atlas-light') as AtlasLight:'day';
 let tab:'world'|'chronicles'|'index'|'journeys'='world';
@@ -92,7 +92,7 @@ app.innerHTML=`
           <div class="view-tools"><div class="view-switch" role="group" aria-label="Map mode">
             <button id="mode3d" class="view-button" data-title="relief" type="button" aria-pressed="true">${icon('mountain')}<span><small>3D</small><b data-t="relief"></b></span></button>
             <button id="mode2d" class="view-button" data-title="flat" type="button" aria-pressed="false">${icon('map')}<span><small>2D</small><b data-t="flat"></b></span></button>
-          </div><button id="orbitToggle" type="button" class="camera-control" aria-pressed="true">${icon('lock')}<span data-t="cameraLocked"></span></button><div class="light-switch" id="lightSwitch" role="group" aria-label="Scene lighting">${lightingModes.map(k=>`<button type="button" class="light-option" data-light="${k}" aria-pressed="false" data-title="light-${k}">${icon(k)}<span data-t="light-${k}"></span></button>`).join('')}</div></div>
+          </div><div class="camera-row"><button id="orbitToggle" type="button" class="camera-control" aria-pressed="true">${icon('lock')}<span data-t="cameraLocked"></span></button><button id="scenicToggle" type="button" class="camera-control scenic-control" aria-pressed="false">${icon('mountain')}<span>Scenic view</span></button></div><div class="light-switch" id="lightSwitch" role="group" aria-label="Scene lighting">${lightingModes.map(k=>`<button type="button" class="light-option" data-light="${k}" aria-pressed="false" data-title="light-${k}">${icon(k)}<span data-t="light-${k}"></span></button>`).join('')}</div></div>
         </div>
         <div class="stage-controls" role="group" aria-label="Map controls">
           <button type="button" id="openLayers" class="tool-button" data-title="layerTitle" aria-expanded="false">${icon('layers')}</button>
@@ -487,7 +487,7 @@ function setTab(next:typeof tab){
   clearJourneyState();activeCodex=null;selected=null;tab=next;openDrawer();renderPanel();$('panelContent').scrollTop=0;updateStatus();refreshMarkers(true);
 }
 function clearSelection(){clearJourneyState();selected=null;activeCodex=null;renderPanel();updateStatus();refreshMarkers(true);}
-function resetMap(){clearJourneyState();selected=null;activeCodex=null;tab='world';scene?.reset();renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
+function resetMap(){scenicFrom=null;updateCameraUI();clearJourneyState();selected=null;activeCodex=null;tab='world';scene?.reset();renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
 function refreshMarkers(force=false){
   if(!scene)return;
   const zoomLevel=view.zoom>=5?4:view.zoom>=3?3:view.zoom>=1.9?2:view.zoom>=1.35?1:0;
@@ -655,7 +655,7 @@ function restoreSharedView(){
   if(initialViewSet)return false;
   const raw=sharedParams.get('view'),entryId=sharedParams.get('entry'),entry=entryId?byId.get(entryId):undefined;
   const parts=raw?.split(',').map(Number);
-  const valid=parts?.length===3&&parts.every(Number.isFinite)&&parts[0]>=0&&parts[0]<=1&&parts[1]>=0&&parts[1]<=1&&parts[2]>=.72&&parts[2]<=14;
+  const valid=parts?.length===3&&parts.every(Number.isFinite)&&parts[0]>=0&&parts[0]<=1&&parts[1]>=0&&parts[1]<=1&&parts[2]>=.72&&parts[2]<=24;
   if(!valid&&!entry)return false;
   initialViewSet=true;
   setMode(!fallback&&sharedParams.get('mode')==='3d'?'3d':sharedParams.get('mode')==='2d'||fallback?'2d':mode);
@@ -673,13 +673,14 @@ function updateCameraUI(){
   updateLightingUI();
   const lock=$('orbitToggle');
   const locked=!orbitEnabled;
-  lock.hidden=mode!=='3d'||fallback;
+  lock.hidden=mode!=='3d'||fallback;const scenic=$('scenicToggle');scenic.hidden=mode!=='3d'||fallback;scenic.setAttribute('aria-pressed',String(!!scenicFrom));scenic.title=({en:scenicFrom?'Return to map view':'Explore the terrain close up',ru:scenicFrom?'Вернуться к карте':'Рассмотреть живой регион',uk:scenicFrom?'Повернутися до мапи':'Роздивитися живий регіон'})[lang];scenic.querySelector('span')!.textContent=({en:scenicFrom?'Map view':'Scenic view',ru:scenicFrom?'Вид карты':'Пейзажный вид',uk:scenicFrom?'Вид мапи':'Пейзажний вид'})[lang];
   lock.setAttribute('aria-pressed',String(locked));
   lock.title=t(locked?'unlockCamera':'lockCamera');
   lock.setAttribute('aria-label',lock.title);
   lock.innerHTML=icon(locked?'lock':'orbit')+ '<span>'+e(t(locked?'cameraLocked':'cameraFree'))+'</span>';
   $('gestureHint').textContent=t(mode==='3d'?(locked?'angle3dLocked':'angle3d'):'angle2d');
 }
+function toggleScenic(){if(fallback||mode!=='3d'||!scene)return;const v=scene.getView?.(),a=scene.getAngle?.();if(!v||!a)return;if(journey?.playing)setJourneyPlaying(false);if(scenicFrom){const old=scenicFrom;scenicFrom=null;setOrbit(old.orbit);scene.setAngle?.(old.angle.phi,old.angle.theta,850);scene.focus(old.view.x,old.view.y,old.view.zoom,850)}else{scenicFrom={view:v,angle:a,orbit:orbitEnabled};setOrbit(true);scene.setAngle?.(1.08,-.38,950);scene.focus(v.x,v.y,Math.max(v.zoom,17),950)}updateCameraUI()}
 function setOrbit(enabled:boolean){
   if(fallback||mode!=='3d')return;
   if(journey?.playing)setJourneyPlaying(false);
@@ -693,7 +694,7 @@ function initialMobileView(){if(initialViewSet)return;initialViewSet=true;if(!jo
 function setMode(next:'2d'|'3d'){
   if(journey?.playing)setJourneyPlaying(false);
   syncSceneMode();if(fallback&&next==='3d')return;
-  mode=next;$('mapFrame').dataset.mode=mode;scene?.setMode(mode);scene?.setOrbitEnabled?.(mode==='3d'&&orbitEnabled);renderLayers();$('mode3d').setAttribute('aria-pressed',String(next==='3d'));$('mode2d').setAttribute('aria-pressed',String(next==='2d'));updateCameraUI();renderPanel();refreshMarkers(true);
+  if(next==='2d')scenicFrom=null;mode=next;$('mapFrame').dataset.mode=mode;scene?.setMode(mode);scene?.setOrbitEnabled?.(mode==='3d'&&orbitEnabled);renderLayers();$('mode3d').setAttribute('aria-pressed',String(next==='3d'));$('mode2d').setAttribute('aria-pressed',String(next==='2d'));updateCameraUI();renderPanel();refreshMarkers(true);
 }
 function installFallback(){
   fallback=true;mode='2d';$('mapFrame').dataset.mode='2d';$('mode3d').setAttribute('disabled','');$('mode3d').setAttribute('title',t('viewUnavailable'));$('mode3d').setAttribute('aria-pressed','false');$('mode2d').setAttribute('aria-pressed','true');
@@ -728,7 +729,7 @@ function bind(){
   $('searchInput').addEventListener('keydown',searchKeyboard);
   $('clearSearch').addEventListener('click',()=>{$<HTMLInputElement>('searchInput').value='';renderSearch();$('searchInput').focus()});
   $('searchResults').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-search-index]');if(b)chooseResult(Number(b.dataset.searchIndex))});
-  $('orbitToggle').addEventListener('click',()=>setOrbit(!orbitEnabled));
+  $('orbitToggle').addEventListener('click',()=>setOrbit(!orbitEnabled));$('scenicToggle').addEventListener('click',toggleScenic);
   $('lensOptions').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-lens]');if(b&&lensKinds.includes(b.dataset.lens as typeof lensKinds[number]))setLens(b.dataset.lens as Lens)});
   $('graphicsOptions').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-graphics]');if(b&&graphicsModes.includes(b.dataset.graphics as AtlasGraphics)){atlasGraphics=b.dataset.graphics as AtlasGraphics;storage.set('wend-atlas-graphics',atlasGraphics);scene?.setGraphics?.(atlasGraphics);renderLayers();$('announce').textContent=t('graphics-'+atlasGraphics)}});
   $('lightSwitch').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-light]');if(b&&lightingModes.includes(b.dataset.light as AtlasLight))setAtlasLight(b.dataset.light as AtlasLight)});

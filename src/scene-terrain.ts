@@ -45,7 +45,7 @@ float fbm(vec2 p){return noise2(p)*.57+noise2(p*2.11+11.4)*.29+noise2(p*4.18-6.1
  * painted shadow baked into the chart. Steps are bounded for mobile quality. */
 const glslReliefLight=`
 uniform sampler2D reliefMap; uniform float reliefMax; uniform int shadowSteps;
-float terrainH(vec2 uv){if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;return texture2D(reliefMap,uv).r*reliefMax;}
+float terrainH(vec2 uv){if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;vec2 encoded=texture2D(reliefMap,uv).rg;return (encoded.r*65280.+encoded.g*255.)/65535.*reliefMax;}
 float terrainShadow(vec2 uv,float height,vec3 sun,vec2 worldSize){
   vec2 horizontal=sun.xz;float span=max(.001,length(horizontal));
   vec2 dir=horizontal/span/worldSize;float rise=max(.12,sun.y/span),shadow=0.;
@@ -66,7 +66,7 @@ float valleyShade(vec2 uv,float height,vec2 worldSize){
 }
 `
 export type TerrainMaterials={meadow:THREE.Texture;granite:THREE.Texture;earth:THREE.Texture}
-export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData,palette?:ImageData,roadImage?:ImageData,materials?:TerrainMaterials){
+export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData,palette?:ImageData,roadImage?:ImageData,materials?:TerrainMaterials,bakedRelief?:ImageData){
  const w=mask.width,h=mask.height,d=mask.data,count=w*h
  const land=new Uint8Array(count)
  for(let i=0;i<count;i++)land[i]=d[i*4+1]>190?1:0
@@ -105,7 +105,10 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  geoTex.magFilter=THREE.LinearFilter;geoTex.minFilter=THREE.LinearFilter;geoTex.needsUpdate=true
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
    const k=j*w+i,x=i/(w-1)*width,y=j/(h-1)*height,guide=d[k*4]/255,forest=d[k*4+2]/255
-   if(land[k]){
+   if(land[k]&&bakedRelief&&bakedRelief.width===w&&bakedRelief.height===h){
+     // Two-channel 16-bit source avoids banding and removes runtime erosion cost.
+     relief[k]=(bakedRelief.data[k*4]*256+bakedRelief.data[k*4+1])/65535*4.5
+   }else if(land[k]){
      const coast=smooth(0,7,inland[k])
      const u=x*.72+1.4*(noise(x*.11+9,y*.11)-.5),v=y*.72+1.4*(noise(x*.11,y*.11+15)-.5)
      // Locally rotated, stretched ridges give the high terrain connected
@@ -137,8 +140,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    surface[k*4+3]=Math.round(clamp((land[k]?inland[k]:offshore[k])/255)*255)
  }
  let reliefMax=1;for(const z of relief)reliefMax=Math.max(reliefMax,z)
- const reliefData=new Uint8Array(count);for(let i=0;i<count;i++)reliefData[i]=Math.round(relief[i]/reliefMax*255)
- const reliefTex=new THREE.DataTexture(reliefData,w,h,THREE.RedFormat);reliefTex.magFilter=THREE.LinearFilter;reliefTex.minFilter=THREE.LinearFilter;reliefTex.needsUpdate=true
+ const reliefData=new Uint8Array(count*4);for(let i=0;i<count;i++){const value=Math.round(relief[i]/reliefMax*65535);reliefData[i*4]=value>>8;reliefData[i*4+1]=value&255;reliefData[i*4+3]=255}
+ const reliefTex=new THREE.DataTexture(reliefData,w,h,THREE.RGBAFormat);reliefTex.magFilter=THREE.LinearFilter;reliefTex.minFilter=THREE.LinearFilter;reliefTex.needsUpdate=true
  const idx=(x:number,y:number)=>Math.round(clamp(y)*(h-1))*w+Math.round(clamp(x)*(w-1))
  const elevation=(x:number,y:number)=>{
    const xx=clamp(x)*(w-1),yy=clamp(y)*(h-1),ix=Math.floor(xx),iy=Math.floor(yy)
@@ -203,12 +206,12 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       ash=clamp(ash*(.80+.36*patches),0.,1.);
 
       float wood=smoothstep(.19,.64,sampleMap.b);
-      vec3 grassy=mix(vec3(.20,.35,.19),vec3(.56,.53,.32),smoothstep(.14,.84,coarse));
-      grassy=mix(grassy,mix(vec3(.19,.34,.23),vec3(.58,.53,.31),smoothstep(.22,.76,broadPatch)),.28);
+      vec3 grassy=mix(vec3(.16,.29,.13),vec3(.43,.48,.25),smoothstep(.14,.84,coarse));
+      grassy=mix(grassy,mix(vec3(.16,.32,.18),vec3(.49,.49,.27),smoothstep(.22,.76,broadPatch)),.28);
       // Wet meadows and different annual growth on the same source biome.
       float meadowBands=smoothstep(.30,.73,fbm(p*.56+warp*2.1));
       float wetMeadow=(1.-dry)*(1.-ash)*(1.-cold*.6)*(1.-smoothstep(.5,1.4,alt));
-      grassy=mix(grassy,vec3(.27,.42,.23)*(.86+.27*coarse),wetMeadow*meadowBands*.24);
+      grassy=mix(grassy,vec3(.21,.39,.20)*(.86+.27*coarse),wetMeadow*meadowBands*.24);
       grassy*=.93+.15*meadowPatch;
       vec3 drySoil=mix(vec3(.43,.33,.19),vec3(.66,.51,.29),coarse);
       vec3 ashSoil=mix(vec3(.19,.18,.17),vec3(.36,.31,.27),coarse);
@@ -225,7 +228,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float sediment=fbm(vec2(p.x*2.4,pWorld.y*4.2+p.y*.68));
       float fissures=1.-abs(noise2(vec2(p.x*3.7+p.y*1.4,pWorld.y*7.2+p.y*.82))*2.-1.);
       float cliff=smoothstep(.23,.66,slope);
-      vec3 stone=mix(vec3(.17,.22,.25),vec3(.56,.53,.45),smoothstep(.12,.90,grain*.48+sediment*.52));
+      vec3 stone=mix(vec3(.13,.18,.22),vec3(.47,.47,.43),smoothstep(.12,.90,grain*.48+sediment*.52));
       float mineral=fbm(vec2(p.x*1.6+p.y*.6,alt*2.2+p.y*.32));
       stone=mix(stone,vec3(.29,.35,.36),smoothstep(.33,.75,mineral)*cliff*.27);
       stone*=1.-smoothstep(.67,.96,fissures)*cliff*.31*microFade;
@@ -239,9 +242,9 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       stone*=1.-seam*.22*microFade;
       stone+=vec3(.037,.034,.025)*smoothstep(.36,.75,-strata)*microFade;
       base=mix(base,stone,rock);
-      float snowline=2.88+mapUV.y*1.12+(coarse-.5)*.81-cold*1.17;
+      float snowline=2.26+mapUV.y*1.12+(coarse-.5)*.81-cold*1.17;
       float snow=smoothstep(snowline,snowline+.64,alt)*(1.-smoothstep(.45,.83,slope))*.96;
-      snow=max(snow,smoothstep(snowline+.8,snowline+1.6,alt)*.56);
+      snow=max(snow,smoothstep(snowline+.65,snowline+1.3,alt)*.48);
       snow=max(snow,features.g*(1.-smoothstep(.60,.90,slope)*.32));
       // Northern snow fills sheltered gullies; harsh rock remains exposed.
       float driftSnow=clamp(cold*.68+features.g*.62,0.,1.)*smoothstep(.23,.85,alt)*(1.-smoothstep(.33,.73,slope))*(.52+.48*broadPatch);
@@ -262,8 +265,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         float granite=(luma(texture2D(materialGranite,pWorld.zy*.91).rgb)*weights.x+luma(texture2D(materialGranite,pWorld.xz*.91).rgb)*weights.y+luma(texture2D(materialGranite,pWorld.xy*.91).rgb)*weights.z)/.3095;
         float sampleValue=mix(mix(meadow,earth,dry),granite,rock);
         float detailFade=(1.-smoothstep(.055,.22,pixelWorld))*microDetail;
-        base*=mix(1.,clamp(sampleValue,.50,1.65),detailFade*.59*(1.-snow*.80));
-        materialBump=(sampleValue-1.)*.013*detailFade;
+        base*=mix(1.,clamp(sampleValue,.50,1.65),detailFade*.40*(1.-snow*.80));
+        materialBump=(sampleValue-1.)*.007*detailFade;
       }
 
       float beach=1.-smoothstep(.006,.022,sampleMap.a);base=mix(base,vec3(.56,.50,.34),beach*.73);
@@ -272,7 +275,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry));
       // Screen-space bump derivative: geometry supplies the main slope,
       // micro relief is bounded and fades at distant map scales.
-      float bump=(grain-.5)*.036*microFade+(fine-.5)*.009*fineFade+strata*.010*microFade*rock+((sediment-.5)*.045+(fissures-.5)*.013)*cliff*microFade+materialBump;
+      float bump=(grain-.5)*.015*microFade+(fine-.5)*.003*fineFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump;
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);
@@ -302,7 +305,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       // atlas retains its chosen day/night colour grade.
       float warmGrade=clamp((landTint.r-landTint.b)*1.65,0.,1.);
       vec3 snowTint=mix(landTint,vec3(1.04,.99,.96),snow*.76*warmGrade);
-      gl_FragColor=vec4(base*snowTint,1.);
+      vec3 painted=base*snowTint;float cameraRange=length(cameraPosition-pWorld);float haze=smoothstep(26.,140.,cameraRange)*.075;painted=mix(painted,vec3(.43,.48,.47)*landTint,haze);gl_FragColor=vec4(painted,1.);
       // The palette above is authored in display-space for a muted, tactile atlas.
     }
    `
@@ -338,7 +341,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float lake=smoothstep(.72,.97,s.g)*(1.-smoothstep(.3,.55,s.r));
     float clouds=fbm(p*.095),small=fbm(p*1.8);
     vec3 col=mix(vec3(.025,.10,.14),vec3(.065,.23,.24),shelf*.9);
-    col=mix(col,vec3(.17,.36,.34),near*.82);
+    col=mix(col,vec3(.15,.39,.37),near*.86);
     col*=.86+.25*clouds;
     col=mix(col,mix(vec3(.055,.18,.20),vec3(.13,.29,.26),near*.65),lake*.75);
     // Isotropic moving capillary fields replace the old long diagonal stripes.
