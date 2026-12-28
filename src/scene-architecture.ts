@@ -98,7 +98,7 @@ const P:Palette[]=[
  {wall:'#a0a7a3',trim:'#bec4b8',shadow:'#616964',roof:'#404e5a',wood:'#64523e',plaster:'#b9b7a5',metal:'#787c6d',cloth:'#766777',floor:'#8e9384',snow:false},
  {wall:'#b7b19b',trim:'#cfcab0',shadow:'#797e71',roof:'#4a615a',wood:'#70523c',plaster:'#d7cbb1',metal:'#7c826b',cloth:'#a17a4b',floor:'#9d9580',snow:false}
 ]
-function palette(id:string,arch:string){const n=Number(id.split('-').at(-1));if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#a49a85',trim:'#c0b398',roof:'#514749'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
+function palette(id:string,arch:string){const n=Number(id.split('-').at(-1));if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#a49a85',trim:'#c0b398',roof:'#514749'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(n===131)return {...P[0],wall:'#96958b',trim:'#b2a995',roof:'#34434e'};if(n===132)return {...P[2],wall:'#b7a58b',roof:'#824f3e'};if(n===133)return {...P[0],wall:'#a69b82',roof:'#495a5f'};if(arch==='ruined-city'&&[134,135].includes(n))return {...P[3],wall:'#81776a',trim:'#a29079',shadow:'#58544c',roof:'#625854'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
 function foundation(g:Sculpt,p:Palette,w:number,d:number){g.b('stone',p.shadow,0,.012,0,w*1.04,.028,d*1.04);g.b('stone',p.trim,0,.031,0,w*1.015,.014,d*1.015)}
 function archPath(sh:THREE.Shape|THREE.Path,w:number,h:number,reverse=false,x=0,y=0){
  const r=w/2,spring=h*.53,arch=h-spring
@@ -310,6 +310,23 @@ function gothicTown(g:Sculpt,p:Palette,k:number){
   wall(g,p,[ss*.52,-.36],[ss*.55,.235],.106,.04)
  }
 }
+function cityRamparts(g:Sculpt,p:Palette,k:number,scale=1){
+ const x=.62*scale,z=.56*scale,h=.155*scale,d=.053*scale,r=.094*scale
+ for(const sx of [-1,1])for(const sz of [-1,1])roundTower(g,p,sx*x,sz*z,r,.33*scale,true,k+(sx+sz+4))
+ wall(g,p,[-x,-z],[x,-z],h,d)
+ for(const sx of [-1,1]){wall(g,p,[sx*x,-z],[sx*x,z],h,d);wall(g,p,[sx*.16*scale,z],[sx*x,z],h,d)}
+ gate(g,p,0,z,.32*scale,.23*scale,.13*scale)
+ squareTower(g,p,-.19*scale,z,.11*scale,.30*scale,true,k+1);squareTower(g,p,.19*scale,z,.11*scale,.30*scale,true,k+2)
+ road(g,p,0,z+.12*scale,.19*scale,.22*scale)
+}
+function gothicFortress(g:Sculpt,p:Palette,k:number){
+ gothicTown(g,p,k);cityRamparts(g,p,k,1.03)
+ for(const sx of [-1,1])squareTower(g,p,sx*.49,-.46,.115,.39,true,k+3)
+}
+function walledMarket(g:Sculpt,p:Palette,k:number){
+ district(g,p,k,true);cityRamparts(g,p,k,1.04)
+ for(const sx of [-1,1])flag(g,p,sx*.20,.34,.59)
+}
 function harbor(g:Sculpt,p:Palette,k:number,fortified=false){
  road(g,p,0,-.09,.61,.40)
  house(g,p,-.24,-.13,.25,.31,.20,.135,-.03,true,k)
@@ -334,6 +351,27 @@ function hamlet(g:Sculpt,p:Palette,k:number){
  for(let i=0;i<6;i++){g.b('wood',p.wood,-.25+i*.043,.039,.23,.008,.073,.008);if(i<5)g.rod('wood',p.wood,V(-.25+i*.043,.050,.23),V(-.25+(i+1)*.043,.050,.23),.004)}
  g.c('stone',p.shadow,-.17,.029,-.19,.034,.049);g.c('stone',p.trim,-.17,.058,-.19,.039,.014);g.c('dark','#4c5550',-.17,.066,-.19,.029,.003)
 }
+function riverTown(g:Sculpt,p:Palette,k:number){
+ road(g,p,-.04,0,.14,.73);road(g,p,0,.17,.67,.13)
+ house(g,p,-.25,-.08,.18,.25,.16,.13,-.10,true,k)
+ house(g,p,.23,-.19,.22,.30,.18,.12,.08,true,k+1)
+ house(g,p,.045,.16,.31,.27,.23,.17,0,true,k+2)
+ squareTower(g,p,-.25,.21,.106,.27,false,k)
+ for(let j=0;j<5;j++)g.b('wood',p.wood,-.16+j*.045,.044,.35,.04,.026,.16)
+ g.b('wood',p.wood,.22,.14,.30,.025,.28,.03)
+ g.b('wood',p.wood,.22,.14,.22,.025,.28,.03)
+ g.rod('metal',p.metal,V(.19,.139,.18),V(.19,.139,.36),.008)
+}
+function waterWheel(p:Palette){
+ const g=new Sculpt(),r=.122
+ for(const z of [-.037,.037]){
+  g.add(new THREE.TorusGeometry(r,.009,8,28),'wood',p.wood,0,0,z)
+  for(let j=0;j<8;j++){const a=j*TAU/8;g.rod('wood',p.wood,V(0,0,z),V(Math.cos(a)*r,Math.sin(a)*r,z),.006)}
+ }
+ for(let j=0;j<12;j++){const a=j*TAU/12;g.add(box,'wood',p.wood,Math.cos(a)*r,Math.sin(a)*r,0,.019,.056,.088,0,0,a)}
+ g.add(cyl,'metal',p.metal,0,0,0,.015,.092,.015,Math.PI/2,0,0)
+ const m=bake(g.root);m.name='atlas-water-wheel';m.position.set(.19,.139,.30);return m
+}
 function palace(g:Sculpt,p:Palette,k:number){
  road(g,p,0,.27,.39,.24);house(g,p,0,-.07,.385,.40,.27,.171,0,false,k);squareTower(g,p,-.256,-.20,.142,.36,true,k);squareTower(g,p,.256,-.20,.142,.36,true,k+1)
  for(const s of [-1,1])house(g,p,s*.26,.11,.15,.21,.18,.125,s*.09,false,k+3)
@@ -356,19 +394,56 @@ function bridge(g:Sculpt,p:Palette){
   for(const s of [-1,1]){g.rod('stone',p.trim,V(s*w*.487,ay+.043,az),V(s*w*.487,by+.043,bz),.012);if(i%4===0)g.b('stone',p.wall,s*w*.487,ay+.052,az,.025,.070,.026)}
  }
 }
+function brokenArcade(g:Sculpt,p:Palette,k:number){
+ const a=g.at(-.06,0,-.075),r=.108,th=.033,spring=.205,span=.245
+ for(let j=0;j<3;j++){
+  const cx=(j-1)*span
+  for(const s of [-1,1]){
+   const x=cx+s*r
+   a.b('stone',p.shadow,x,.018,0,.072,.036,.095,0,true)
+   a.c('stone',p.wall,x,.112,0,.023,.172)
+   a.b('stone',p.trim,x,.204,0,.059,.032,.082,0,true)
+  }
+  for(let i=0;i<9;i++){
+    if(j===1&&(i===3||i===4||i===5)||j===2&&i>5)continue
+    const u=i*Math.PI/9+.012,v=(i+1)*Math.PI/9-.012,outer=r+th
+    const shape=new THREE.Shape()
+    shape.moveTo(Math.cos(u)*r,Math.sin(u)*r);shape.lineTo(Math.cos(u)*outer,Math.sin(u)*outer);shape.lineTo(Math.cos(v)*outer,Math.sin(v)*outer);shape.lineTo(Math.cos(v)*r,Math.sin(v)*r);shape.closePath()
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:.043,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:1})
+    a.add(geo,'stone',i%3?p.wall:p.trim,cx,spring,-.022)
+  }
+ }
+}
+function ruinedCity(g:Sculpt,p:Palette,k:number){
+ ruin(g.at(-.23,0,-.19),p,k);ruin(g.at(.23,0,.14,.25),p,k+2);brokenArcade(g,p,k)
+ const r=rng(88921+k)
+ for(const sx of [-1,1])for(let i=0;i<7;i++){
+   const z=-.43+i*.123,h=.09+r()*.17;g.b('stone',i%3?p.wall:p.shadow,sx*.43,h*.5,z,.07,h,.12,(r()-.5)*.09,true)
+ }
+ for(let i=0;i<7;i++){const x=-.43+i*.142,h=.08+r()*.15;g.b('stone',p.wall,x,h*.5,-.43,.14,h,.06,(r()-.5)*.08,true)}
+ for(const [x,z] of [[-.42,-.40],[.42,-.40],[.42,.40]]){
+   const h=.19+r()*.12;g.b('stone',p.shadow,x,h*.5,z,.13,h,.13,0,true);g.b('stone',p.wall,x,h*.86,z,.145,.035,.145,.1,true)
+ }
+ const debris=new THREE.IcosahedronGeometry(1,0)
+ for(let i=0;i<54;i++){const x=(r()-.5)*.88,z=(r()-.5)*.81;g.add(debris,'stone',i%3?p.shadow:p.trim,x,.013+r()*.018,z,.014+r()*.027,.012+r()*.025,.014+r()*.026,r()*.3,r()*TAU,r()*.4)}
+}
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'outpost','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
 const capitals:Record<string,string>={'psd-137':'harbor-capital','psd-141':'citadel','psd-145':'gothic','psd-146':'citadel','psd-147':'market-capital','psd-162':'harbor-capital','psd-168':'gothic','psd-173':'northern','psd-181':'market-capital'}
+const cityArchetypes:Record<string,string>={'psd-131':'gothic-fortress','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-153':'gothic','psd-154':'district','psd-155':'walled-market','psd-163':'harbor','psd-164':'harbor-capital'}
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id=''){
- const seed=hash(id||kind),arch=landmarks[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%4,key=arch+':'+p.wall+':'+k
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%4,key=arch+':'+p.wall+':'+k
  if(!templates.has(key)){
   const g=new Sculpt()
   if(arch==='citadel')citadel(g,p,k)
   else if(arch==='northern')northern(g,p,k)
   else if(arch==='gothic')gothicTown(g,p,k)
+  else if(arch==='gothic-fortress')gothicFortress(g,p,k)
+  else if(arch==='walled-market')walledMarket(g,p,k)
   else if(arch==='market-capital'||arch==='district')district(g,p,k,arch==='market-capital')
   else if(arch==='hamlet')hamlet(g,p,k)
+  else if(arch==='river-town')riverTown(g,p,k)
   else if(arch==='harbor'||arch==='harbor-capital')harbor(g,p,k,arch==='harbor-capital')
   else if(arch==='temple')cathedral(g,p,0,0,k)
   else if(arch==='palace')palace(g,p,k)
@@ -376,8 +451,9 @@ export function settlementModel(kind:string,id=''){
   else if(arch==='guild'){house(g,p,0,-.065,.30,.43,.255,.16,0,true,k);squareTower(g,p,-.23,-.12,.13,.31,true,k);house(g,p,.22,.12,.13,.18,.14,.10,.11,true,k+1);market(g,p,0,.24,k)}
   else if(arch==='refuge'){house(g,p,0,-.08,.25,.31,.22,.13,0,true,k);roundTower(g,p,-.20,-.08,.072,.27,false,k);house(g,p,.21,.13,.14,.17,.14,.12,-.22,true,k);wall(g,p,[-.28,-.23],[.29,-.21],.12,.045)}
   else if(arch==='ruin')ruin(g,p,k)
+  else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);baked.userData.modelArchetype=arch;baked.userData.harborFacing=arch==='harbor'||arch==='harbor-capital';templates.set(key,baked)
+  const baked=bake(g.root);if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=arch==='harbor'||arch==='harbor-capital';templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

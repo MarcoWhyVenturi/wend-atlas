@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Actual production-browser regression gate for the Living Atlas.
+Run npm run build first, then install requirements-smoke.txt and Chromium.
+WEND_CHROMIUM can select an already installed compatible executable.
+"""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+import os
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+if not (DIST / "index.html").exists():
+    sys.exit("Build the production atlas first: npm run build")
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(DIST)))
+thread = Thread(target=server.serve_forever, daemon=True)
+thread.start()
+URL = f"http://127.0.0.1:{server.server_port}/"
+CHECKS = []
+ERRORS = []
+
+def check(condition, title):
+    if not condition:
+        raise AssertionError(title)
+    CHECKS.append(title)
+    print("PASS:", title, flush=True)
+
+def watch(page, expected_no_webgl=False):
+    page.on("pageerror", lambda e: ERRORS.append(str(e)))
+    page.on("console", lambda e: ERRORS.append(e.text) if e.type == "error" and "favicon.ico" not in e.text and not (expected_no_webgl and ("Error creating WebGL context" in e.text or ("A WebGL context could not be created" in e.text and "disabled by enterprise policy or commandline switch" in e.text))) else None)
+    page.on("response", lambda r: ERRORS.append(f"{r.status}: {r.url}") if r.status >= 400 and not r.url.endswith("favicon.ico") else None)
+    page.set_default_timeout(90000)
+
+def open_atlas(page, expected_no_webgl=False):
+    watch(page, expected_no_webgl)
+    page.goto(URL)
+    page.locator("#sceneLoading").wait_for(state="hidden")
+
+def choose(page, choice):
+    page.locator("#narrativeDialog .nar-choice[data-nar-target=" + choice + "]").click()
+
+def find(page, name):
+    page.locator("#searchInput").fill(name)
+    page.locator(".search-result").filter(has_text=name).first.click()
+
+def launch(p, software=True):
+    args = ["--no-sandbox", "--disable-dev-shm-usage"]
+    if software:
+        args += ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+    else:
+        args += ["--disable-webgl"]
+    opts = {}
+    if os.getenv("WEND_CHROMIUM"):
+        opts["executable_path"] = os.environ["WEND_CHROMIUM"]
+    return p.chromium.launch(headless=True, args=args, **opts)
+
+try:
+    with sync_playwright() as p:
+        browser = launch(p)
+        page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+        open_atlas(page)
+        root = page.locator(".wend-world-render")
+        page.wait_for_function("document.querySelector('.wend-world-render')?.dataset.sceneMode === '3d'")
+        check(page.locator("#mode3d").is_enabled(), "Actual WebGL relief is available")
+        check(int(root.get_attribute("data-volumetric-clouds") or 0) > 0, "Volumetric clouds initialized")
+        check(root.get_attribute("data-crests") == "13", "Thirteen exact heraldic models initialized")
+        page.locator("button[data-light=night]").click()
+        check(page.locator("button[data-light=night]").get_attribute("aria-pressed") == "true", "Night lighting selectable")
+        page.locator("#mode2d").click()
+        check(page.locator("#lightSwitch").is_hidden(), "Lighting does not alter the separate 2D mode")
+        page.locator("#mode3d").click()
+        check(page.locator("button[data-light=night]").get_attribute("aria-pressed") == "true", "Returning to 3D restores lighting preference")
+        find(page, "Eskop")
+        check(page.locator(".detail-head h1").inner_text() == "Eskop", "Search and real place record")
+        page.locator("[data-action=model-focus]").click()
+        dialog = page.locator("dialog.model-viewer")
+        dialog.wait_for(state="visible")
+        check(dialog.locator("canvas").count() == 1 and dialog.locator(".model-render-error").is_hidden(), "3D model inspector renders")
+        check(dialog.locator("[data-model-action=motion]").is_visible(), "Eskop's mill animation can be controlled")
+        page.keyboard.press("Escape")
+        dialog.wait_for(state="hidden")
+        find(page, "What the stone cannot say")
+        narrative = page.locator("#narrativeDialog")
+        narrative.wait_for(state="visible")
+        choose(page, "begin-a")
+        choose(page, "cross-to-b")
+        choose(page, "synthesis-a")
+        check(narrative.locator(".nar-choice[data-nar-target=synthesis-complete]").is_visible(), "Dual evidence unlocks narrative conclusion")
+        choose(page, "synthesis-complete")
+        check(narrative.locator(".nar-ending").is_visible(), "Branched dialogue completes")
+        page.keyboard.press("Escape")
+        narrative.wait_for(state="hidden")
+        check(not ERRORS, "No JavaScript, WebGL shader or missing-resource errors: "+repr(ERRORS))
+        browser.close()
+
+        fallback = launch(p, software=False)
+        mobile = fallback.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, reduced_motion="reduce")
+        open_atlas(mobile, expected_no_webgl=True)
+        check(mobile.locator("#mode3d").is_disabled(), "No-WebGL fallback remains usable")
+        mobile.locator("#mobileOpen").click()
+        mobile.locator("[data-action=illustrated]").click()
+        check(mobile.locator(".gallery-card").count() == 32, "All 32 distinct paintings accessible")
+        mobile.locator(".gallery-card").filter(has_text="Kerrot").click()
+        art = mobile.locator("dialog.art-lightbox")
+        art.wait_for(state="visible")
+        check(art.locator("#artLightboxTitle").inner_text() == "Kerrot", "Full-size art viewer on mobile")
+        check(art.evaluate("e=>e.scrollWidth<=e.clientWidth+2"), "No horizontal overflow in the mobile viewer")
+        mobile.goto(URL + "flow/?story=shtirn-stone-and-thread")
+        mobile.locator("button[data-choice=begin-b]").click()
+        mobile.locator("button[data-choice=conclude-b]").click()
+        check(mobile.locator("button[data-choice=synthesis-complete]").is_disabled(), "Flow simulator blocks insufficient evidence")
+        mobile.locator("button[data-graph-zoom=fit]").click()
+        check(mobile.evaluate("document.body.scrollWidth===innerWidth"), "Graph fit maintains mobile layout")
+        check(not ERRORS, "Mobile and fallback render without errors: "+repr(ERRORS))
+        fallback.close()
+    print(f"ALL {len(CHECKS)} BROWSER CHECKS PASSED", flush=True)
+finally:
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=5)

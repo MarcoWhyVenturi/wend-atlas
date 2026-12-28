@@ -640,7 +640,7 @@ function bind(){
     else if(el.dataset.action==='codexBack'){activeCodex=null;chronicleView='codex';tab='chronicles';renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
     else if(el.dataset.action==='codexPlaces')$('codex-map-links')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     else if(el.dataset.action==='revealCodex'&&activeCodex){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true);}
-    else if(el.dataset.action==='focus'&&selected){scene?.focus(selected.xy[0],selected.xy[1],3.5);if(matchMedia('(max-width: 800px)').matches)closeDrawer();}
+    else if(el.dataset.action==='focus'&&selected){scene?.focus(selected.xy[0],selected.xy[1],mode==='3d'&&!fallback&&hasSettlementModel(selected.kind,selected.id)?7.2:3.5);if(matchMedia('(max-width: 800px)').matches)closeDrawer();}
     else if(el.dataset.action==='model-focus'&&selected&&mode==='3d'&&!fallback&&canReveal(selected)&&(selected.kind==='country-heraldry'||hasSettlementModel(selected.kind,selected.id))){if(journey?.playing)setJourneyPlaying(false);modelInspector.open({id:selected.id,kind:selected.kind,title:title(selected),art:selected.art,xy:selected.xy});}
     else if(el.dataset.action==='reveal'&&selected){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true)}
   });

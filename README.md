@@ -16,7 +16,9 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Interactive illustrated dialogue at Shtirn](docs/v08-shtirn-opening.webp)
 
-![Live 3D landmark inspector](docs/v04-model.webp)
+![Gothic fortress in the live 3D landmark inspector](docs/v10-vigerval-latest.webp)
+
+![Eskop’s animated riverside mill](docs/v10-eskop-latest.webp)
 
 ![Close-up of the animated ocean](docs/v09-water-fine-final.webp)
 
@@ -45,7 +47,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - Regional climate and mountain relief, distinct shallow freshwater and animated marine water, more naturally shaded forests and cloud banks.
 - Fifteen branching, illustrated conversations with 100 localized nodes, eight original guide portraits and 40 journal discoveries, with optional spoiler gates and saved progress.
 - An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, single-flag and conjunctive conditions, a zoomable branching graph and portable JSON/CSV exports (not a native Articy project).
-- Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations.
+- Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations; distinct Gothic fortifications, fortified market towns, ruined city districts, coastal harbors and an animated waterwheel at Eskop.
 - A nine-model living collection with four ship designs, horse and deer studies, and three birds; real rendered thumbnails, independent movement and orbit controls, and localized descriptions.
 - Thirteen original coat-of-arms textures on convex, beveled 3D shields; responsive projected labels and a lockable north-oriented camera. The author’s map is never substituted with altered geography.
 - Four guided geographic journeys with 24 stops, cinematic camera movement, pause/resume and route overlays in both 3D and 2D.
@@ -78,9 +80,19 @@ npm run preview
 
 The build creates a static `dist/` directory ready for deployment.
 
+Production browser checks run automatically before deployment. To repeat them locally after a build:
+
+```sh
+python -m pip install -r scripts/requirements-smoke.txt
+python -m playwright install chromium
+python scripts/smoke-browser.py
+```
+
+The gate checks actual WebGL, the separate 2D mode, lighting, model inspection, an animated landmark, dialogue conditions, the mobile art viewer, and no-WebGL fallback. It rejects shader, JavaScript and missing-resource errors; the deliberate disabled-WebGL context error is expected only in the fallback test.
+
 ### Project structure
 
-- `src/scene.ts` / `src/scene-terrain.ts` / `src/scene-heraldry.ts` / `src/scene-models.ts` / `src/scene-ecology.ts` – map rendering, terrain, interactive markers, and animated miniature models.
+- `src/scene.ts` / `src/scene-terrain.ts` / `src/scene-heraldry.ts` / `src/scene-models.ts` / `src/scene-ecology.ts` / `src/scene-clouds.ts` – map rendering, terrain, interactive markers, and animated miniature models.
 - `src/main.ts` / `src/style.css` – atlas interface, localization controls, accessibility and navigation.
 - `src/atlas-public.json`, `src/places-lore.json`, `src/places-names.json`, `src/places-geo.json` – curated cartographic and world-lore data.
 - `src/codex.ts` / `src/journeys.ts` – localized cultural and historical dossiers and curated geographic journeys (not historical itineraries).

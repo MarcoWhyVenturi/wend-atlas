@@ -469,7 +469,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     let cx=cx0,cy=cy0,rx=.010+(i%4)*.003,ry=rx*1.35
     for(let step=0;step<7&&!pathOK(cx,cy,rx,ry,false);step++){rx*=.72;ry*=.72}
     if(!pathOK(cx,cy,rx,ry,false)){let found=false;for(let dy=-3;dy<=3&&!found;dy++)for(let dx=-3;dx<=3;dx++){const xx=cx0+dx*.009,yy=cy0+dy*.014;if(pathOK(xx,yy,.006,.009,false)){cx=xx;cy=yy;rx=.006;ry=.009;found=true;break}}if(!found)return}
-    const model=farShipModel(i),size=.85+(i%3)*.065;model.root.scale.setScalar(size);shipGroup.add(model.root)
+    const model=farShipModel(i),size=.78+(i%3)*.060;model.root.scale.setScalar(size);shipGroup.add(model.root)
     ships.push({model,far:model,index:i,size,cx,cy,rx,ry,phase:i*.73,speed:.045+(i%5)*.006})
   })
   const animalCenters:[[number,number],boolean][]=[[[.46,.55],false],[[.54,.45],false],[[.79,.385],false],[[.81,.746],false],[[.181,.752],false],[[.65,.52],true],[[.71,.465],true],[[.738,.688],true],[[.83,.61],true],[[.505,.895],true]]
@@ -528,7 +528,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(m.x),y+.015,worldZ(m.y))
        if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}
-       else alignHarbor(e.model,m)
+       else {alignHarbor(e.model,m);const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
      }
      e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
@@ -624,7 +624,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       for(const marker of ms){let rec=markerRecords.get(marker.id)
         if(!rec){const button=markerButton(marker,callbacks);markerLayer.append(button);rec={data:marker,button};if(marker.kind==='country-heraldry'){rec.model=heraldicModel(marker.id);rec.model.visible=false;worldObjects.add(rec.model)}
         else if(hasSettlementModel(marker.kind??'',marker.id)){rec.model=settlementModel(marker.kind??'',marker.id)
-        const factor=marker.kind==='capital'?1.17:marker.kind==='city'?1.06:marker.kind==='settlement'?.94:1.12
+        const factor=marker.kind==='capital'?1.48:marker.kind==='city'?1.34:marker.kind==='settlement'?1.06:marker.kind==='fortress'?1.40:1.24
         rec.model.scale.multiplyScalar(factor);rec.model.userData.atlasLift=(Number(rec.model.userData.atlasLift)||.6)*factor
         rec.model.userData.atlasId=marker.id;rec.model.visible=false;worldObjects.add(rec.model)}markerRecords.set(marker.id,rec)}
         else {rec.data=marker;updateMarkerButton(rec.button,marker)}
