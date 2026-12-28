@@ -491,7 +491,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     birdGroup.visible=active&&layerStates.birds!==false&&camera.zoom>=1.75
     herdGroup.visible=active&&layerStates.wildlife!==false&&camera.zoom>=2.05
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
-    ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false)
+    ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state)
     if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(s,camera.zoom>=2.05,visible,shipGroup,()=>shipModel(s.index));if(!visible)continue
        s.model.root.position.set(worldX(x),.068+Math.sin(t*1.2+s.phase)*.034,worldZ(y));s.model.root.rotation.y=Math.atan2(-Math.sin(a)*s.rx*W,Math.cos(a)*s.ry*H)
@@ -602,7 +602,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       syncWorldMode()
        makeLife()
       ecology=createEcology({width:W,height:H,elevation,region:getRegionAt,climate:strategy.climate,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>p.xy as [number,number])})
-      scene.add(ecology.vegetation,ecology.mist);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount)
+      scene.add(ecology.vegetation,ecology.mist);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
       if(routePoints.length)setRoute(routePoints,routeActive)
       await Promise.all(manifest.filter(l=>l.id!=='terrain').map(async l=>{try{overlayImages.set(l.id,await loadImg(l.src))}catch{/* Optional layer unavailable */}}))
       if(disposed)return

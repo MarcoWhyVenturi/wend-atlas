@@ -6,7 +6,7 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 [Explore the live atlas](https://marcowhyventuri.github.io/wend-atlas/).
 
-![Actual strategy-map relief](docs/v04-world.webp)
+![Actual strategy-map relief with volumetric clouds](docs/v09-world-final.webp)
 
 ![The living relief at dusk](docs/v05-dusk-final.webp)
 
@@ -17,6 +17,8 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 ![Interactive illustrated dialogue at Shtirn](docs/v08-shtirn-opening.webp)
 
 ![Live 3D landmark inspector](docs/v04-model.webp)
+
+![Close-up of the animated ocean](docs/v09-water-fine-final.webp)
 
 ![Animated ship in the living collection](docs/v06-gallery-carrack-final.webp)
 
@@ -38,7 +40,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 32 original environment concepts.
 - An illustrated index with 32 distinct full-size environment paintings, lightweight preview cards, keyboard navigation, and links back to the relevant geographic record.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
-- A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with animated waves, coastal foam and reflections, dense instanced woods, clouds, and articulated ship, animal and bird models.
+- A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with multidirectional geometric swell, wind ripples, coastal foam and reflections, dense instanced woods, eight ray-marched volumetric cloud banks with internal light and parallax, and articulated ship, animal and bird models.
 - Three independent lighting presets with smooth transitions, responsive moonlit terrain, warmed sunset reflectance, and settlement lights; the original 2D chart always retains its original colors.
 - Regional climate and mountain relief, distinct shallow freshwater and animated marine water, more naturally shaded forests and cloud banks.
 - Fifteen branching, illustrated conversations with 100 localized nodes, eight original guide portraits and 40 journal discoveries, with optional spoiler gates and saved progress.
