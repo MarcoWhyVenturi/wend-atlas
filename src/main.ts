@@ -14,13 +14,14 @@ import {codexEntries} from './codex';
 import {createNarrativeUI,narrativePhrase} from './narrative-ui';
 import {narrativeConversations,type NarrativeConversation} from './narrative-data';
 import {createModelInspector} from './scene-inspector';
-import {createModelGallery} from './model-gallery';
-import {collectionWords} from './model-collection';
+import {createModelGallery,signatureLandmarkIds} from './model-gallery';
+import {collectionWords,collectionEntries} from './model-collection';
 import {createArtGallery,artWords,illustratedPlaces} from './art-gallery';
 import {historicalPeople,type HistoricalPerson} from './historical-people';
 import {createChronologyUI,archiveWords,personWords} from './chronology-ui';
 import {createPantheonUI} from './pantheon-ui';
 import {pantheon,pantheonCopy,type Deity} from './pantheon';
+import './ui-edition.css';
 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const app=$('app');
@@ -78,7 +79,7 @@ app.innerHTML=`
         <div class="search-box">${icon('search')}<label for="searchInput" class="sr-only" data-t="search"></label><input id="searchInput" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-controls="searchResults" aria-expanded="false"/><button class="clear-control" id="clearSearch" type="button" hidden>${icon('cross')}</button></div>
         <div id="searchResults" class="search-results decorative-panel" role="listbox" hidden></div>
       </div>
-      <div class="language-picker" role="group" aria-label="Language">${langs.map(l=>`<button type="button" data-lang="${l}" aria-pressed="false">${l.toUpperCase()}</button>`).join('')}</div>
+      <div class="language-picker" role="group" aria-label="Language">${langs.map(l=>`<button type="button" data-lang="${l}" aria-pressed="false" title="${{en:'English',uk:'Українська',ru:'Русский'}[l]}" aria-label="${{en:'English',uk:'Українська',ru:'Русский'}[l]}">${l.toUpperCase()}</button>`).join('')}</div>
       <button id="about" class="tool-button about-button" type="button" data-title="openGuide">${icon('help')}</button>
     </div>
   </header>
@@ -89,7 +90,7 @@ app.innerHTML=`
         <div id="atlasScene" class="scene-root" aria-label="Interactive world map" tabindex="0"></div>
         <div class="scene-loading" id="sceneLoading" role="status"><div class="loading-compass">${metalIcon('compass')}</div><span data-t="loading"></span><small data-t="loadingNote"></small><div class="loading-steps" id="loadingSteps" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span></span><span></span><span></span><span></span></div><button type="button" id="loadingFlat" hidden data-t="loadingFlat"></button></div>
         <div class="stage-top">
-          <div class="small-map-title"><span class="map-kicker" data-t="worldName">WEND</span><span class="map-local-title" data-t="atlas"></span><i></i></div>
+          <div class="small-map-title"><span class="map-title-emblem">${metalIcon('compass')}</span><span class="map-title-text"><span class="map-kicker" data-t="world"></span><span class="map-local-title" data-t="atlas"></span></span><i></i></div>
           <div class="view-tools"><div class="view-switch" role="group" aria-label="Map mode">
             <button id="mode3d" class="view-button" data-title="relief" type="button" aria-pressed="true">${metalIcon('mountain')}<span><small>3D</small><b data-t="relief"></b></span></button>
             <button id="mode2d" class="view-button" data-title="flat" type="button" aria-pressed="false">${metalIcon('map')}<span><small>2D</small><b data-t="flat"></b></span></button>
@@ -228,16 +229,19 @@ function destinationCard(action:string, art:string, heading:string, subtitle:str
   return `<button type="button" class="atlas-destination ${wide?'destination-wide':''}" data-action="${e(action)}"><img src="${e(src(art))}" alt="" loading="lazy"><span class="destination-content"><span class="destination-icon">${icon(glyph)}</span><strong>${e(heading)}</strong><small>${e(subtitle)}</small></span>${icon('chevr','destination-arrow')}</button>`;
 }
 function renderWelcome(){
-  return `<div class="welcome-head"><div class="small-label accent"><b>◆</b> ${t('overviewLabel')}</div><h1>${t('introTitle')}</h1><p>${t('intro')}</p></div>
-    <div class="overview-art"><img src="${src('map/illustrations/union.webp')}" alt=""/><span class="overview-art-caption">${icon('compass')} <span>${({en:'WEND',ru:'ВЭНД',uk:'ВЕНД'})[lang]} · ${t('atlas')}</span></span></div>
-    <div class="atlas-numbers"><div><strong>${places.length}</strong><small>${t('places')}</small></div><div><strong>${chronicles.length}</strong><small>${t('stories')}</small></div></div>
+  return `<div class="welcome-hero">
+      <div class="overview-art"><img src="${src('map/illustrations/union.webp')}" alt="" fetchpriority="high"/><span class="overview-art-caption">${metalIcon('compass')} <span>${({en:'WEND',ru:'ВЭНД',uk:'ВЕНД'})[lang]} · ${t('atlas')}</span></span></div>
+      <div class="welcome-head"><div class="small-label accent"><b>◆</b> ${t('overviewLabel')}</div><h1>${t('introTitle')}</h1></div>
+    </div>
+    <div class="welcome-introduction"><p>${t('intro')}</p></div>
+    <div class="atlas-numbers"><div>${metalIcon('location')}<span><strong>${places.length}</strong><small>${t('places')}</small></span></div><div>${metalIcon('book')}<span><strong>${chronicles.length}</strong><small>${t('stories')}</small></span></div></div>
     <div class="section-heading"><span>${({en:'Discover the atlas',ru:'Исследуйте атлас',uk:'Дослідіть атлас'})[lang]}</span><b>◆</b></div>
     <div class="atlas-destinations">
     ${destinationCard('journeys','map/illustrations/thumbs/eskop.webp',t('tourTitle'),routes.length+' · '+t('journeys'),'route',true)}
     ${narrative?destinationCard('stories','map/illustrations/thumbs/shtirn.webp',({en:'Voices of Wend',ru:'Голоса Вэнда',uk:'Голоси Венда'})[lang],({en:'18 branching dialogues',ru:'18 разветвленных диалогов',uk:'18 розгалужених діалогів'})[lang],'book',true):''}
     ${destinationCard('illustrated','map/illustrations/thumbs/helziver.webp',artWords[lang].title,illustratedPlaces(places,canReveal).length+' · '+({en:'Paintings',ru:'Иллюстрации',uk:'Ілюстрації'})[lang],'maximize')}
     ${destinationCard('pantheon','map/pantheon/safir.webp',pantheonCopy[lang].title,({en:'18 High Ones',ru:'18 Высших',uk:'18 Вищих'})[lang],'compass')}
-    ${!fallback?destinationCard('model-gallery','map/3d/landmarks/psd-131.webp',({en:'3D model gallery',ru:'Галерея 3D-моделей',uk:'Галерея 3D-моделей'})[lang],({en:'34 exhibits',ru:'34 экспоната',uk:'34 експонати'})[lang],'shape'):''}
+    ${!fallback?destinationCard('model-gallery','map/3d/landmarks/psd-131.webp',({en:'3D model gallery',ru:'Галерея 3D-моделей',uk:'Галерея 3D-моделей'})[lang],(collectionEntries.length+signatureLandmarkIds.length+places.filter(p=>p.kind==='country-heraldry').length)+' · '+({en:'Exhibits',ru:'Экспонаты',uk:'Експонати'})[lang],'shape'):''}
     ${destinationCard('chronology','map/illustrations/thumbs/kerrot.webp',archiveWords[lang].open,({en:'History & lore',ru:'История и лор',uk:'Історія та лор'})[lang],'book')}
     </div>
     ${!fallback?`<button type="button" class="journey-invite collection-invite" data-action="collection"><span class="journey-invite-icon">${icon('shape')}</span><span><strong>${collectionWords[lang].title}</strong><small>${collectionWords[lang].sub}</small></span>${icon('chevr')}</button>`:''}

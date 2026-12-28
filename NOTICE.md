@@ -28,3 +28,7 @@ Four separately sourced CC0 Poly Haven assets, including three pine variants and
 The 53 landscape and city paintings, 18 High One portraits, and 11 narrative portraits were individually reworked with AI assistance using the authors' existing WEND illustrations and Marco Venturi's own expressive layered brushwork, retaining the original full-color WEND palettes. [Illustration style and provenance](docs/ILLUSTRATION-STYLE.md). The original 2D cartography and sovereign crests remain unaltered.
 
 The Tree Small 02 broadleaf mesh is adapted from Rico Cilliers' [CC0 Poly Haven asset](https://polyhaven.com/a/tree_small_02). See [natural model provenance](docs/NATURAL-MODELS.md).
+
+
+## Self-hosted interface typefaces
+Cormorant Garamond (Cormorant Project Authors), PT Sans and PT Serif (ParaType Ltd.) are distributed unmodified as Fontsource WOFF2 subsets for Latin and Cyrillic UI. Each is licensed under the SIL Open Font License 1.1; original notices and license text accompany the assets in `public/ui/fonts/`. The fonts are self-hosted; no third-party font requests occur when visiting the atlas.

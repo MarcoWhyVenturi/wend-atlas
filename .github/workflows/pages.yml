@@ -160,6 +160,8 @@ jobs:
             script: smoke-field-detail.py
           - name: individually sculpted shrubs
             script: smoke-shrub-detail.py
+          - name: responsive cartographer interface
+            script: smoke-ui-edition.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
