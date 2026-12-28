@@ -40,6 +40,31 @@ float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return noise2(p)*.57+noise2(p*2.11+11.4)*.29+noise2(p*4.18-6.1)*.14;}
 `
+/** True heightfield visibility: test whether the light ray passes through
+ * the actual sculpted elevation. This is terrain shadowing, not an artistic
+ * painted shadow baked into the chart. Steps are bounded for mobile quality. */
+const glslReliefLight=`
+uniform sampler2D reliefMap; uniform float reliefMax; uniform int shadowSteps;
+float terrainH(vec2 uv){if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return 0.;return texture2D(reliefMap,uv).r*reliefMax;}
+float terrainShadow(vec2 uv,float height,vec3 sun,vec2 worldSize){
+  vec2 horizontal=sun.xz;float span=max(.001,length(horizontal));
+  vec2 dir=horizontal/span/worldSize;float rise=max(.12,sun.y/span),shadow=0.;
+  // A soft, exponentially increasing set of distances catches both nearby
+  // ridgelines and long sunset shadows without marching across the whole map.
+  for(int i=0;i<8;i++){
+    if(i>=shadowSteps)break;
+    float f=float(i),d=.18*pow(1.68,f);
+    float obstruction=terrainH(uv+dir*d)-(height+rise*d+.046+d*.018);
+    shadow=max(shadow,smoothstep(.015,.16+d*.055,obstruction)*(1.-smoothstep(4.,8.,d)*.21));
+  }
+  return shadow;
+}
+float valleyShade(vec2 uv,float height,vec2 worldSize){
+  vec2 d=vec2(.43)/worldSize;
+  float avg=(terrainH(uv+vec2(d.x,0.))+terrainH(uv-vec2(d.x,0.))+terrainH(uv+vec2(0.,d.y))+terrainH(uv-vec2(0.,d.y)))*.25;
+  return smoothstep(.035,.32,avg-height);
+}
+`
 export function createStrategyTerrain(mask:ImageData,width:number,height:number,geography?:ImageData,palette?:ImageData,roadImage?:ImageData){
  const w=mask.width,h=mask.height,d=mask.data,count=w*h
  const land=new Uint8Array(count)
@@ -103,6 +128,9 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    surface[k*4+2]=Math.round(forest*255)
    surface[k*4+3]=Math.round(clamp((land[k]?inland[k]:offshore[k])/255)*255)
  }
+ let reliefMax=1;for(const z of relief)reliefMax=Math.max(reliefMax,z)
+ const reliefData=new Uint8Array(count);for(let i=0;i<count;i++)reliefData[i]=Math.round(relief[i]/reliefMax*255)
+ const reliefTex=new THREE.DataTexture(reliefData,w,h,THREE.RedFormat);reliefTex.magFilter=THREE.LinearFilter;reliefTex.minFilter=THREE.LinearFilter;reliefTex.needsUpdate=true
  const idx=(x:number,y:number)=>Math.round(clamp(y)*(h-1))*w+Math.round(clamp(x)*(w-1))
  const elevation=(x:number,y:number)=>{
    const xx=clamp(x)*(w-1),yy=clamp(y)*(h-1),ix=Math.floor(xx),iy=Math.floor(yy)
@@ -135,7 +163,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  }
  geometry.setIndex(activeIndices)
 
- const uniforms={lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},roadMask:{value:roadTexture},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
+ const uniforms={reliefMap:{value:reliefTex},reliefMax:{value:reliefMax},shadowSteps:{value:8},lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},roadMask:{value:roadTexture},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
  const material=new THREE.ShaderMaterial({
    uniforms,side:THREE.FrontSide,
    vertexShader:`
@@ -145,6 +173,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    fragmentShader:`
     uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;uniform sampler2D guide,geoMap,paletteMap; uniform vec2 worldSize; uniform float time,cloudsOn; uniform int cloudCount; uniform vec4 cloudBanks[8]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
     ${glslNoise}
+    ${glslReliefLight}
     void main(){
       vec4 sampleMap=texture2D(guide,mapUV);if(sampleMap.r<.5)discard;
       vec3 n=normalize(nWorld);vec2 p=pWorld.xz;vec2 features=texture2D(geoMap,mapUV).rg;
@@ -205,7 +234,10 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         n=normalize(n-grad*min(1.,.34/max(.001,length(grad))));
       }
       vec3 sun=lightDirection;
-      float lit=max(0.,dot(n,sun));float shade=lightAmbient+lightDirect*lit;
+      float lit=max(0.,dot(n,sun));
+      float shadow=terrainShadow(mapUV,alt,sun,worldSize);
+      float ao=shadowSteps>=6?valleyShade(mapUV,alt,worldSize):0.;
+      float shade=lightAmbient*(1.-ao*.19)+lightDirect*lit*(1.-shadow*.82);
       base*=shade;
       float cloudShadow=0.;
       for(int i=0;i<8;i++){
@@ -216,7 +248,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         cloudShadow=max(cloudShadow,1.-smoothstep(.20,1.05,dot(q,q)));
       }
       base*=1.-cloudShadow*cloudsOn*.13;
-      base+=vec3(.045,.053,.049)*(1.-lit);
+      base+=vec3(.045,.053,.049)*(1.-lit)*(1.-shadow*.45);
       float river=smoothstep(.26,.83,features.r);
       base=mix(base,mix(vec3(.10,.27,.28),vec3(.20,.36,.34),grain),river*.94);
       gl_FragColor=vec4(base*landTint,1.);
@@ -245,6 +277,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
   fragmentShader:`
    uniform vec3 lightDirection,waterTint,reflectionTint;uniform float reflectionPower;uniform sampler2D guide;uniform vec2 worldSize;uniform float time,waves; varying vec2 mapUV; varying vec3 pWorld;
    ${glslNoise}
+   ${glslReliefLight}
    void main(){
     vec4 s=texture2D(guide,clamp(mapUV,0.,1.));
     float outside=max(max(-mapUV.x,mapUV.x-1.),max(-mapUV.y,mapUV.y-1.));
@@ -306,6 +339,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float inward=min(min(mapUV.x,1.-mapUV.x),min(mapUV.y,1.-mapUV.y));
     float depthFade=clamp(.22+.78*smoothstep(-.11,.11,inward)+near*.44,0.,1.);
     col=mix(vec3(.012,.030,.043),col,depthFade);
+    if(near>.04&&outside<.02)col*=1.-terrainShadow(mapUV,pWorld.y,sun,worldSize)*near*.24;
     gl_FragColor=vec4(col*waterTint,s.r>.5?1.:edgeFade);
    }
   `
@@ -334,9 +368,10 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     void main(){mapUV=vec2(uv.x,1.-uv.y);pWorld=position;nWorld=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
    `,
    fragmentShader:`
-    uniform sampler2D geoMap,guide;uniform float time,waves,reflectionPower;uniform vec3 lightDirection,waterTint,reflectionTint;
+    uniform sampler2D geoMap,guide;uniform float time,waves,reflectionPower;uniform vec3 lightDirection,waterTint,reflectionTint;uniform vec2 worldSize;
     varying vec2 mapUV; varying vec3 pWorld,nWorld;
     ${glslNoise}
+    ${glslReliefLight}
     void main(){
       float mask=texture2D(geoMap,mapUV).r;
       if(mask<.13||texture2D(guide,mapUV).r<.5)discard;
@@ -357,6 +392,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       color+=reflectionTint*glint*reflectionPower*.13;
       float rapids=smoothstep(.15,.48,length(nWorld.xz))*smoothstep(.72,.91,fine)*detail*waves;
       color=mix(color,vec3(.55,.67,.63),rapids*.45);
+      color*=1.-terrainShadow(mapUV,pWorld.y,lightDirection,worldSize)*.27;
       gl_FragColor=vec4(color*waterTint,smoothstep(.13,.75,mask));
     }
    `
@@ -370,9 +406,10 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     void main(){mapUV=vec2(uv.x,1.-uv.y);pWorld=position;nWorld=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
    `,
    fragmentShader:`
-    uniform sampler2D roadMask,geoMap,guide,paletteMap;uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;
+    uniform sampler2D roadMask,geoMap,guide,paletteMap;uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;uniform vec2 worldSize;
     varying vec2 mapUV;varying vec3 pWorld,nWorld;
     ${glslNoise}
+    ${glslReliefLight}
     void main(){
       float a=texture2D(roadMask,mapUV).r,water=texture2D(geoMap,mapUV).r;
       if(a<.045||texture2D(guide,mapUV).r<.5||water>.56)discard;
@@ -388,7 +425,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       dirt=mix(dirt,dirt*.76,shoulder*.65);
       dirt*=1.+.17*(fine-.5)*close;
       dirt+=vec3(.14,.12,.09)*smoothstep(.76,.89,stones)*close;
-      float shade=lightAmbient+lightDirect*max(0.,dot(normalize(nWorld),lightDirection));
+      float shadow=terrainShadow(mapUV,pWorld.y,lightDirection,worldSize);
+      float shade=lightAmbient+lightDirect*max(0.,dot(normalize(nWorld),lightDirection))*(1.-shadow*.82);
       float alpha=smoothstep(.05,.64,a)*(1.-smoothstep(.23,.56,water));
       gl_FragColor=vec4(dirt*shade*landTint,alpha*.96);
     }
@@ -399,6 +437,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const setCloudBanks=(banks:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(8,banks.length);for(let i=0;i<uniforms.cloudCount.value;i++)uniforms.cloudBanks.value[i].copy(banks[i])}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
  const setLighting=(l:LightingState)=>{uniforms.lightDirection.value.copy(l.sun);uniforms.landTint.value.copy(l.tint);uniforms.waterTint.value.copy(l.water);uniforms.reflectionTint.value.copy(l.reflection);uniforms.lightAmbient.value=l.ambient;uniforms.lightDirect.value=l.direct;uniforms.reflectionPower.value=l.glow}
- const dispose=()=>{geometry.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();roads.removeFromParent()}
- return {geometry,material,water,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setLighting,setCloudBanks,dispose}
+ const setQuality=(q:'low'|'balanced'|'high')=>{uniforms.shadowSteps.value=q==='low'?4:q==='balanced'?6:8;return uniforms.shadowSteps.value}
+ const dispose=()=>{geometry.dispose();reliefTex.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();roads.removeFromParent()}
+ return {geometry,material,water,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setLighting,setQuality,setCloudBanks,dispose}
 }

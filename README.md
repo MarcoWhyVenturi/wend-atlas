@@ -10,6 +10,10 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Actual locally exported WEND atlas picture, dusk](docs/v15-photo-export.webp)
 
+![Long shadows from the actual sculpted mountains at dusk](docs/v17-shadow-dusk.webp)
+
+![Moonlit relief and visible settlement fires without map labels](docs/v17-shadow-night.webp)
+
 ![Cartographer’s photography studio](docs/v15-photo-studio.webp)
 
 ![The living relief at dusk](docs/v05-dusk-final.webp)
@@ -62,6 +66,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with multidirectional geometric swell, wind ripples, coastal foam and reflections, dense instanced woods, eight ray-marched volumetric cloud banks with internal light and parallax, and articulated ship, animal and bird models.
 - Three independent lighting presets with smooth transitions, responsive moonlit terrain, warmed sunset reflectance, and settlement lights; the original 2D chart always retains its original colors.
+- Directional terrain shadows calculated from the actual 3D heightfield, valley occlusion, longer sunset shadows, moonlit slopes and shading across rivers and roads. The quality presets adjust ray-march samples.
 - Regional climate and mountain relief, separate animated 3D river surfaces following the exact recorded channels, distinct inland lakes and marine water, more naturally shaded forests and cloud banks.
 - Weathered 3D road surfaces traced from the existing reconstructed road linework, nine real geometric stone and timber bridge miniatures at detected water crossings (illustrative, not new canon), and clear roads and riverbanks free of misplaced trees.
 - Twelve decorative merchant routes traced along the reconstructed road mask, with articulated horses, covered and open cargo wagons, moving wheels and harness traces, bridge-aware placement, and an independent visible layer. These are illustrative travellers, not new historical lore.

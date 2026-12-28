@@ -351,7 +351,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    root.style.backgroundPosition=(50+Math.sin(yaw)*6).toFixed(2)+'% '+(50+pitch*5).toFixed(2)+'%'
  }
  const resize=()=>{renderer.setSize(width(),height(),false);fitStamp='';fitProjection()}
- const syncGraphics=()=>{const ratio=mode==='2d'?nativePixelRatio():quality==='low'?Math.min(window.devicePixelRatio||1,.75):quality==='balanced'?Math.min(window.devicePixelRatio||1,1.15):nativePixelRatio();renderer.setPixelRatio(ratio);root.dataset.graphics=quality;root.dataset.pixelRatio=ratio.toFixed(2);resize()}
+ const syncGraphics=()=>{const ratio=mode==='2d'?nativePixelRatio():quality==='low'?Math.min(window.devicePixelRatio||1,.75):quality==='balanced'?Math.min(window.devicePixelRatio||1,1.15):nativePixelRatio();renderer.setPixelRatio(ratio);root.dataset.graphics=quality;if(strategy){root.dataset.terrainShadowSteps=String(strategy.setQuality(quality));root.dataset.terrainShadows='heightfield'};root.dataset.pixelRatio=ratio.toFixed(2);resize()}
  function setGraphics(next:AtlasGraphics){quality=next;if(!fallback)syncGraphics()}
   const ro=new ResizeObserver(resize);ro.observe(root);resize()
  const textureLoader=new THREE.TextureLoader()
@@ -589,7 +589,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(now-lastFrame<(mode==='3d'&&quality==='low'?33:16))return;lastFrame=now
    const l=lighting.step(Math.min(1,Math.max(0,(now-lastLightTime)/1000)),reducedMotion.matches);lastLightTime=now
    if(mode==='3d'){hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower;sun.color.copy(l.sunColor);sun.intensity=l.sunPower;sun.position.copy(l.sun).multiplyScalar(70);strategy?.setLighting(l)}
-   if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&layerStates.labels!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92)}
+   if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92);root.dataset.settlementLights=settlementLights.visible?'on':'off'}
    const t=reducedMotion.matches?0:(now-start)/1000;strategy?.update(t,layerStates.water!==false,mode==='3d'&&layerStates.mist!==false)
    updateTransition(now);controls.update();fitProjection()
    // Bound the pan target in canonical chart coordinates, not in arbitrary screen pixels.
@@ -615,7 +615,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       let roadImage:ImageData|undefined
       const roadLayer=manifest.find(l=>l.id==='roads')
       if(roadsIm&&roadLayer){const g=document.createElement('canvas');g.width=2400;g.height=Math.round(2400*2411/4608);const c=g.getContext('2d')!;const sx=g.width/4608,sy=g.height/2411;c.drawImage(roadsIm,roadLayer.x*sx,roadLayer.y*sy,roadLayer.width*sx,roadLayer.height*sy);roadImage=c.getImageData(0,0,g.width,g.height);overlayImages.set('roads',roadsIm)}
-      strategy=createStrategyTerrain(maskImage,W,H,geography,palette,roadImage)
+      strategy=createStrategyTerrain(maskImage,W,H,geography,palette,roadImage);root.dataset.terrainShadowSteps=String(strategy.setQuality(quality));root.dataset.terrainShadows='heightfield'
       strategyMesh=new THREE.Mesh(strategy.geometry,strategy.material);strategyMesh.name='Sculpted land relief';scene.add(strategyMesh,strategy.water,strategy.rivers,strategy.roads);makeSettlementLights();bridges=createBridges(W,H,elevation);scene.add(bridges.world);root.dataset.bridges=String(bridges.count);caravans=createCaravans(W,H,(x,y)=>bridges?.deckAt(x,y)??elevation(x,y)+.031);scene.add(caravans.world);root.dataset.caravans=String(caravans.count)
       const flatGeo=new THREE.PlaneGeometry(W,H);flatGeo.rotateX(-Math.PI/2)
       terrainMesh=new THREE.Mesh(flatGeo,new THREE.MeshBasicMaterial({map:flatTexture}));scene.add(terrainMesh)

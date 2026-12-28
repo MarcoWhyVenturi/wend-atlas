@@ -576,6 +576,8 @@ function searchKeyboard(event:KeyboardEvent){
   }else if(event.key==='Enter'&&queryResults.length){event.preventDefault();chooseResult(Math.max(activeResult,0))}
 }
 function updatePhotoUI(){
+  document.body.classList.toggle('atlas-photo-labels-off',photoOpen&&!layers.labels);
+  const markerLayer=$('atlasScene').querySelector<HTMLElement>('.wend-map-markers');if(markerLayer){markerLayer.hidden=photoOpen&&!layers.labels;markerLayer.style.display=photoOpen&&!layers.labels?'none':'';}
   $('photoLabels').setAttribute('aria-pressed',String(layers.labels));
   $('photoFrame').setAttribute('aria-pressed',String(photoFrame));
   $('photoPreviewFrame').hidden=!photoOpen||!photoFrame;

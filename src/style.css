@@ -675,3 +675,5 @@ input[type=range]{width:100%;accent-color:#b78f52}
  .photo-preview-frame>div{bottom:23%}.photo-preview-frame{inset:2%}
  .atlas-photo-mode #mapFrame .stage-top{top:12px;right:12px;left:12px}
 }
+
+.atlas-photo-mode.atlas-photo-labels-off #atlasScene .wend-map-markers{display:none!important}
