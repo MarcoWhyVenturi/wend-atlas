@@ -74,8 +74,12 @@ try:
             assert len(model['animations'])==clips and 'vinish.dev' in model['asset']['copyright'] and 'CC BY 4.0' in model['asset']['copyright']
             print('PASS:',species,'actual skeletal flight, GLB export and preserved attribution',flush=True)
         page.keyboard.press('Escape')
+        page.goto(f'http://127.0.0.1:{server.server_port}/?mode=3d&lang=en&view=0.70,0.32,12.0&angle=0.92,-0.42&light=day',wait_until='domcontentloaded')
+        page.locator('#sceneLoading').wait_for(state='hidden')
+        page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.fineWaterTiles)>0 && Number(document.querySelector('.wend-world-render').dataset.riggedBirds)>0 && Number(document.querySelector('.wend-world-render').dataset.faunaShadows)>0",timeout=120000)
+        print('PASS: actual detail water mesh LOD, flying skinned birds and terrain-following shadows on source map',flush=True)
         assert not errors,errors
-        print('ALL 9 SKINNED WILDLIFE, AVIAN FLIGHT AND EXPORT CHECKS PASSED',flush=True)
+        print('ALL 10 SKINNED WILDLIFE, AVIAN FLIGHT, MAP LOD AND EXPORT CHECKS PASSED',flush=True)
         b.close()
 finally:
     server.shutdown()

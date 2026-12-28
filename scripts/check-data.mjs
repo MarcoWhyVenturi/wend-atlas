@@ -180,7 +180,7 @@ for(const [species,joints] of [['horse',53],['stag',48],['wolf',34]])for(const [
  const f=readFileSync(`public/map/3d/rigged/${species}-${lod}.glb`);assert.equal(f.subarray(0,4).toString('ascii'),'glTF');assert.equal(f.readUInt32LE(4),2);assert.equal(f.readUInt32LE(8),f.length);
  const model=JSON.parse(f.subarray(20,20+f.readUInt32LE(12)).toString());assert.equal(model.skins.length,1);assert.equal(model.skins[0].joints.length,joints);assert.equal(model.animations.length,6);assert.ok(model.animations.some(c=>c.name===(species==='wolf'?'sniff':'browse')));assert.ok(model.animations.every(c=>c.channels.length>=joints));const tris=model.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+model.accessors[p.indices].count/3,0);assert.ok(tris<=limit&&tris>=limit*.97);assert.ok(model.images.length>=2);assert.ok(model.meshes.some(m=>m.primitives.some(p=>p.attributes.JOINTS_0!==undefined&&p.attributes.WEIGHTS_0!==undefined)));
 }
-hasAsset('map/3d/eroded-relief-v2.png');hasAsset('map/3d/eroded-relief-v3.png');hasAsset('ui/atlas-leather.webp');
+hasAsset('map/3d/eroded-relief-v2.png');hasAsset('map/3d/eroded-relief-v3.png');hasAsset('ui/atlas-leather.webp');for(const material of ['stone','slate','paving']){hasAsset('map/3d/materials/architecture/'+material+'.webp');hasAsset('map/3d/materials/architecture/'+material+'-height.png')}
 hasAsset('flow/index.html');hasAsset('flow/flow.js');hasAsset('flow/flow.css');
 const layers=json('public/map/layers.json');
 for(const layer of layers){

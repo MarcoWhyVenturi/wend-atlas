@@ -190,21 +190,21 @@ export function createEcology(coords:AtlasCoords){
  for(let i=0;i<cp.count;i++){
    const x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i),j=1+.19*Math.sin(x*7.3+z*13.2+y*9.1)
    const bands=Math.sin(y*10+x*1.9+z*3.4),h=Math.max(-.55,y+.045*Math.sign(bands))
-   cp.setXYZ(i,x*j,h*.74,z*j);const shade=.76+.17*y+.05*bands;cc.push(shade,shade*.99,shade*.97)
+   cp.setXYZ(i,x*j,h*.74,z*j);const shade=.88+.11*y+.03*bands;cc.push(shade,shade*.99,shade*.98)
  }
  cragGeo.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));cragGeo.computeVertexNormals()
- const cragMat=new THREE.MeshStandardMaterial({color:'#a9aaa2',roughness:1,flatShading:true,vertexColors:true})
+ const cragMat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:1,flatShading:false,vertexColors:true})
  const cragGroups=new Map<string,{x:number;y:number;sz:number;angle:number;color:THREE.Color}[]>(),rr=mulberry(113261)
  for(let j=1;j<235;j++)for(let i=1;i<440;i++){
   if(rr()>.09)continue;const x=(i+rr())/440,y=(j+rr())/235,alt=coords.elevation(x,y)
   if(alt<.75||alt>3.65||coords.region(x,y)!=='mountain'||coords.clearSurface?.(x,y)||coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.85))continue
   const dx=(coords.elevation(x+.001,y)-coords.elevation(x-.001,y))/(.002*coords.width),dy=(coords.elevation(x,y+.001)-coords.elevation(x,y-.001))/(.002*coords.height),slope=Math.hypot(dx,dy)
   if(slope<.24||slope>2.8)continue
-  const climate=coords.climate?.(x,y)??{dry:0,ash:0,cold:0},color=new THREE.Color('#777e7d').lerp(new THREE.Color('#a38b69'),climate.dry*.75).lerp(new THREE.Color('#62615e'),climate.ash*.72)
-  const key=Math.floor(x*12)+','+Math.floor(y*7),group=cragGroups.get(key)??[];group.push({x,y,sz:.065+rr()*.16+Math.min(.05,slope*.024),angle:Math.atan2(dx,dy)+.72+(rr()-.5)*.65,color:color.multiplyScalar(.84+rr()*.26)});cragGroups.set(key,group)
+  const climate=coords.climate?.(x,y)??{dry:0,ash:0,cold:0},color=new THREE.Color('#9c9f97').lerp(new THREE.Color('#b39a7c'),climate.dry*.64).lerp(new THREE.Color('#7d7c78'),climate.ash*.67).lerp(new THREE.Color('#c5c7c3'),THREE.MathUtils.smoothstep(alt,1.8,3.0)*.55)
+  const key=Math.floor(x*12)+','+Math.floor(y*7),group=cragGroups.get(key)??[];group.push({x,y,sz:.035+rr()*.075+Math.min(.02,slope*.011),angle:Math.atan2(dx,dy)+.72+(rr()-.5)*.65,color:color.multiplyScalar(.91+rr()*.16)});cragGroups.set(key,group)
  }
  const cragBatches:{mesh:THREE.InstancedMesh;cx:number;cy:number}[]=[]
- for(const [key,group] of cragGroups){const [tx,ty]=key.split(',').map(Number),mesh=new THREE.InstancedMesh(cragGeo,cragMat,group.length);group.forEach((c,i)=>{dummy.position.set(wx(c.x),surface(c.x,c.y)-c.sz*.12,wz(c.y));dummy.rotation.set(.16,c.angle,.05);dummy.scale.set(c.sz, c.sz*.85,c.sz*.45);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,c.color)});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.visible=false;outcrops.add(mesh);cragBatches.push({mesh,cx:(tx+.5)/12,cy:(ty+.5)/7})}
+ for(const [key,group] of cragGroups){const [tx,ty]=key.split(',').map(Number),mesh=new THREE.InstancedMesh(cragGeo,cragMat,group.length);group.forEach((c,i)=>{dummy.position.set(wx(c.x),surface(c.x,c.y)-c.sz*.23,wz(c.y));dummy.rotation.set(.14,c.angle,.06);dummy.scale.set(c.sz*1.25,c.sz*.53,c.sz*.52);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,c.color)});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.visible=false;outcrops.add(mesh);cragBatches.push({mesh,cx:(tx+.5)/12,cy:(ty+.5)/7})}
  const mistMap=mistTexture(),clouds:{sprite:THREE.Sprite;x:number;y:number;alt:number;phase:number;size:number;opacity:number}[]=[],volumes:{volume:ReturnType<typeof createCloudVolume>;x:number;y:number;alt:number;phase:number;size:number;opacity:number}[]=[]
  for(let j=0;j<8;j++)for(let i=0;i<15;i++){
    const x=(i+.25+.5*rng())/15,y=(j+.25+.5*rng())/8,region=coords.region(x,y)

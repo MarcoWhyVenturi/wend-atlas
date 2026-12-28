@@ -1,5 +1,6 @@
 import type {LightingState} from './scene-lighting'
 import * as THREE from 'three'
+import {createWaterTiles} from './scene-water-tiles'
 
 // Original 2D atlas remains untouched. This is an interpretive relief derived
 // from its registered coastal mask and painted mountain/woodland guide.
@@ -314,18 +315,24 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
   uniforms,side:THREE.FrontSide,transparent:true,depthWrite:false,
   vertexShader:`
    varying vec2 mapUV; varying vec3 pWorld;uniform float time,waves;uniform vec2 worldSize;uniform sampler2D guide;
+   attribute vec4 waveEdge;attribute float waveEdgeMix;
    ${glslNoise}
+   float waterHeight(vec2 xz){
+     vec2 uv=xz/worldSize+.5,drift=vec2(time*.13,-time*.08);
+     vec4 sampleMap=texture2D(guide,clamp(uv,0.,1.));
+     float lake=smoothstep(.72,.97,sampleMap.g)*(1.-smoothstep(.3,.55,sampleMap.r));
+     float phase=fbm(xz*.095)*4.2;
+     float swell=sin(dot(xz,vec2(.86,.35))+time*.58+phase)*.041
+        +sin(dot(xz,vec2(-.22,.74))-time*.45+phase*.7)*.031;
+     float small=sin(dot(xz,vec2(2.22,3.33))+time*1.34+phase*.9)*.011
+        +sin(dot(xz,vec2(-3.32,1.11))-time*1.04+phase*.7)*.008;
+     return waves*(swell+small+.052*(fbm(xz*.73+drift)-.5))*(1.-lake*.80);
+   }
    void main(){
      mapUV=position.xz/worldSize+.5;vec3 p=position;
-     vec2 drift=vec2(time*.13,-time*.08);
-     // Multi-direction low swells, intentionally aperiodic at atlas scale.
-     vec4 sampleMap=texture2D(guide,clamp(mapUV,0.,1.));
-     float lake=smoothstep(.72,.97,sampleMap.g)*(1.-smoothstep(.3,.55,sampleMap.r));
-     float phase=fbm(p.xz*.095)*4.2;
-     float swell=sin(dot(p.xz,vec2(.86,.35))+time*.58+phase)*.034
-        +sin(dot(p.xz,vec2(-.22,.74))-time*.45+phase*.7)*.026;
-     p.y+=waves*(swell+.055*(fbm(p.xz*.73+drift)-.5))*(1.-lake*.80);
-     pWorld=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+     float displaced=waterHeight(p.xz);
+     if(waveEdgeMix>=0.)displaced=mix(waterHeight(waveEdge.xy),waterHeight(waveEdge.zw),waveEdgeMix);
+     p.y+=displaced;pWorld=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
    }
   `,
   fragmentShader:`
@@ -351,23 +358,26 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float closeWater=1.-smoothstep(.065,.22,pixelWorld);
     vec2 wv=p*.94+drift;
     float baseWave=noise2(wv),wx=noise2(wv+vec2(.075,0.)),wy=noise2(wv+vec2(0.,.075));
-    vec2 gradient=(vec2(wx,wy)-baseWave)*.62;
+    vec2 gradient=(vec2(wx,wy)-baseWave)*.14;
     vec2 microUV=p*3.6+vec2(-time*.28,time*.21)*waves;
     float micro=noise2(microUV);
-    vec2 microGrad=(vec2(noise2(microUV+vec2(.09,0.)),noise2(microUV+vec2(0.,.09)))-micro)*.19;
+    vec2 microGrad=(vec2(noise2(microUV+vec2(.09,0.)),noise2(microUV+vec2(0.,.09)))-micro)*.105;
     float swellPhase=fbm(p*.095)*4.2;
     vec2 swellDir1=vec2(.86,.35),swellDir2=vec2(-.22,.74);
     vec2 swellGradient=swellDir1*cos(dot(p,swellDir1)+time*.58+swellPhase)*.065+swellDir2*cos(dot(p,swellDir2)-time*.45+swellPhase*.7)*.06;
-    gradient=(gradient*.66+microGrad)*(.18+.82*closeWater)*waves*(1.-lake*.73)+swellGradient*closeWater*waves*(1.-lake*.82);
+    vec2 rippleDir=normalize(vec2(.46,.89));float ripplePhase=fbm(p*.53+drift*.31)*4.8;
+    vec2 orientedRipples=rippleDir*cos(dot(p,rippleDir)*9.4+ripplePhase-time*1.02*waves)*.035+vec2(-rippleDir.y,rippleDir.x)*cos(dot(p,vec2(-.8,.4))*6.2-ripplePhase+time*.70*waves)*.017;
+    gradient=(gradient*.48+microGrad*.63+orientedRipples)*(.18+.82*closeWater)*waves*(1.-lake*.73)+swellGradient*closeWater*waves*(1.-lake*.82);
     vec3 normal=normalize(vec3(-gradient.x,1.,-gradient.y));
-    vec3 eye=normalize(cameraPosition-pWorld),sun=lightDirection;
+    vec3 eye=normalize(vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z)),sun=lightDirection;
     float fresnel=.027+.62*pow(1.-max(0.,dot(normal,eye)),4.);
-    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),46.);
+    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),52.);
     float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),9.);
     float windPatches=smoothstep(.28,.77,fbm(p*.15+drift*.12));
     col=mix(col,vec3(.31,.42,.46),fresnel*.75);
-    col+=glint*reflectionTint*reflectionPower*(.025+.25*windPatches)*(.35+.65*closeWater);
-    col+=softGlint*reflectionTint*.024*reflectionPower;
+    float shimmerStreak=smoothstep(.2,.85,sin(dot(p,vec2(2.9,.9))+fbm(p*.62)*5.8-time*.60*waves)*.5+.5);
+    col+=glint*reflectionTint*reflectionPower*(.004+.016*windPatches)*(.35+.65*closeWater)*(.18+.82*shimmerStreak);
+    col+=softGlint*reflectionTint*.006*reflectionPower;
     col+=(baseWave-.5)*vec3(.014,.030,.035)*(.18+.82*closeWater);
     // Fine capillaries and broken wind patches only emerge when the visitor
     // approaches the sea. Their irregular phase prevents repeated diagonal bars.
@@ -384,16 +394,16 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float wave2=sin(dot(p,vec2(-1.1,2.4))-waveWarp*.71+time*.44*waves);
     float comb=smoothstep(.77,.98,wave1*.73+wave2*.27);
     float openWave=comb*smoothstep(.37,.78,fbm(p*.39+drift*.15))*(1.-lake)*closeWater;
-    col+=reflectionTint*openWave*.118*waves;
+    col+=reflectionTint*openWave*.065*waves;
     // Elongated ripples follow the local wind rather than circular noise spots.
     // Two oblique swell trains break up under irregular lower-frequency gusts.
     vec2 windAxis=vec2(.88,.475),crossWind=vec2(-windAxis.y,windAxis.x);
     float longitudinal=dot(p,windAxis),crossing=dot(p,crossWind);
-    float windPhase=fbm(p*.34+drift*.31)*5.5;
+    float windPhase=fbm(p*.67+drift*.31)*10.5;
     float ripple=sin(crossing*15.7+longitudinal*.53+windPhase-time*1.45*waves);
     float ripple2=sin(crossing*8.9-longitudinal*.86+windPhase*.62-time*.86*waves);
-    float streak=smoothstep(.74,.98,ripple*.66+ripple2*.34)*smoothstep(.37,.71,noise2(vec2(longitudinal*.8,crossing*3.1)+drift));
-    col+=reflectionTint*streak*closeWater*(.045+.045*near)*(1.-lake*.86)*waves;
+    float streak=smoothstep(.74,.98,ripple*.66+ripple2*.34)*smoothstep(.53,.84,noise2(vec2(longitudinal*1.8,crossing*3.1)+drift));
+    col+=reflectionTint*streak*closeWater*(.027+.031*near)*(1.-lake*.86)*waves;
     // Foam clusters follow the recorded shoreline, not a global wave grid.
     float shoreBreak=noise2(p*2.9+vec2(time*.15,-time*.12)*waves);
     float foam=(1.-smoothstep(.4,2.4,d))*smoothstep(.20,.73,noise2(p*9.+time*.19*waves));
@@ -414,8 +424,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    }
   `
  })
- const waterGeometry=new THREE.PlaneGeometry(width*1.28,height*1.40,216,Math.round(216*height/width));waterGeometry.rotateX(-Math.PI/2)
- const water=new THREE.Mesh(waterGeometry,waterMaterial);water.position.y=-.09;water.name='Animated deep ocean and coastal shelves'
+ const waterTiles=createWaterTiles(width,height,waterMaterial,(x,y)=>x>=0&&x<=1&&y>=0&&y<=1&&Boolean(land[idx(x,y)])),water=waterTiles.root
  // Recorded river pixels become their own slightly raised water surface,
  // aligned to the same triangle interpolation as the sculpted valley.
  // The mask clips the geometry exactly; roads and borders remain above it.
@@ -513,6 +522,6 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
  const setLighting=(l:LightingState)=>{uniforms.lightDirection.value.copy(l.sun);uniforms.landTint.value.copy(l.tint);uniforms.waterTint.value.copy(l.water);uniforms.reflectionTint.value.copy(l.reflection);uniforms.lightAmbient.value=l.ambient;uniforms.lightDirect.value=l.direct;uniforms.reflectionPower.value=l.glow}
  const setQuality=(q:'low'|'balanced'|'high')=>{uniforms.shadowSteps.value=q==='low'?4:q==='balanced'?6:8;uniforms.microDetail.value=materials?(q==='low'?0:q==='balanced'?.72:1):0;return uniforms.shadowSteps.value}
- const dispose=()=>{neutralMaterial.dispose();if(materials)Object.values(materials).forEach(t=>t.dispose());geometry.dispose();reliefTex.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();roads.removeFromParent()}
- return {geometry,material,water,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setLighting,setQuality,setCloudBanks,dispose}
+ const dispose=()=>{neutralMaterial.dispose();if(materials)Object.values(materials).forEach(t=>t.dispose());geometry.dispose();reliefTex.dispose();material.dispose();waterTiles.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();roads.removeFromParent()}
+ return {geometry,material,water,waterTiles,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setLighting,setQuality,setCloudBanks,dispose}
 }

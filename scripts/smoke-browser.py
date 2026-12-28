@@ -92,6 +92,7 @@ try:
         check(root.get_attribute("data-bridges") == "9", "Nine actual road-water crossing miniatures initialized")
         check(root.get_attribute("data-boundary-segments")=="872", "873 source dots form 872 real terrain-following boundary segments")
         check(root.get_attribute("data-terrain-materials")=="3", "Three original detail textures loaded into the relief shader")
+        check(root.get_attribute("data-architecture-materials")=="3", "Three generated architecture albedo/height materials actually loaded")
         check(root.get_attribute("data-grounded-settlement-corrections")=="4" and root.get_attribute("data-water-anchored-settlements")=="0", "Four offshore source-text anchors have grounded 3D miniatures without moving canonical records")
         check(root.get_attribute("data-chrome-hidden-labels") is not None, "Automatic labels respect reserved map controls and viewport boundaries")
         page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.visibleWakes)>0")

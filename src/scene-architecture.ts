@@ -10,7 +10,25 @@ function hash(s:string){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCo
 function rng(seed:number){return ()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}}
 const tone=(n:number,a=1)=>'rgba('+Math.round(n)+','+Math.round(n)+','+Math.round(n)+','+a+')'
 function texture(c:HTMLCanvasElement,srgb:boolean){const t=new THREE.CanvasTexture(c);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+const authoredSurfaces=new Map<Surface,{map:THREE.Texture;bumpMap:THREE.Texture}>()
+let authoredPromise:Promise<void>|null=null
+export const countArchitecturalSurfaces=()=>authoredSurfaces.size
+/** Original generated WEND material sheet, normalized for regional pigments.
+ * The deterministic procedural texture remains available if an asset fails. */
+export function preloadArchitecturalSurfaces(){
+ if(authoredPromise)return authoredPromise;
+ const loader=new THREE.TextureLoader()
+ const configure=(t:THREE.Texture,srgb:boolean)=>{t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+ authoredPromise=Promise.all((['stone','slate','paving'] as Surface[]).map(async kind=>{
+  try{const base=new URL('map/3d/materials/architecture/',document.baseURI).href
+   const [map,height]=await Promise.all([loader.loadAsync(base+kind+'.webp'),loader.loadAsync(base+kind+'-height.png')])
+   const asset={map:configure(map,true),bumpMap:configure(height,false)};authoredSurfaces.set(kind,asset)
+   const current=mats.get(kind);if(current){current.map=asset.map;current.bumpMap=asset.bumpMap;current.needsUpdate=true}
+  }catch(error){console.warn('WEND texture fallback:',kind,error)}
+ })).then(()=>undefined);return authoredPromise
+}
 function surfaceTexture(kind:Surface){
+ const authored=authoredSurfaces.get(kind);if(authored)return authored
  const c=document.createElement('canvas'),b=document.createElement('canvas');c.width=c.height=b.width=b.height=512
  const ctx=c.getContext('2d')!,bump=b.getContext('2d')!,r=rng(hash(kind)),N=512
  const base=kind==='wood'?196:kind==='slate'?202:kind==='plaster'?227:217
@@ -79,7 +97,7 @@ function bake(root:THREE.Group){
   const g=o.geometry,p=g.getAttribute('position'),norm=g.getAttribute('normal'),uv=g.getAttribute('uv'),ix=g.index
   if(!g.boundingBox)g.computeBoundingBox();const bounds=g.boundingBox!,dy=Math.max(.001,bounds.max.y-bounds.min.y)
   tm.getNormalMatrix(o.matrixWorld);pig.set(hex)
-  const t=s==='stone'?.265:s==='slate'?.22:s==='wood'?.34:s==='paving'?.34:1
+  const t=s==='stone'?.285:s==='slate'?.20:s==='wood'?.34:s==='paving'?.28:1
   for(let i=0;i<(ix?ix.count:p.count);i++){const j=ix?ix.getX(i):i;l.fromBufferAttribute(p,j);a.copy(l).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(norm,j).applyMatrix3(tm).normalize()
     q.pos.push(a.x,a.y,a.z);q.nor.push(n.x,n.y,n.z)
     if(scale&&uv)q.uv.push(uv.getX(j)*scale[0],uv.getY(j)*scale[1]);else if(Math.abs(n.y)>.65)q.uv.push(a.x/t,a.z/t);else if(Math.abs(n.x)>Math.abs(n.z))q.uv.push(a.z/t,a.y/t);else q.uv.push(a.x/t,a.y/t)
@@ -246,14 +264,14 @@ function flag(g:Sculpt,p:Palette,x:number,y:number,z:number,w=.04,h=.12){
  const a=g.at(x,y,z);const shape=geom([-w*.5,0,0,w*.5,-h*.72,.008,w*.5,0,0,-w*.5,0,0,0,-h,.005,w*.5,-h*.72,.008,-w*.5,0,0,-w*.5,-h*.72,.004,0,-h,.005]);a.mesh(shape,'cloth',p.cloth)
  a.rod('metal',p.metal,V(-w*.64,.004,.005),V(w*.64,.004,.005),.004)
 }
-function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number){
+function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number,rich=false){
  const a=g.at(x,0,z),w=.29,d=.60,h=.30,b=.039
  foundation(a,p,w,d);a.b('stone',p.wall,0,b+h*.5,0,w,h,d);a.b('stone',p.wall,0,b+h*.42,-.09,.49,h*.84,.207)
  pitched(a,p,w,d,b+h,.198,false);const tran=a.at(0,0,-.09,Math.PI/2);pitched(tran,p,.205,.49,b+h*.84,.155,false)
  a.c('stone',p.wall,0,b+h*.38,-d*.46,.135,h*.76)
  a.add(smallCone,'slate',p.roof,0,b+h*.76+.085,-d*.46,.155,.17,.155)
  for(const ss of [-1,1])for(let i=0;i<4;i++){const zz=-.22+i*.145
-  windowArch(a,p,ss*w*.505,b+.058,zz,.052,.185,ss*Math.PI/2,i===1)
+  windowArch(a,p,ss*w*.505,b+.058,zz,.052,.185,ss*Math.PI/2,rich?i!==0:i===1)
   // Stone plinth, buttress mass and separate diagonally flying brace.
   a.b('stone',p.shadow,ss*.204,.036,zz,.061,.072,.057)
   a.b('stone',p.wall,ss*.197,.10,zz,.043,.184,.047)
@@ -267,6 +285,40 @@ function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number){
  for(let i=0;i<8;i++){const t=i*TAU/8;a.rod('stone',p.trim,V(0,b+h-.013,d*.533),V(Math.cos(t)*.045,b+h-.013+Math.sin(t)*.045,d*.533),.004)}
  squareTower(a,p,-.215,.177,.145,.412,true,k);squareTower(a,p,.215,.177,.145,.412,true,k+1)
  flag(a,p,-.216,.27,.246);flag(a,p,.216,.27,.246);step(a,p,0,.344,.16)
+ if(rich){
+   // Layered pointed entrance archivolts and engaged columns ornament only the
+   // cathedral of Vigerval, keeping other regional silhouettes distinctive.
+   for(const [i,ww,hh] of [[0,.148,.229],[1,.126,.211]]){
+    a.add(stoneFrame,'stone',i===0?p.shadow:p.trim,0,b-.006,d*.525+i*.005,ww,hh,.075)
+   }
+   for(const ss of [-1,1]){
+    a.rod('stone',p.trim,V(ss*.077,b,d*.54),V(ss*.077,b+.17,d*.54),.009)
+    a.b('stone',p.shadow,ss*.077,b+.015,d*.54,.027,.020,.024)
+    a.b('stone',p.trim,ss*.077,b+.173,d*.54,.025,.012,.024)
+    // Three small flying arches beneath crest pinnacles, with stone ribs.
+    for(let j=0;j<3;j++){
+      const zz=-.21+j*.143,points:Array<THREE.Vector3>=[]
+      for(let i=0;i<=5;i++){const u=i/5;points.push(V(ss*(.205-.059*u),.20+.105*u+.031*Math.sin(u*Math.PI),zz))}
+      for(let i=0;i<points.length-1;i++)a.rod('stone',p.wall,points[i],points[i+1],.010)
+      a.b('stone',p.trim,ss*.202,.222,zz,.026,.031,.025)
+      a.add(smallCone,'stone',p.shadow,ss*.202,.259,zz,.018,.050,.018)
+      a.b('stone',p.trim,ss*.202,.285,zz,.009,.013,.009)
+    }
+   }
+   // Actual slender radial stained-glass panes in the existing rose opening.
+   const center=V(0,b+h-.013,d*.537)
+   for(let j=0;j<12;j++){
+    const r0=.009,r1=.043,t0=j*TAU/12+.055,t1=(j+1)*TAU/12-.055
+    const pt=(r:number,t:number)=>V(center.x+r*Math.cos(t),center.y+r*Math.sin(t),center.z)
+    a.mesh(quad(pt(r0,t0),pt(r1,t0),pt(r1,t1),pt(r0,t1),false),'glass',j%3===0?'#ba8255':j%3===1?'#587b87':'#87704c')
+   }
+   a.add(disk,'glass','#d9ac65',center.x,center.y,center.z+.002,.008,.008,1)
+   // Carved stone frieze, each tiny arch is geometry rather than an icon.
+   for(let j=0;j<7;j++){
+    const xx=(j-3)*.034;const o=a.at(xx,b+h+.014,d*.505)
+    o.add(stoneFrame,'stone',p.trim,0,0,0,.026,.043,.07);o.add(darkOpening,'dark','#444b4b',0,0,-.001,.026,.043,1)
+   }
+ }
 }
 function market(g:Sculpt,p:Palette,x:number,z:number,k:number){
  const a=g.at(x,0,z);road(a,p,0,0,.25,.26)
@@ -465,11 +517,11 @@ function tallGothicCity(g:Sculpt,p:Palette,k:number){
  // Vigerval's authored identity is a cathedral city rather than a solitary
  // castle. Three nested precincts rise from a populated lower town to the
  // monumental skyline; distinct narrow urban buildings create a dense silhouette.
- p={...p,wall:'#8e9392',trim:'#bfbaa9',shadow:'#5c6364',roof:'#323f49',wood:'#68503d',plaster:'#bdaf98',metal:'#91816b',cloth:'#77443d',floor:'#8f8e82'}
+ p={...p,wall:'#70797b',trim:'#aaa89d',shadow:'#465055',roof:'#27343f',wood:'#57443a',plaster:'#a49a88',metal:'#8d795a',cloth:'#733b37',floor:'#7a7c72'}
  const lower=terrace(g,p,0,0,1.28,1.17,.068);
  const middle=terrace(lower,p,0,-.23,1.09,.66,.14);
  const upper=terrace(middle,p,0,-.18,.73,.61,.095);
- cathedral(upper,p,0,.022,k);gothicPinnacle(upper,p,0,-.265,.098,.66,k+2)
+ cathedral(upper,p,0,.022,k,true);gothicPinnacle(upper,p,0,-.265,.098,.66,k+2)
  for(const side of [-1,1]){
   gothicPinnacle(middle,p,side*.46,-.23,.072,.47,k+3);gothicPinnacle(upper,p,side*.30,-.20,.043,.35,k+1);
   house(middle,p,side*.37,.07,.16,.24,.31,.13,side*.04,true,k+side+5)

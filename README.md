@@ -187,3 +187,9 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - The original WEND UI artwork supplies subtle leather insets and engraved corner pieces; the redesigned brass compass, navigation states and map controls remain fully localized, selectable browser UI.
 - A second deterministic mountain-interior pass adds narrow rocky spines only inside the recorded highland mask; rivers and coastlines remain registered. Near terrain uses more precise normals and actual slope-aligned crag instancing.
 - Terrain-view wildlife casts dynamic soft contact and flight shadows; ocean surf and the multi-directional wind ripple shader move independently of the separate illustrated map. Economy graphics omits the more expensive near details.
+
+### Maritime and architectural refinement
+
+- Fine water tiles subdivide real wave geometry around the camera, matching the neighboring coarse edge displacement. Distant water uses one overview mesh, preserving draw-call efficiency. Directional ripples, coastal foam and reflected light are shader-driven.
+- Four independently animated ship designs have weathered stitched sails, darker hull gradients, raised deck grating, rope coils and cargo hardware. Each still exports as a real animated model.
+- Original generated ashlar, slate and paving albedo/height pairs, stronger Gothic tracery at Vigerval and restrained dark-stone pigments. [Material source and processing](docs/ARCHITECTURE-MATERIALS.md).

@@ -14,3 +14,6 @@ The atlas also includes adapted wildlife meshes from Grab3D under CC0 1.0; see [
 
 ### Birds (CC BY 4.0)
 Red Tailed Hawk, Herring Gull and Raven by [vinish.dev](https://vinish.dev/free-3d-models/), [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted for WEND Atlas with mesh and texture optimization and runtime flight behavior. Source links and modification details: [fauna provenance](docs/FAUNA-ASSET-PROVENANCE.md). These assets remain separately licensed CC BY 4.0.
+
+### Original architectural surface sheet
+The three architecture albedo/height pairs in public/map/3d/materials/architecture were generated for WEND and processed for texture repetition and regional material pigments. [Source prompt and processing notes](docs/ARCHITECTURE-MATERIALS.md). No third-party game textures were copied.

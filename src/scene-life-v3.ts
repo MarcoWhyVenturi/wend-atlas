@@ -18,8 +18,8 @@ type Surface='wood'|'linen'|'fur'|'metal'|'none'
 function materialTexture(kind:Surface){
   if(kind==='none')return undefined
   const existing=textures.get(kind);if(existing)return existing
-  const c=document.createElement('canvas');c.width=c.height=256
-  const x=c.getContext('2d')!
+  const c=document.createElement('canvas');c.width=c.height=(kind==='wood'||kind==='linen'?512:256)
+  const x=c.getContext('2d')!;if(c.width>256)x.scale(2,2)
   let seed=381338;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   x.fillStyle=kind==='linen'?'#e9e1cd':kind==='wood'?'#c8b497':'#e9e6dc';x.fillRect(0,0,256,256)
   if(kind==='wood'){
@@ -43,7 +43,12 @@ function materialTexture(kind:Surface){
     for(let i=0;i<256;i+=34){x.fillStyle='rgba(95,78,48,.10)';x.fillRect(i,0,1.2,256);x.fillStyle='rgba(255,253,235,.15)';x.fillRect(i+1.2,0,1,256)}
     const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'rgba(76,61,35,.31)');g.addColorStop(.16,'rgba(255,249,222,.04)');g.addColorStop(.68,'rgba(255,248,218,.03)');g.addColorStop(1,'rgba(55,47,31,.17)')
     x.fillStyle=g;x.fillRect(0,0,256,256)
-    for(let i=0;i<550;i++){x.fillStyle='rgba(82,72,46,'+(.012+rand()*.043)+')';x.fillRect(rand()*256,rand()*256,.6+rand(),.7+rand()*4)}
+    // Stitched gores, subtle warp/weft, salt-darkened seams and repaired canvas.
+    for(let i=0;i<256;i+=1.65){x.fillStyle='rgba(94,75,50,.035)';x.fillRect(i,0,.31,256);x.fillRect(0,i,256,.29)}
+    for(let i=0;i<3500;i++){x.fillStyle='rgba(82,72,46,'+(.019+rand()*.09)+')';x.fillRect(rand()*256,rand()*256,.38+rand(),.4+rand()*2.6)}
+    for(let i=28;i<256;i+=43){x.strokeStyle='rgba(96,70,42,.20)';x.lineWidth=1.35;x.beginPath();x.moveTo(i,0);x.lineTo(i+2,256);x.stroke();for(let j=4;j<256;j+=4){x.fillStyle='rgba(108,84,50,.30)';x.fillRect(i+.4,j,.9,1.5)}}
+    for(let k=0;k<17;k++){const px=rand()*256,py=rand()*256,r=5+rand()*18,stain=x.createRadialGradient(px,py,.2,px,py,r);stain.addColorStop(0,'rgba(117,82,48,.10)');stain.addColorStop(.65,'rgba(109,89,59,.04)');stain.addColorStop(1,'rgba(109,89,59,0)');x.fillStyle=stain;x.fillRect(px-r,py-r,r*2,r*2)}
+    x.strokeStyle='rgba(90,62,37,.3)';x.lineWidth=1.6;x.strokeRect(2,2,252,252)
   }else if(kind==='fur'){
     for(let i=0;i<11500;i++){const p=rand();x.strokeStyle=p>.5?'rgba(255,251,235,.20)':'rgba(66,54,39,.14)';x.lineWidth=.27+rand()*.62;const xx=rand()*256,yy=rand()*256;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+2+rand()*5,yy+.5+rand()*1.3);x.stroke()}
   }else{
@@ -407,7 +412,7 @@ function sampleHull(base:HullSection[],t:number):HullSection{
 }
 function buildHull(kind:ShipKind){
  const existing=hullCache.get(kind);if(existing)return existing
- const base=hullSections(kind),N=36,M=24,points:number[]=[],uv:number[]=[],indices:number[]=[],dpts:number[]=[],duv:number[]=[],didx:number[]=[],sections:HullSection[]=[]
+ const base=hullSections(kind),N=36,M=24,points:number[]=[],uv:number[]=[],pigment:number[]=[],indices:number[]=[],dpts:number[]=[],duv:number[]=[],didx:number[]=[],sections:HullSection[]=[]
  for(let i=0;i<=N;i++){
    const q=i/N,s=sampleHull(base,q);sections.push(s)
    const [z,w,y,k]=s
@@ -418,6 +423,7 @@ function buildHull(kind:ShipKind){
      const plank=kind==='longship'?(.0037*Math.pow(Math.max(0,Math.sin(v*TAU*7)),3)):0
      const xx=Math.sin(a)*(w+plank)*(1-.055*Math.cos(a)),yy=k+(y-k)*Math.pow(1-Math.cos(a),.83)
      points.push(xx,yy,z);uv.push(q*1.8,v)
+     const weather=.66+.30*Math.pow(1-Math.cos(a),.55)+.035*Math.sin(q*19+v*11);pigment.push(weather*.99,weather*.96,weather*.91)
      if(i<N&&j<M){const a0=i*(M+1)+j,b0=a0+1,c0=a0+M+1,d0=c0+1;indices.push(a0,b0,c0,b0,d0,c0)}
    }
    for(let j=0;j<=4;j++){
@@ -427,7 +433,7 @@ function buildHull(kind:ShipKind){
    }
  }
  const hull=new THREE.BufferGeometry(),deck=new THREE.BufferGeometry()
- hull.setAttribute('position',new THREE.Float32BufferAttribute(points,3));hull.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));hull.setIndex(indices);hull.computeVertexNormals()
+ hull.setAttribute('position',new THREE.Float32BufferAttribute(points,3));hull.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));hull.setAttribute('color',new THREE.Float32BufferAttribute(pigment,3));hull.setIndex(indices);hull.computeVertexNormals()
  deck.setAttribute('position',new THREE.Float32BufferAttribute(dpts,3));deck.setAttribute('uv',new THREE.Float32BufferAttribute(duv,2));deck.setIndex(didx);deck.computeVertexNormals()
  const ret={hull,deck,sections};hullCache.set(kind,ret);return ret
 }
@@ -495,7 +501,8 @@ function clothSail(w:number,h:number,y:number,z:number,color:string,kind:'square
    const py=rawy+(kind==='lateen'?.09*w*(u-.5):-.035*h*Math.sin(u*PI)*Math.pow(1-v,2))
    base.push({x:px,y:py,u,v})
    const color=bands?((u>.206&&u<.314)||(u>.686&&u<.794)?stripe:tint):tint
-   col[k*3]=color.r;col[k*3+1]=color.g;col[k*3+2]=color.b
+   const edgeFade=THREE.MathUtils.smoothstep(Math.min(u,v,1-u,1-v),0,.09),weather=.79+.17*edgeFade+.042*Math.sin(u*22+v*12);col[k*3]=color.r*weather;col[k*3+1]=color.g*weather;col[k*3+2]=color.b*weather*.97
+
  }
  geo.setAttribute('color',new THREE.BufferAttribute(col,3));group.add(new THREE.Mesh(geo,mat(color,'linen',true,true)))
  const yard=mat('#6d4b31','wood'),rope=mat('#8c7753','none'),ends:THREE.Vector3[]=[]
@@ -516,10 +523,10 @@ function clothSail(w:number,h:number,y:number,z:number,color:string,kind:'square
     const q=Math.floor(time*24);if(q===tick)return;tick=q
     base.forEach((p,i)=>{
       const edge=Math.pow(Math.max(0,Math.sin(p.u*PI)*Math.sin(p.v*PI)),.72)
-      const billow=kind==='square'?.174:.11
+      const billow=kind==='square'?.142:.092
       const wind=.028*Math.sin(time*2.3+phase+p.u*8.5)+.011*Math.sin(time*5.8+p.v*12.8+phase)
       const curl=.014*Math.sin(time*3.7+p.u*8.8+p.v*6.4+phase)*Math.pow(1-p.v,2)
-      a.setXYZ(i,p.x,p.y,edge*(billow+wind)+curl+.018*p.v)
+      const clothFold=.010*Math.sin(p.u*PI*7.5+p.v*.75+phase)*Math.pow(1-p.v,.65);a.setXYZ(i,p.x,p.y,edge*(billow+wind+clothFold)+curl+.018*p.v)
     })
     a.needsUpdate=true;geo.computeVertexNormals()
  }
@@ -585,8 +592,8 @@ function oar(side:number,z:number,y:number,w:number,index:number){
 export function shipModel(index:number){
  const kind:ShipKind=(['longship','cog','carrack','ketch'] as const)[index%4]
  const long=kind==='longship',large=kind==='carrack',cog=kind==='cog',h=buildHull(kind),g=new THREE.Group(),fixed=new THREE.Group()
- const stain=['#886343','#76513b','#926b48','#604c39'][index%4],dark=mat('#4e3928','wood'),wood=mat(stain,'wood'),deck=mat('#c5a777','wood'),trim=mat('#b18a57','wood'),iron=mat('#67645b','metal'),rope=mat('#69583e')
- fixed.add(new THREE.Mesh(h.hull,wood));fixed.add(new THREE.Mesh(h.deck,deck))
+ const stain=['#886343','#76513b','#926b48','#604c39'][index%4],dark=mat('#4e3928','wood'),wood=mat(stain,'wood'),deck=mat('#b19a78','wood'),trim=mat('#a78254','wood'),iron=mat('#67645b','metal'),rope=mat('#69583e')
+ fixed.add(new THREE.Mesh(h.hull,mat(stain,'wood',true)));fixed.add(new THREE.Mesh(h.deck,deck))
  for(const side of [-1,1]){
    fixed.add(railCurve(h.sections,side,trim,long?.014:.018,.007))
    fixed.add(railCurve(h.sections,side,dark,.011,-.046,.973))
@@ -637,6 +644,24 @@ export function shipModel(index:number){
    for(const side of [-1,1]){
       const z=-.23,yy=sampleZ(h.sections,z)[2];fixed.add(piece(cyl,mat('#8d6b46','wood'),side*.19,yy+.046,z,.029,.071,.029))
       for(const d of [-.022,.022])fixed.add(piece(cyl,iron,side*.19,yy+.046+d,z,.031,.008,.031))
+   }
+   // Lived-in deck hardware, cargo and rigging equipment. Actual miniature
+   // grating and coiled rope give the high-detail model readable scale.
+   const hatchY=sampleZ(h.sections,.18)[2]+.039;
+   fixed.add(piece(box,dark,0,hatchY,.18,.17,.033,.13))
+   fixed.add(piece(box,trim,0,hatchY+.018,.18,.19,.014,.15))
+   for(let k=-3;k<=3;k++)fixed.add(piece(box,dark,k*.021,hatchY+.027,.18,.010,.006,.121))
+   for(let k=-2;k<=2;k++)fixed.add(piece(box,dark,0,hatchY+.028,.18+k*.024,.152,.006,.009))
+   for(const [side,zz] of [[-1,-.018],[1,.275]]){
+     const sample=sampleZ(h.sections,zz),yy=sample[2]+.015;
+     const pts=Array.from({length:44},(_,j)=>{const t=j/43,a=t*TAU*2.6,r=.012+t*.034;return V(side*.15+Math.cos(a)*r,yy+.002+t*.004,zz+Math.sin(a)*r)})
+     fixed.add(tube(pts,.0026,mat('#806c4a'),5))
+   }
+   const cargoZ=large?-.36:.055,cargoY=sampleZ(h.sections,cargoZ)[2]+(large?.23:.03);
+   for(let k=0;k<(cog?3:2);k++){
+     const xx=(k-1)*.085,zz=cargoZ+(k%2)*.071;
+     fixed.add(piece(box,mat('#9c825a','wood'),xx,cargoY+.027,zz,.068,.055,.065))
+     for(const sign of [-1,1]){fixed.add(piece(box,dark,xx+sign*.025,cargoY+.027,zz,.007,.059,.071));fixed.add(piece(box,dark,xx,cargoY+.058,zz+sign*.026,.074,.007,.006))}
    }
    // A functional-looking tiller and rudder blade, kept outside the shell.
    const z=first[0]+.015

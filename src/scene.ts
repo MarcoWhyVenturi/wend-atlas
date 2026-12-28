@@ -8,6 +8,7 @@ import localizedNames from './places-names.json'
 import settlementGlyphs from './settlement-glyphs.json'
 import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShipModel, animalModel as farAnimalModel, birdModel as farBirdModel } from './scene-models'
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
+import {preloadArchitecturalSurfaces,countArchitecturalSurfaces} from './scene-architecture'
 import {createFaunaShadows} from './scene-fauna-shadows'
 import {createRiggedFauna,preloadFauna,faunaReady,faunaFailed,type FaunaSpecies} from './scene-fauna'
 import { createEcology } from './scene-ecology'
@@ -571,6 +572,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     herdGroup.visible=active&&layerStates.wildlife!==false&&camera.zoom>=2.05
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
     if(terrainTiles&&active)root.dataset.fineTerrainTiles=String(terrainTiles.update(v,quality));else root.dataset.fineTerrainTiles='0'
+    root.dataset.fineWaterTiles=String(active&&strategy?strategy.waterTiles.update(v,quality):0)
     if(districts){const d=districts.update(v,active&&layerStates.terrain!==false&&layerStates.labels!==false);root.dataset.districtBuildings=String(d.total);root.dataset.visibleDistricts=String(d.active)}
     bridges?.update(v,active&&layerStates.terrain!==false&&layerStates.roads!==false)
     if(farmland){farmland.group.visible=active&&v.zoom>=2.1;root.dataset.visibleFields=String(farmland.group.visible?farmland.count:0)}
@@ -707,7 +709,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const manifestPromise=loadLayerManifest()
       const optionalOverlayLoads=manifestPromise.then(ls=>Promise.all(ls.filter(l=>!['terrain','roads'].includes(l.id)).map(async l=>{try{return [l.id,await loadImg(l.src)] as const}catch{return null}}))).catch(()=>[])
 
-      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,bakedReliefIm,detailMaps]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),loadImg('map/3d/eroded-relief-v3.png').catch(()=>loadImg('map/3d/eroded-relief-v2.png').catch(()=>null)),Promise.all(['meadow','granite','dry-earth'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+'.webp')).catch(()=>null)))])
+      const [mapTex,maskIm,manifest,geographyIm,paletteIm,roadsIm,bakedReliefIm,detailMaps]=await Promise.all([textureLoader.loadAsync(asset('map/terrain.webp')),loadImg('map/3d/elevation.png'),manifestPromise,loadImg('map/3d/geography.png').catch(()=>null),loadImg('map/3d/regional-palette.png').catch(()=>null),loadImg('map/roads.png').catch(()=>null),loadImg('map/3d/eroded-relief-v3.png').catch(()=>loadImg('map/3d/eroded-relief-v2.png').catch(()=>null)),Promise.all(['meadow','granite','dry-earth'].map(n=>textureLoader.loadAsync(asset('map/3d/materials/'+n+'.webp')).catch(()=>null))),preloadArchitecturalSurfaces()])
       if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       phase('relief');await yieldPaint();if(disposed){mapTex.dispose();detailMaps.forEach(t=>t?.dispose());return}
       flatTexture=configureMap(mapTex)
@@ -724,7 +726,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       if(roadsIm&&roadLayer){const g=document.createElement('canvas');g.width=2400;g.height=Math.round(2400*2411/4608);const c=g.getContext('2d')!;const sx=g.width/4608,sy=g.height/2411;c.drawImage(roadsIm,roadLayer.x*sx,roadLayer.y*sy,roadLayer.width*sx,roadLayer.height*sy);roadImage=c.getImageData(0,0,g.width,g.height);overlayImages.set('roads',roadsIm)}
       const materialMaps=detailMaps.every(t=>t!==null)?(()=>{for(const t of detailMaps){t!.colorSpace=THREE.NoColorSpace;t!.wrapS=t!.wrapT=THREE.MirroredRepeatWrapping;t!.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t!.needsUpdate=true}return {meadow:detailMaps[0]!,granite:detailMaps[1]!,earth:detailMaps[2]!}})():undefined
       if(!materialMaps)detailMaps.forEach(t=>t?.dispose())
-      root.dataset.terrainMaterials=materialMaps?'3':'0'
+      root.dataset.terrainMaterials=materialMaps?'3':'0';root.dataset.architectureMaterials=String(countArchitecturalSurfaces())
       let bakedRelief:ImageData|undefined;if(bakedReliefIm){const b=document.createElement('canvas');b.width=bakedReliefIm.width;b.height=bakedReliefIm.height;const c=b.getContext('2d')!;c.drawImage(bakedReliefIm,0,0);bakedRelief=c.getImageData(0,0,b.width,b.height)}
       strategy=createStrategyTerrain(maskImage,W,H,geography,palette,roadImage,materialMaps,bakedRelief);root.dataset.reliefProfile=bakedRelief?'eroded-16bit':'runtime-fallback';root.dataset.terrainShadowSteps=String(strategy.setQuality(quality));root.dataset.terrainShadows='heightfield'
       terrainTiles=createTerrainTiles({geometry:strategy.geometry,material:strategy.material,width:W,height:H,elevation:strategy.elevation,clearSurface:strategy.clearSurface});strategyMesh=terrainTiles.group;root.dataset.terrainTiles=String(terrainTiles.count);strategyMesh.name='Sculpted regional land relief';scene.add(strategyMesh,strategy.water,strategy.rivers,strategy.roads);boundaries=createBoundaryLines(W,H,elevation);scene.add(boundaries.group);farmland=createFarmland({width:W,height:H,elevation,region:strategy.region,climate:strategy.climate,clearSurface:strategy.clearSurface,places:atlasSource.labels});scene.add(farmland.group);root.dataset.fieldPlots=String(farmland.count);root.dataset.ruralDetails=String(farmland.details);districts=createDistricts(atlasSource.labels,{width:W,height:H,land,elevation,clearSurface:strategy.clearSurface,anchor:settlementAnchor,climate:strategy.climate});scene.add(districts.group);makeSettlementLights();bridges=createBridges(W,H,elevation);scene.add(bridges.world);root.dataset.bridges=String(bridges.count);caravans=createCaravans(W,H,(x,y)=>bridges?.deckAt(x,y)??elevation(x,y)+.031);scene.add(caravans.world);root.dataset.caravans=String(caravans.count)
