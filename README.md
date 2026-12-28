@@ -175,3 +175,9 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - A deterministic offline 16-bit relief reconstruction with thermal weathering and illustrative drainage, generated from the exact original coastline and river masks. Original 2D layers are unchanged.
 - Three distinct skinned, PBR wildlife species in two quality levels, with six selectable animation clips including WEND-specific feeding or sniffing motion. [CC0 source attribution and Blender adaptation workflow](docs/FAUNA-ASSET-PROVENANCE.md).
 - Terrain-checked, regionally styled city outskirts appear at close zoom. A dedicated scenic camera preset allows deeper terrain exploration without replacing the illustrated 2D map.
+
+### Avian life and cathedral-city study
+
+- Three fully skinned bird species, with independently selectable flight and gliding animations, geographical flock placement, banking and separate map/study LODs. Third-party source models by Vinish.dev are CC BY 4.0; embedded GLB attribution and original source links are retained.
+- Redesigned Vigerval as a three-precinct cathedral city: tiered walls, distinctive Gothic spires, dark slate, small merchant courtyards, and detailed processional stairs. The registered geographic point is unchanged.
+- Close-range instanced crowns have genuine individual foliage/needle volumes; they share the original instance placement with the far LOD. Freshwater shader adds shallow banks and finer flowing highlights.

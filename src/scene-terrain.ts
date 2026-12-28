@@ -300,7 +300,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       base*=1.-cloudShadow*cloudsOn*.13;
       base+=vec3(.045,.053,.049)*(1.-lit)*(1.-shadow*.45);
       float river=smoothstep(.26,.83,features.r);
-      base=mix(base,mix(vec3(.10,.27,.28),vec3(.20,.36,.34),grain),river*.94);
+      base=mix(base,mix(vec3(.065,.20,.21),vec3(.16,.32,.31),grain),river*.94);
       // Snow reflects blue skylight even in warm dusk; the rest of the
       // atlas retains its chosen day/night colour grade.
       float warmGrade=clamp((landTint.r-landTint.b)*1.65,0.,1.);
@@ -448,11 +448,16 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float sky=pow(1.-max(0.,dot(n,eye)),3.);
       // Shallow dark-green freshwater, an irregular moving reflected sky
       // and pale flecks of rapids where the real relief descends most steeply.
-      vec3 color=mix(vec3(.065,.235,.230),vec3(.18,.39,.37),smoothstep(.25,.78,broad)*(.45+.55*detail));
+      float bank=1.-smoothstep(.32,.85,mask);
+      float longRipples=fbm(vec2(p.x*7.+p.y*2.2,p.y*24.-time*.85*waves));
+      float foamLine=smoothstep(.67,.85,longRipples)*smoothstep(.36,.82,noise2(flow*.67))*detail*waves;
+      vec3 color=mix(vec3(.035,.13,.145),vec3(.11,.30,.31),smoothstep(.2,.82,broad)*(.55+.45*detail));
+      color=mix(color,vec3(.27,.43,.38),bank*(.36+.32*broad));
+      color+=vec3(.10,.17,.16)*foamLine*(.26+.74*bank);
       color=mix(color,vec3(.38,.48,.45),sky*.32);
-      color+=reflectionTint*glint*reflectionPower*.13;
+      color+=reflectionTint*glint*reflectionPower*.24;
       float rapids=smoothstep(.15,.48,length(nWorld.xz))*smoothstep(.72,.91,fine)*detail*waves;
-      color=mix(color,vec3(.55,.67,.63),rapids*.45);
+      color=mix(color,vec3(.55,.67,.63),rapids*.66);
       color*=1.-terrainShadow(mapUV,pWorld.y,lightDirection,worldSize)*.27;
       gl_FragColor=vec4(color*waterTint,smoothstep(.13,.75,mask));
     }

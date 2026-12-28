@@ -11,3 +11,6 @@ The runtime soundtrack and environment recordings were generated specifically fo
 No separate open-source license for the project has been granted here. All reuse beyond rights supplied by applicable law or by an individual dependency's licence requires the corresponding rights holder's permission.
 
 The atlas also includes adapted wildlife meshes from Grab3D under CC0 1.0; see [FAUNA-ASSET-PROVENANCE](docs/FAUNA-ASSET-PROVENANCE.md) for exact sources, AI-assistance disclosure and changes. The CC0 status of those separately identified upstream assets is not restricted by WEND's project rights notice.
+
+### Birds (CC BY 4.0)
+Red Tailed Hawk, Herring Gull and Raven by [vinish.dev](https://vinish.dev/free-3d-models/), [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted for WEND Atlas with mesh and texture optimization and runtime flight behavior. Source links and modification details: [fauna provenance](docs/FAUNA-ASSET-PROVENANCE.md). These assets remain separately licensed CC BY 4.0.

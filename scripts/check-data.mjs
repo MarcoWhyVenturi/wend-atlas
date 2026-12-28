@@ -198,4 +198,10 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
+for(const species of ['hawk','gull','raven'])for(const lod of ['map','study']){
+ const f=readFileSync(`public/map/3d/rigged/${species}-${lod}.glb`);assert.equal(f.subarray(0,4).toString('ascii'),'glTF');assert.equal(f.readUInt32LE(8),f.length);
+ const j=JSON.parse(f.subarray(20,20+f.readUInt32LE(12)).toString());assert.ok(j.asset.copyright.includes('vinish.dev')&&j.asset.copyright.includes('CC BY 4.0'));
+ assert.ok(j.skins.length>=1&&j.animations.some(a=>a.name==='Fly')&&j.animations.some(a=>a.name==='Glide'));
+ const tris=j.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+j.accessors[p.indices].count/3,0),0);assert.ok(tris<=(lod==='map'?9500:51000));
+}
 console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');

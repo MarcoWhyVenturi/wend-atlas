@@ -57,9 +57,25 @@ try:
             assert len(model.get('animations',[]))==6 and all(len(a['channels'])>=joints for a in model['animations'])
             assert any(a['name']==('sniff' if species=='wolf' else 'browse') for a in model['animations'])
             print('PASS:',name,'downloaded skinned GLB, all six named animation clips',flush=True)
+        for species,clips in [('hawk',6),('raven',16),('gull',6)]:
+            dia.locator('[data-life-id='+species+']').click()
+            canvas=dia.locator('canvas[data-rigged-fauna='+species+']');canvas.wait_for(state='visible')
+            assert not dia.locator('.model-render-error').is_visible()
+            assert 40000<=int(canvas.get_attribute('data-triangles'))<=51000
+            assert len(canvas.get_attribute('data-clips').split(','))==clips
+            assert {'fly','glide','idle'}<=set(canvas.get_attribute('data-clips').split(','))
+            assert 'CC BY 4.0' in dia.locator('.model-fauna-controls a').inner_text()
+            dia.locator('[data-model-action=motion]').click();page.wait_for_timeout(650);first=canvas.screenshot()
+            page.wait_for_timeout(750);second=canvas.screenshot();assert first!=second
+            select=dia.locator('[data-fauna-clip]');select.select_option('glide');assert select.input_value()=='glide'
+            with page.expect_download(timeout=120000) as exported:
+                dia.locator('[data-model-action=export]').click()
+            data=exported.value.path().read_bytes();n=struct.unpack_from('<I',data,12)[0];model=json.loads(data[20:20+n])
+            assert len(model['animations'])==clips and 'vinish.dev' in model['asset']['copyright'] and 'CC BY 4.0' in model['asset']['copyright']
+            print('PASS:',species,'actual skeletal flight, GLB export and preserved attribution',flush=True)
         page.keyboard.press('Escape')
         assert not errors,errors
-        print('ALL 6 SKINNED WILDLIFE AND EXPORT CHECKS PASSED',flush=True)
+        print('ALL 9 SKINNED WILDLIFE, AVIAN FLIGHT AND EXPORT CHECKS PASSED',flush=True)
         b.close()
 finally:
     server.shutdown()

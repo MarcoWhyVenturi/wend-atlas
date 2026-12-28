@@ -45,6 +45,34 @@ function deciduousGeometry(willow=false){
  })
  const combined=mergeGeometries(parts)!;parts.forEach(g=>g.dispose());return combined
 }
+// High-detail crowns are real individual branch/foliage volumes rather than
+// another large cone. The instanced near LOD shares matrices with the far
+// crown, so switching resolution never changes where trees grow.
+function branchCrown(kind:number){
+ const rnd=mulberry(31071+kind*917),parts:THREE.BufferGeometry[]=[]
+ const conifer=kind===0||kind===2,alpine=kind===2,willow=kind===3
+ const add=(cx:number,cy:number,cz:number,sx:number,sy:number,sz:number,angle:number,brightness:number,detail=0)=>{
+   const g=new THREE.IcosahedronGeometry(1,detail),p=g.attributes.position,colors:number[]=[]
+   const c=Math.cos(angle),sn=Math.sin(angle)
+   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),j=1+.155*Math.sin(x*11+z*15+y*7+cx*43)
+     const u=x*sx*j,v=z*sz*j;p.setXYZ(i,cx+u*c-v*sn,cy+y*sy*j,cz+u*sn+v*c)
+     const l=brightness*(.77+.23*(y*.5+.5))*(.90+.13*Math.sin(x*19+z*11+y*9));colors.push(l*.94,l*1.05,l*.84)}
+   g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();parts.push(g)
+ }
+ if(conifer){
+   for(let h=0;h<7;h++){const y=.18+h*.106,r=(alpine?.115:.182)*Math.pow(1-h/7,.85);for(let j=0;j<5;j++){const a=j*tau/5+h*1.26+(rnd()-.5)*.28,rr=r*(.85+rnd()*.25)
+       add(Math.cos(a)*rr*.49,y-rnd()*.025,Math.sin(a)*rr*.49,rr*.70,.054+(1-h/7)*.032,rr*.31,a,.54+h*.037,0)
+       add(Math.cos(a)*rr*.98,y-.027,Math.sin(a)*rr*.98,rr*.34,.034,rr*.19,a,.61+h*.034,0)
+   }}
+   add(0,.89,0,.033,.09,.031,0,.86,0)
+ }else{
+   for(let layer=0;layer<4;layer++){const y=.34+layer*.10,r=(willow?.23:.19)*Math.sin((layer+1)/5*Math.PI);for(let j=0;j<6;j++){const angle=j*tau/6+layer*1.7,rr=r*(.55+rnd()*.4)
+       add(Math.cos(angle)*rr,y+(rnd()-.5)*.065,Math.sin(angle)*rr,.080+rnd()*.039,willow?.12:.09,.077+rnd()*.032,angle,.56+layer*.075,1)
+   }}
+   add(.02,.70,0,.095,.10,.093,0,.85,1)
+ }
+ const result=mergeGeometries(parts)!;parts.forEach(g=>g.dispose());return result
+}
 function canopyShadow(){
  const n=48,data=new Uint8Array(n*n*4)
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
@@ -100,7 +128,7 @@ export function createEcology(coords:AtlasCoords){
    const tx=Math.floor(x*tileCountX),ty=Math.floor(y*tileCountY),key=tx+','+ty+','+kind
    const batch=treeGroups.get(key)??[];batch.push({x,y,scale,angle,kind,tint});treeGroups.set(key,batch);treeCount++
  }
- const leafGeos=[pineGeometry(),deciduousGeometry(),pineGeometry(true),deciduousGeometry(true)],stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
+ const leafGeos=[pineGeometry(),deciduousGeometry(),pineGeometry(true),deciduousGeometry(true)],nearLeafGeos=[0,1,2,3].map(branchCrown),stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
  const canopyTexture=canopyShadow(),canopyGeo=new THREE.PlaneGeometry(.75,.75);canopyGeo.rotateX(-Math.PI/2)
  const canopyMat=new THREE.MeshBasicMaterial({map:canopyTexture,transparent:true,opacity:.52,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
  const leafMaterial=new THREE.MeshStandardMaterial({color:'#b9c7a0',roughness:1,metalness:0,vertexColors:true})
@@ -115,7 +143,7 @@ export function createEcology(coords:AtlasCoords){
       transformed.z+=cos(windTime*.75+seed)*.015*pow(max(0.,position.y),1.7);
     #endif`)
  }
- const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number}[]=[]
+ const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number;kind:number;near:boolean}[]=[]
  for(const [key,trees] of treeGroups){
    const [tx,ty,kind]=key.split(',').map(Number)
    // Deterministic instance order allows an even density reduction at far zoom.
@@ -131,7 +159,7 @@ export function createEcology(coords:AtlasCoords){
      dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-slopeX,1,-slopeZ).normalize());dummy.scale.set(tree.scale,tree.scale,tree.scale);dummy.updateMatrix();shadow.setMatrixAt(k,dummy.matrix)
    })
    crown.instanceMatrix.needsUpdate=true;trunk.instanceMatrix.needsUpdate=true;shadow.instanceMatrix.needsUpdate=true;crown.computeBoundingSphere();trunk.computeBoundingSphere();shadow.computeBoundingSphere();vegetation.add(shadow,crown,trunk)
-   batches.push({mesh:crown,trunk,shadow,cx:(tx+.5)/tileCountX,cy:(ty+.5)/tileCountY,total:trees.length})
+   batches.push({mesh:crown,trunk,shadow,cx:(tx+.5)/tileCountX,cy:(ty+.5)/tileCountY,total:trees.length,kind,near:false})
  }
  // Deterministic sparse rock fragments in the lower mountain flanks.
  const rockRng=mulberry(631974),rocks:{x:number;y:number;s:number;tint:THREE.Color}[]=[]
@@ -177,6 +205,8 @@ export function createEcology(coords:AtlasCoords){
    vegetation.visible=enabled&&treesOn;mist.visible=enabled&&mistOn;outcrops.visible=enabled&&view.zoom>=2.45;wind.value=time
    if(vegetation.visible)for(const b of batches){
      const visible=Math.abs(b.cx-view.x)<1.2/view.zoom+.1&&Math.abs(b.cy-view.y)<1.5/view.zoom+.15
+     const near=visible&&view.zoom>=9.2&&quality>=.75&&Math.abs(b.cx-view.x)<.052&&Math.abs(b.cy-view.y)<.075
+     if(near!==b.near){b.mesh.geometry=near?nearLeafGeos[b.kind]:leafGeos[b.kind];b.near=near}
      b.mesh.visible=visible;b.trunk.visible=visible&&view.zoom>=3.4;b.shadow.visible=visible&&view.zoom>=2.5&&quality>=.7
      const fraction=(view.zoom<1.6?.43:view.zoom<2.6?.66:view.zoom<3.5?.84:1)*quality
      b.mesh.count=Math.max(1,Math.round(b.total*fraction));b.trunk.count=b.mesh.count;b.shadow.count=b.mesh.count
@@ -192,7 +222,7 @@ export function createEcology(coords:AtlasCoords){
      if(mesh.visible){mesh.position.set(wx(x),c.alt+.075*Math.sin(time*.21+c.phase),wz(y));c.volume.update(time,c.opacity*(.90+.1*Math.sin(time*.23+c.phase))*(view.zoom<1.5?.68:view.zoom<2.5?.84:1),lighting,quality>=1?24:quality>=.7?16:10)}
    }
  }
- function dispose(){leafGeos.forEach(g=>g.dispose());stemGeo.dispose();leafMaterial.dispose();trunkMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();rockGeo.dispose();rockMat.dispose();rockMesh.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
+ function dispose(){leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());stemGeo.dispose();leafMaterial.dispose();trunkMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();rockGeo.dispose();rockMat.dispose();rockMesh.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
  const cloudBanks=volumes.map(c=>new THREE.Vector4(wx(c.x),wz(c.y),c.size,c.phase))
  return {vegetation,mist,outcrops,rockCount:rocks.length,treeCount,mistCount:clouds.length+volumes.length,volumetricCloudCount:volumes.length,cloudBanks,update,dispose}
 }

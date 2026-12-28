@@ -518,10 +518,10 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  type LODEntry<M extends {root:THREE.Group}>={model:M;far:M;detail?:M;index:number;size:number}
  type ShipModel=ReturnType<typeof shipModel>|ReturnType<typeof farShipModel>
  type AnimalModel=ReturnType<typeof animalModel>|ReturnType<typeof farAnimalModel>|NonNullable<ReturnType<typeof createRiggedFauna>>
- type BirdModel=ReturnType<typeof birdModel>|ReturnType<typeof farBirdModel>
+ type BirdModel=ReturnType<typeof birdModel>|ReturnType<typeof farBirdModel>|NonNullable<ReturnType<typeof createRiggedFauna>>
  const ships: (LODEntry<ShipModel>&{cx:number;cy:number;rx:number;ry:number;phase:number;speed:number})[]=[]
  const herds:(LODEntry<AnimalModel>&{cx:number;cy:number;rx:number;ry:number;phase:number;speed:number;offsetX:number;offsetY:number;deer:boolean;species:FaunaSpecies})[]=[]
- const birds:(LODEntry<BirdModel>&{cx:number;cy:number;rx:number;ry:number;phase:number;speed:number;offsetX:number;offsetY:number})[]=[]
+ const birds:(LODEntry<BirdModel>&{cx:number;cy:number;rx:number;ry:number;phase:number;speed:number;offsetX:number;offsetY:number;species:'hawk'|'raven'|'gull'})[]=[]
  let detailBudget=0
  // Distant motion is batched with lightweight silhouettes; the detailed assets
  // are built lazily only for visible, zoomed-in creatures and ships.
@@ -560,7 +560,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
   for(const [cx,cy] of [[.67,.18],[.73,.455],[.49,.895]]){let rx=.009,ry=.014;if(!pathOK(cx,cy,rx+.002,ry+.003,true))continue;for(let n=0;n<3;n++){const model=farAnimalModel(false,n),size=.48;model.root.scale.setScalar(size);model.root.visible=false;herdGroup.add(model.root);herds.push({model,far:model,index:n,size,cx,cy,rx,ry,phase:cx*11+(n%3)*.11,speed:.15,offsetX:(n-1)*.0025,offsetY:(n%2-.5)*.003,deer:false,species:'wolf'})}}
   const birdCenters=[[.18,.31],[.48,.27],[.54,.38],[.70,.32],[.86,.61],[.24,.69],[.74,.82],[.49,.88]]
   birdCenters.forEach(([cx,cy],i)=>{for(let n=0;n<5;n++){const index=i*5+n,model=farBirdModel(index),size=.70+(n%2)*.095;model.root.scale.setScalar(size);birdGroup.add(model.root)
-    birds.push({model,far:model,index,size,cx,cy,rx:.033+(i%3)*.013,ry:.044+(i%3)*.01,phase:i*1.1,speed:.22+(i%3)*.028,offsetX:(n-2)*.0035,offsetY:Math.abs(n-2)*.0085})}})
+    birds.push({model,far:model,index,size,cx,cy,rx:.033+(i%3)*.013,ry:.044+(i%3)*.01,phase:i*1.1,speed:.22+(i%3)*.028,offsetX:(n-2)*.0035,offsetY:Math.abs(n-2)*.0085,species:i===0||i===1||i===5||i===7?'gull':i===3||i===6?'hawk':'raven'})}})
  }
  function updateLife(t:number){
     const active=mode==='3d';detailBudget=2
@@ -599,11 +599,17 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        else{h.model.legs.forEach((l,i)=>{const p=stride+([0,2.1,3.1,5.2][i]);l.pivot.rotation.x=Math.sin(p)*.73;l.shin.rotation.x=Math.max(0,Math.sin(p-.8))*.55});h.model.tail.rotation.x=Math.sin(stride*.6)*.24;h.model.animate?.(t,h.phase)}
     }
     root.dataset.riggedFauna=String(riggedCount);root.dataset.restingFauna=String(restingCount)
+    let riggedBirds=0
     if(birdGroup.visible)for(const b of birds){const a=t*b.speed+b.phase,x=b.cx+Math.cos(a)*b.rx+b.offsetX,y=b.cy+Math.sin(a)*b.ry+b.offsetY,visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY
-       chooseLOD(b,camera.zoom>=3.0,visible,birdGroup,()=>birdModel(b.index));if(!visible)continue
+       const close=camera.zoom>=(quality==='low'?6:3.8)
+       if(close&&visible&&!faunaReady(b.species,'map')&&!faunaFailed(b.species,'map'))void preloadFauna(b.species,'map')
+       if(b.detail&&!b.detail.root.userData.riggedFauna&&faunaReady(b.species,'map')){b.detail.root.removeFromParent();b.detail=undefined}
+       chooseLOD(b,close&&(faunaReady(b.species,'map')||faunaFailed(b.species,'map')),visible,birdGroup,()=>createRiggedFauna(b.species,b.index,'map')??birdModel(b.index));if(!visible)continue
        b.model.root.position.set(worldX(x),elevation(x,y)+1.7+Math.sin(t*.8+b.phase)*.18,worldZ(y));b.model.root.rotation.y=Math.atan2(-Math.sin(a)*b.rx*W,Math.cos(a)*b.ry*H)
-       const f=Math.sin(t*5.4+b.offsetX*180+b.phase)*.60;b.model.left.rotation.z=f;b.model.right.rotation.z=-f;b.model.animate?.(t,b.phase)
+       if('setClip' in b.model){const soaring=Math.sin(t*.64+b.phase+b.index*.27)>.15;b.model.root.rotation.z=-.16-Math.sin(t*.8+b.phase)*.08;b.model.animate(t,b.phase,soaring?'glide':'fly');riggedBirds++}
+       else{const f=Math.sin(t*5.4+b.offsetX*180+b.phase)*.60;b.model.left.rotation.z=f;b.model.right.rotation.z=-f;b.model.animate?.(t,b.phase)}
     }
+    root.dataset.riggedBirds=String(riggedBirds)
  }
  function alignHarbor(model:THREE.Group,m:AtlasMarker){
    if(!mapData||!model.userData.harborFacing||model.userData.harborAligned)return

@@ -453,25 +453,46 @@ function stairway(g:Sculpt,p:Palette,x:number,z:number,w:number,run:number,rise:
  const a=g.at(x,0,z);for(let j=0;j<n;j++){const h=rise*(j+1)/n;a.b('stone',p.trim,0,h/2,run/2-(j+.5)*run/n,w,h,run/n+.003,0,true)}
  for(const side of [-1,1]){a.rod('stone',p.shadow,V(side*w*.53,.018,run/2),V(side*w*.53,rise+.018,-run/2),.012)}
 }
+function gothicPinnacle(g:Sculpt,p:Palette,x:number,z:number,r:number,h:number,k:number){
+ // Slender octagonal belfry, engaged columns, sharp tracery and a tall slate spire.
+ const a=g.at(x,0,z);a.c('stone',p.shadow,0,.025,0,r*1.30,.05,r*1.18);a.c('stone',p.wall,0,h*.44,0,r,h*.86,r*.91);
+ for(const y of [h*.22,h*.53,h*.78,h*.86]){a.c('stone',p.trim,0,y,0,r*1.08,.013);a.c('stone',p.shadow,0,y-.008,0,r*1.02,.008)}
+ for(let j=0;j<8;j++){const t=j*TAU/8,xx=Math.sin(t)*r*.89,zz=Math.cos(t)*r*.89;a.rod('stone',p.trim,V(xx,.035,zz),V(xx,h*.82,zz),r*.13);if(j%2===0)windowArch(a,p,Math.sin(t)*r*.975,h*.39,Math.cos(t)*r*.975,r*.42,h*.28,t,(j+k)%3===0)}
+ a.c('stone',p.shadow,0,h*.87,0,r*1.20,.045);a.c('stone',p.trim,0,h*.90,0,r*1.18,.015);
+ const rh=r*3.9,geo=new THREE.LatheGeometry([new THREE.Vector2(r*1.14,0),new THREE.Vector2(r*.96,.022),new THREE.Vector2(r*.55,rh*.48),new THREE.Vector2(r*.25,rh*.78),new THREE.Vector2(.004,rh)],8);a.mesh(geo,'slate',p.roof,0,h*.9+.012,0,0,[r*TAU/.12,rh/.12]);a.rod('metal',p.metal,V(0,h*.9+rh,0),V(0,h*.9+rh+.085,0),.0038);a.b('metal',p.metal,0,h*.9+rh+.060,0,.045,.004,.005)
+}
 function tallGothicCity(g:Sculpt,p:Palette,k:number){
- // A monumental silhouette with a defensible lower town and elevated cathedral precinct.
- const high=terrace(g,p,0,-.23,.95,.62,.13)
- cathedral(high,p,0,-.018,k)
- squareTower(high,p,0,-.20,.156,.64,true,k+2)
+ // Vigerval's authored identity is a cathedral city rather than a solitary
+ // castle. Three nested precincts rise from a populated lower town to the
+ // monumental skyline; distinct narrow urban buildings create a dense silhouette.
+ p={...p,wall:'#8e9392',trim:'#bfbaa9',shadow:'#5c6364',roof:'#323f49',wood:'#68503d',plaster:'#bdaf98',metal:'#91816b',cloth:'#77443d',floor:'#8f8e82'}
+ const lower=terrace(g,p,0,0,1.28,1.17,.068);
+ const middle=terrace(lower,p,0,-.23,1.09,.66,.14);
+ const upper=terrace(middle,p,0,-.18,.73,.61,.095);
+ cathedral(upper,p,0,.022,k);gothicPinnacle(upper,p,0,-.265,.098,.66,k+2)
  for(const side of [-1,1]){
-  house(high,p,side*.365,-.12,.15,.23,.245,.145,side*.05,true,k+1+(side+1))
-  house(high,p,side*.37,.17,.15,.165,.18,.13,side*.04,false,k+2)
-  // Rear pinnacles and parapets carve a distinctive Gothic skyline.
-  squareTower(g,p,side*.48,-.47,.12,.45,true,k+3)
-  house(g,p,side*.36,.285,.23,.24,.21,.16,side*.17,true,k+2)
-  house(g,p,side*.30,.45,.175,.16,.15,.11,side*.12,true,k+3)
-  for(const z of [-.40,-.20,.02]){
-   const x=side*.47;g.b('stone',p.shadow,x,.071,z,.051,.142,.071,0,true)
-   g.b('stone',p.trim,x,.143,z,.061,.018,.083)
-  }
+  gothicPinnacle(middle,p,side*.46,-.23,.072,.47,k+3);gothicPinnacle(upper,p,side*.30,-.20,.043,.35,k+1);
+  house(middle,p,side*.37,.07,.16,.24,.31,.13,side*.04,true,k+side+5)
+  house(middle,p,side*.36,.27,.16,.17,.23,.13,side*.035,false,k+3)
+  // Buttressed upper retaining wall, corner stairs and four densely arranged
+  // merchant / residential roofs instead of an empty courtyard.
+  for(const z of [-.34,-.10,.12]){const x=side*.527;lower.b('stone',p.shadow,x,.072,z,.07,.144,.085,0,true);lower.b('stone',p.trim,x,.14,z,.077,.018,.089)}
+  house(lower,p,side*.44,.215,.19,.21,.24,.145,side*.045,true,k+5)
+  house(lower,p,side*.235,.238,.15,.18,.22,.11,side*.02,true,k+6)
+  house(lower,p,side*.41,.43,.18,.17,.19,.13,side*.10,true,k+7)
+  house(lower,p,side*.22,.46,.14,.15,.18,.09,side*.03,false,k+8)
+  // Processional route flanked by arched stone galleries and wrought sign poles.
+  for(let j=0;j<3;j++){const x=side*.19,z=.045+j*.07;lower.b('stone',p.trim,x,.052,z,.025,.104,.023);lower.rod('metal',p.metal,V(x,.104,z),V(x,.145,z),.004);lower.b('metal',p.metal,x,.137,z,.018,.016,.017);lower.b('glass','#d7a959',x,.139,z+.010,.012,.014,.006)}
  }
- road(g,p,0,.38,.21,.34);stairway(g,p,0,.16,.205,.22,.143,8)
- cityRamparts(g,p,k,1.02)
+ road(lower,p,0,.38,.185,.41);stairway(lower,p,0,.07,.165,.24,.149,9);stairway(middle,p,0,.04,.175,.16,.103,7);
+ market(lower,p,-.46,.025,k+3);market(lower,{...p,cloth:'#6b5141'},.46,.025,k+7)
+ const outline:[number,number][]=[[-.64,-.48],[-.42,-.61],[.43,-.61],[.64,-.45],[.64,.47],[.23,.61],[-.23,.61],[-.64,.47]];
+ for(let i=0;i<outline.length;i++)if(i!==5)wall(g,p,outline[i],outline[(i+1)%outline.length],.205+(i%2)*.024,.061)
+ for(const [i,pt] of outline.entries())if(i!==5&&i!==6)roundTower(g,p,pt[0],pt[1],.084+(i%2)*.007,.30+(i%3)*.035,i%3!==1,k+i);
+ gate(g,p,0,.61,.40,.245,.14);gothicPinnacle(g,p,-.225,.60,.053,.335,k+1);gothicPinnacle(g,p,.225,.60,.053,.335,k+2)
+ // Heraldic banners above the entrance, Gothic gate piers and broken tonal
+ // variation in the masonry come from the WEND architectural surface system.
+ flag(g,p,-.225,.285,.667,.063,.135);flag(g,p,.225,.285,.667,.063,.135)
 }
 function seismitTradeCity(g:Sculpt,p:Palette,k:number){
  // The road divides the old citadel from an unmistakable open trading precinct.

@@ -6,7 +6,8 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js'
  * See docs/FAUNA-ASSET-PROVENANCE.md. Map loads the 10k-triangle LOD; inspection
  * loads the 50k LOD independently. Original 2D mode and low-detail stand-ins
  * remain functional even when a GLB cannot be fetched. */
-export type FaunaSpecies='horse'|'stag'|'wolf'
+export type FaunaSpecies='horse'|'stag'|'wolf'|'hawk'|'raven'|'gull'
+export const isAvian=(s:FaunaSpecies)=>s==='hawk'||s==='raven'||s==='gull'
 export type FaunaQuality='map'|'study'
 export type FaunaClip='walk'|'run'|'idle'|'canter'|'look-around'|'howl'|'jump'|'browse'|'sniff'
 type Loaded={gltf:GLTF;buffer:ArrayBuffer}
@@ -25,18 +26,18 @@ export function getFaunaSource(s:FaunaSpecies,q:FaunaQuality){return cache.get(k
 export function createRiggedFauna(s:FaunaSpecies,index:number,q:FaunaQuality='map'){
  const source=cache.get(key(s,q));if(!source)return null
  const model=clone(source.gltf.scene) as THREE.Group,root=new THREE.Group(),bones:THREE.Bone[]=[],materials:THREE.Material[]=[]
- const scale=s==='horse'?.42:s==='stag'?.35:.40
+ const avian=isAvian(s),scale=avian?.40:s==='horse'?.42:s==='stag'?.35:.40
  model.scale.setScalar(scale);model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model)
  model.position.y=-bounds.min.y;const baseY=model.position.y;root.add(model);root.name='WEND '+s;root.userData.riggedFauna=s;root.userData.faunaLOD=q
  const palette=s==='horse'?['#d4b99a','#a07953','#6e655d','#d8d4c9']:s==='stag'?['#d0ad8c','#b69d82','#ddd3bc']:['#b8b8b0','#8a8279','#dfdfd8']
- model.traverse(o=>{if(o instanceof THREE.Bone)bones.push(o);if(o instanceof THREE.SkinnedMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;const m=(o.material as THREE.MeshStandardMaterial).clone();m.roughness=.78;m.metalness=0;m.side=THREE.DoubleSide;m.color.set(q==='study'&&index===0?'#ffffff':palette[index%palette.length]);o.material=m;materials.push(m)}})
+ model.traverse(o=>{if(o instanceof THREE.Bone)bones.push(o);if(o instanceof THREE.SkinnedMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;const adapt=(source:THREE.Material)=>{const m=source.clone() as THREE.MeshStandardMaterial;m.roughness=avian?Math.max(.48,m.roughness):.78;m.metalness=0;m.side=THREE.DoubleSide;if(!avian)m.color.set(q==='study'&&index===0?'#ffffff':palette[index%palette.length]);materials.push(m);return m};o.material=Array.isArray(o.material)?o.material.map(adapt):adapt(o.material)}})
  // Sample real skinned sole vertices, not invisible helper pivots. This keeps
  // walk/idle/browsing planted and prevents ground penetration during a run.
  const footSamples:{mesh:THREE.SkinnedMesh;ids:number[]}[]=[];model.traverse(o=>{if(o instanceof THREE.SkinnedMesh){const a=o.geometry.getAttribute('position'),low=o.geometry.boundingBox??(o.geometry.computeBoundingBox(),o.geometry.boundingBox!),c:number[]=[];for(let i=0;i<a.count;i++)if(a.getY(i)<low.min.y+.065)c.push(i);const n=Math.min(q==='map'?32:72,c.length);footSamples.push({mesh:o,ids:Array.from({length:n},(_,i)=>c[Math.floor(i*c.length/n)])})}});const groundInverse=new THREE.Matrix4(),footV=new THREE.Vector3();
- function plant(){model.position.y=baseY;root.updateWorldMatrix(true,false);root.updateMatrixWorld(true);groundInverse.copy(root.matrixWorld).invert();let min=Infinity;for(const sample of footSamples){const mat=new THREE.Matrix4().multiplyMatrices(groundInverse,sample.mesh.matrixWorld);for(const i of sample.ids){sample.mesh.getVertexPosition(i,footV).applyMatrix4(mat);min=Math.min(min,footV.y)}}if(Number.isFinite(min)){const onGround=!['run','canter','jump'].includes(selected);const correction=onGround?min:Math.min(0,min);model.position.y=baseY-THREE.MathUtils.clamp(correction,-.18,.18);root.userData.groundError=Number((min-(baseY-model.position.y)).toFixed(4));model.updateMatrixWorld(true)}}
- const mixer=new THREE.AnimationMixer(model),clips=source.gltf.animations.map(sourceClip=>{const clip=sourceClip.clone();for(const tr of clip.tracks){if(/^root\.position$/i.test(tr.name)){const bone=model.getObjectByName('root');if(bone)for(let k=0;k<tr.values.length;k+=3){tr.values[k]=bone.position.x;tr.values[k+2]=bone.position.z}}}return clip}),actions=new Map<string,THREE.AnimationAction>()
+ function plant(){if(avian&&['fly','glide','bank turn','take off','land','flap wings'].includes(selected)){model.position.y=baseY;root.userData.groundError=0;return}model.position.y=baseY;root.updateWorldMatrix(true,false);root.updateMatrixWorld(true);groundInverse.copy(root.matrixWorld).invert();let min=Infinity;for(const sample of footSamples){const mat=new THREE.Matrix4().multiplyMatrices(groundInverse,sample.mesh.matrixWorld);for(const i of sample.ids){sample.mesh.getVertexPosition(i,footV).applyMatrix4(mat);min=Math.min(min,footV.y)}}if(Number.isFinite(min)){const onGround=!['run','canter','jump'].includes(selected);const correction=onGround?min:Math.min(0,min);model.position.y=baseY-THREE.MathUtils.clamp(correction,-.18,.18);root.userData.groundError=Number((min-(baseY-model.position.y)).toFixed(4));model.updateMatrixWorld(true)}}
+ const mixer=new THREE.AnimationMixer(model),clips=source.gltf.animations.map(sourceClip=>{const clip=sourceClip.clone();for(const tr of clip.tracks){if(/^root\.position$/i.test(tr.name)||(avian&&s==='raven'&&/^hips\.position$/i.test(tr.name))){const bone=model.getObjectByName(tr.name.slice(0,-9))??model.getObjectByName('root');if(bone)for(let k=0;k<tr.values.length;k+=3){tr.values[k]=bone.position.x;tr.values[k+2]=bone.position.z}}}return clip}),actions=new Map<string,THREE.AnimationAction>()
  for(const clip of clips){const a=mixer.clipAction(clip);a.setLoop(THREE.LoopRepeat,Infinity);actions.set(clip.name.toLowerCase(),a)}
- let selected='walk',last=0,transition=0,clockOffset=index*.07;const choose=(n:string)=>actions.has(n)?n:(actions.has('walk')?'walk':clips[0].name.toLowerCase())
+ let selected=avian?'fly':'walk',last=0,transition=0,clockOffset=index*.07;const choose=(n:string)=>actions.has(n)?n:(actions.has('walk')?'walk':clips[0].name.toLowerCase())
  let action=actions.get(choose(selected))!;action.play();action.setEffectiveWeight(1)
  function setClip(n:string,fade=.24){n=choose(n);if(n===selected)return;const next=actions.get(n)!;next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();if(fade>0)next.crossFadeFrom(action,fade,false);else action.stop();action=next;selected=n;transition=fade;clockOffset=-last}
  // Animation clocks are independent per individual; direct sampling remains
@@ -47,5 +48,5 @@ export function createRiggedFauna(s:FaunaSpecies,index:number,q:FaunaQuality='ma
    if(dt>=0&&dt<.25&&transition>0){mixer.update(dt);transition=Math.max(0,transition-dt)}else{for(const a of actions.values())if(a!==action)a.stop();action.play();action.setEffectiveWeight(1);action.time=((t+phase*.12+clockOffset)%action.getClip().duration+action.getClip().duration)%action.getClip().duration;mixer.update(0);transition=0}plant()
  }
  animate(0,index*.37)
- return {root,legs:[],tail:new THREE.Group(),animate,bones,clips:clips.map(c=>c.name),setClip,dispose:()=>{mixer.stopAllAction();mixer.uncacheRoot(model);materials.forEach(m=>m.dispose())}}
+ return {root,legs:[],tail:new THREE.Group(),animate,bones,clips:clips.map(c=>c.name.toLowerCase()),setClip,dispose:()=>{mixer.stopAllAction();mixer.uncacheRoot(model);materials.forEach(m=>m.dispose())}}
 }
