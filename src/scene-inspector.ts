@@ -116,12 +116,12 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    renderer.domElement.dataset.triangles=String(Math.round(triangles));scene.add(model)
    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2)
    model.position.sub(center);model.position.y-=bounds.min.y-center.y
-   target=new THREE.Vector3(0,size.y*.51,0)
+   target=new THREE.Vector3(0,size.y*(signatureCity?.44:.51),0)
    key.position.copy(new THREE.Vector3(-radius*3,radius*5,radius*3));key.target.position.copy(target);scene.add(key.target);key.castShadow=true
    key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius
    plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:next.collection?.category==='bird'?.13:next.collection?.category==='animal'?.19:.25}));plane.rotation.x=-Math.PI/2;plane.position.y=next.collection?.category==='bird'?-radius*.34:-.012;plane.receiveShadow=true;scene.add(plane)
    camera=new THREE.PerspectiveCamera(36,1,.01,Math.max(20,radius*35))
-   const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='wagon'?1.15:next.collection?.category==='animal'?1.23:next.collection?.category==='ship'?1.1:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='wagon'?1.08:next.collection?.category==='animal'?1.18:next.collection?.category==='bird'?1.03:next.collection?.category==='ship'?1.0:signatureCity?1.02:.84,d=radius*(next.collection?1.92:signatureCity?2.11:2.06)
+   const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='wagon'?1.15:next.collection?.category==='animal'?1.23:next.collection?.category==='ship'?1.1:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='wagon'?1.08:next.collection?.category==='animal'?1.18:next.collection?.category==='bird'?1.03:next.collection?.category==='ship'?1.0:signatureCity?1.02:.84,d=radius*(next.collection?1.92:signatureCity?2.52:2.06)
    initial=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,polar,ang)).add(target);camera.position.copy(initial)
    controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=true;controls.dampingFactor=.09;controls.enablePan=false;controls.minDistance=radius*1.55;controls.maxDistance=radius*5.2;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI*.53;controls.autoRotateSpeed=.44;controls.addEventListener('start',()=>setSpin(false));controls.update()
    setSpin(!matchMedia('(prefers-reduced-motion: reduce)').matches)

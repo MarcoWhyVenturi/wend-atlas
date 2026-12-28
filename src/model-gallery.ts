@@ -33,11 +33,11 @@ export function createModelGallery(o:{getLang:()=>Lang;lookup:(id:string)=>Entry
  }
  function render(){
    const l=o.getLang(),w=words[l],v=o.lookup('psd-131')
-   q('#modelIndexTitle').textContent=w.title;q('#modelIndexSub').textContent=w.sub
+   q('#modelIndexTitle').textContent=w.title;q('#modelIndexSub').textContent=w.sub;q('.model-index-head small').textContent=({en:'WEND · THE LIVING ATLAS',ru:'ВЭНД · ЖИВОЙ АТЛАС',uk:'ВЕНД · ЖИВИЙ АТЛАС'})[l]
    q('.model-index-close').setAttribute('aria-label',w.close)
    const search=q<HTMLInputElement>('#modelIndexSearch');search.placeholder=w.search;search.setAttribute('aria-label',w.search)
    q('.model-index-footer').textContent=w.note
-   q('.model-index-hero').innerHTML=v?'<button type="button" data-model-index-id="psd-131"><img src="'+esc(src('map/3d/landmarks/psd-131.webp'))+'" alt="'+esc(titleFor(v,l))+'"></button><div><small>'+esc(w.hero)+'</small><h3>'+esc(titleFor(v,l))+'</h3><p>'+esc(w.caption)+'</p><button class="model-hero-open" type="button" data-model-index-id="psd-131">'+icon('shape')+esc(w.inspect)+'</button></div>':''
+   q('.model-index-hero').innerHTML=v?'<button type="button" data-model-index-id="psd-131"><img src="'+esc(src('map/3d/landmarks/psd-131-hero.webp'))+'" alt="'+esc(titleFor(v,l))+'"></button><div><small>'+esc(w.hero)+'</small><h3>'+esc(titleFor(v,l))+'</h3><p>'+esc(w.caption)+'</p><button class="model-hero-open" type="button" data-model-index-id="psd-131">'+icon('shape')+esc(w.inspect)+'</button></div>':''
    renderGrid()
  }
  function open(){focus=document.activeElement instanceof HTMLElement?document.activeElement:null;filter='all';q<HTMLInputElement>('#modelIndexSearch').value='';render();if(!d.open)d.showModal();d.scrollTop=0;q<HTMLButtonElement>('.model-index-close').focus({preventScroll:true})}

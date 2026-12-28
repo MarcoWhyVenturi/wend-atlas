@@ -194,6 +194,8 @@ try:
         model_gallery=page.locator("dialog.model-index-dialog")
         model_gallery.wait_for(state="visible")
         check(model_gallery.locator(".model-index-card").count()==34, "The full model gallery contains 34 real studies and original emblems")
+        model_gallery.locator(".model-index-hero img").evaluate("e=>e.decode()")
+        check(model_gallery.locator(".model-index-hero img").evaluate("e=>e.naturalWidth>=1000&&e.src.includes('psd-131-hero.webp')"), "The signature model gallery hero uses a native high-resolution actual render")
         model_gallery.locator("[data-model-index-filter=landmarks]").click()
         check(model_gallery.locator(".model-index-card").count()==10, "Model gallery filters the signature city miniatures")
         model_gallery.locator("[data-model-index-filter=heraldry]").click()

@@ -40,6 +40,10 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![The full gallery of actual model studies and heraldry](docs/latest-model-gallery.webp)
 
+![The signature city collection, filtered and inspected in the gallery](docs/latest-model-gallery-grid.webp)
+
+![The actual model inspector with clear mobile framing](docs/latest-model-viewer-mobile.webp)
+
 ### Narrative design
 
 ![The session-local drafting desk: trilingual node and choice editing, destinations and flags](docs/latest-narrative-drafting.webp)
@@ -74,6 +78,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - An illustrated index with 53 distinct full-size environment paintings (including unique artwork for every city and capital), lightweight preview cards, keyboard navigation, and links back to the relevant geographic record.
 - Four map-lens presets (Living, Political, Chronicle and Nature), with individually adjustable layers and preserved source geography.
 - Illustrated atlas destinations, a localized wordmark and genuine staged loading with a progress indicator. Gallery toolbars remain accessible while browsing long collections; automatic 3D labels avoid the map controls and screen edges.
+- A dedicated high-resolution render of Vigerval in the model gallery, with a safer inspection-camera framing checked on desktop and narrow screens.
 - A world navigator derived from exact registered map layers, with the actual camera footprint, direct map navigation, keyboard panning, and compact mobile support.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with multidirectional geometric swell, wind ripples, coastal foam and reflections, dense instanced woods, eight ray-marched volumetric cloud banks with internal light and parallax, and articulated ship, animal and bird models.

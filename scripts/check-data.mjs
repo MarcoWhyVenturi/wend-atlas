@@ -66,6 +66,7 @@ const heraldicIds=labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id);
 assert.equal(heraldicIds.length,13);
 for(const id of heraldicIds)hasAsset('map/3d/crests/'+id+'.png');
 for(const id of ['psd-131',...labels.filter(e=>e.kind==='capital').map(e=>e.id)])hasAsset('map/3d/landmarks/'+id+'.webp');
+hasAsset('map/3d/landmarks/psd-131-hero.webp');
 hasAsset('map/navigator.webp');
 hasAsset('map/3d/geography.png');hasAsset('map/3d/celestial-sky.webp');
 for(const name of ['meadow','granite','dry-earth'])hasAsset('map/3d/materials/'+name+'.webp');
