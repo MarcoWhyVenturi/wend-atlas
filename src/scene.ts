@@ -11,6 +11,7 @@ import { createCaravans } from './scene-caravans'
 import { createStrategyTerrain } from './scene-terrain'
 import { heraldicModel } from './scene-heraldry'
 import {createLightingState,type AtlasLight} from './scene-lighting'
+import {captureSurface,paintSky,paintMarkers,decorateCapture,captureBlob,type CaptureOptions} from './scene-capture'
 
 export type AtlasMarker={id:string;x:number;y:number;label:string;kind?:string}
 export const graphicsModes=['low','balanced','high'] as const
@@ -22,7 +23,7 @@ export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion}
 export type AtlasCallbacks={onSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void}
 export interface AtlasScene {
  setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
- getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;reset():void;dispose():void
+ getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number):void;reset():void;dispose():void
 }
 type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
 const W=120,H=W*2411/4608, MAX_ELEVATION=4.5
@@ -241,8 +242,16 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
  const wheel=(e:WheelEvent)=>{e.preventDefault();cancelTravel();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0012),.8,14);apply()}
  root.addEventListener('pointerdown',px);root.addEventListener('pointermove',pm);root.addEventListener('pointerup',pu);root.addEventListener('pointercancel',pu);root.addEventListener('wheel',wheel,{passive:false})
  const ro=new ResizeObserver(apply);ro.observe(root)
+ async function captureFrame(options:CaptureOptions){
+   const shot=captureSurface(root);await paintSky(root,shot)
+   const base=root.getBoundingClientRect()
+   for(const image of images.values()){if(image.hidden||!image.complete||!image.naturalWidth)continue;const r=image.getBoundingClientRect();shot.ctx.drawImage(image,r.left-base.left,r.top-base.top,r.width,r.height)}
+   if(!localCanvas.hidden){const r=localCanvas.getBoundingClientRect();shot.ctx.drawImage(localCanvas,r.left-base.left,r.top-base.top,r.width,r.height)}
+   if(routeSvg.children.length){try{const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(routeSvg)],{type:'image/svg+xml'}));const im=await new Promise<HTMLImageElement>((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url});const r=routeSvg.getBoundingClientRect();shot.ctx.drawImage(im,r.left-base.left,r.top-base.top,r.width,r.height);URL.revokeObjectURL(url)}catch{/* route labels remain visible */}}
+   paintMarkers(root,shot,options.labels);decorateCapture(shot,options);return captureBlob(shot)
+ }
  const api:AtlasScene={
- is3dSupported:()=>false,getRegionAt:regionAt,setRoute:routeSet,
+ captureFrame,getView:()=>({...view}),is3dSupported:()=>false,getRegionAt:regionAt,setRoute:routeSet,
  setLocale(lang){locale=lang;root.dataset.locale=lang;note.textContent=lang==='ru'?'2D · WebGL недоступен':lang==='uk'?'2D · WebGL недоступний':'2D · WebGL unavailable';const h=images.get('heraldry');if(h)h.src=asset(lang==='en'?'map/heraldry.png':'map/3d/heraldry-'+lang+'.png');lastLocalized='';apply()},
  setMarkers(ms){const ids=new Set(ms.map(m=>m.id));for(const [id,e]of elements)if(!ids.has(id)){e.button.remove();elements.delete(id)}
  for(const m of ms){let e=elements.get(m.id);if(!e){const button=markerButton(m,callbacks);markerLayer.append(button);e={data:m,button};elements.set(m.id,e)}else{e.data=m;updateMarkerButton(e.button,m)}}apply()},
@@ -628,6 +637,16 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v);fallback.setRoute?.(routePoints,routeActive)
    }
  }
+ async function captureFrame(options:CaptureOptions){
+   if(fallback)return fallback.captureFrame?.(options)??null
+   if(!ready||disposed)return null
+   const shot=captureSurface(root);await paintSky(root,shot)
+   if(disposed||fallback)return null
+   const previous=renderer.getPixelRatio()
+   try{renderer.setPixelRatio(shot.scale);renderer.setSize(shot.width,shot.height,false);controls.update();fitProjection();layoutMarkers();renderer.render(scene,camera);shot.ctx.drawImage(renderer.domElement,0,0,shot.width,shot.height)}
+   finally{renderer.setPixelRatio(previous);renderer.setSize(width(),height(),false)}
+   paintMarkers(root,shot,options.labels);decorateCapture(shot,options);return captureBlob(shot)
+ }
  let lossHandler=()=>{if(disposed||fallback)return;cancelAnimationFrame(frame);controls.dispose();ro.disconnect();renderer.dispose();renderer.domElement.remove();markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v);fallback.setRoute?.(routePoints,routeActive)}
  renderer.domElement.addEventListener('webglcontextlost',lossHandler,{once:true})
  frame=requestAnimationFrame(animate);void init()
@@ -646,7 +665,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       }
       layoutMarkers()
     },
-    focus,setRoute,getRegionAt,setLocale,setGraphics,setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
+    focus,setRoute,getRegionAt,setLocale,setGraphics,captureFrame,getView:()=>fallback?.getView?.()??currentView(),getAngle:()=>({phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()}),setAngle(phi,theta){if(fallback||mode!=='3d'||!Number.isFinite(phi+theta))return;const r=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(r,clamp(phi,reliefBounds.minPhi,reliefBounds.maxPhi),clamp(theta,reliefBounds.minTheta,reliefBounds.maxTheta))));controls.update();fitStamp='';fitProjection();notify(true)},setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
     zoomBy(factor){if(fallback){fallback.zoomBy(factor);return}const v=currentView();focus(v.x,v.y,(transition?.toZoom??v.zoom)*factor)},
     panBy(dx,dy){if(fallback){fallback.panBy(dx,dy);return}const v=currentView();focus(v.x+dx,v.y+dy,v.zoom)},
     setLayer(id,visible){layerStates[id]=visible;if(fallback){fallback.setLayer(id,visible);return}if(id==='terrain'||id==='roads')syncWorldMode();lastDrawState='';composite();layoutMarkers()},

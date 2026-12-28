@@ -9,6 +9,8 @@ from pathlib import Path
 from threading import Thread
 import os
 import sys
+import struct
+from urllib.parse import urlparse, parse_qs
 
 from playwright.sync_api import sync_playwright
 
@@ -130,6 +132,26 @@ try:
         check(dialog.locator("#modelTitle").inner_text() == "Open cargo wagon" and dialog.locator("[data-model-action=motion]").is_visible(), "Cargo wagon has independent movement controls")
         page.keyboard.press("Escape")
         dialog.wait_for(state="hidden")
+        find(page, "Great Shira")
+        page.locator("#openPhoto").click()
+        check(page.locator("#photoBar").is_visible() and page.locator("#mapSection").evaluate("e=>e.getBoundingClientRect().width===innerWidth"), "Photography mode fills the viewport")
+        page.locator("button[data-light=dusk]").click()
+        page.locator("#photoLabels").click()
+        page.locator("#photoShare").click()
+        link = page.locator("#photoLink").input_value()
+        query = parse_qs(urlparse(link).query)
+        check(query.get("entry")==["author-export-82"] and query.get("light")==["dusk"] and "angle" in query and query.get("labels")==["0"], "Share link records coordinates, angle, light, entry and labels")
+        with page.expect_download(timeout=150000) as event:
+            page.locator("#photoSave").click()
+        downloaded = event.value.path()
+        header = downloaded.read_bytes()[:24]
+        check(header[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",header[16:24])[0]>=2000, "Actual high-resolution PNG can be downloaded")
+        page.keyboard.press("Escape")
+        check(page.locator("#photoBar").is_hidden(), "Leaving photo mode restores the atlas")
+        page.goto(link)
+        page.locator("#sceneLoading").wait_for(state="hidden")
+        page.wait_for_function("document.querySelector('.detail-head h1')?.textContent==='Great Shira'")
+        check(page.locator("button[data-light=dusk]").get_attribute("aria-pressed")=="true" and page.locator("#mapFrame").get_attribute("data-mode")=="3d", "Deep link restores the selected record and lighting")
         find(page, "What the stone cannot say")
         narrative = page.locator("#narrativeDialog")
         narrative.wait_for(state="visible")
@@ -148,6 +170,12 @@ try:
         mobile = fallback.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, reduced_motion="reduce")
         open_atlas(mobile, expected_no_webgl=True)
         check(mobile.locator("#mode3d").is_disabled(), "No-WebGL fallback remains usable")
+        mobile.locator("#openPhoto").click()
+        check(mobile.locator("#photoBar").is_visible() and mobile.evaluate("document.body.scrollWidth===innerWidth"), "Mobile fallback photography mode fits")
+        with mobile.expect_download(timeout=90000) as fallback_image:
+            mobile.locator("#photoSave").click()
+        check(fallback_image.value.path().read_bytes()[:8]==b"\x89PNG\r\n\x1a\n", "Original illustrated chart exports without WebGL")
+        mobile.locator("#photoClose").click()
         mobile.locator("#mobileOpen").click()
         mobile.locator("[data-action=illustrated]").click()
         check(mobile.locator(".gallery-card").count() == 32, "All 32 distinct paintings accessible")

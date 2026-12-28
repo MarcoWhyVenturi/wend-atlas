@@ -8,6 +8,10 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Actual strategy-map relief with volumetric clouds](docs/v09-world-final.webp)
 
+![Actual locally exported WEND atlas picture, dusk](docs/v15-photo-export.webp)
+
+![Cartographer’s photography studio](docs/v15-photo-studio.webp)
+
 ![The living relief at dusk](docs/v05-dusk-final.webp)
 
 ![Moonlit seas and settlement lights](docs/v05-night-final.webp)
@@ -59,6 +63,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - Regional climate and mountain relief, separate animated 3D river surfaces following the exact recorded channels, distinct inland lakes and marine water, more naturally shaded forests and cloud banks.
 - Weathered 3D road surfaces traced from the existing reconstructed road linework, nine real geometric stone and timber bridge miniatures at detected water crossings (illustrative, not new canon), and clear roads and riverbanks free of misplaced trees.
 - Twelve decorative merchant routes traced along the reconstructed road mask, with articulated horses, covered and open cargo wagons, moving wheels and harness traces, bridge-aware placement, and an independent visible layer. These are illustrative travellers, not new historical lore.
+- A cartographer’s photography studio with fullscreen composition, optional title frame and labels, PNG downloads rendered at up to double screen resolution (maximum 4096 px), and shareable view links restoring location, language, camera angle, map mode and light. Both WebGL and illustrated fallback support local export.
 - Three localized graphics presets (economy, balanced, high), adjusting actual renderer resolution, cloud ray-march samples and woodland density; the illustrated 2D chart is unaffected.
 - Fifteen branching, illustrated conversations with 100 localized nodes, eight original guide portraits and 40 journal discoveries, with optional spoiler gates and saved progress.
 - An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, single-flag and conjunctive conditions, a zoomable branching graph and portable JSON/CSV exports (not a native Articy project).

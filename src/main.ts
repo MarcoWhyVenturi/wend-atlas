@@ -18,11 +18,12 @@ import {pantheon,pantheonCopy,type Deity} from './pantheon';
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const app=$('app');
 const storage={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}};
-let lang:Lang=langs.includes(storage.get('wend-atlas-language') as Lang)?storage.get('wend-atlas-language') as Lang:'en';
+const sharedParams=new URLSearchParams(location.search);const sharedLang=sharedParams.get('lang') as Lang;const sharedLight=sharedParams.get('light') as AtlasLight;
+let lang:Lang=langs.includes(sharedLang)?sharedLang:langs.includes(storage.get('wend-atlas-language') as Lang)?storage.get('wend-atlas-language') as Lang:'en';
 let mode:'2d'|'3d'='3d';
 let orbitEnabled=false;
 let atlasGraphics:AtlasGraphics=graphicsModes.includes(storage.get('wend-atlas-graphics') as AtlasGraphics)?storage.get('wend-atlas-graphics') as AtlasGraphics:matchMedia('(max-width: 800px)').matches?'balanced':'high';
-let atlasLight:AtlasLight=lightingModes.includes(storage.get('wend-atlas-light') as AtlasLight)?storage.get('wend-atlas-light') as AtlasLight:'day';
+let atlasLight:AtlasLight=lightingModes.includes(sharedLight)?sharedLight:lightingModes.includes(storage.get('wend-atlas-light') as AtlasLight)?storage.get('wend-atlas-light') as AtlasLight:'day';
 let tab:'world'|'chronicles'|'index'|'journeys'='world';
 let chronicleView:'events'|'codex'|'stories'='events';
 type CodexEntry=(typeof codexEntries)[number];
@@ -37,7 +38,7 @@ let soundEnabled=false; let musicEnabled=true;let natureEnabled=true;let soundEr
 let soundVolume=Number(storage.get('wend-atlas-volume')??.55);
 if(!Number.isFinite(soundVolume)||soundVolume<0||soundVolume>1)soundVolume=.55;
 let region:Biome='plains';
-let drawerOpen=false;
+let drawerOpen=false;let photoOpen=false,photoFrame=true,photoOldLabels=true,photoOldOrbit=false,photoBusy=false;
 let popup:'layers'|'sound'|null=null;
 type SearchHit={type:'entry';entry:Entry}|{type:'codex';entry:CodexEntry}|{type:'story';entry:NarrativeConversation}|{type:'deity';entry:Deity};
 let queryResults:SearchHit[]=[];
@@ -94,8 +95,22 @@ app.innerHTML=`
           <button type="button" id="resetMap" class="tool-button" data-title="reset">${icon('home')}</button>
           <span class="rail-divider"></span>
           <button type="button" id="openSound" class="tool-button" data-title="audio" aria-expanded="false">${icon('muted')}</button>
+          <button type="button" id="openPhoto" class="tool-button" data-title="photoMode">${icon('camera')}</button>
           <button type="button" id="fullscreen" class="tool-button fullscreen-control" data-title="fullScreen">${icon('maximize')}</button>
         </div>
+        <aside id="photoBar" class="photo-bar decorative-panel" hidden aria-label="Atlas studio">
+          <div class="photo-heading"><span>${icon('camera')}</span><div><small data-t="photoKicker"></small><strong data-t="photoMode"></strong></div></div>
+          <div class="photo-actions">
+            <button id="photoLabels" type="button" class="photo-option" aria-pressed="true"><span data-t="photoLabels"></span></button>
+            <button id="photoFrame" type="button" class="photo-option" aria-pressed="true"><span data-t="photoFrame"></span></button>
+            <button id="photoShare" type="button" class="photo-option">${icon('link')}<span data-t="shareView"></span></button>
+            <button id="photoSave" type="button" class="photo-option photo-primary">${icon('download')}<span data-t="savePng"></span></button>
+            <button id="photoClose" type="button" class="photo-option" data-title="close">${icon('cross')}<span data-t="close"></span></button>
+          </div>
+          <p class="photo-hint" id="photoHint" role="status" data-t="photoHint"></p>
+          <input id="photoLink" type="text" readonly hidden aria-label="Shareable map link">
+        </aside>
+        <div id="photoPreviewFrame" class="photo-preview-frame" hidden aria-hidden="true"><div><b>WEND</b><span data-t="atlas"></span></div></div>
         <div id="journeyHud" class="journey-hud decorative-panel" hidden aria-label="Guided journey"></div>
         <div class="stage-bottom">
           <div class="region-indicator"><span class="region-pulse"></span><span class="small-label" data-t="scene"></span><span class="region-name" id="regionText"></span></div>
@@ -161,7 +176,7 @@ function applyLocale(){
   $('searchInput').setAttribute('placeholder',t('searchPlaceholder'));
   $('clearSearch').setAttribute('aria-label',t('clear'));
   document.querySelectorAll<HTMLElement>('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
-  updateCameraUI();updateLightingUI();
+  updateCameraUI();updateLightingUI();updatePhotoUI();
   if(fallback)$('mode3d').title=t('viewUnavailable');
   const fallbackNote=$('atlasScene').querySelector<HTMLElement>('.wend-map-render-note');if(fallbackNote&&fallback)fallbackNote.textContent=t('viewUnavailable');
   updateAudioUI();
@@ -342,7 +357,7 @@ function renderPanel(){
   if(active)panel.querySelector<HTMLElement>('[data-tour-action="'+active+'"]')?.focus({preventScroll:true});
   updateJourneyProgress();
 }
-function openDrawer(){drawerOpen=true;$('inspector').classList.add('is-open');app.classList.add('drawer-open')}
+function openDrawer(){if(photoOpen)return;drawerOpen=true;$('inspector').classList.add('is-open');app.classList.add('drawer-open')}
 function closeDrawer(){drawerOpen=false;$('inspector').classList.remove('is-open');app.classList.remove('drawer-open')}
 function updateJourneyProgress(){
   const state=journey;if(!state)return;
@@ -560,6 +575,68 @@ function searchKeyboard(event:KeyboardEvent){
     document.querySelectorAll<HTMLElement>('[data-search-index]').forEach(b=>b.setAttribute('aria-selected',String(Number(b.dataset.searchIndex)===activeResult)));$('searchInput').setAttribute('aria-activedescendant',`sr-${activeResult}`);$('sr-'+activeResult)?.scrollIntoView({block:'nearest'});
   }else if(event.key==='Enter'&&queryResults.length){event.preventDefault();chooseResult(Math.max(activeResult,0))}
 }
+function updatePhotoUI(){
+  $('photoLabels').setAttribute('aria-pressed',String(layers.labels));
+  $('photoFrame').setAttribute('aria-pressed',String(photoFrame));
+  $('photoPreviewFrame').hidden=!photoOpen||!photoFrame;
+  $('photoSave').toggleAttribute('disabled',photoBusy||!scene?.captureFrame);
+  $('openPhoto').setAttribute('aria-pressed',String(photoOpen));
+  $('photoBar').setAttribute('aria-label',t('photoMode'));
+  $('photoLink').setAttribute('aria-label',t('shareView'));
+}
+function setPhoto(enabled:boolean){
+  if(enabled===photoOpen)return;
+  if(enabled){
+    if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});
+    if(journey?.playing)setJourneyPlaying(false);showPopup(null);closeDrawer();
+    photoOldLabels=layers.labels;photoOldOrbit=orbitEnabled;photoOpen=true;
+    if(mode==='3d'){orbitEnabled=true;scene?.setOrbitEnabled?.(true)}
+    document.body.classList.add('atlas-photo-mode');$('photoBar').hidden=false;$('photoLink').hidden=true;$('photoHint').textContent=t('photoHint');
+    $('photoClose').focus({preventScroll:true});
+  }else{
+    photoOpen=false;document.body.classList.remove('atlas-photo-mode');$('photoBar').hidden=true;
+    layers.labels=photoOldLabels;scene?.setLayer('labels',layers.labels);orbitEnabled=photoOldOrbit;scene?.setOrbitEnabled?.(mode==='3d'&&orbitEnabled);
+    $('openPhoto').focus({preventScroll:true});renderLayers();refreshMarkers(true);
+  }
+  updateCameraUI();updatePhotoUI();
+}
+async function exportPhoto(){
+  if(photoBusy||!scene?.captureFrame)return;
+  photoBusy=true;updatePhotoUI();$('photoHint').textContent=t('photoSaving');
+  try{
+    const blob=await scene.captureFrame({labels:layers.labels,frame:photoFrame,title:'WEND',subtitle:t('atlas')});
+    if(!blob)throw Error('Capture unavailable');
+    const href=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=href;a.download='WEND-Atlas-'+mode+'-'+new Date().toISOString().slice(0,10)+'.png';a.click();
+    window.setTimeout(()=>URL.revokeObjectURL(href),10000);$('photoHint').textContent=t('photoSaved');
+  }catch{ $('photoHint').textContent=t('photoError'); }
+  finally{photoBusy=false;updatePhotoUI()}
+}
+async function shareView(){
+  const url=new URL(location.href);url.search='';url.hash='';
+  const current=scene?.getView?.()??view;url.searchParams.set('view',[current.x.toFixed(4),current.y.toFixed(4),current.zoom.toFixed(2)].join(','));
+  url.searchParams.set('lang',lang);url.searchParams.set('mode',mode);
+  if(mode==='3d'){url.searchParams.set('light',atlasLight);const angle=scene?.getAngle?.();if(angle)url.searchParams.set('angle',[angle.phi.toFixed(4),angle.theta.toFixed(4)].join(','));}
+  if(selected&&canReveal(selected))url.searchParams.set('entry',selected.id);
+  if(!layers.labels)url.searchParams.set('labels','0');
+  const input=$<HTMLInputElement>('photoLink');input.value=url.href;input.hidden=false;
+  try{await navigator.clipboard.writeText(url.href);$('photoHint').textContent=t('viewCopied')}
+  catch{input.focus();input.select();$('photoHint').textContent=t('viewCopyManual')}
+}
+function restoreSharedView(){
+  if(initialViewSet)return false;
+  const raw=sharedParams.get('view'),entryId=sharedParams.get('entry'),entry=entryId?byId.get(entryId):undefined;
+  const parts=raw?.split(',').map(Number);
+  const valid=parts?.length===3&&parts.every(Number.isFinite)&&parts[0]>=0&&parts[0]<=1&&parts[1]>=0&&parts[1]<=1&&parts[2]>=.72&&parts[2]<=14;
+  if(!valid&&!entry)return false;
+  initialViewSet=true;
+  setMode(!fallback&&sharedParams.get('mode')==='3d'?'3d':sharedParams.get('mode')==='2d'||fallback?'2d':mode);
+  if(sharedParams.get('labels')==='0'){layers.labels=false;scene?.setLayer('labels',false);renderLayers();refreshMarkers(true)}
+  if(entry)selectEntry(entry,!valid);
+  if(valid&&parts)scene?.focus(parts[0],parts[1],parts[2],1);
+  const angle=sharedParams.get('angle')?.split(',').map(Number);if(mode==='3d'&&angle?.length===2&&angle.every(Number.isFinite))scene?.setAngle?.(angle[0],angle[1]);
+  return true;
+}
 function updateLightingUI(){const group=$('lightSwitch');group.hidden=mode!=='3d'||fallback;group.setAttribute('aria-label',t('light-label'));group.querySelectorAll<HTMLButtonElement>('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===atlasLight)));$('mapFrame').dataset.light=mode==='3d'?atlasLight:'day'}
 function setAtlasLight(next:AtlasLight){if(fallback||mode!=='3d')return;atlasLight=next;storage.set('wend-atlas-light',atlasLight);scene?.setLighting?.(atlasLight);updateLightingUI();$('announce').textContent=t('light-'+atlasLight)}
 function updateCameraUI(){
@@ -626,6 +703,10 @@ function bind(){
   $('lightSwitch').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-light]');if(b&&lightingModes.includes(b.dataset.light as AtlasLight))setAtlasLight(b.dataset.light as AtlasLight)});
   $('mode3d').addEventListener('click',()=>setMode('3d'));$('mode2d').addEventListener('click',()=>setMode('2d'));
   $('zoomIn').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1.35)});$('zoomOut').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1/1.35)});$('resetMap').addEventListener('click',resetMap);
+  $('openPhoto').addEventListener('click',()=>setPhoto(true));$('photoClose').addEventListener('click',()=>setPhoto(false));
+  $('photoLabels').addEventListener('click',()=>{layers.labels=!layers.labels;scene?.setLayer('labels',layers.labels);refreshMarkers(true);updatePhotoUI()});
+  $('photoFrame').addEventListener('click',()=>{photoFrame=!photoFrame;updatePhotoUI()});
+  $('photoSave').addEventListener('click',()=>void exportPhoto());$('photoShare').addEventListener('click',()=>void shareView());
   $('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void $('mapSection').requestFullscreen().catch(()=>{})});
   $('mobileOpen').addEventListener('click',()=>{if(drawerOpen)closeDrawer();else openDrawer()});$('mobileClose').addEventListener('click',closeDrawer);
   app.addEventListener('click',ev=>{
@@ -663,6 +744,7 @@ function bind(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&journey?.playing)setJourneyPlaying(false)});
   document.addEventListener('keydown',ev=>{
     if(document.querySelector('dialog[open]'))return;
+    if(ev.key==='Escape'&&photoOpen){setPhoto(false);return;}
     if(ev.key==='Escape'){const hadPopup=!!popup||!$('searchResults').hidden;showPopup(null);$('searchResults').hidden=true;if(journey&&!hadPopup&&(!matchMedia('(max-width: 800px)').matches||!drawerOpen)){finishJourney(false);}else closeDrawer();return;}
     if((ev.target as HTMLElement)?.closest('input,select,textarea,button,dialog'))return;
     if(ev.key===' '&&journey){ev.preventDefault();setJourneyPlaying(!journey.playing||journey.complete);return;}
@@ -676,10 +758,10 @@ function bind(){
 bind();
 applyLocale();
 try{
-  scene=createAtlasScene($('atlasScene'),{onSelect:handleSceneSelect,onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();initialMobileView();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}});
+  scene=createAtlasScene($('atlasScene'),{onSelect:handleSceneSelect,onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();if(!restoreSharedView())initialMobileView();updatePhotoUI();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}});
   scene.setLocale?.(lang);scene.setLighting?.(atlasLight);scene.setGraphics?.(atlasGraphics);
   syncSceneMode();refreshMarkers(true);for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);
   setMode(fallback?'2d':'3d');
-  window.setTimeout(()=>{$('sceneLoading').hidden=true;initialMobileView()},6500);
+  window.setTimeout(()=>{$('sceneLoading').hidden=true;if(!restoreSharedView())initialMobileView();updatePhotoUI()},6500);
 }catch(err){console.warn('Relief unavailable, using original map',err);installFallback()}
 window.addEventListener('pagehide',()=>{stopJourneyTimer();scene?.dispose();audio?.dispose()});
