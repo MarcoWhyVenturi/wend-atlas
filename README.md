@@ -56,6 +56,10 @@ Historical archive and relationship graph: [archive](docs/latest-archive-people.
 
 ![Vigerval’s signature cathedral on its sculpted natural mountain shoulder](docs/v51-vigerval-day.webp)
 
+![Arkheit’s native river gate and working quays](docs/v52-arkheit-day.webp)
+
+Explore the [authored Arkheit river gate](docs/ARKHEIT-RIVER-GATE.md).
+
 The [geological city shelf, chimney smoke and freshwater current](docs/VIGERVAL-GEOLOGICAL-SHELF.md) refine the living 3D settlement without moving its original cartographic anchor.
 
 Explore the [original Gothic cathedral](docs/VIGERVAL-CATHEDRAL.md) and [modular architecture](docs/MODULAR-ARCHITECTURE.md) at the new 36× close zoom. The model inspector offers live, optional natural habitats for three land animals. Explore three distinct biomes (meadow, forest, and boreal snow), including individually modeled spruce needles and textured terrain. View the rigged animal in context or return to the neutral studio; the original model export remains independent. See [habitat provenance and motion notes](docs/HABITATS.md).

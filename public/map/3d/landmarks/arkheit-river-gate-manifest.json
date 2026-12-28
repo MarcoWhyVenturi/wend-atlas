@@ -1,0 +1,19 @@
+{
+  "file": "arkheit-river-gate.glb",
+  "bytes": 2317172,
+  "sha256": "b0e7d2fb1e71a6d772ecbe6481c25d9a79472302dd0f7f0d95c267c7eec23047",
+  "triangles": 20962,
+  "surfaces": 7,
+  "sourceArtwork": "map/illustrations/arkheit.webp",
+  "sourceArtworkSha256": "fe2c0a269c1b50e00a64dd03243530bdc6878a5e84f3243e390e330ffbac0155",
+  "localOrigin": [
+    0,
+    0.12,
+    -0.325
+  ],
+  "localScale": [
+    1,
+    1,
+    1
+  ]
+}

@@ -112,6 +112,10 @@ const cathedralModel=JSON.parse(cathedralBytes.subarray(20,20+cathedralBytes.rea
 assert.ok(cathedralModel.asset.copyright.includes('WEND')&&cathedralManifest.triangles===38222&&cathedralModel.meshes.length===11);
 assert.equal(cathedralModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+cathedralModel.accessors[p.indices].count/3,0),0),cathedralManifest.triangles);
 assert.ok(cathedralModel.materials.some(m=>m.name==='glass-amber')&&cathedralModel.materials.some(m=>m.name==='glass-blue'));
+const gateManifest=json('public/map/3d/landmarks/arkheit-river-gate-manifest.json');
+const gateBytes=readFileSync('public/map/3d/landmarks/'+gateManifest.file);assert.equal(gateBytes.length,gateManifest.bytes);assert.equal(createHash('sha256').update(gateBytes).digest('hex'),gateManifest.sha256);
+assert.equal(createHash('sha256').update(readFileSync('public/'+gateManifest.sourceArtwork)).digest('hex'),gateManifest.sourceArtworkSha256);
+const gateModel=JSON.parse(gateBytes.subarray(20,20+gateBytes.readUInt32LE(12)).toString());assert.ok(gateModel.asset.copyright.includes('WEND')&&gateModel.meshes.length===7&&gateManifest.triangles===20962);assert.equal(gateModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+gateModel.accessors[p.indices].count/3,0),0),gateManifest.triangles);
 const cities=labels.filter(e=>e.kind==='city'||e.kind==='capital');
 assert.equal(cities.length,34);
 assert.ok(cities.every(e=>art[e.id]),'Every city and capital has a dedicated painting');

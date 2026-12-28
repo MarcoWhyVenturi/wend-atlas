@@ -143,6 +143,8 @@ jobs:
         run: python scripts/smoke-town-smoke.py
       - name: Verify weathered bridge materials and actual caravan routes
         run: python scripts/smoke-bridge-surfaces.py
+      - name: Verify Arkheit authored gate, flags and optional-asset fallback
+        run: python scripts/smoke-arkheit-gate.py
   photography:
     name: Verify photo exports and deep links
     runs-on: ubuntu-latest
