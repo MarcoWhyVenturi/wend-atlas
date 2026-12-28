@@ -4,18 +4,23 @@ const copy={
  ru:{fit:'Весь граф',zoomOut:'Отдалить',zoomIn:'Приблизить',return:'К живому атласу',workshop:'НАРРАТИВНАЯ МАСТЕРСКАЯ',title:'Граф диалогов',authored:'АВТОРСКИЕ ДИАЛОГИ',library:'Библиотека историй',spoilers:'Показать сюжетные спойлеры',json:'Экспорт JSON',csv:'Экспорт CSV',provenance:'Графы в духе articy:draft. Открытый переносимый формат, не нативный проект .articy.',graph:'ГРАФ ВЕТВЛЕНИЙ',current:'Текущий узел',visited:'Посещен',conditional:'Условие',graphHint:'Выберите узел, чтобы прочитать авторский текст. Симулятор покажет путь, который действительно открывают ваши ответы.',simulator:'ИГРОВАЯ СИМУЛЯЦИЯ',footer:'ВЭНД · Авторский мир, интерпретация диалогов',search:'Найти историю',stories:'историй',nodes:'узлов',findings:'открытий',terminal:'Финал',fork:'Выбор',open:'Начало',continuation:'Диалог',flag:'Флаг',locked:'Нужен другой выбор',choice:'Выберите ответ',restart:'Начать беседу заново',completed:'Беседа завершена',inspected:'ВЫБРАННЫЙ УЗЕЛ',journal:'ЖУРНАЛ ОТКРЫТИЙ',nothing:'В этой беседе пока нет открытий.',flags:'Выполненные условия',noFlags:'Пока нет',link:'Связанные места',sp:'Спойлер',dramatic:'Вымышленные голоса проводников. Подтвержденный лор, художественная интерпретация.',loading:'Загружаем граф диалогов…',error:'Не удалось загрузить граф.',empty:'Ничего не найдено.',condition:'ЕСЛИ',grant:'УСТАНАВЛИВАЕТ',inspectHint:'Выберите любой узел на графе, чтобы увидеть его содержимое.'},
  uk:{fit:'Увесь граф',zoomOut:'Віддалити',zoomIn:'Наблизити',return:'До живого атласу',workshop:'НАРАТИВНА МАЙСТЕРНЯ',title:'Граф діалогів',authored:'АВТОРСЬКІ ДІАЛОГИ',library:'Бібліотека історій',spoilers:'Показати сюжетні спойлери',json:'Експорт JSON',csv:'Експорт CSV',provenance:'Графи в дусі articy:draft. Відкритий переносимий формат, не нативний проєкт .articy.',graph:'ГРАФ РОЗГАЛУЖЕНЬ',current:'Поточний вузол',visited:'Відвідано',conditional:'Умова',graphHint:'Оберіть вузол, щоб прочитати авторський текст. Симулятор покаже шлях, який справді відкривають ваші відповіді.',simulator:'ІГРОВА СИМУЛЯЦІЯ',footer:'ВЕНД · Авторський світ, інтерпретація діалогів',search:'Знайти історію',stories:'історій',nodes:'вузлів',findings:'відкриттів',terminal:'Фінал',fork:'Вибір',open:'Початок',continuation:'Діалог',flag:'Прапорець',locked:'Потрібен інший вибір',choice:'Оберіть відповідь',restart:'Почати розмову заново',completed:'Розмову завершено',inspected:'ОБРАНИЙ ВУЗОЛ',journal:'ЖУРНАЛ ВІДКРИТТІВ',nothing:'У цій розмові ще немає відкриттів.',flags:'Виконані умови',noFlags:'Поки немає',link:'Пов’язані місця',sp:'Спойлер',dramatic:'Вигадані голоси провідників. Підтверджений лор, художня інтерпретація.',loading:'Завантажуємо граф діалогів…',error:'Не вдалося завантажити граф.',empty:'Нічого не знайдено.',condition:'ЯКЩО',grant:'ВСТАНОВЛЮЄ',inspectHint:'Оберіть будь-який вузол на графі, щоб побачити його вміст.'}
 }
+const qaCopy={
+ en:{matrixExport:'QA paths CSV',qaMatrix:'Playable test paths',paths:'paths',endings:'endings',qaMeaning:'Run a complete valid sequence to inspect its ending, flags and discoveries. These are derived from the authored graph.',steps:'choices',conditions:'flags',qaLimit:'An exploration limit was reached; additional loops are not shown.',trail:'Playthrough trail',undo:'Undo last choice',trailEmpty:'Make a choice to start the trail.'},
+ ru:{matrixExport:'CSV тестовых путей',qaMatrix:'Проверяемые пути',paths:'путей',endings:'финалов',qaMeaning:'Запустите полный допустимый путь и проверьте его финал, флаги и открытия. Все варианты выведены из авторского графа.',steps:'выборов',conditions:'флагов',qaLimit:'Достигнут предел исследования; дополнительные циклы не показаны.',trail:'Путь прохождения',undo:'Отменить последний выбор',trailEmpty:'Сделайте выбор, чтобы начать путь.'},
+ uk:{matrixExport:'CSV тестових шляхів',qaMatrix:'Шляхи для перевірки',paths:'шляхів',endings:'фіналів',qaMeaning:'Запустіть повний допустимий шлях і перевірте фінал, прапорці та відкриття. Усі варіанти виведено з авторського графа.',steps:'виборів',conditions:'прапорців',qaLimit:'Досягнуто межі дослідження; додаткові цикли не показано.',trail:'Шлях проходження',undo:'Скасувати останній вибір',trailEmpty:'Зробіть вибір, щоб почати шлях.'}
+}
 let lang='en';try{const chosen=localStorage.getItem('wend-atlas-language');if(copy[chosen])lang=chosen}catch{}
 const query=new URLSearchParams(location.search);if(copy[query.get('lang')])lang=query.get('lang');
 let graph=null,story=null,node=null,inspection=null,visited=new Set,flags=new Set,path=new Set,discoveries=new Map
-let graphWidth=720,graphHeight=615,graphScale=1,fitActive=false
-const t=k=>copy[lang][k]??k
+let graphWidth=720,graphHeight=615,graphScale=1,fitActive=false,casePanelOpen=false,history=[]
+const t=k=>copy[lang][k]??qaCopy[lang][k]??k
 const local=x=>x?.[lang]??x?.en??''
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const slug=s=>String(s).toLocaleLowerCase().normalize('NFKD').replace(/\p{M}/gu,'')
 const safeStory=s=>!s.spoiler||q('#spoilers').checked
 const requirements=c=>[...(c.requiresFlag?[c.requiresFlag]:[]),...(c.requiresFlags??[])]
 const unlocked=c=>requirements(c).every(f=>flags.has(f))
-function resetStory(s){q('#graphScroll').scrollTop=0;story=s;node=s.nodes.find(n=>n.id===s.startNodeId);inspection=null;visited=new Set([node.id]);flags=new Set;path=new Set;discoveries=new Map;collect(node);renderStory()}
+function resetStory(s){q('#graphScroll').scrollTop=0;story=s;node=s.nodes.find(n=>n.id===s.startNodeId);inspection=null;visited=new Set([node.id]);flags=new Set;path=new Set;discoveries=new Map;history=[];collect(node);renderStory()}
 function collect(n){for(const d of n.discoveries??[])discoveries.set(d.id,d)}
 function locale(){
  document.documentElement.lang=lang;document.title='WEND — '+t('title')
@@ -38,8 +43,8 @@ function positionGraph(){
  while(queue.length){const id=queue.shift(),n=byId.get(id),rank=ranks.get(id)??0;for(const c of n.choices){ranks.set(c.next,Math.max(ranks.get(c.next)??0,rank+1));incoming.set(c.next,incoming.get(c.next)-1);if(incoming.get(c.next)===0)queue.push(c.next)}}
  const rows=new Map
  for(const n of story.nodes){const rank=ranks.get(n.id)??0;if(!rows.has(rank))rows.set(rank,[]);rows.get(rank).push(n)}
- const coords=new Map,width=Math.max(720,Math.max(...[...rows.values()].map(x=>x.length))*294)
- for(const [rank,list]of rows)list.forEach((n,i)=>{const x=(width/list.length)*(i+.5)-129,y=16+rank*152;coords.set(n.id,{x,y})})
+ const coords=new Map,padding=58,interior=Math.max(660,Math.max(...[...rows.values()].map(x=>x.length))*294),width=interior+2*padding
+ for(const [rank,list]of rows)list.forEach((n,i)=>{const x=padding+(interior/list.length)*(i+.5)-129,y=16+rank*152;coords.set(n.id,{x,y,rank})})
  const height=Math.max(615,16+Math.max(...ranks.values())*152+120+18)
  graphWidth=width;graphHeight=height;q('#graphCanvas').style.width=width+'px';q('#graphCanvas').style.height=height+'px';q('#wires').setAttribute('viewBox','0 0 '+width+' '+height);applyGraphScale()
  return coords
@@ -54,11 +59,33 @@ window.addEventListener('resize',()=>{if(fitActive)applyGraphScale()})
 function renderGraph(){
  const coords=positionGraph()
  let edges='<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L6 3.5L0 7Z" fill="#a99770"/></marker></defs>'
- for(const n of story.nodes){const a=coords.get(n.id);for(const c of n.choices){const b=coords.get(c.next);if(!a||!b)continue;const sx=a.x+129,sy=a.y+120,tx=b.x+129,ty=b.y,mid=(sy+ty)/2,key=n.id+':'+c.id
- edges+='<path class="edge'+(requirements(c).length?' conditional':'')+(path.has(key)?' followed':'')+'" d="M '+sx+' '+sy+' C '+sx+' '+mid+' '+tx+' '+mid+' '+tx+' '+(ty-3)+'"/>'
- if(requirements(c).length)edges+='<text class="edge-label" x="'+(sx+(tx-sx)*.66+4)+'" y="'+(mid-3)+'">'+t('condition')+(requirements(c).length>1?' '+requirements(c).length:'')+'</text>'
- else if(c.grantsFlag)edges+='<text class="edge-label" x="'+(sx+(tx-sx)*.66+4)+'" y="'+(mid-3)+'">'+t('grant')+'</text>'
- }}
+ const incomingPorts=new Map
+ for(const n of story.nodes)for(const c of n.choices){
+   const ports=incomingPorts.get(c.next)??[];ports.push(n.id+':'+c.id);incomingPorts.set(c.next,ports)
+ }
+ let leftLane=0,rightLane=0
+ for(const n of story.nodes){
+   const a=coords.get(n.id)
+   for(const [i,c] of n.choices.entries()){
+     const b=coords.get(c.next);if(!a||!b)continue
+     const key=n.id+':'+c.id,ports=incomingPorts.get(c.next)??[key],ix=ports.indexOf(key)
+     const sx=a.x+129+(i-(n.choices.length-1)/2)*Math.min(38,100/Math.max(1,n.choices.length-1)),sy=a.y+120
+     const tx=b.x+129+(ix-(ports.length-1)/2)*Math.min(36,96/Math.max(1,ports.length-1)),ty=b.y,mid=(sy+ty)/2
+     let route,labelX,labelY
+     if(b.rank-a.rank>1){
+       const left=tx<=sx,lane=left?12+(leftLane++%5)*8:graphWidth-12-(rightLane++%5)*8,top=sy+14,bottom=ty-16
+       // Long edges use a dedicated side lane, not the interiors of
+       // intermediate story cards. Ports and rounded turns stay legible.
+       route='M '+sx+' '+sy+' Q '+sx+' '+top+' '+(sx+(lane-sx)*.20)+' '+top+' L '+(left?lane+8:lane-8)+' '+top+' Q '+lane+' '+top+' '+lane+' '+(top+8)+' L '+lane+' '+(bottom-8)+' Q '+lane+' '+bottom+' '+(left?lane+8:lane-8)+' '+bottom+' L '+tx+' '+bottom+' Q '+tx+' '+bottom+' '+tx+' '+(ty-3)
+       labelX=left?Math.max(7,lane-4):Math.min(graphWidth-47,lane-29);labelY=top+25
+     }else{
+       route='M '+sx+' '+sy+' C '+sx+' '+mid+' '+tx+' '+mid+' '+tx+' '+(ty-3)
+       labelX=sx+(tx-sx)*.60+5;labelY=mid-2
+     }
+     edges+='<path class="edge'+(requirements(c).length?' conditional':'')+(path.has(key)?' followed':'')+'" d="'+route+'"/>'
+     if(requirements(c).length||c.grantsFlag)edges+='<text class="edge-label" x="'+labelX+'" y="'+labelY+'">'+(requirements(c).length?t('condition')+(requirements(c).length>1?' '+requirements(c).length:''):t('grant'))+'</text>'
+   }
+ }
  q('#wires').innerHTML=edges
  q('#nodes').innerHTML=story.nodes.map(n=>{const p=coords.get(n.id);const kind=n.id===story.startNodeId?'open':n.choices.length===0?'terminal':n.choices.length>1?'fork':'continuation';const discoveries=(n.discoveries??[]).map(d=>local(d.title)).join(' · ')
  return '<button class="graph-node '+kind+(n.id===node.id?' current':visited.has(n.id)?' visited':'')+(inspection===n.id?' inspected':'')+'" type="button" data-node="'+esc(n.id)+'" style="left:'+p.x+'px;top:'+p.y+'px"><span class="node-label"><span>'+esc(t(kind))+'</span><span>'+esc(n.id)+'</span></span><strong>'+esc(local(graph.speakers[n.speaker]))+'</strong><span class="node-body">'+esc(local(n.body))+'</span>'+(discoveries?'<span class="node-discovery">◆ '+esc(discoveries)+'</span>':'')+'</button>'}).join('')
@@ -73,8 +100,61 @@ function renderSim(){
  q('#discoveries').innerHTML='<section class="sim-block"><h3>'+t('journal')+' · '+discoveries.size+'</h3>'+(discoveries.size?'<ul>'+[...discoveries.values()].map(d=>'<li>'+esc(local(d.title))+'<small>'+esc(local(d.description))+'</small></li>').join('')+'</ul>':'<p>'+t('nothing')+'</p>')+'<h3>'+t('flags')+'</h3>'+(flags.size?[...flags].map(f=>'<span class="flag">'+esc(f)+'</span>').join(''):'<p>'+t('noFlags')+'</p>')+'<p class="footnote">'+t('dramatic')+'</p></section>'
  q('#status').textContent=story.id+' · '+node.id
 }
-function renderStory(){q('#graphTitle').textContent=local(story.title);q('#graphSummary').textContent=local(story.description);renderList();renderGraph();renderSim()}
-function choice(id){const c=node.choices.find(x=>x.id===id);if(!c||!unlocked(c))return;path.add(node.id+':'+id);if(c.grantsFlag)flags.add(c.grantsFlag);node=story.nodes.find(n=>n.id===c.next);visited.add(node.id);collect(node);inspection=null;renderStory()}
+function renderStory(){q('#graphTitle').textContent=local(story.title);q('#graphSummary').textContent=local(story.description);renderList();renderGraph();renderSim();renderCases()}
+function choice(id){const c=node.choices.find(x=>x.id===id);if(!c||!unlocked(c))return;history.push({node:node.id,choice:id});path.add(node.id+':'+id);if(c.grantsFlag)flags.add(c.grantsFlag);node=story.nodes.find(n=>n.id===c.next);visited.add(node.id);collect(node);inspection=null;renderStory()}
+// A real test matrix is derived from the same node/flag rules as the simulator.
+// Each row is a complete, playable sequence rather than an invented edge.
+function enumerateCases(s){
+ const cases=[],byId=new Map(s.nodes.map(n=>[n.id,n]));let truncated=false
+ function walk(id,held,steps,found,trail){
+   if(steps.length>s.nodes.length*3||cases.length>=512){truncated=true;return}
+   const n=byId.get(id);if(!n){truncated=true;return}
+   const discoveriesForPath=new Set(found);for(const d of n.discoveries??[])discoveriesForPath.add(d.id)
+   const stamp=id+'|'+[...held].sort().join(',')
+   if(trail.has(stamp)){truncated=true;return}
+   if(!n.choices.length){cases.push({ending:id,steps:[...steps],flags:[...held].sort(),discoveries:[...discoveriesForPath].sort()});return}
+   const nextTrail=new Set(trail);nextTrail.add(stamp)
+   for(const c of n.choices){
+     if(!requirements(c).every(f=>held.has(f)))continue
+     const nextFlags=new Set(held);if(c.grantsFlag)nextFlags.add(c.grantsFlag)
+     walk(c.next,nextFlags,[...steps,{node:id,choice:c.id}],discoveriesForPath,nextTrail)
+   }
+ }
+ walk(s.startNodeId,new Set,[],new Set,new Set)
+ return {cases,truncated}
+}
+function restoreSequence(sequence){
+ const start=story.nodes.find(n=>n.id===story.startNodeId)
+ node=start;visited=new Set([node.id]);flags=new Set;path=new Set;discoveries=new Map;history=[];collect(node);inspection=null
+ for(const step of sequence){
+   if(node.id!==step.node)break
+   const c=node.choices.find(x=>x.id===step.choice);if(!c||!unlocked(c))break
+   history.push({node:node.id,choice:c.id});path.add(node.id+':'+c.id);if(c.grantsFlag)flags.add(c.grantsFlag)
+   node=story.nodes.find(n=>n.id===c.next);visited.add(node.id);collect(node)
+ }
+ renderStory()
+}
+function renderCases(){
+ const result=enumerateCases(story),out=q('#qaCases'),ends=new Set(result.cases.map(c=>c.ending))
+ const describe=step=>{const n=story.nodes.find(n=>n.id===step.node);return local(n?.choices.find(c=>c.id===step.choice)?.label)}
+ out.innerHTML='<details class="sim-block qa-cases"'+(casePanelOpen?' open':'')+'><summary><span>'+esc(t('qaMatrix'))+'</span><small>'+result.cases.length+' '+esc(t('paths'))+' · '+ends.size+' '+esc(t('endings'))+'</small></summary>'+
+ '<p>'+esc(t('qaMeaning'))+'</p>'+
+ '<div class="qa-path-list">'+result.cases.map((c,i)=>'<button type="button" data-test-case="'+i+'"><strong>'+String(i+1).padStart(2,'0')+' · '+esc(c.ending)+'</strong><span>'+esc(c.steps.map(describe).join(' → '))+'</span><small>'+esc(t('steps'))+': '+c.steps.length+' · '+esc(t('conditions'))+': '+c.flags.length+' · '+esc(t('findings'))+': '+c.discoveries.length+'</small></button>').join('')+'</div>'+
+ (result.truncated?'<p class="qa-truncated">'+esc(t('qaLimit'))+'</p>':'')+'</details>'
+ out.querySelector('details').addEventListener('toggle',e=>{casePanelOpen=e.currentTarget.open})
+ const trail=q('#pathTrail')
+ trail.innerHTML='<section class="sim-block path-trail"><h3>'+esc(t('trail'))+' · '+history.length+'</h3>'+
+ (history.length?'<ol>'+history.map(step=>'<li>'+esc(describe(step))+'</li>').join('')+'</ol><button type="button" data-undo-choice>'+esc(t('undo'))+'</button>':'<p>'+esc(t('trailEmpty'))+'</p>')+'</section>'
+}
+function matrixCsv(){
+ const rows=[['conversation_id','case_id','expected_ending','choice_sequence','expected_flags','expected_discoveries']]
+ for(const s of graph.conversations.filter(s=>safeStory(s))){
+   const {cases}=enumerateCases(s)
+   for(const [i,c] of cases.entries())rows.push([s.id,String(i+1),c.ending,c.steps.map(a=>a.node+':'+a.choice).join(' > '),c.flags.join(';'),c.discoveries.join(';')])
+ }
+ return '\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
+}
+
 function csv(){
  const rows=[['conversation_id','node_id','speaker','body_en','body_uk','body_ru','choice_id','next_node','requires_flags_all','grants_flag','choice_en','choice_uk','choice_ru','discovery_ids','map_entry_ids','codex_ids']]
  for(const c of graph.conversations.filter(s=>safeStory(s)))for(const n of c.nodes)for(const a of n.choices.length?n.choices:[{}]){
@@ -90,6 +170,9 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('button');if(!
  else if(el.dataset.node){inspection=el.dataset.node;renderGraph();renderSim()}
  else if(el.dataset.choice)choice(el.dataset.choice)
  else if('restart'in el.dataset)resetStory(story)
+ else if('undoChoice'in el.dataset)restoreSequence(history.slice(0,-1))
+ else if('testCase'in el.dataset){const c=enumerateCases(story).cases[Number(el.dataset.testCase)];if(c)restoreSequence(c.steps)}
+ else if(el.id==='downloadMatrix')download(new Blob([matrixCsv()],{type:'text/csv;charset=utf-8'}),'wend-dialogue-test-matrix.csv')
  else if(el.id==='downloadGraph'){const data={...graph,conversations:graph.conversations.filter(s=>safeStory(s))};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'wend-dialogue-graph.json')}
  else if(el.id==='downloadCsv')download(new Blob([csv()],{type:'text/csv;charset=utf-8'}),'wend-dialogue-nodes.csv')
 })

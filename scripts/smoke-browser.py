@@ -8,6 +8,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 import os
+import csv
+from collections import defaultdict
 import sys
 import struct
 from urllib.parse import urlparse, parse_qs
@@ -261,12 +263,58 @@ try:
         divine.locator("[data-divine-lang=uk]").click()
         check("джерелах" in divine.locator(".divine-web-empty").inner_text(), "Relations graph is localized in Ukrainian")
         mobile.keyboard.press("Escape")
+        find(mobile,"A lantern in the snow")
+        mobile.locator("#narrativeDialog").wait_for(state="visible")
+        for option in ["ask-guide","faith-wait","wait-hall","shared-shelter"]:
+            choose(mobile,option)
+        check(mobile.locator("#narrativeDialog .nar-ending").is_visible(), "New northern role-play vignette reaches its gated ending on mobile")
+        mobile.keyboard.press("Escape")
         mobile.goto(URL + "flow/?story=shtirn-stone-and-thread")
         mobile.locator("button[data-choice=begin-b]").click()
         mobile.locator("button[data-choice=conclude-b]").click()
         check(mobile.locator("button[data-choice=synthesis-complete]").is_disabled(), "Flow simulator blocks insufficient evidence")
         mobile.locator("button[data-graph-zoom=fit]").click()
         check(mobile.evaluate("document.body.scrollWidth===innerWidth"), "Graph fit maintains mobile layout")
+        mobile.goto(URL+"flow/?story=helziver-lantern&lang=en")
+        mobile.locator(".qa-cases summary").click()
+        check(mobile.locator("[data-test-case]").count()==12 and mobile.evaluate("document.body.scrollWidth===innerWidth"), "All twelve northern test paths fit the mobile flow explorer")
+        # Real replay of every enumerated test case, rather than merely checking static JSON.
+        flow = fallback.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce",accept_downloads=True)
+        watch(flow, expected_no_webgl=True)
+        flow.goto(URL+"flow/?story=helziver-lantern&lang=en")
+        flow.locator("#graphTitle").wait_for(state="visible")
+        flow.wait_for_function("document.querySelector('#graphTitle')?.textContent==='A lantern in the snow'")
+        flow.locator("#spoilers").check()
+        with flow.expect_download() as event:
+            flow.locator("#downloadMatrix").click()
+        with event.value.path().open(encoding="utf-8-sig",newline="") as f:
+            rows=list(csv.DictReader(f))
+        cases=defaultdict(list)
+        for row in rows: cases[row["conversation_id"]].append(row)
+        check(len(cases)==18 and len(rows)==92, "Exported matrix contains 92 complete paths from all 18 stories")
+        for story, expected in cases.items():
+            flow.locator("[data-story="+story+"]").click()
+            if flow.locator(".qa-cases").evaluate("e=>!e.open"): flow.locator(".qa-cases summary").click()
+            assert flow.locator("[data-test-case]").count()==len(expected) and flow.locator(".qa-truncated").count()==0
+            for c in expected:
+                flow.locator("[data-test-case='"+str(int(c["case_id"])-1)+"']").click()
+                assert flow.locator("#status").inner_text()==story+" · "+c["expected_ending"],c
+                assert flow.locator("#pathTrail ol li").count()==len(c["choice_sequence"].split(" > ")),c
+                assert flow.locator("#discoveries .flag").count()==len([v for v in c["expected_flags"].split(";") if v]),c
+                assert flow.locator("#discoveries ul li").count()==len([v for v in c["expected_discoveries"].split(";") if v]),c
+        check(True, "Every exported path replays to its actual ending, flags and discoveries")
+        flow.locator("[data-story=helziver-lantern]").click()
+        for choice_id in ["ask-guide","faith-wait","wait-hall","shared-shelter"]:
+            flow.locator("[data-choice="+choice_id+"]").click()
+        flow.locator("[data-undo-choice]").click()
+        check(flow.locator("#status").inner_text().endswith("hall-after") and flow.locator("[data-choice=shared-shelter]").is_enabled(), "Undo restores the correct checkpoint and condition flags")
+        flow.locator("#spoilers").uncheck()
+        with flow.expect_download() as event:
+            flow.locator("#downloadMatrix").click()
+        with event.value.path().open(encoding="utf-8-sig",newline="") as f:
+            safe_rows=list(csv.DictReader(f))
+        check(len(safe_rows)<92 and all(r["conversation_id"]!="bassena-banners-of-liton" for r in safe_rows), "Narrative QA export respects spoiler visibility")
+        flow.close()
         check(not ERRORS, "Mobile and fallback render without errors: "+repr(ERRORS))
         fallback.close()
     print(f"ALL {len(CHECKS)} BROWSER CHECKS PASSED", flush=True)

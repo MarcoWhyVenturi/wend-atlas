@@ -47,6 +47,21 @@
       "en": "Keeper of memories",
       "ru": "Хранительница памяти",
       "uk": "Хранителька пам’яті"
+    },
+    "market-clerk": {
+      "en": "Market clerk",
+      "ru": "Рыночный писарь",
+      "uk": "Ринковий писар"
+    },
+    "dockmaster": {
+      "en": "Harbour keeper",
+      "ru": "Смотрительница гавани",
+      "uk": "Доглядачка гавані"
+    },
+    "traveller": {
+      "en": "Traveller",
+      "ru": "Путница",
+      "uk": "Мандрівниця"
     }
   },
   "conversations": [
@@ -3490,6 +3505,1117 @@
             "uk": "Так. Мапа пам’ятає, де міститься ім’я; книга пам’ятає, як змінилося життя. Жодна не може замінити іншу."
           },
           "choices": []
+        }
+      ]
+    },
+    {
+      "id": "seismit-two-seals",
+      "title": {
+        "en": "Two seals, one letter",
+        "ru": "Две печати, одно письмо",
+        "uk": "Дві печатки, один лист"
+      },
+      "description": {
+        "en": "A messenger’s choice between the market and the Community.",
+        "ru": "Выбор посыльного между рынком и Общиной.",
+        "uk": "Вибір посланця між ринком і Громадою."
+      },
+      "locationId": "psd-141",
+      "relatedEntryIds": [
+        "psd-141",
+        "psd-140",
+        "psd-66",
+        "author-export-60"
+      ],
+      "relatedCodexIds": [
+        "ebb-community"
+      ],
+      "startNodeId": "opening",
+      "spoiler": false,
+      "dramatized": true,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "curator",
+          "body": {
+            "en": "For this imagined journey, you are carrying a sealed letter from the market of Seismit. The recipient is in the forest Community. A clerk asks you to certify the route before you go. “Which name shall I write under Authority?”",
+            "ru": "В этой воображаемой истории вы несете запечатанное письмо с рынка Сейсмита в лесную Общину. Перед дорогой писарь просит заверить маршрут. «Чье имя записать в графе власти?»",
+            "uk": "У цій уявній історії ви несете запечатаного листа з ринку Сейсміта до лісової Громади. Перед дорогою писар просить засвідчити маршрут. «Чиє ім’я вписати в графу влади?»"
+          },
+          "choices": [
+            {
+              "id": "market-first",
+              "label": {
+                "en": "Ask the clerk what the capital can certify.",
+                "ru": "Спросить писаря, что может заверить столица.",
+                "uk": "Запитати писаря, що може засвідчити столиця."
+              },
+              "next": "market",
+              "grantsFlag": "seismit:capital"
+            },
+            {
+              "id": "forest-first",
+              "label": {
+                "en": "Seek the forest guide’s advice.",
+                "ru": "Обратиться за советом к проводнику.",
+                "uk": "Звернутися за порадою до провідника."
+              },
+              "next": "forest",
+              "grantsFlag": "seismit:community"
+            },
+            {
+              "id": "refuse-first",
+              "label": {
+                "en": "I can attest to a route, not to a ruler.",
+                "ru": "Я могу подтвердить маршрут, но не правителя.",
+                "uk": "Я можу підтвердити маршрут, але не правителя."
+              },
+              "next": "blank"
+            }
+          ]
+        },
+        {
+          "id": "market",
+          "speaker": "market-clerk",
+          "body": {
+            "en": "“Seismit is the capital and a market of international importance. That is what I can write with confidence. But a trade seal does not settle every question of authority.” He pushes the ink closer.",
+            "ru": "«Сейсмит — столица и рынок международного значения. Это я могу записать с уверенностью. Но торговая печать не решает всех вопросов власти». Он придвигает чернила.",
+            "uk": "«Сейсміт — столиця й ринок міжнародного значення. Це я можу записати напевно. Та торговельна печатка не вирішує всіх питань влади». Він присуває чорнило."
+          },
+          "choices": [
+            {
+              "id": "seek-forest",
+              "label": {
+                "en": "Hear the other account before signing.",
+                "ru": "Выслушать другую сторону перед подписью.",
+                "uk": "Вислухати іншу сторону перед підписом."
+              },
+              "next": "forest-after",
+              "grantsFlag": "seismit:community"
+            },
+            {
+              "id": "sign-market",
+              "label": {
+                "en": "Sign only what the clerk can attest.",
+                "ru": "Подписать только то, что писарь может подтвердить.",
+                "uk": "Підписати лише те, що писар може підтвердити."
+              },
+              "next": "market-end"
+            }
+          ],
+          "discoveries": [
+            {
+              "id": "seismit-letter-capital",
+              "title": {
+                "en": "The capital’s seal",
+                "ru": "Печать столицы",
+                "uk": "Печатка столиці"
+              },
+              "description": {
+                "en": "Seismit is the recorded capital and a major market.",
+                "ru": "Сейсмит назван столицей и крупным рынком.",
+                "uk": "Сейсміт названо столицею й великим ринком."
+              },
+              "entryIds": [
+                "psd-141"
+              ],
+              "codexIds": [
+                "ebb-community"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "forest",
+          "speaker": "guide",
+          "body": {
+            "en": "“Some of the older observers said the Community held the real authority. Others wrote about the capital. I can tell you which road leads into the forest. I cannot tell you what every century believed.”",
+            "ru": "«Некоторые древние наблюдатели считали, что настоящая власть у Общины. Другие писали о столице. Я могу показать тропу в лес, но не поручусь за взгляды каждой эпохи».",
+            "uk": "«Деякі давні спостерігачі вважали, що справжня влада належала Громаді. Інші писали про столицю. Я можу показати стежку до лісу, але не ручаюся за погляди кожної епохи»."
+          },
+          "choices": [
+            {
+              "id": "seek-market",
+              "label": {
+                "en": "Return to the clerk with this account.",
+                "ru": "Вернуться к писарю с этим свидетельством.",
+                "uk": "Повернутися до писаря з цим свідченням."
+              },
+              "next": "market-after",
+              "grantsFlag": "seismit:capital"
+            },
+            {
+              "id": "sign-forest",
+              "label": {
+                "en": "Record the Community as a separate perspective.",
+                "ru": "Записать Общину как самостоятельную точку зрения.",
+                "uk": "Записати Громаду як самостійну точку зору."
+              },
+              "next": "forest-end"
+            }
+          ],
+          "discoveries": [
+            {
+              "id": "seismit-letter-community",
+              "title": {
+                "en": "A second centre",
+                "ru": "Другой центр",
+                "uk": "Інший центр"
+              },
+              "description": {
+                "en": "Older accounts distinguish Seismit from the Community.",
+                "ru": "Старые свидетельства отличают Сейсмит от Общины.",
+                "uk": "Давні свідчення відрізняють Сейсміт від Громади."
+              },
+              "entryIds": [
+                "psd-140"
+              ],
+              "codexIds": [
+                "ebb-community"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "forest-after",
+          "speaker": "guide",
+          "body": {
+            "en": "The guide reads the clerk’s careful wording. “Good. Keep his seal, and leave room for what the people in the trees remember.”",
+            "ru": "Проводник читает осторожную формулировку писаря. «Хорошо. Оставьте его печать и место для того, что помнят люди среди деревьев».",
+            "uk": "Провідник читає обережне формулювання писаря. «Добре. Залиште його печатку й місце для того, що пам’ятають люди серед дерев»."
+          },
+          "choices": [
+            {
+              "id": "compare-forest",
+              "label": {
+                "en": "Draft a note with both accounts.",
+                "ru": "Составить записку с обоими свидетельствами.",
+                "uk": "Скласти записку з обома свідченнями."
+              },
+              "next": "decision"
+            }
+          ]
+        },
+        {
+          "id": "market-after",
+          "speaker": "market-clerk",
+          "body": {
+            "en": "The clerk listens and crosses out one word: “sole”. “I do not have to deny the Community to call Seismit the capital.”",
+            "ru": "Писарь слушает и зачеркивает одно слово: «единственная». «Мне не нужно отрицать Общину, чтобы назвать Сейсмит столицей».",
+            "uk": "Писар слухає й закреслює одне слово: «єдина». «Мені не треба заперечувати Громаду, щоб назвати Сейсміт столицею»."
+          },
+          "choices": [
+            {
+              "id": "compare-market",
+              "label": {
+                "en": "Draft a note with both accounts.",
+                "ru": "Составить записку с обоими свидетельствами.",
+                "uk": "Скласти записку з обома свідченнями."
+              },
+              "next": "decision"
+            }
+          ]
+        },
+        {
+          "id": "blank",
+          "speaker": "curator",
+          "body": {
+            "en": "The ink dries beside the empty box. You still have the destination and the route. The letter can travel without pretending to answer a political question.",
+            "ru": "Чернила сохнут рядом с пустой графой. У вас все еще есть адрес и маршрут. Письмо может отправиться в путь, не притворяясь ответом на политический вопрос.",
+            "uk": "Чорнило сохне біля порожньої графи. У вас досі є адреса й маршрут. Лист може вирушити в путь, не вдаючи відповіді на політичне питання."
+          },
+          "choices": [
+            {
+              "id": "blank-journey",
+              "label": {
+                "en": "Deliver it without a claim of authority.",
+                "ru": "Доставить письмо без заявления о власти.",
+                "uk": "Доставити листа без заяви про владу."
+              },
+              "next": "blank-end"
+            },
+            {
+              "id": "reconsider",
+              "label": {
+                "en": "Hear the capital’s account first.",
+                "ru": "Сначала выслушать свидетельство столицы.",
+                "uk": "Спочатку вислухати свідчення столиці."
+              },
+              "next": "market",
+              "grantsFlag": "seismit:capital"
+            }
+          ]
+        },
+        {
+          "id": "decision",
+          "speaker": "curator",
+          "body": {
+            "en": "Two accounts, neither erased. The clerk leaves the pen on the desk. Your note will be the first page of the messenger’s journal.",
+            "ru": "Два свидетельства, ни одно не вычеркнуто. Писарь оставляет перо на столе. Ваша записка станет первой страницей журнала посыльного.",
+            "uk": "Два свідчення, жодне не викреслене. Писар залишає перо на столі. Ваша записка стане першою сторінкою журналу посланця."
+          },
+          "choices": [
+            {
+              "id": "balanced-seals",
+              "label": {
+                "en": "Preserve both claims and their uncertainty.",
+                "ru": "Сохранить оба свидетельства и их неоднозначность.",
+                "uk": "Зберегти обидва свідчення та їхню неоднозначність."
+              },
+              "next": "balanced-end",
+              "requiresFlags": [
+                "seismit:capital",
+                "seismit:community"
+              ]
+            },
+            {
+              "id": "record-route",
+              "label": {
+                "en": "Keep the route separate from political authority.",
+                "ru": "Отделить маршрут от политической власти.",
+                "uk": "Відокремити маршрут від політичної влади."
+              },
+              "next": "blank-end"
+            }
+          ]
+        },
+        {
+          "id": "market-end",
+          "speaker": "market-clerk",
+          "body": {
+            "en": "The note carries the capital’s seal and no broader claim. A narrow statement can be useful if it does not pretend to be the whole truth.",
+            "ru": "На записке печать столицы и ни одного более широкого утверждения. Узкое свидетельство полезно, когда не выдает себя за всю истину.",
+            "uk": "На записці печатка столиці й жодного ширшого твердження. Вузьке свідчення корисне, коли не видає себе за всю істину."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "seismit-ending-market",
+              "title": {
+                "en": "A limited certificate",
+                "ru": "Осторожное свидетельство",
+                "uk": "Обережне свідчення"
+              },
+              "description": {
+                "en": "You recorded only the capital’s attested status.",
+                "ru": "Вы записали лишь подтвержденный статус столицы.",
+                "uk": "Ви записали лише підтверджений статус столиці."
+              },
+              "entryIds": [
+                "psd-141"
+              ],
+              "codexIds": [
+                "ebb-community"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "forest-end",
+          "speaker": "guide",
+          "body": {
+            "en": "The journal preserves a viewpoint often hidden behind a single crest. It does not declare a new government. Your letter is ready.",
+            "ru": "Журнал сохраняет точку зрения, которая часто скрывается за одним гербом. Он не объявляет новую власть. Ваше письмо готово.",
+            "uk": "Журнал зберігає точку зору, що часто ховається за одним гербом. Він не проголошує нову владу. Ваш лист готовий."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "seismit-ending-forest",
+              "title": {
+                "en": "The forest account",
+                "ru": "Свидетельство леса",
+                "uk": "Свідчення лісу"
+              },
+              "description": {
+                "en": "You preserved an old view of the Community.",
+                "ru": "Вы сохранили старый взгляд на Общину.",
+                "uk": "Ви зберегли давній погляд на Громаду."
+              },
+              "entryIds": [
+                "psd-140"
+              ],
+              "codexIds": [
+                "ebb-community"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blank-end",
+          "speaker": "curator",
+          "body": {
+            "en": "A route is a promise of arrival, not a declaration of sovereignty. Your empty box remains honest.",
+            "ru": "Маршрут обещает прибытие, а не провозглашает суверенитет. Пустая графа остается честной.",
+            "uk": "Маршрут обіцяє прибуття, а не проголошує суверенітет. Порожня графа лишається чесною."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "seismit-ending-geography",
+              "title": {
+                "en": "The unclaimed route",
+                "ru": "Маршрут без притязаний",
+                "uk": "Маршрут без претензій"
+              },
+              "description": {
+                "en": "You distinguished geography from authority.",
+                "ru": "Вы отделили географию от власти.",
+                "uk": "Ви відокремили географію від влади."
+              },
+              "entryIds": [
+                "psd-141",
+                "psd-140"
+              ],
+              "codexIds": [
+                "ebb-community"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "balanced-end",
+          "speaker": "curator",
+          "body": {
+            "en": "The letter goes into your satchel. Two seals protect a small, careful truth: a capital can be visible on a map while the reality of power is more complicated.",
+            "ru": "Письмо ложится в сумку. Две печати защищают маленькую, осторожную истину: столица видна на карте, но действительность власти сложнее.",
+            "uk": "Лист лягає до сумки. Дві печатки захищають маленьку, обережну істину: столицю видно на мапі, але дійсність влади складніша."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "seismit-ending-balanced",
+              "title": {
+                "en": "Two seals, one page",
+                "ru": "Две печати, одна страница",
+                "uk": "Дві печатки, одна сторінка"
+              },
+              "description": {
+                "en": "Both attested perspectives survive in your journal.",
+                "ru": "Оба подтвержденных взгляда сохранены в журнале.",
+                "uk": "Обидва підтверджені погляди збережено в журналі."
+              },
+              "entryIds": [
+                "psd-141",
+                "psd-140"
+              ],
+              "codexIds": [
+                "ebb-community"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "khreigriar-last-tide",
+      "title": {
+        "en": "Before the last tide",
+        "ru": "До последнего прилива",
+        "uk": "До останнього припливу"
+      },
+      "description": {
+        "en": "A fictional harbor errand where a route matters more than a boast.",
+        "ru": "Воображаемое поручение в гавани, где маршрут важнее обещаний.",
+        "uk": "Уявне доручення в гавані, де маршрут важливіший за обіцянки."
+      },
+      "locationId": "psd-136",
+      "relatedEntryIds": [
+        "psd-136",
+        "psd-137",
+        "psd-139",
+        "author-export-52",
+        "psd-149"
+      ],
+      "relatedCodexIds": [
+        "niiz-ocean-market"
+      ],
+      "startNodeId": "opening",
+      "spoiler": false,
+      "dramatized": true,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "pilot",
+          "body": {
+            "en": "Imagine a late afternoon in Khreigriar. A boat is ready to depart, and a stranger asks you to send a message to Arkheit. The harbor pilot has two charts on his table: one shows the sea, the other the River Evr. “Which would you trust?”",
+            "ru": "Представьте предвечерний час в Хрейгериаре. Лодка готовится к выходу, и незнакомец просит передать весточку в Архейт. На столе лоцмана две карты: море и река Эвр. «Которой доверитесь?»",
+            "uk": "Уявіть надвечір’я у Хрейгеріарі. Човен готовий вирушати, і незнайомець просить передати звістку до Архейта. На столі лоцмана дві мапи: море й річка Евр. «Якій довіритеся?»"
+          },
+          "choices": [
+            {
+              "id": "read-river",
+              "label": {
+                "en": "Trace the river and the capital.",
+                "ru": "Проследить реку и путь к столице.",
+                "uk": "Простежити річку й шлях до столиці."
+              },
+              "next": "river",
+              "grantsFlag": "khreigriar:river"
+            },
+            {
+              "id": "read-sea",
+              "label": {
+                "en": "Ask why this harbor matters to the oceans.",
+                "ru": "Спросить, почему эта гавань важна для океанов.",
+                "uk": "Запитати, чому ця гавань важлива для океанів."
+              },
+              "next": "sea",
+              "grantsFlag": "khreigriar:sea"
+            },
+            {
+              "id": "promise-haste",
+              "label": {
+                "en": "Promise to deliver the message as soon as possible.",
+                "ru": "Пообещать передать весточку как можно скорее.",
+                "uk": "Пообіцяти передати звістку якнайшвидше."
+              },
+              "next": "promise"
+            }
+          ]
+        },
+        {
+          "id": "river",
+          "speaker": "cartographer",
+          "body": {
+            "en": "“Arkheit is near the Evr and Lake Rin. The river and the coast explain why its position matters. But a line on a chart does not promise a particular sailing time.”",
+            "ru": "«Архейт близ Эвра и озера Рин. Река и побережье объясняют значение его положения. Но линия на карте не обещает точного времени плавания».",
+            "uk": "«Архейт поблизу Евру й озера Рін. Річка й узбережжя пояснюють значення його розташування. Та лінія на мапі не обіцяє точного часу плавання»."
+          },
+          "choices": [
+            {
+              "id": "river-check-sea",
+              "label": {
+                "en": "Check the other chart as well.",
+                "ru": "Свериться и со второй картой.",
+                "uk": "Звіритися і з другою мапою."
+              },
+              "next": "sea-after",
+              "grantsFlag": "khreigriar:sea"
+            },
+            {
+              "id": "river-depart",
+              "label": {
+                "en": "Note the river connection and depart.",
+                "ru": "Записать связь с рекой и отправиться.",
+                "uk": "Записати зв’язок із річкою й вирушити."
+              },
+              "next": "river-end"
+            }
+          ],
+          "discoveries": [
+            {
+              "id": "khreigriar-river-chart",
+              "title": {
+                "en": "The river and the capital",
+                "ru": "Река и столица",
+                "uk": "Річка й столиця"
+              },
+              "description": {
+                "en": "Arkheit is associated with the Evr and Lake Rin.",
+                "ru": "Архейт связан с Эвром и озером Рин.",
+                "uk": "Архейт пов’язаний з Евром і озером Рін."
+              },
+              "entryIds": [
+                "psd-137",
+                "author-export-52"
+              ],
+              "codexIds": [
+                "niiz-ocean-market"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sea",
+          "speaker": "dockmaster",
+          "body": {
+            "en": "“Khreigriar is described as a market of two oceans. See how far the open water extends? A chart shows connections, not guarantees. Do not promise a journey simply because the horizon looks clear.”",
+            "ru": "«Хрейгериар называют рынком двух океанов. Видите, как далеко простирается вода? Карта показывает связи, а не дает гарантий. Не обещайте путь лишь потому, что горизонт ясен».",
+            "uk": "«Хрейгеріар називають ринком двох океанів. Бачите, як далеко простягається вода? Мапа показує зв’язки, а не дає гарантій. Не обіцяйте шлях лише тому, що обрій ясний»."
+          },
+          "choices": [
+            {
+              "id": "sea-check-river",
+              "label": {
+                "en": "Look at the river chart too.",
+                "ru": "Посмотреть и карту реки.",
+                "uk": "Поглянути й на мапу річки."
+              },
+              "next": "river-after",
+              "grantsFlag": "khreigriar:river"
+            },
+            {
+              "id": "sea-depart",
+              "label": {
+                "en": "Record the harbor’s maritime importance.",
+                "ru": "Записать морское значение гавани.",
+                "uk": "Записати морське значення гавані."
+              },
+              "next": "sea-end"
+            }
+          ],
+          "discoveries": [
+            {
+              "id": "khreigriar-ocean-chart",
+              "title": {
+                "en": "Two oceans",
+                "ru": "Два океана",
+                "uk": "Два океани"
+              },
+              "description": {
+                "en": "Khreigriar connects Niiz with maritime trade.",
+                "ru": "Хрейгериар связывает Нииз с морской торговлей.",
+                "uk": "Хрейгеріар пов’язує Ніїз із морською торгівлею."
+              },
+              "entryIds": [
+                "psd-136",
+                "psd-67"
+              ],
+              "codexIds": [
+                "niiz-ocean-market"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sea-after",
+          "speaker": "dockmaster",
+          "body": {
+            "en": "The sea chart and river chart overlap at a line of coastline. The harbour keeper taps each, then folds them together. “A country is rarely understood from just one edge.”",
+            "ru": "Морская и речная карты сходятся на берегу. Смотрительница касается каждой, затем складывает их вместе. «Редко удается понять страну, глядя лишь с одного края».",
+            "uk": "Морська й річкова мапи сходяться на березі. Доглядачка торкається кожної, тоді складає їх разом. «Рідко вдається зрозуміти країну, дивлячись лише з одного краю»."
+          },
+          "choices": [
+            {
+              "id": "both-from-river",
+              "label": {
+                "en": "Write the route in the journal.",
+                "ru": "Записать путь в журнал.",
+                "uk": "Записати шлях у журнал."
+              },
+              "next": "decision"
+            }
+          ]
+        },
+        {
+          "id": "river-after",
+          "speaker": "cartographer",
+          "body": {
+            "en": "“Now you know why the port is not an isolated point. The river brings the geography of Niiz into the same story as the open sea.”",
+            "ru": "«Теперь понятно, почему порт не существует сам по себе. Река связывает географию Нииза с историей открытого моря».",
+            "uk": "«Тепер зрозуміло, чому порт не існує сам по собі. Річка пов’язує географію Ніїзу з історією відкритого моря»."
+          },
+          "choices": [
+            {
+              "id": "both-from-sea",
+              "label": {
+                "en": "Write the route in the journal.",
+                "ru": "Записать путь в журнал.",
+                "uk": "Записати шлях у журнал."
+              },
+              "next": "decision"
+            }
+          ]
+        },
+        {
+          "id": "promise",
+          "speaker": "pilot",
+          "body": {
+            "en": "He sets down his cup. “You can promise to take the letter. You cannot promise how the weather will turn.” The stranger is watching. Will you correct yourself?",
+            "ru": "Он ставит чашку. «Можно пообещать взять письмо. Нельзя обещать, какой будет погода». Незнакомец смотрит на вас. Исправите свое обещание?",
+            "uk": "Він ставить чашку. «Можна пообіцяти взяти листа. Не можна обіцяти, якою буде погода». Незнайомець дивиться на вас. Виправите свою обіцянку?"
+          },
+          "choices": [
+            {
+              "id": "correct-promise",
+              "label": {
+                "en": "Admit what cannot be promised.",
+                "ru": "Признать, чего нельзя обещать.",
+                "uk": "Визнати, чого не можна обіцяти."
+              },
+              "next": "decision"
+            },
+            {
+              "id": "study-before-leaving",
+              "label": {
+                "en": "Read the river chart before continuing.",
+                "ru": "Перед продолжением изучить карту реки.",
+                "uk": "Перед продовженням вивчити мапу річки."
+              },
+              "next": "river",
+              "grantsFlag": "khreigriar:river"
+            }
+          ]
+        },
+        {
+          "id": "decision",
+          "speaker": "pilot",
+          "body": {
+            "en": "The stranger gives you the message. “Do not lose the truth trying to save a little time.” You may leave the route open, or record the relation between the two charts if you studied both.",
+            "ru": "Незнакомец вручает письмо. «Не потеряйте истину, пытаясь выиграть немного времени». Можно оставить маршрут открытым или записать связь двух карт, если вы изучили обе.",
+            "uk": "Незнайомець вручає листа. «Не загубіть істину, намагаючись виграти трохи часу». Можна залишити маршрут відкритим або записати зв’язок двох мап, якщо ви вивчили обидві."
+          },
+          "choices": [
+            {
+              "id": "chart-both",
+              "label": {
+                "en": "Record river, harbor and sea as connected.",
+                "ru": "Записать реку, гавань и море как единое целое.",
+                "uk": "Записати річку, гавань і море як єдине ціле."
+              },
+              "next": "connected-end",
+              "requiresFlags": [
+                "khreigriar:river",
+                "khreigriar:sea"
+              ]
+            },
+            {
+              "id": "open-route",
+              "label": {
+                "en": "Take the letter without inventing an arrival time.",
+                "ru": "Взять письмо, не выдумывая время прибытия.",
+                "uk": "Взяти листа, не вигадуючи часу прибуття."
+              },
+              "next": "honest-end"
+            }
+          ]
+        },
+        {
+          "id": "river-end",
+          "speaker": "cartographer",
+          "body": {
+            "en": "Your page follows the inked line inland. The river and the capital now have a place in your travel journal.",
+            "ru": "Ваша страница идет за чернильной линией вглубь суши. Река и столица нашли место в журнале путешествий.",
+            "uk": "Ваша сторінка йде за чорнильною лінією вглиб суходолу. Річка й столиця знайшли місце в журналі мандрів."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "khreigriar-ending-river",
+              "title": {
+                "en": "The inland line",
+                "ru": "Линия вглубь суши",
+                "uk": "Лінія вглиб суходолу"
+              },
+              "description": {
+                "en": "You followed the inland geographical relationship.",
+                "ru": "Вы проследили географическую связь с сушей.",
+                "uk": "Ви простежили географічний зв’язок із суходолом."
+              },
+              "entryIds": [
+                "psd-137"
+              ],
+              "codexIds": [
+                "niiz-ocean-market"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sea-end",
+          "speaker": "pilot",
+          "body": {
+            "en": "The boat rocks against the quay. The harbor is no longer just a name on your map; it is a doorway to the waters of two oceans.",
+            "ru": "Лодка покачивается у причала. Гавань больше не просто имя на карте, а дверь в воды двух океанов.",
+            "uk": "Човен погойдується біля пристані. Гавань більше не просто ім’я на мапі, а двері до вод двох океанів."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "khreigriar-ending-sea",
+              "title": {
+                "en": "The seaward door",
+                "ru": "Дверь к морю",
+                "uk": "Двері до моря"
+              },
+              "description": {
+                "en": "You recorded the harbor’s wider maritime significance.",
+                "ru": "Вы записали широкое морское значение гавани.",
+                "uk": "Ви записали широке морське значення гавані."
+              },
+              "entryIds": [
+                "psd-136"
+              ],
+              "codexIds": [
+                "niiz-ocean-market"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "honest-end",
+          "speaker": "pilot",
+          "body": {
+            "en": "You leave with a letter and no false promise. Some routes are better left without an invented certainty.",
+            "ru": "Вы отправляетесь с письмом и без ложного обещания. Некоторым маршрутам лучше оставаться без выдуманной определенности.",
+            "uk": "Ви вирушаєте з листом і без неправдивої обіцянки. Деяким маршрутам краще залишатися без вигаданої певності."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "khreigriar-ending-honest",
+              "title": {
+                "en": "An honest passage",
+                "ru": "Честный путь",
+                "uk": "Чесний шлях"
+              },
+              "description": {
+                "en": "You kept an imagined journey separate from attested geography.",
+                "ru": "Вы отделили воображаемое путешествие от подтвержденной географии.",
+                "uk": "Ви відокремили уявну мандрівку від підтвердженої географії."
+              },
+              "entryIds": [
+                "psd-136",
+                "psd-137"
+              ],
+              "codexIds": [
+                "niiz-ocean-market"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "connected-end",
+          "speaker": "cartographer",
+          "body": {
+            "en": "You fold both charts into one page: the ocean, the river, and the city. A kind of understanding that is more durable than a boast about the fastest voyage.",
+            "ru": "Вы складываете обе карты в одну страницу: океан, реку и город. Такое понимание долговечнее хвастовства о самом быстром плавании.",
+            "uk": "Ви складаєте обидві мапи в одну сторінку: океан, річку й місто. Таке розуміння довговічніше хвастощів про найшвидше плавання."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "khreigriar-ending-connected",
+              "title": {
+                "en": "The connected realm",
+                "ru": "Связанная держава",
+                "uk": "Пов’язана держава"
+              },
+              "description": {
+                "en": "Your journal unites the two perspectives on Niiz.",
+                "ru": "Журнал объединяет два взгляда на Нииз.",
+                "uk": "Журнал поєднує два погляди на Ніїз."
+              },
+              "entryIds": [
+                "psd-136",
+                "psd-137",
+                "author-export-52"
+              ],
+              "codexIds": [
+                "niiz-ocean-market"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helziver-lantern",
+      "title": {
+        "en": "A lantern in the snow",
+        "ru": "Фонарь в снегу",
+        "uk": "Ліхтар у снігу"
+      },
+      "description": {
+        "en": "A small choice at the edge of the northern mountains.",
+        "ru": "Маленький выбор у края северных гор.",
+        "uk": "Маленький вибір на краю північних гір."
+      },
+      "locationId": "psd-177",
+      "relatedEntryIds": [
+        "psd-177",
+        "psd-173",
+        "psd-175",
+        "psd-68"
+      ],
+      "relatedCodexIds": [
+        "staver-vargen"
+      ],
+      "startNodeId": "opening",
+      "spoiler": false,
+      "dramatized": true,
+      "nodes": [
+        {
+          "id": "opening",
+          "speaker": "guide",
+          "body": {
+            "en": "In this imagined evening at Helziver, the wind blows powdered snow against the gate. You have a small lantern. A traveller from the road asks to share its light while she waits for her companion. A guide points toward the warm hall. “You decide what to do with the time and light you have.”",
+            "ru": "В этот воображаемый вечер в Хельзивере ветер гонит снежную пыль к воротам. У вас есть небольшой фонарь. Путница с дороги просит разделить его свет, пока ждет спутника. Проводник указывает на теплый зал. «Вам решать, как распорядиться временем и светом».",
+            "uk": "Цього уявного вечора в Хельзівері вітер жене сніговий пил до брами. У вас є невеликий ліхтар. Мандрівниця з дороги просить поділитися його світлом, доки чекає супутника. Провідник указує на теплу залу. «Вам вирішувати, як розпорядитися часом і світлом»."
+          },
+          "choices": [
+            {
+              "id": "share-lantern",
+              "label": {
+                "en": "Stay by the gate and share the light.",
+                "ru": "Остаться у ворот и поделиться светом.",
+                "uk": "Залишитися біля брами й поділитися світлом."
+              },
+              "next": "wait",
+              "grantsFlag": "helziver:shared-light"
+            },
+            {
+              "id": "seek-hall",
+              "label": {
+                "en": "Invite her into the warm hall.",
+                "ru": "Пригласить ее в теплый зал.",
+                "uk": "Запросити її до теплої зали."
+              },
+              "next": "hall",
+              "grantsFlag": "helziver:shelter"
+            },
+            {
+              "id": "ask-guide",
+              "label": {
+                "en": "Ask why the northern people value the winter.",
+                "ru": "Спросить, почему северяне почитают зиму.",
+                "uk": "Запитати, чому північні народи шанують зиму."
+              },
+              "next": "faith",
+              "grantsFlag": "helziver:asked-faith"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "speaker": "traveller",
+          "body": {
+            "en": "“Thank you.” For a while there is only the sound of the wind. The traveller is not asking you to fix the loss of time; she only wants someone to wait with her.",
+            "ru": "«Спасибо». Некоторое время слышен только ветер. Путница не просит наверстать потерянное время. Ей лишь нужно, чтобы кто-то побыл рядом.",
+            "uk": "«Дякую». Деякий час чути лише вітер. Мандрівниця не просить надолужити втрачений час. Їй лише потрібно, щоб хтось побув поруч."
+          },
+          "choices": [
+            {
+              "id": "wait-stay",
+              "label": {
+                "en": "Stay until the companion arrives.",
+                "ru": "Остаться, пока не придет спутник.",
+                "uk": "Залишитися, доки не прийде супутник."
+              },
+              "next": "wait-end"
+            },
+            {
+              "id": "wait-hall",
+              "label": {
+                "en": "Ask the guide to help find shelter for both.",
+                "ru": "Попросить проводника помочь найти укрытие для обоих.",
+                "uk": "Попросити провідника допомогти знайти прихисток для обох."
+              },
+              "next": "hall-after",
+              "grantsFlag": "helziver:shelter"
+            }
+          ]
+        },
+        {
+          "id": "hall",
+          "speaker": "traveller",
+          "body": {
+            "en": "She looks back toward the road. “I can warm myself, but I do not want my companion to walk past without knowing where I went.”",
+            "ru": "Она оглядывается на дорогу. «Я могу согреться, но не хочу, чтобы мой спутник прошел мимо, не зная, куда я ушла».",
+            "uk": "Вона озирається на дорогу. «Я можу зігрітися, але не хочу, щоб мій супутник пройшов повз, не знаючи, куди я пішла»."
+          },
+          "choices": [
+            {
+              "id": "hall-alone",
+              "label": {
+                "en": "Stay with her inside and tell the guide where to look.",
+                "ru": "Остаться с ней внутри и сказать проводнику, где искать.",
+                "uk": "Залишитися з нею всередині й сказати провідникові, де шукати."
+              },
+              "next": "hall-end"
+            },
+            {
+              "id": "hall-share",
+              "label": {
+                "en": "Leave your lantern at the gate with the guide.",
+                "ru": "Оставить фонарь у ворот с проводником.",
+                "uk": "Залишити ліхтар біля брами з провідником."
+              },
+              "next": "hall-after",
+              "grantsFlag": "helziver:shared-light"
+            }
+          ]
+        },
+        {
+          "id": "faith",
+          "speaker": "guide",
+          "body": {
+            "en": "“Staver’s older faith honours Hida, Mother of Ice, and smaller powers of nature. The chronicles give us those names; the rest is a tale we tell tonight, not an ancient rite.”",
+            "ru": "«Старая вера Ставера почитает Хиду, Мать Льда, и меньшие силы природы. Хроники дают нам эти имена; все остальное здесь лишь рассказ сегодняшнего вечера, а не древний обряд».",
+            "uk": "«Давня віра Ставеру шанує Хіду, Матір Льоду, й менші сили природи. Хроніки дають нам ці імена; решта тут лише оповідь цього вечора, а не давній обряд»."
+          },
+          "choices": [
+            {
+              "id": "faith-wait",
+              "label": {
+                "en": "Return to the traveller with your lantern.",
+                "ru": "Вернуться к путнице с фонарем.",
+                "uk": "Повернутися до мандрівниці з ліхтарем."
+              },
+              "next": "wait",
+              "grantsFlag": "helziver:shared-light"
+            },
+            {
+              "id": "faith-hall",
+              "label": {
+                "en": "Offer her the warmth of the hall.",
+                "ru": "Предложить ей тепло зала.",
+                "uk": "Запропонувати їй тепло зали."
+              },
+              "next": "hall",
+              "grantsFlag": "helziver:shelter"
+            }
+          ],
+          "discoveries": [
+            {
+              "id": "helziver-northern-faith",
+              "title": {
+                "en": "The older northern faith",
+                "ru": "Старая вера севера",
+                "uk": "Давня віра півночі"
+              },
+              "description": {
+                "en": "The documented Staver faith honours Hida and powers of nature.",
+                "ru": "В подтвержденных свидетельствах вера Ставера почитает Хиду и силы природы.",
+                "uk": "У підтверджених свідченнях віра Ставеру шанує Хіду й сили природи."
+              },
+              "entryIds": [
+                "psd-68",
+                "psd-173"
+              ],
+              "codexIds": [
+                "staver-vargen"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hall-after",
+          "speaker": "guide",
+          "body": {
+            "en": "The guide agrees to keep watch at the gate. The road is no less cold, but you and the traveller need not face it alone. He turns to you. “What will you remember of this evening?”",
+            "ru": "Проводник соглашается ждать у ворот. Дорога не стала теплее, но теперь вам с путницей не нужно встречать холод в одиночку. Он поворачивается к вам. «Что вы запомните об этом вечере?»",
+            "uk": "Провідник погоджується чекати біля брами. Дорога не стала теплішою, та вам із мандрівницею більше не треба зустрічати холод наодинці. Він повертається до вас. «Що ви запам’ятаєте про цей вечір?»"
+          },
+          "choices": [
+            {
+              "id": "shared-shelter",
+              "label": {
+                "en": "The light we shared and the shelter we found.",
+                "ru": "Свет, которым поделились, и найденное укрытие.",
+                "uk": "Світло, яким поділилися, і знайдений прихисток."
+              },
+              "next": "together-end",
+              "requiresFlags": [
+                "helziver:shared-light",
+                "helziver:shelter"
+              ]
+            },
+            {
+              "id": "remember-quiet",
+              "label": {
+                "en": "That someone stayed instead of passing by.",
+                "ru": "Что кто-то остался, а не прошел мимо.",
+                "uk": "Що хтось залишився, а не пройшов повз."
+              },
+              "next": "wait-end"
+            }
+          ]
+        },
+        {
+          "id": "wait-end",
+          "speaker": "traveller",
+          "body": {
+            "en": "At last a figure appears on the snowy path. The traveller takes her companion’s arm. When they walk toward the gate, your lantern feels less like a thing you carried and more like a moment you gave.",
+            "ru": "Наконец на снежной тропе появляется фигура. Путница берет своего спутника под руку. Когда они идут к воротам, фонарь кажется уже не вещью, которую вы несли, а мгновением, которое вы подарили.",
+            "uk": "Нарешті на засніженій стежці з’являється постать. Мандрівниця бере супутника під руку. Коли вони йдуть до брами, ліхтар здається вже не річчю, яку ви несли, а миттю, яку ви подарували."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "helziver-ending-wait",
+              "title": {
+                "en": "Someone stayed",
+                "ru": "Кто-то остался",
+                "uk": "Хтось залишився"
+              },
+              "description": {
+                "en": "In the companion vignette, you chose to wait and share the light.",
+                "ru": "В художественной истории вы решили подождать и поделиться светом.",
+                "uk": "У художній історії ви вирішили зачекати й поділитися світлом."
+              },
+              "entryIds": [
+                "psd-177"
+              ],
+              "codexIds": [
+                "staver-vargen"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hall-end",
+          "speaker": "traveller",
+          "body": {
+            "en": "There is a warm bench beside the fire. The guide goes back to the gate with the message. Sometimes helping means asking another person to carry part of the burden.",
+            "ru": "У огня теплая скамья. Проводник возвращается к воротам с весточкой. Иногда помочь означает попросить другого человека разделить тяжесть.",
+            "uk": "Біля вогню тепла лава. Провідник повертається до брами зі звісткою. Іноді допомогти означає попросити іншу людину розділити тягар."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "helziver-ending-hall",
+              "title": {
+                "en": "The warm bench",
+                "ru": "Теплая скамья",
+                "uk": "Тепла лава"
+              },
+              "description": {
+                "en": "You chose shelter and entrusted the watch to the guide.",
+                "ru": "Вы выбрали укрытие и доверили ожидание проводнику.",
+                "uk": "Ви обрали прихисток і довірили очікування провідникові."
+              },
+              "entryIds": [
+                "psd-177"
+              ],
+              "codexIds": [
+                "staver-vargen"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "together-end",
+          "speaker": "guide",
+          "body": {
+            "en": "A lamp burns at the gate; the hall is warm. When her companion arrives, he knows where to go. Two people who were strangers an hour ago have made the road a little kinder.",
+            "ru": "У ворот горит фонарь, в зале тепло. Когда спутник приходит, он знает, куда идти. Двое людей, еще час назад незнакомых, сделали дорогу немного добрее.",
+            "uk": "Біля брами горить ліхтар, у залі тепло. Коли супутник приходить, він знає, куди йти. Двоє людей, ще годину тому незнайомих, зробили дорогу трохи добрішою."
+          },
+          "choices": [],
+          "discoveries": [
+            {
+              "id": "helziver-ending-together",
+              "title": {
+                "en": "The light and the shelter",
+                "ru": "Свет и укрытие",
+                "uk": "Світло й прихисток"
+              },
+              "description": {
+                "en": "You combined two acts of kindness in an imagined northern encounter.",
+                "ru": "Вы соединили два добрых поступка в воображаемой встрече на севере.",
+                "uk": "Ви поєднали два добрі вчинки в уявній зустрічі на півночі."
+              },
+              "entryIds": [
+                "psd-177",
+                "psd-68"
+              ],
+              "codexIds": [
+                "staver-vargen"
+              ]
+            }
+          ]
         }
       ]
     }

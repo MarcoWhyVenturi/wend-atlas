@@ -89,8 +89,8 @@ const {narrativeConversations,narrativeSpeakers}=await import('data:text/javascr
 const exportGraph=json('public/flow/graph.json');
 assert.deepEqual(exportGraph.conversations,narrativeConversations,'Run npm run export:narrative after authoring.');
 assert.deepEqual(exportGraph.speakers,narrativeSpeakers);
-assert.equal(narrativeConversations.length,15);
-let nodeCount=0,discoveryCount=0,reachablePaths=0;
+assert.equal(narrativeConversations.length,18);
+let nodeCount=0,discoveryCount=0,reachablePaths=0,completePaths=0;
 const codexIds=new Set(codexEntries.map(d=>d.id)),conversationIds=new Set();
 const loc=(x,id)=>{for(const l of ['en','ru','uk'])assert.ok(typeof x[l]==='string'&&x[l].trim(),id+' '+l)};
 for(const [id,v] of Object.entries(narrativeSpeakers)){loc(v,id);hasAsset('map/narrative/portraits/'+id+'.webp')}
@@ -99,6 +99,7 @@ for(const c of narrativeConversations){
  assert.ok(c.dramatized===true);loc(c.title,c.id);loc(c.description,c.id);
  assert.ok(ids.has(c.locationId));for(const id of c.relatedEntryIds)assert.ok(ids.has(id),id);for(const id of c.relatedCodexIds)assert.ok(codexIds.has(id),id);
  const nodes=new Map(c.nodes.map(n=>[n.id,n]));assert.equal(nodes.size,c.nodes.length);
+ assert.equal(new Set(c.nodes.flatMap(n=>n.choices.map(a=>a.id))).size,c.nodes.reduce((k,n)=>k+n.choices.length,0),'Choice IDs must be unique per story');
  const flags=new Set(c.nodes.flatMap(n=>n.choices.flatMap(v=>v.grantsFlag?[v.grantsFlag]:[]))),allChoices=new Set,allDiscoveries=new Set;
  for(const n of c.nodes){
    nodeCount++;assert.ok(narrativeSpeakers[n.speaker],n.id);loc(n.body,n.id);
@@ -111,9 +112,19 @@ for(const c of narrativeConversations){
    const valid=n.choices.filter(a=>(!a.requiresFlag||state.flags.has(a.requiresFlag))&&(a.requiresFlags??[]).every(f=>state.flags.has(f)));assert.ok(valid.length,'No exit '+n.id)
    for(const a of valid){choices.add(n.id+':'+a.id);const next=new Set(state.flags);if(a.grantsFlag)next.add(a.grantsFlag);pending.push({id:a.next,flags:next})}
  }
+ const countPaths=(id,flags,trail=new Set())=>{
+  const key=id+'|'+[...flags].sort().join(',');
+  assert.ok(!trail.has(key),'Cyclic narrative state: '+c.id+' '+id);
+  const n=nodes.get(id);if(!n.choices.length)return 1;
+  const nextTrail=new Set(trail).add(key);
+  return n.choices.filter(a=>(!a.requiresFlag||flags.has(a.requiresFlag))&&(a.requiresFlags??[]).every(f=>flags.has(f))).reduce((sum,a)=>{
+    const next=new Set(flags);if(a.grantsFlag)next.add(a.grantsFlag);return sum+countPaths(a.next,next,nextTrail);
+  },0);
+ };
+ completePaths+=countPaths(c.startNodeId,new Set());
  reachablePaths+=end;assert.equal(reachable.size,nodes.size,'Unreachable node '+c.id);assert.equal(choices.size,allChoices.size,'Unreachable choice '+c.id);assert.ok(end>0);
 }
-assert.equal(nodeCount,100);assert.equal(discoveryCount,40);assert.ok(reachablePaths>=40);
+assert.equal(nodeCount,130);assert.equal(discoveryCount,56);assert.ok(reachablePaths>=40);assert.equal(completePaths,92);
 hasAsset('map/3d/regional-palette.png');
 const pantheonJS=ts.transpileModule(readFileSync('src/pantheon.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {pantheon,divineRelations}=await import('data:text/javascript;base64,'+Buffer.from(pantheonJS).toString('base64'));
@@ -147,4 +158,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');
