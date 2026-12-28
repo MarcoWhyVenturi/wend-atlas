@@ -8,7 +8,8 @@ import localizedNames from './places-names.json'
 import settlementGlyphs from './settlement-glyphs.json'
 import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShipModel, animalModel as farAnimalModel, birdModel as farBirdModel } from './scene-models'
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
-import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind} from './scene-architecture'
+import {createVigervalPlatform} from './scene-vigerval-platform'
+import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed} from './scene-architecture'
 import {createFaunaShadows} from './scene-fauna-shadows'
 import {createRiggedFauna,preloadFauna,faunaReady,faunaFailed,type FaunaSpecies} from './scene-fauna'
 import { createEcology } from './scene-ecology'
@@ -355,6 +356,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  scene.add(worldObjects,shipGroup,birdGroup,herdGroup)
  const routeGroup=new THREE.Group();routeGroup.name='Interpretive tour itinerary';scene.add(routeGroup)
  let routePoints:AtlasRoutePoint[]=[],routeActive=0,ecology:ReturnType<typeof createEcology>|null=null,bridges:ReturnType<typeof createBridges>|null=null,caravans:ReturnType<typeof createCaravans>|null=null
+ let vigervalPlatform:ReturnType<typeof createVigervalPlatform>|null=null;let vigervalPlatformXY:{x:number;y:number}|null=null;
  let settlementLights:THREE.InstancedMesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>|null=null,settlementLightTexture:THREE.CanvasTexture|null=null
  // Only two nearby actual source-geometry light fixtures cast warm local light.
  // A distant strategic glow remains separate, since the terrain shader doesn't
@@ -701,10 +703,22 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    camera.updateMatrixWorld();
    const w=width(),h=height(),zoom=camera.zoom
    const candidates:{e:MarkerElement;x:number;y:number;priority:number}[]=[]
-   let groundedCorrections=0,waterAnchored=0
+   let groundedCorrections=0,waterAnchored=0,activeCathedral=0
    for(const e of markerRecords.values()){
-     const m=e.data,k=m.kind??'',visual=cityKind(k)?settlementAnchor(m.x,m.y):{x:m.x,y:m.y},y=mode==='3d'?elevation(visual.x,visual.y):0
+     const m=e.data,k=m.kind??'',visual=cityKind(k)?settlementAnchor(m.x,m.y):{x:m.x,y:m.y};let y=mode==='3d'?elevation(visual.x,visual.y):0
      const show=markerVisible(m,zoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
+     if(m.id==='psd-131'&&e.model){
+       if(strategy&&!vigervalPlatform){vigervalPlatformXY=visual;vigervalPlatform=createVigervalPlatform(visual.x,visual.y,W,H,elevation,land,e.model.scale.x);worldObjects.add(vigervalPlatform.group)}
+       if(vigervalPlatform){vigervalPlatform.group.visible=mode==='3d'&&show&&zoom>=1.38;y=mode==='3d'?vigervalPlatform.top:0;root.dataset.vigervalPlatformHeight=vigervalPlatform.top.toFixed(3);root.dataset.vigervalPlatformTriangles=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.triangles:0)}
+       const close=mode==='3d'&&quality!=='low'&&zoom>=16&&show&&Math.hypot(worldX(visual.x)-controls.target.x,worldZ(visual.y)-controls.target.z)<5;
+       if(close&&!vigervalCathedralReady()&&!vigervalCathedralFailed())void preloadVigervalCathedral();
+       const authored=close&&vigervalCathedralReady();
+       if(authored!==!!e.model.userData.signatureCathedral){
+        const prior=e.model;const next=settlementModel(m.kind??'city',m.id,authored);const factor=m.kind==='capital'?1.48:m.kind==='city'?1.34:1.24;
+        next.scale.multiplyScalar(factor);next.userData.atlasLift=(Number(next.userData.atlasLift)||.6)*factor;next.userData.atlasId=m.id;next.position.copy(prior.position);next.rotation.copy(prior.rotation);
+        next.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=o.receiveShadow=true}});if(e.contact){settlementContacts.remove(e.contact);e.contact=undefined}disposeModel(prior);e.model=next;worldObjects.add(next)
+       }if(authored)activeCathedral=1
+     }
      if(e.model){
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
@@ -720,9 +734,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
      if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
      const lift=mode==='3d'&&e.model?.visible?(typeof e.model.userData.atlasLift==='number'?e.model.userData.atlasLift:((k==='capital'||k==='fortress')?.91:.49)):.09
-     const anchor=mode==='2d'?glyphAnchor(m,zoom):visual;viewV.set(worldX(anchor.x),(mode==='3d'?elevation(anchor.x,anchor.y):0)+lift,worldZ(anchor.y)).project(camera)
+     const anchor=mode==='2d'?glyphAnchor(m,zoom):visual;viewV.set(worldX(anchor.x),(mode==='3d'?(m.id==='psd-131'?y:elevation(anchor.x,anchor.y)):0)+lift,worldZ(anchor.y)).project(camera)
      const x=(viewV.x+1)*w*.5,sy=(-viewV.y+1)*h*.5
-     if(viewV.z<-1||viewV.z>1||x<-20||x>w+20||sy<-20||sy>h+20){e.button.hidden=true;if(e.model)e.model.visible=false;if(e.contact)e.contact.visible=false;continue}
+     if(viewV.z<-1||viewV.z>1||x<-20||x>w+20||sy<-20||sy>h+20){e.button.hidden=true;if(e.model)e.model.visible=false;if(e.contact)e.contact.visible=false;if(m.id==='psd-131'&&vigervalPlatform)vigervalPlatform.group.visible=false;continue}
      candidates.push({e,x,y:sy,priority:markerPriority(k)+(k==='country-heraldry'&&mode==='3d'?20:0)+(e.button.dataset.tour==='true'?100:0)+(e.button.dataset.selected==='true'?1000:0)})
    }
    candidates.sort((a,b)=>b.priority-a.priority)
@@ -738,7 +752,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    root.dataset.settlementContacts=String(settlementContacts.group.children.filter(m=>m.visible).length);root.dataset.animatedBanners=String([...markerRecords.values()].reduce((n,e)=>n+(e.model?.visible?(e.model.userData.bannerCount??0):0),0))
    if(mapData){
      root.dataset.activeCorrectedSettlements=String(groundedCorrections);root.dataset.waterAnchoredSettlements=String(waterAnchored)
-     if(root.dataset.groundedSettlementCorrections===undefined){
+     root.dataset.signatureCathedral=String(activeCathedral);if(root.dataset.groundedSettlementCorrections===undefined){
        const towns=atlasSource.labels.filter(p=>cityKind(p.kind))
        root.dataset.groundedSettlementCorrections=String(towns.filter(p=>{const a=settlementAnchor(p.xy[0],p.xy[1]);return !land(p.xy[0],p.xy[1])&&land(a.x,a.y)}).length)
      }
@@ -780,7 +794,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(mode==='3d'){hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower;sun.color.copy(l.sunColor);sun.intensity=l.sunPower;sun.position.copy(l.sun).multiplyScalar(70).add(controls.target);sun.target.position.copy(controls.target);sun.target.updateMatrixWorld(true);strategy?.setLighting(l);setArchitectureLight(l.sky);sun.shadow.intensity=THREE.MathUtils.lerp(.66,.48,l.sky/2);fill.intensity=.72+l.sky*.22;fill.target.position.copy(controls.target);fill.target.updateMatrixWorld(true);fill.position.copy(controls.target).add(fillOffset);ambientFill.intensity=.44+l.sky*.28;settlementContacts.update(l.sun,l.sky)}
    if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92)*(1-.66*THREE.MathUtils.smoothstep(camera.zoom,9,24));root.dataset.settlementLights=settlementLights.visible?'on':'off'}
    const t=reducedMotion.matches?0:(now-start)/1000;setArchitectureWind(t);strategy?.update(t,layerStates.water!==false,mode==='3d'&&layerStates.mist!==false)
-   updateTransition(now);updateAngleTransition(now);controls.update();const targetLevel=mode==='3d'&&camera.zoom>7?elevation(controls.target.x/W+.5,controls.target.z/H+.5)*THREE.MathUtils.smoothstep(camera.zoom,7,13):0;const lift=(targetLevel-controls.target.y)*.12;if(Math.abs(lift)>.0005){controls.target.y+=lift;camera.position.y+=lift;controls.update()}fitProjection()
+   updateTransition(now);updateAngleTransition(now);controls.update();const focusX=controls.target.x/W+.5,focusY=controls.target.z/H+.5,ground=elevation(focusX,focusY),nearVigerval=vigervalPlatform&&vigervalPlatformXY?1-THREE.MathUtils.smoothstep(Math.hypot((focusX-vigervalPlatformXY.x)*W,(focusY-vigervalPlatformXY.y)*H),.35,1.3):0;const targetLevel=mode==='3d'&&camera.zoom>7?THREE.MathUtils.lerp(ground,(vigervalPlatform?.top??ground)+.06,nearVigerval)*THREE.MathUtils.smoothstep(camera.zoom,7,13):0;const lift=(targetLevel-controls.target.y)*.12;if(Math.abs(lift)>.0005){controls.target.y+=lift;camera.position.y+=lift;controls.update()}fitProjection()
    // Bound the pan target in canonical chart coordinates, not in arbitrary screen pixels.
    const nx=clamp(controls.target.x,-W*.53,W*.53),nz=clamp(controls.target.z,-H*.57,H*.57)
    if(nx!==controls.target.x||nz!==controls.target.z){camera.position.x+=nx-controls.target.x;camera.position.z+=nz-controls.target.z;controls.target.x=nx;controls.target.z=nz}
@@ -894,7 +908,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     dispose(){
       if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
-      settlementContacts.dispose();faunaShadows.dispose();weather.dispose();ecology?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();districts?.dispose();terrainTiles?.dispose();strategy?.dispose();localTownLights.forEach(l=>{l.removeFromParent();l.dispose()});settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();sun.shadow.map?.dispose();renderer.dispose();root.remove()
+      vigervalPlatform?.dispose();settlementContacts.dispose();faunaShadows.dispose();weather.dispose();ecology?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();districts?.dispose();terrainTiles?.dispose();strategy?.dispose();localTownLights.forEach(l=>{l.removeFromParent();l.dispose()});settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();sun.shadow.map?.dispose();renderer.dispose();root.remove()
     }
  }
 }

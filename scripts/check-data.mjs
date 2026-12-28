@@ -101,6 +101,14 @@ for(const f of conceptArt)assert.ok(restyledPaths.has('illustrations/'+f),f);
 for(const f of readdirSync('public/map/pantheon').filter(x=>x.endsWith('.webp')))assert.ok(restyledPaths.has('pantheon/'+f),f);
 for(const f of readdirSync('public/map/narrative/portraits').filter(x=>x.endsWith('.webp')))assert.ok(restyledPaths.has('narrative/portraits/'+f),f);
 
+const cathedralManifest=json('public/map/3d/landmarks/vigerval-cathedral-manifest.json');
+const cathedralBytes=readFileSync('public/map/3d/landmarks/'+cathedralManifest.file);assert.equal(cathedralBytes.length,cathedralManifest.bytes);
+assert.equal(createHash('sha256').update(cathedralBytes).digest('hex'),cathedralManifest.sha256);
+assert.equal(createHash('sha256').update(readFileSync('public/'+cathedralManifest.sourceArtwork)).digest('hex'),cathedralManifest.sourceArtworkSha256);
+const cathedralModel=JSON.parse(cathedralBytes.subarray(20,20+cathedralBytes.readUInt32LE(12)).toString());
+assert.ok(cathedralModel.asset.copyright.includes('WEND')&&cathedralManifest.triangles===38222&&cathedralModel.meshes.length===11);
+assert.equal(cathedralModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+cathedralModel.accessors[p.indices].count/3,0),0),cathedralManifest.triangles);
+assert.ok(cathedralModel.materials.some(m=>m.name==='glass-amber')&&cathedralModel.materials.some(m=>m.name==='glass-blue'));
 const cities=labels.filter(e=>e.kind==='city'||e.kind==='capital');
 assert.equal(cities.length,34);
 assert.ok(cities.every(e=>art[e.id]),'Every city and capital has a dedicated painting');

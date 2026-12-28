@@ -1,5 +1,6 @@
 /** Procedural, regionally varied architecture. Real geometry, world-scale masonry and batched surfaces. */
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {getHeraldicEnamel} from './scene-heraldry'
 type Surface='stone'|'slate'|'wood'|'plaster'|'paving'|'metal'|'glass'|'dark'|'cloth'|'banner'|'snow'|'leaf'
@@ -131,7 +132,20 @@ function realmBanner(realm:string,col:string){
  const base=mat('banner'),m=base.clone();m.onBeforeCompile=base.onBeforeCompile;m.vertexColors=false;m.color.set('#ffffff');m.map=tex;m.roughness=.94;m.needsUpdate=true;bannerMaterials.set(key,m);return m
 }
 /** Only existing glazed/lantern geometry emits; stone, dark openings and roofs stay unlit. */
-export function setArchitectureLight(sky:number){const glass=mat('glass');glass.emissiveIntensity=.12+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*1.7}
+const signatureGlass:THREE.MeshStandardMaterial[]=[]
+let signatureCathedral:THREE.Group|null=null,signaturePending:Promise<boolean>|null=null,signatureFailed=false
+export const vigervalCathedralReady=()=>!!signatureCathedral
+export const vigervalCathedralFailed=()=>signatureFailed
+export function preloadVigervalCathedral(){
+ if(signaturePending)return signaturePending
+ const url=new URL('map/3d/landmarks/vigerval-cathedral.glb',document.baseURI).href
+ signaturePending=new GLTFLoader().loadAsync(url).then(gltf=>{
+  let count=0;gltf.scene.traverse(o=>{if(!(o instanceof THREE.Mesh))return;count++;o.castShadow=o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof THREE.MeshStandardMaterial){m.side=THREE.DoubleSide;if(m.name.startsWith('glass-'))signatureGlass.push(m)}})
+  if(count<9)throw Error('Vigerval authored component incomplete');signatureCathedral=gltf.scene;return true
+ }).catch(error=>{signatureFailed=true;console.warn('Vigerval optional authored model fallback',error);return false});return signaturePending
+}
+export function setArchitectureLight(sky:number){const glass=mat('glass');glass.emissiveIntensity=.12+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*1.7;for(const m of signatureGlass)m.emissiveIntensity=.12+Math.pow(THREE.MathUtils.clamp(sky/2,0,1),1.25)*2.3}
+
 class Sculpt{
  root=new THREE.Group()
  constructor(readonly g:THREE.Group=new THREE.Group()){this.root=g}
@@ -593,7 +607,7 @@ function gothicPinnacle(g:Sculpt,p:Palette,x:number,z:number,r:number,h:number,k
  a.c('stone',p.shadow,0,h*.87,0,r*1.20,.045);a.c('stone',p.trim,0,h*.90,0,r*1.18,.015);
  const rh=r*3.9,geo=new THREE.LatheGeometry([new THREE.Vector2(r*1.14,0),new THREE.Vector2(r*.96,.022),new THREE.Vector2(r*.55,rh*.48),new THREE.Vector2(r*.25,rh*.78),new THREE.Vector2(.004,rh)],8);a.mesh(geo,'slate',p.roof,0,h*.9+.012,0,0,[r*TAU/.12,rh/.12]);a.rod('metal',p.metal,V(0,h*.9+rh,0),V(0,h*.9+rh+.085,0),.0038);a.b('metal',p.metal,0,h*.9+rh+.060,0,.045,.004,.005)
 }
-function tallGothicCity(g:Sculpt,p:Palette,k:number){
+function tallGothicCity(g:Sculpt,p:Palette,k:number,authored=false){
  // Vigerval's authored identity is a cathedral city rather than a solitary
  // castle. Three nested precincts rise from a populated lower town to the
  // monumental skyline; distinct narrow urban buildings create a dense silhouette.
@@ -601,7 +615,7 @@ function tallGothicCity(g:Sculpt,p:Palette,k:number){
  const lower=terrace(g,p,0,0,1.28,1.17,.068);
  const middle=terrace(lower,p,0,-.23,1.09,.66,.14);
  const upper=terrace(middle,p,0,-.18,.73,.61,.095);
- cathedral(upper,p,0,.022,k,true);gothicPinnacle(upper,p,0,-.265,.098,.66,k+2)
+ if(!authored)cathedral(upper,p,0,.022,k,true);else{const a=upper.at(0,0,.022);flag(a,p,-.216,.27,.246);flag(a,p,.216,.27,.246)}gothicPinnacle(upper,p,0,-.265,.098,.66,k+2)
  for(const side of [-1,1]){
   gothicPinnacle(middle,p,side*.46,-.23,.072,.47,k+3);gothicPinnacle(upper,p,side*.30,-.20,.043,.35,k+1);
   house(middle,p,side*.37,.07,.16,.24,.31,.13,side*.04,true,k+side+5)
@@ -972,8 +986,9 @@ const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-13
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
-export function settlementModel(kind:string,id=''){
- const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')
+export function settlementModel(kind:string,id='',enhanced=false){
+ const authored=enhanced&&id==='psd-131'&&!!signatureCathedral;
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':'')
  if(!templates.has(key)){
   const g=new Sculpt()
   if(arch==='asaliy-council')civicCapital(g,p,k)
@@ -986,7 +1001,7 @@ export function settlementModel(kind:string,id=''){
   else if(arch==='mountain-town')mountainTown(g,p,k)
   else if(arch==='honar-town'||arch==='honar-port')honarTown(g,p,k,arch==='honar-port')
   else if(arch==='indram-port')indramPort(g,p,k)
-  else if(arch==='tall-gothic-city')tallGothicCity(g,p,k)
+  else if(arch==='tall-gothic-city')tallGothicCity(g,p,k,authored)
   else if(arch==='seismit-trade-city')seismitTradeCity(g,p,k)
   else if(arch==='metronus-terraces')metronusTerraces(g,p,k)
   else if(arch==='karve-harbor')karveHarbor(g,p,k)
@@ -1007,7 +1022,7 @@ export function settlementModel(kind:string,id=''){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
+  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

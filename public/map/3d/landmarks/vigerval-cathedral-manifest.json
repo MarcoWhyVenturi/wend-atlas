@@ -1,0 +1,19 @@
+{
+  "file": "vigerval-cathedral.glb",
+  "bytes": 3511452,
+  "sha256": "1a7ef5548fa61f6ece01be4f052a51e5a197766fcd7af2587ebe118e7d005c17",
+  "triangles": 38222,
+  "surfaces": 11,
+  "sourceArtwork": "map/illustrations/vigerval.webp",
+  "sourceArtworkSha256": "acd2ef87c5a832b4e1637a4074e4b9a1b0308bf718a4118729c360c034816ded",
+  "localOrigin": [
+    0,
+    0.336,
+    -0.388
+  ],
+  "localScale": [
+    1,
+    0.92,
+    0.9
+  ]
+}
