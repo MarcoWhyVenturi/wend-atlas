@@ -46,7 +46,7 @@ with sync_playwright() as p:
  check(page.locator('.workspace').evaluate('e=>e.scrollWidth<=e.clientWidth+2'),'Map and reading panel fit desktop')
  shot(page,'edition-desktop')
  page.locator('#openLayers').click()
- check(page.locator('.map-popover').is_visible() and page.locator('.layer-row .art-toggle').first.evaluate("e=>getComputedStyle(e,'::before').content!=='none'"),'Scalable switch geometry is rendered in actual controls')
+ check(page.locator('#layersPanel').is_visible() and page.locator('.layer-row .art-toggle').first.evaluate("e=>getComputedStyle(e,'::before').content!=='none'"),'Scalable switch geometry is rendered in actual controls')
  road=page.locator('[data-layer=roads]');old=road.get_attribute('aria-checked');road.click()
  check(road.get_attribute('aria-checked')!=old,'Restyled layer switch still updates actual state')
  road.click();shot(page,'edition-layers');page.locator('#closeLayers').click()
