@@ -158,6 +158,8 @@ jobs:
             script: smoke-close-framing.py
           - name: detailed agricultural fields
             script: smoke-field-detail.py
+          - name: individually sculpted shrubs
+            script: smoke-shrub-detail.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
