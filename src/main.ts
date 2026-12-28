@@ -11,6 +11,7 @@ import {createNarrativeUI,narrativePhrase} from './narrative-ui';
 import {narrativeConversations,type NarrativeConversation} from './narrative-data';
 import {createModelInspector} from './scene-inspector';
 import {collectionWords} from './model-collection';
+import {createArtGallery,artWords,illustratedPlaces} from './art-gallery';
 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const app=$('app');
@@ -25,7 +26,7 @@ type CodexEntry=(typeof codexEntries)[number];
 let activeCodex:CodexEntry|null=null;
 type JourneyState={route:JourneyRoute;stops:Entry[];index:number;playing:boolean;elapsed:number;lastTick:number;complete:boolean};
 let journey:JourneyState|null=null;let journeyTimer:number|undefined;let journeyHUDSignature='';
-let filter:'all'|'realms'|'cities'|'landscapes'|'history'='all';
+let filter:'all'|'realms'|'cities'|'landscapes'|'history'|'illustrated'='all';
 let selected:Entry|null=null;
 let view={x:.5,y:.5,zoom:1};
 let layers={...initialLayers};
@@ -138,6 +139,7 @@ app.innerHTML=`
   <span class="sr-only" role="status" id="announce"></span>
 `;
 const modelInspector=createModelInspector({getLang:()=>lang});
+const artGallery=createArtGallery({getLang:()=>lang,getEntries:()=>illustratedPlaces(places,canReveal).sort((a,b)=>title(a).localeCompare(title(b),lang)),onPlace:entry=>selectEntry(entry)});
 narrative=createNarrativeUI({
   getLang:()=>lang,getSpoilers:()=>layers.spoilers,
   setLanguage:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},
@@ -164,7 +166,7 @@ function applyLocale(){
   renderPanel();
   renderSearch();
   refreshMarkers(true);
-  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();
+  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();artGallery.refresh();
 }
 function updateStatus(){
   $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:t('over');
@@ -195,6 +197,7 @@ function renderWelcome(){
     <button type="button" class="journey-invite" data-action="journeys"><span class="journey-invite-icon">${icon('route')}</span><span><strong>${t('tourTitle')}</strong><small>${routes.length} · ${t('journeys')}</small></span>${icon('chevr')}</button>
     ${narrative?.renderWelcomeButton()??''}
     ${!fallback?`<button type="button" class="journey-invite collection-invite" data-action="collection"><span class="journey-invite-icon">${icon('shape')}</span><span><strong>${collectionWords[lang].title}</strong><small>${collectionWords[lang].sub}</small></span>${icon('chevr')}</button>`:''}
+    <button type="button" class="journey-invite art-invite" data-action="illustrated"><span class="journey-invite-icon">${icon('maximize')}</span><span><strong>${artWords[lang].title}</strong><small>${illustratedPlaces(places,canReveal).length} · ${artWords[lang].sub}</small></span>${icon('chevr')}</button>
     <div class="section-heading"><span>${t('discover')}</span><b>◆</b></div>
     <div class="entry-list featured-list">${featured.map(id=>byId.get(id)).filter((x):x is Entry=>!!x).map(x=>renderCard(x,true)).join('')}</div>
     <button type="button" class="primary-button browse-button" data-action="index">${t('browse')}${icon('arrow')}</button>`;
@@ -293,7 +296,7 @@ function renderDetail(entry:Entry){
   const hidden=!canReveal(entry), chronicle=entry.type==='chronicle';
   const related=matchingChronicles(entry);
   return `<div class="detail-head"><button class="back-link" type="button" data-action="clear">${icon('chevr')} ${t('back')}</button><div class="small-label accent">${icon(iconFor(entry))} ${t(chronicle?'chapter':'detailsTitle')}</div><h1>${e(title(entry))}</h1><div class="record-kind">${e(kindTitle(lang,entry))}</div></div>
-  <figure class="record-figure"><img src="${e(src(entry.art??entry.image))}" alt="${e(title(entry))}"><figcaption>${t(entry.art?'interpretiveArt':'mapIllustration')}</figcaption></figure>
+  <figure class="record-figure">${entry.art&&!hidden?`<button class="record-art-button" type="button" data-art-open="${e(entry.id)}" aria-label="${e(artWords[lang].expand)}"><img src="${e(src(entry.art))}" alt="${e(title(entry))}"><span class="record-art-expand">${icon('maximize')}</span></button>`:`<img src="${e(src(entry.art??entry.image))}" alt="${e(title(entry))}">`}<figcaption>${t(entry.art?'interpretiveArt':'mapIllustration')}</figcaption></figure>
   <div class="record-text">${hidden?`<p class="spoiler-warning">${t('spoilerWarning')}</p><button data-action="reveal" type="button" class="primary-button">${t('showDetails')}</button>`:`<p>${e(entry.description?.[lang]??t('mapDescription'))}</p>`}</div>
   <button type="button" class="primary-button focus-button" data-action="focus">${icon('location')}${t('focus')}${icon('arrow')}</button>
   ${!hidden&&mode==='3d'&&!fallback&&(entry.kind==='country-heraldry'||hasSettlementModel(entry.kind,entry.id))?`<button type="button" class="model-inspect focus-button" data-action="model-focus">${icon('shape')}${t('inspectModel')}${icon('plus')}</button>`: ''}
@@ -317,10 +320,10 @@ function renderChronicles(){
   <div class="entry-list history-list">${chronicles.filter(canReveal).map(item=>renderCard(item)).join('')}</div>`;
 }
 function renderIndex(){
-  const list=(filter==='history'?chronicles.filter(canReveal):places.filter(x=>filter==='all'||filter==='realms'&&x.kind==='country-heraldry'||filter==='cities'&&isCity(x)||filter==='landscapes'&&isLand(x))).slice().sort((a,b)=>title(a).localeCompare(title(b),lang));
-  return `<div class="index-head"><div class="small-label accent"><b>◆</b> WEND</div><h1>${t('index')}</h1><p>${t(filter==='history'?'historyEntries':'worldEntries')} · ${list.length}</p></div>
-  <div class="filter-row">${(['all','realms','cities','landscapes','history'] as const).map(f=>`<button type="button" data-filter="${f}" aria-pressed="${filter===f}">${t(f)}</button>`).join('')}</div>
-  <div class="entry-list index-list">${list.map(item=>renderCard(item,true)).join('')}</div>`;
+  const list=(filter==='illustrated'?illustratedPlaces(places,canReveal):filter==='history'?chronicles.filter(canReveal):places.filter(x=>filter==='all'||filter==='realms'&&x.kind==='country-heraldry'||filter==='cities'&&isCity(x)||filter==='landscapes'&&isLand(x))).slice().sort((a,b)=>title(a).localeCompare(title(b),lang));
+  return `<div class="index-head"><div class="small-label accent"><b>◆</b> WEND</div><h1>${filter==='illustrated'?artWords[lang].title:t('index')}</h1><p>${filter==='illustrated'?artWords[lang].sub:t(filter==='history'?'historyEntries':'worldEntries')} · ${list.length}</p></div>
+  <div class="filter-row">${(['all','realms','cities','landscapes','history','illustrated'] as const).map(f=>`<button type="button" data-filter="${f}" aria-pressed="${filter===f}">${f==='illustrated'?artWords[lang].title:t(f)}</button>`).join('')}</div>
+  ${filter==='illustrated'?`<p class="gallery-intro">${artWords[lang].interpretation}</p><div class="gallery-list">${list.map(item=>`<button type="button" class="gallery-card" data-art-open="${e(item.id)}"><img loading="lazy" alt="" src="${e(src(item.art!.replace('map/illustrations/','map/illustrations/thumbs/')))}"><span class="gallery-card-text"><small>${e(kindTitle(lang,item))}</small><strong>${e(title(item))}</strong></span>${icon('maximize')}</button>`).join('')}</div>`:`<div class="entry-list index-list">${list.map(item=>renderCard(item,true)).join('')}</div>`}`;
 }
 function renderPanel(){
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
@@ -614,9 +617,10 @@ function bind(){
   $('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void $('mapSection').requestFullscreen().catch(()=>{})});
   $('mobileOpen').addEventListener('click',()=>{if(drawerOpen)closeDrawer();else openDrawer()});$('mobileClose').addEventListener('click',closeDrawer);
   app.addEventListener('click',ev=>{
-    const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action],[data-journey-start],[data-tour-action],[data-tour-stop],[data-codex],[data-chronicle-view],[data-narrative-open]');
+    const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action],[data-journey-start],[data-tour-action],[data-tour-stop],[data-codex],[data-chronicle-view],[data-narrative-open],[data-art-open]');
     if(!el)return;
-    if(el.dataset.narrativeOpen){narrative?.open(el.dataset.narrativeOpen);}
+    if(el.dataset.artOpen){const item=byId.get(el.dataset.artOpen);if(item&&canReveal(item)){if(journey?.playing)setJourneyPlaying(false);artGallery.open(item)}}
+    else if(el.dataset.narrativeOpen){narrative?.open(el.dataset.narrativeOpen);}
     else if(el.dataset.lang){const search=$<HTMLInputElement>('searchInput');const oldName=activeCodex?.title[lang]??(selected?title(selected):null);const updateSearch=oldName!==null&&search.value===oldName;lang=el.dataset.lang as Lang;storage.set('wend-atlas-language',lang);if(updateSearch)search.value=activeCodex?.title[lang]??(selected?title(selected):'');applyLocale();}
     else if(el.dataset.tab)setTab(el.dataset.tab as typeof tab);
     else if(el.dataset.journeyStart){const route=routesById.get(el.dataset.journeyStart);if(route)beginJourney(route);}
@@ -629,6 +633,7 @@ function bind(){
     else if(el.dataset.filter){filter=el.dataset.filter as typeof filter;renderPanel();}
     else if(el.dataset.action==='clear')clearSelection();
     else if(el.dataset.action==='index')setTab('index');
+    else if(el.dataset.action==='illustrated'){filter='illustrated';setTab('index');}
     else if(el.dataset.action==='journeys')setTab('journeys');
     else if(el.dataset.action==='collection'&&!fallback){if(journey?.playing)setJourneyPlaying(false);modelInspector.openCollection();}
     else if(el.dataset.action==='stories'){chronicleView='stories';setTab('chronicles');}

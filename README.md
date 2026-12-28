@@ -12,6 +12,8 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Moonlit seas and settlement lights](docs/v05-night-final.webp)
 
+![Full-size concept painting in the atlas](docs/v07-vigerval-lightbox.webp)
+
 ![Interactive illustrated dialogue](docs/v04-narrative.webp)
 
 ![Live 3D landmark inspector](docs/v04-model.webp)
@@ -33,7 +35,8 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 ## What's inside
 
 - Two independent cartographic modes: an illustrated 2D author map and an actual WebGL strategy relief; interactive 2D fallback on devices without WebGL.
-- The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 22 original landscape concepts.
+- The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 32 original environment concepts.
+- An illustrated index with 32 distinct full-size environment paintings, lightweight preview cards, keyboard navigation, and links back to the relevant geographic record.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with animated waves, coastal foam and reflections, dense instanced woods, clouds, and articulated ship, animal and bird models.
 - Three independent lighting presets with smooth transitions, responsive moonlit terrain, warmed sunset reflectance, and settlement lights; the original 2D chart always retains its original colors.
