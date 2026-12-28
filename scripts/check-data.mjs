@@ -91,6 +91,11 @@ for(const c of narrativeConversations){
 }
 assert.equal(nodeCount,60);assert.equal(discoveryCount,20);assert.ok(reachablePaths>=20);
 hasAsset('map/3d/regional-palette.png');
+const collectionJS=ts.transpileModule(readFileSync('src/model-collection.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+const {collectionEntries}=await import('data:text/javascript;base64,'+Buffer.from(collectionJS).toString('base64'));
+assert.equal(collectionEntries.length,9);assert.equal(new Set(collectionEntries.map(e=>e.id)).size,9);
+for(const c of collectionEntries){loc(c.title,c.id);loc(c.description,c.id);hasAsset('map/3d/collection/'+c.id+'.webp')}
+
 hasAsset('flow/index.html');hasAsset('flow/flow.js');hasAsset('flow/flow.css');
 const layers=json('public/map/layers.json');
 for(const layer of layers){
@@ -108,4 +113,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies.');

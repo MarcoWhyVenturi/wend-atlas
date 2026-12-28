@@ -3,11 +3,13 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {settlementModel,hasSettlementModel} from './scene-architecture'
 import {heraldicModel} from './scene-heraldry'
+import {shipModel,animalModel,birdModel} from './scene-life-v3'
+import {collectionEntries,collectionWords,type CollectionEntry} from './model-collection'
 import {icon} from './ui-icons'
 import type {Lang} from './data'
 import './model-inspector.css'
 
-type ModelEntry={id:string;kind:string;title:string;art?:string;xy:[number,number]}
+type ModelEntry={id:string;kind:string;title:string;art?:string;xy:[number,number];collection?:CollectionEntry}
 const words={
  en:{heading:'THE CARTOGRAPHER’S COLLECTION',subtitle:'Three-dimensional landmark',interpretation:'Artistic interpretation based on the author’s atlas',help:'Drag to orbit · scroll or pinch to zoom',auto:'Pause rotation',stopped:'Rotate model',reset:'Reset view',close:'Return to atlas',coords:'ATLAS GRID',reference:'Concept illustration',warning:'The 3D viewer is unavailable on this device.',geometry:'Live 3D model'},
  ru:{heading:'КОЛЛЕКЦИЯ КАРТОГРАФА',subtitle:'Объемная достопримечательность',interpretation:'Художественная интерпретация по авторскому атласу',help:'Перетаскивание — поворот · колесо — масштаб',auto:'Пауза вращения',stopped:'Вращать модель',reset:'Сбросить вид',close:'Вернуться к атласу',coords:'КООРДИНАТЫ АТЛАСА',reference:'Концепт окружения',warning:'3D-просмотр недоступен на этом устройстве.',geometry:'Живая 3D-модель'},
@@ -21,11 +23,11 @@ export function createModelInspector(options:{getLang:()=>Lang}){
   <div class="model-viewer-main">
     <div class="model-stage"><span class="model-stage-kicker"><i></i><span data-model-word="geometry"></span></span><div class="model-render-host"></div><div class="model-render-error" hidden data-model-word="warning"></div><div class="model-viewer-tools">
       <button type="button" data-model-action="spin">${icon('pause')}<span></span></button>
-      <button type="button" data-model-action="reset">${icon('replay')}<span data-model-word="reset"></span></button>
+      <button type="button" data-model-action="motion" hidden><span></span></button><button type="button" data-model-action="reset">${icon('replay')}<span data-model-word="reset"></span></button>
     </div><div class="model-gesture" data-model-word="help"></div></div>
     <aside class="model-side"><p class="model-disclaimer" data-model-word="interpretation"></p>
       <figure class="model-concept" hidden><img alt=""><figcaption data-model-word="reference"></figcaption></figure>
-      <div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
+      <nav class="model-catalog" hidden></nav><p class="model-life-description" hidden></p><div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
       <button class="model-return" type="button" data-model-action="close">${icon('chevr')}<span data-model-word="close"></span></button>
     </aside>
   </div>`
@@ -35,13 +37,17 @@ export function createModelInspector(options:{getLang:()=>Lang}){
  let renderer:THREE.WebGLRenderer|null=null,scene:THREE.Scene|null=null,camera:THREE.PerspectiveCamera|null=null,controls:OrbitControls|null=null
  let model:THREE.Group|null=null,ro:ResizeObserver|null=null,frame=0,environment:THREE.WebGLRenderTarget|null=null,room:RoomEnvironment|null=null,pmrem:THREE.PMREMGenerator|null=null
  let plane:THREE.Mesh<THREE.CircleGeometry,THREE.ShadowMaterial>|null=null,auto=false,lastFocus:HTMLElement|null=null,entry:ModelEntry|null=null
- let target=new THREE.Vector3(),initial=new THREE.Vector3()
- const txt=()=>words[options.getLang()]
+ let target=new THREE.Vector3(),initial=new THREE.Vector3();let motion=false,motionTime=0,animateLife:((t:number)=>void)|null=null
+ const txt=()=>words[options.getLang()];const ct=()=>collectionWords[options.getLang()];const motionButton=q<HTMLButtonElement>('[data-model-action=motion]')
  function updateLocale(){
   const t=txt();dialog.querySelectorAll<HTMLElement>('[data-model-word]').forEach(e=>e.textContent=t[e.dataset.modelWord as keyof typeof t]??'')
   const close=q<HTMLButtonElement>('.model-close');close.title=t.close;close.setAttribute('aria-label',t.close)
   spin.querySelector('span')!.textContent=auto?t.auto:t.stopped;spin.setAttribute('aria-pressed',String(auto))
+  if(entry?.collection){q<HTMLElement>('#modelTitle').textContent=entry.collection.title[options.getLang()];q<HTMLElement>('[data-model-word=subtitle]').textContent=ct().motion;q<HTMLElement>('.model-disclaimer').textContent=ct().note;q<HTMLElement>('.model-life-description').textContent=entry.collection.description[options.getLang()];renderCatalog(entry.collection.id);motionButton.innerHTML=icon(motion?'pause':'play')+'<span>'+ (motion?ct().pause:ct().play)+'</span>';motionButton.setAttribute('aria-pressed',String(motion))}
+
  }
+ function renderCatalog(id:string){const l=options.getLang(),catalog=q<HTMLElement>('.model-catalog'),w=ct();catalog.innerHTML=(['ship','animal','bird'] as const).map(k=>'<section><h3>'+w[k]+'</h3><div>'+collectionEntries.filter(e=>e.category===k).map(e=>'<button type="button" data-life-id="'+e.id+'" aria-pressed="'+(e.id===id)+'">'+'<img alt="" src="'+asset('map/3d/collection/'+e.id+'.webp')+'"><span>'+e.title[l]+'</span>'+'</button>').join('')+'</div></section>').join('')}
+ function setMotion(enabled:boolean){motion=enabled;updateLocale()}
  function setSpin(enabled:boolean){auto=enabled;if(controls)controls.autoRotate=enabled;spin.innerHTML=(enabled?icon('pause'):icon('play'))+'<span></span>';updateLocale()}
  function fit(){
   if(!renderer||!camera)return
@@ -54,10 +60,10 @@ export function createModelInspector(options:{getLang:()=>Lang}){
  }
  function stop(){
   if(frame)cancelAnimationFrame(frame);frame=0
-  ro?.disconnect();ro=null;controls?.dispose();controls=null;model?.removeFromParent();model=null
+  ro?.disconnect();ro=null;controls?.dispose();controls=null;model?.removeFromParent();model=null;animateLife=null;motionTime=0
   plane?.geometry.dispose();plane?.material.dispose();plane=null
   room?.dispose();room=null;environment?.dispose();environment=null;pmrem?.dispose();pmrem=null
-  renderer?.dispose();renderer=null;host.replaceChildren();scene=null;camera=null
+  renderer?.dispose();renderer?.forceContextLoss();renderer=null;host.replaceChildren();scene=null;camera=null
   document.body.classList.remove('model-inspector-open')
  }
  function close(){if(dialog.open)dialog.close();else stop()}
@@ -65,12 +71,15 @@ export function createModelInspector(options:{getLang:()=>Lang}){
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
  dialog.addEventListener('click',e=>{
   const action=(e.target as HTMLElement).closest<HTMLElement>('[data-model-action]')?.dataset.modelAction
-  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='reset')reset()
+  const life=(e.target as HTMLElement).closest<HTMLElement>('[data-life-id]')?.dataset.lifeId;if(life){openCollection(life);return}
+  if(action==='close')close();else if(action==='spin')setSpin(!auto);else if(action==='motion')setMotion(!motion);else if(action==='reset')reset()
  })
+ function openCollection(id='longship'){const item=collectionEntries.find(e=>e.id===id)??collectionEntries[0];return open({id:item.id,kind:'collection',title:item.title[options.getLang()],xy:[0,0],collection:item})}
  function open(next:ModelEntry){
-  if(next.kind!=='country-heraldry'&&!hasSettlementModel(next.kind,next.id))return false
+  if(!next.collection&&next.kind!=='country-heraldry'&&!hasSettlementModel(next.kind,next.id))return false
   if(dialog.open)stop()
-  entry=next;lastFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
+  entry=next;if(!dialog.open)lastFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
+  const isLife=!!next.collection;dialog.classList.toggle('living-collection',isLife);q<HTMLElement>('.model-catalog').hidden=!isLife;q<HTMLElement>('.model-life-description').hidden=!isLife;q<HTMLElement>('.model-coordinates').hidden=isLife;motionButton.hidden=!isLife;motion=isLife&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   q<HTMLElement>('#modelTitle').textContent=next.title
   const fig=q<HTMLElement>('.model-concept');fig.hidden=!next.art
   if(next.art){const img=fig.querySelector('img')!;img.src=asset(next.art);img.alt=next.title}
@@ -87,25 +96,25 @@ export function createModelInspector(options:{getLang:()=>Lang}){
    const key=new THREE.DirectionalLight('#fff0d1',2.6);key.position.set(-4,7,5);scene.add(key)
    const fill=new THREE.DirectionalLight('#7899b6',1.3);fill.position.set(4,3,-3);scene.add(fill)
    const rim=new THREE.DirectionalLight('#ffc882',1.1);rim.position.set(-2,5,-5);scene.add(rim)
-   model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id)
+   if(next.collection){const c=next.collection;model=new THREE.Group();if(c.category==='ship'){const life=shipModel(c.index);life.wake.visible=false;life.wake.removeFromParent();model.add(life.root);animateLife=t=>{life.animate(t,0);life.root.rotation.z=Math.sin(t*.75)*.033;life.root.rotation.x=Math.sin(t*.95)*.026}}else if(c.category==='animal'){const life=animalModel(!!c.deer,c.index);model.add(life.root);animateLife=t=>life.animate(t,0)}else{const life=birdModel(c.index);model.add(life.root);animateLife=t=>{const f=Math.sin(t*5.4)*.60;life.left.rotation.z=f;life.right.rotation.z=-f;life.animate(t,0)}}}else model=next.kind==='country-heraldry'?heraldicModel(next.id):settlementModel(next.kind,next.id)
    model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model)
    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,.2)
    model.position.sub(center);model.position.y-=bounds.min.y-center.y
    target=new THREE.Vector3(0,size.y*.51,0)
    key.position.copy(new THREE.Vector3(-radius*3,radius*5,radius*3));key.target.position.copy(target);scene.add(key.target);key.castShadow=true
    key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-radius*1.6;key.shadow.camera.right=radius*1.6;key.shadow.camera.top=radius*1.6;key.shadow.camera.bottom=-radius*1.6;key.shadow.camera.near=.01;key.shadow.camera.far=radius*12;key.shadow.bias=-.0003;key.shadow.normalBias=.006*radius
-   plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:.33}));plane.rotation.x=-Math.PI/2;plane.position.y=-.012;plane.receiveShadow=true;scene.add(plane)
+   plane=new THREE.Mesh(new THREE.CircleGeometry(radius*1.95,72),new THREE.ShadowMaterial({opacity:next.collection?.category==='bird'?.13:next.collection?.category==='animal'?.19:.25}));plane.rotation.x=-Math.PI/2;plane.position.y=next.collection?.category==='bird'?-radius*.34:-.012;plane.receiveShadow=true;scene.add(plane)
    camera=new THREE.PerspectiveCamera(36,1,.01,Math.max(20,radius*35))
-   const ang=next.kind==='country-heraldry'?-.32:.70,polar=next.kind==='country-heraldry'?.93:.84,d=radius*2.42
+   const ang=next.kind==='country-heraldry'?-.32:next.collection?.category==='animal'?1.23:next.collection?.category==='ship'?1.1:.70,polar=next.kind==='country-heraldry'?.93:next.collection?.category==='animal'?1.18:next.collection?.category==='bird'?1.03:next.collection?.category==='ship'?1.0:.84,d=radius*(next.collection?1.92:2.42)
    initial=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,polar,ang)).add(target);camera.position.copy(initial)
    controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=true;controls.dampingFactor=.09;controls.enablePan=false;controls.minDistance=radius*1.55;controls.maxDistance=radius*5.2;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI*.53;controls.autoRotateSpeed=.44;controls.addEventListener('start',()=>setSpin(false));controls.update()
    setSpin(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    ro=new ResizeObserver(fit);ro.observe(host);fit()
    let prev=performance.now()
-   function render(now:number){if(!dialog.open||!renderer||!scene||!camera||!controls)return;frame=requestAnimationFrame(render);const dt=Math.min(.1,(now-prev)/1000);prev=now;controls.update(dt);renderer.render(scene,camera)}
+   function render(now:number){if(!dialog.open||!renderer||!scene||!camera||!controls)return;frame=requestAnimationFrame(render);const dt=Math.min(.1,(now-prev)/1000);prev=now;if(motion&&animateLife){motionTime+=dt;animateLife(motionTime)}controls.update(dt);renderer.render(scene,camera)}
    frame=requestAnimationFrame(render)
   }catch(e){console.warn('Model-inspection relief unavailable:',e);stop();error.hidden=false;q<HTMLElement>('.model-viewer-tools').hidden=true}
   q<HTMLButtonElement>('.model-close').focus({preventScroll:true});return true
  }
- return {open,close,isOpen:()=>dialog.open,updateLocale}
+ return {open,openCollection,close,isOpen:()=>dialog.open,updateLocale}
 }

@@ -10,6 +10,7 @@ import {codexEntries} from './codex';
 import {createNarrativeUI,narrativePhrase} from './narrative-ui';
 import {narrativeConversations,type NarrativeConversation} from './narrative-data';
 import {createModelInspector} from './scene-inspector';
+import {collectionWords} from './model-collection';
 
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const app=$('app');
@@ -193,6 +194,7 @@ function renderWelcome(){
     <div class="atlas-numbers"><div><strong>${places.length}</strong><small>${t('places')}</small></div><div><strong>${chronicles.length}</strong><small>${t('stories')}</small></div></div>
     <button type="button" class="journey-invite" data-action="journeys"><span class="journey-invite-icon">${icon('route')}</span><span><strong>${t('tourTitle')}</strong><small>${routes.length} · ${t('journeys')}</small></span>${icon('chevr')}</button>
     ${narrative?.renderWelcomeButton()??''}
+    ${!fallback?`<button type="button" class="journey-invite collection-invite" data-action="collection"><span class="journey-invite-icon">${icon('shape')}</span><span><strong>${collectionWords[lang].title}</strong><small>${collectionWords[lang].sub}</small></span>${icon('chevr')}</button>`:''}
     <div class="section-heading"><span>${t('discover')}</span><b>◆</b></div>
     <div class="entry-list featured-list">${featured.map(id=>byId.get(id)).filter((x):x is Entry=>!!x).map(x=>renderCard(x,true)).join('')}</div>
     <button type="button" class="primary-button browse-button" data-action="index">${t('browse')}${icon('arrow')}</button>`;
@@ -628,6 +630,7 @@ function bind(){
     else if(el.dataset.action==='clear')clearSelection();
     else if(el.dataset.action==='index')setTab('index');
     else if(el.dataset.action==='journeys')setTab('journeys');
+    else if(el.dataset.action==='collection'&&!fallback){if(journey?.playing)setJourneyPlaying(false);modelInspector.openCollection();}
     else if(el.dataset.action==='stories'){chronicleView='stories';setTab('chronicles');}
     else if(el.dataset.action==='codexBack'){activeCodex=null;chronicleView='codex';tab='chronicles';renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
     else if(el.dataset.action==='codexPlaces')$('codex-map-links')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});

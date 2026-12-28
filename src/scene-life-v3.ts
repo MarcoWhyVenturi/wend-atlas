@@ -56,7 +56,7 @@ function mat(color:string,surface:Surface='none',vertex=false,double=false){
  if(!m){
     const tex=materialTexture(surface)
     m=new THREE.MeshStandardMaterial({color,map:tex??null,vertexColors:vertex,side:double?THREE.DoubleSide:THREE.FrontSide,roughness:surface==='metal'?.55:surface==='wood'?.78:.92,metalness:surface==='metal'?.42:.015,flatShading:false})
-    if(tex&&(surface==='wood'||surface==='linen')){m.bumpMap=tex;m.bumpScale=surface==='wood'?.011:.005}
+    if(tex&&(surface==='wood'||surface==='linen'||surface==='fur')){m.bumpMap=tex;m.bumpScale=surface==='wood'?.011:surface==='fur'?.0023:.005}
     mats.set(key,m)
  }
  return m
