@@ -79,7 +79,7 @@ for(const x of artworkManifest){assert.ok(x.width>=1250&&x.height>=700,x.file);a
 
 // A coherent art release: all 82 paintings plus their existing thumbnail derivatives.
 const restyle=json('public/map/illustration-restyle-manifest.json');
-assert.equal(restyle.version,'0.46.0');
+assert.equal(restyle.version,'0.50.0');
 assert.equal(restyle.artworks.length,82);
 const restyledPaths=new Set(restyle.artworks.map(x=>x.path));
 assert.equal(restyledPaths.size,82);
@@ -89,6 +89,8 @@ for(const [category,count] of [['environment',53],['pantheon',18],['narrative',1
 for(const x of restyle.artworks){
   assert.ok(x.width>=1122&&x.height>=940,x.path);
   assert.notEqual(x.sha256,x.previousSha256,x.path);
+  assert.match(x.originalColorSha256,/^[a-f0-9]{64}$/,x.path);
+  assert.notEqual(x.sha256,x.originalColorSha256,x.path);
   const verify=e=>{
     const asset='public/map/'+e.path;
     assert.equal(statSync(asset).size,e.bytes,e.path);
@@ -104,7 +106,8 @@ for(const f of readdirSync('public/map/narrative/portraits').filter(x=>x.endsWit
 const cathedralManifest=json('public/map/3d/landmarks/vigerval-cathedral-manifest.json');
 const cathedralBytes=readFileSync('public/map/3d/landmarks/'+cathedralManifest.file);assert.equal(cathedralBytes.length,cathedralManifest.bytes);
 assert.equal(createHash('sha256').update(cathedralBytes).digest('hex'),cathedralManifest.sha256);
-assert.equal(createHash('sha256').update(readFileSync('public/'+cathedralManifest.sourceArtwork)).digest('hex'),cathedralManifest.sourceArtworkSha256);
+assert.equal(createHash('sha256').update(readFileSync('public/'+cathedralManifest.sourceArtwork)).digest('hex'),cathedralManifest.currentArtworkSha256);
+assert.equal(restyle.artworks.find(x=>x.path==='illustrations/vigerval.webp').previousSha256,cathedralManifest.sourceArtworkSha256);
 const cathedralModel=JSON.parse(cathedralBytes.subarray(20,20+cathedralBytes.readUInt32LE(12)).toString());
 assert.ok(cathedralModel.asset.copyright.includes('WEND')&&cathedralManifest.triangles===38222&&cathedralModel.meshes.length===11);
 assert.equal(cathedralModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+cathedralModel.accessors[p.indices].count/3,0),0),cathedralManifest.triangles);

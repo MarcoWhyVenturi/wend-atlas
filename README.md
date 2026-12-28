@@ -16,7 +16,7 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Living 3D geography and the new illustrated destinations](docs/latest-illustrated-destinations.webp)
 
-![Vigerval with the redrawn city record on the actual 3D map](docs/v46-live-map.webp)
+![Vigerval with the redrawn city record on the actual 3D map](docs/v50-live-map.webp)
 
 ### The cartographic experience
 
@@ -26,15 +26,17 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ### Worldbuilding and illustration
 
-Every environmental illustration, High One and narrative portrait has been redrawn into a unified graphite-and-charcoal visual direction, based on Marco Venturi’s own artwork. [Art direction and asset provenance](docs/ILLUSTRATION-STYLE.md).
+Every environmental illustration, High One and narrative portrait has been redrawn in full color, using the expressive layered brushwork of Marco Venturi’s own artwork while retaining the original WEND palettes. [Art direction and asset provenance](docs/ILLUSTRATION-STYLE.md).
 
-![Original-color scenes and newly redrawn graphite/charcoal environments](docs/v46-environment-comparison.webp)
+![Original-color scenes and newly painted full-color environments](docs/v50-environment-comparison.webp)
 
-![The complete illustrated gallery, real browser screenshot](docs/v46-art-gallery.webp)
+![The complete illustrated gallery, real browser screenshot](docs/v50-art-gallery.webp)
 
-![High Ones in the unified illustration style](docs/v46-pantheon.webp)
+![High Ones in the unified illustration style](docs/v50-pantheon.webp)
 
-![Narrative dialogue with the new portraits and location artwork](docs/v46-narrative.webp)
+![Narrative dialogue with the new portraits and location artwork](docs/v50-narrative.webp)
+
+The canon of [divine sacrifice](docs/CANON-DIVINE-SACRIFICE.md) explains the irreversible cost of a High One’s gift to mortals.
 
 Historical archive and relationship graph: [archive](docs/latest-archive-people.webp) · [pantheon graph](docs/v16-divine-web.webp) (earlier build screenshots).
 
@@ -52,7 +54,9 @@ Historical archive and relationship graph: [archive](docs/latest-archive-people.
 
 ![Seismit trading hall and fortified marketplace in the real atlas](docs/latest-seismit-market.webp)
 
-Explore original [modular architecture](docs/MODULAR-ARCHITECTURE.md) at the new 36× close zoom. The model inspector offers live, optional natural habitats for three land animals. Explore three distinct biomes (meadow, forest, and boreal snow), including individually modeled spruce needles and textured terrain. View the rigged animal in context or return to the neutral studio; the original model export remains independent. See [habitat provenance and motion notes](docs/HABITATS.md).
+![Vigerval’s new signature cathedral on the actual 3D terrain](docs/v49-vigerval-full.webp)
+
+Explore the [original Gothic cathedral](docs/VIGERVAL-CATHEDRAL.md) and [modular architecture](docs/MODULAR-ARCHITECTURE.md) at the new 36× close zoom. The model inspector offers live, optional natural habitats for three land animals. Explore three distinct biomes (meadow, forest, and boreal snow), including individually modeled spruce needles and textured terrain. View the rigged animal in context or return to the neutral studio; the original model export remains independent. See [habitat provenance and motion notes](docs/HABITATS.md).
 
 ### Narrative design
 
