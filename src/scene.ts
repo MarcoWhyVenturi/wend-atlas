@@ -628,6 +628,19 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    return {activity,travel:(integral(phase)-integral(offset+limit))/cadence}
  }
  const groveFrustum=new THREE.Frustum(),groveProjection=new THREE.Matrix4();
+ const animalBasis=new THREE.Matrix4(),animalUp=new THREE.Vector3(),animalForward=new THREE.Vector3(),animalRight=new THREE.Vector3();
+ /** Ground-oriented body pose: sample real mapped relief over the animal's
+  * footprint. The skinned local sole contact remains independent. Clamp
+  * slopes so grazing poses do not lean unrealistically on sharp relief. */
+ function alignAnimal(root:THREE.Object3D,x:number,y:number,yaw:number,height:number){
+    const step=THREE.MathUtils.clamp(height*.55,.045,.15),dx=step/W,dz=step/H;
+    const sx=(elevation(x+dx,y)-elevation(x-dx,y))/(2*step),sz=(elevation(x,y+dz)-elevation(x,y-dz))/(2*step);
+    animalUp.set(-sx,1,-sz).normalize();const tilt=Math.acos(THREE.MathUtils.clamp(animalUp.y,-1,1));
+    if(tilt>.24){const horizontal=Math.hypot(animalUp.x,animalUp.z)||1;animalUp.set(animalUp.x/horizontal*Math.sin(.24),Math.cos(.24),animalUp.z/horizontal*Math.sin(.24))}
+    animalForward.set(Math.sin(yaw),0,Math.cos(yaw));animalForward.addScaledVector(animalUp,-animalForward.dot(animalUp)).normalize();
+    animalRight.crossVectors(animalUp,animalForward).normalize();animalBasis.makeBasis(animalRight,animalUp,animalForward);root.quaternion.setFromRotationMatrix(animalBasis);
+    return Math.acos(THREE.MathUtils.clamp(animalUp.y,-1,1));
+ }
  function updateLife(t:number){
     const active=mode==='3d';detailBudget=2;faunaShadows.begin(active&&camera.zoom>=5.4&&quality!=='low')
     shipGroup.visible=active&&layerStates.ships!==false
@@ -663,7 +676,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     }
     root.dataset.shipScaleMax=shipMaxScale.toFixed(4);root.dataset.shipScaleMin=(Number.isFinite(shipMinScale)?shipMinScale:0).toFixed(4);root.dataset.shipWaterlineError=shipMaxWaterError.toFixed(5);root.dataset.shipWaterSample=JSON.stringify(shipSample.map(x=>Number(x.toFixed(5))))
     root.dataset.visibleWakes=String(shipGroup.visible?ships.filter(s=>s.model.root.visible).length:0)
-    let riggedCount=0,restingCount=0,riggedMaxHeight=0,riggedMaxGroundError=0;const gaitCounts={walk:0,canter:0,run:0,rest:0};let gaitMin=Infinity,gaitMax=0,stationaryFauna=0;const samples:{id:string;species:string;activity:number;position:number[];clip:string}[]=[]
+    let riggedCount=0,restingCount=0,riggedMaxHeight=0,riggedMaxGroundError=0,terrainTiltMax=0,terrainTiltCount=0;const gaitCounts={walk:0,canter:0,run:0,rest:0};let gaitMin=Infinity,gaitMax=0,stationaryFauna=0;const samples:{id:string;species:string;activity:number;position:number[];clip:string}[]=[]
     if(herdGroup.visible)for(const h of herds){
        // The integral of a smooth activity cycle gives genuine pauses without teleportation.
        const cadence=h.species==='wolf'?.275:h.deer?.315:.29,{activity,travel}=herdActivity(t,cadence,h.phase*.41),a=travel*h.speed+h.phase
@@ -680,7 +693,10 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        chooseLOD(h,wanted,visible,herdGroup,()=>{const rig=createRiggedFauna(h.species,h.index,'map');if(rig)return rig;const simple=animalModel(h.deer,h.index);simple.root.userData.atlasScale=.55;return simple});if(!visible)continue
        if(h.species==='wolf'&&!h.model.root.userData.riggedFauna){h.model.root.visible=false;continue}
        const stride=travel*(h.deer?9.0:7.7)+h.phase,rigged=Boolean(h.model.root.userData.riggedFauna)
-       h.model.root.userData.atlasLifeId=h.species==='stag'?'deer':h.species;h.model.root.position.set(worldX(x),elevation(x,y)+(rigged?.013:.04+Math.abs(Math.sin(stride))*.022),worldZ(y));h.model.root.rotation.y=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H)+Math.sin(travel*.24+h.index*.86)*.26*(1-activity);if(rigged)faunaShadows.animal(x,y,h.model.root.rotation.y,h.size)
+       h.model.root.userData.atlasLifeId=h.species==='stag'?'deer':h.species;h.model.root.position.set(worldX(x),elevation(x,y)+(rigged?.013:.04+Math.abs(Math.sin(stride))*.022*activity),worldZ(y));
+       const heading=Math.atan2(-Math.sin(a)*h.rx*W,Math.cos(a)*h.ry*H)+Math.sin(travel*.24+h.index*.86)*.26*(1-activity);
+       if(rigged){const tilt=alignAnimal(h.model.root,x,y,heading,(h.model.root.userData.nominalMapHeight??.22)*h.model.root.scale.y);terrainTiltMax=Math.max(terrainTiltMax,tilt);terrainTiltCount++;faunaShadows.animal(x,y,heading,h.size)}
+       else h.model.root.rotation.set(0,heading,0)
        if(rigged&&'setClip' in h.model){
         const height=Math.max(.055,(h.model.root.userData.nominalMapHeight??.22)*h.model.root.scale.y),relative=arcSpeed*h.speed*activity/height,still=reducedMotion.matches||activity<.0001
         const clip=still?(h.index%3===0?'idle':h.species==='wolf'?'sniff':'browse'):h.species==='horse'?(relative>3.7?'run':relative>2.25?'canter':'walk'):relative>(h.deer?2.35:2.55)?'run':'walk'
@@ -689,9 +705,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
         const actual=String(h.model.root.userData.mapGait??clip),actualPace=Number(h.model.root.userData.mapPace??pace);gaitCounts[actual==='walk'||actual==='canter'||actual==='run'?actual:'rest']++;gaitMin=Math.min(gaitMin,actualPace);gaitMax=Math.max(gaitMax,actualPace)
         if(activity<.0001){stationaryFauna++;samples.push({id:h.species+':'+h.cx+':'+h.cy+':'+h.index,species:h.species,activity,position:[x,y],clip:actual})}
        }
-       else{h.model.legs.forEach((l,i)=>{const p=stride+([0,2.1,3.1,5.2][i]);l.pivot.rotation.x=Math.sin(p)*.73;l.shin.rotation.x=Math.max(0,Math.sin(p-.8))*.55});h.model.tail.rotation.x=Math.sin(stride*.6)*.24;h.model.animate?.(t,h.phase)}
+       else{h.model.legs.forEach((l,i)=>{const p=stride+([0,2.1,3.1,5.2][i]);l.pivot.rotation.x=Math.sin(p)*.73;l.shin.rotation.x=Math.max(0,Math.sin(p-.8))*.55});h.model.tail.rotation.x=Math.sin(stride*.6)*.24;h.model.animate?.(travel,h.phase)}
     }
-    root.dataset.riggedFauna=String(riggedCount);root.dataset.restingFauna=String(restingCount);root.dataset.maxFaunaHeight=riggedMaxHeight.toFixed(4);root.dataset.maxFaunaGroundError=riggedMaxGroundError.toFixed(4);root.dataset.mapGaits=JSON.stringify(gaitCounts);root.dataset.gaitMin=Number.isFinite(gaitMin)?gaitMin.toFixed(3):'0';root.dataset.gaitMax=gaitMax.toFixed(3);root.dataset.stationaryFauna=String(stationaryFauna);root.dataset.stationaryFaunaSample=JSON.stringify(samples)
+    root.dataset.riggedFauna=String(riggedCount);root.dataset.restingFauna=String(restingCount);root.dataset.maxFaunaHeight=riggedMaxHeight.toFixed(4);root.dataset.maxFaunaGroundError=riggedMaxGroundError.toFixed(4);root.dataset.faunaTerrainTilt=terrainTiltMax.toFixed(5);root.dataset.faunaTerrainAligned=String(terrainTiltCount);root.dataset.mapGaits=JSON.stringify(gaitCounts);root.dataset.gaitMin=Number.isFinite(gaitMin)?gaitMin.toFixed(3):'0';root.dataset.gaitMax=gaitMax.toFixed(3);root.dataset.stationaryFauna=String(stationaryFauna);root.dataset.stationaryFaunaSample=JSON.stringify(samples)
     let riggedBirds=0
     if(birdGroup.visible)for(const b of birds){const a=t*b.speed+b.phase,dx=-Math.sin(a)*b.rx*W,dz=Math.cos(a)*b.ry*H,len=Math.hypot(dx,dz)||1,tx=dx/len,tz=dz/len
        const x=b.cx+Math.cos(a)*b.rx+(tz*b.offsetX*W+tx*b.offsetY*H)/W+Math.sin(t*.72+b.index)*.00065,y=b.cy+Math.sin(a)*b.ry+(-tx*b.offsetX*W+tz*b.offsetY*H)/H+Math.cos(t*.59+b.index)*.0007,visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY

@@ -192,6 +192,8 @@ jobs:
             script: smoke-regional-signatures.py
           - name: Asaliy civic stone districts
             script: smoke-asaliy-district.py
+          - name: terrain-aligned wildlife
+            script: smoke-fauna-terrain.py
           - name: native northern snow firs
             script: smoke-winter-firs.py
           - name: projected close-view borders

@@ -72,6 +72,12 @@ while rods remain fixed; reduced motion uses a frozen state.
 
 ![Native WebGL cargo wagon](v61-cargo-wagon-studio.webp)
 
+Map wildlife also now derives its body orientation from the real terrain
+normal under its footprint. Local sole-contact sampling remains unchanged;
+body lean is bounded, and fallback motion stops during stationary grazing
+windows. The real WebGL test observed eight skinned animals with nonzero
+terrain tilt while preserving their bounded sole-contact error.
+
 ## Consistent visual language
 
 The interface uses a restrained brass, dark slate and burgundy palette,
@@ -97,4 +103,4 @@ workflow for exact checks.
 
 ## Real hardware verification
 
-On the RTX 3070, ANGLE Direct3D11, 1440×900, high quality, five settled frames-per-second samples in each of Metronus, Seismit, Fer, Asaliy, and Karve reported 60 FPS. Geometry ranged from approximately 0.63 to 2.32 million visible triangles. This is a measured test of the v0.67 runtime, not a performance guarantee for other machines. Six authored landmark and district GLBs were imported and reopened with packed images in Blender 3.0.0.
+On the RTX 3070, ANGLE Direct3D11, 1440×900, high quality, five settled frames-per-second samples in each of Metronus, Seismit, Fer, Asaliy, and Karve reported 60 FPS. Geometry ranged from approximately 0.63 to 2.32 million visible triangles. This is a measured test of the v0.67 runtime, not a performance guarantee for other machines. The v0.69 repeat run, after adding Asaliy civic architecture and Karve snow firs, again reported 60 FPS in all 25 high-quality samples (approximately 1.28–2.29 million visible triangles). Seven authored landmark and district GLBs were imported and reopened with packed images in Blender 3.0.0.
