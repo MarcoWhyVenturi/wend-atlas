@@ -92,6 +92,7 @@ try:
         check(root.get_attribute("data-boundary-segments")=="872", "873 source dots form 872 real terrain-following boundary segments")
         check(root.get_attribute("data-terrain-materials")=="3", "Three original detail textures loaded into the relief shader")
         check(root.get_attribute("data-grounded-settlement-corrections")=="4" and root.get_attribute("data-water-anchored-settlements")=="0", "Four offshore source-text anchors have grounded 3D miniatures without moving canonical records")
+        check(root.get_attribute("data-chrome-hidden-labels") is not None, "Automatic labels respect reserved map controls and viewport boundaries")
         page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.visibleWakes)>0")
         check(int(root.get_attribute("data-visible-wakes") or 0)>0, "Ships carry actual animated foam wake meshes")
         page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.renderFps)>0")
@@ -430,6 +431,64 @@ try:
         check(original_file["conversations"][0]["nodes"][0]["body"]["en"]==original, "Canonical export remains unmodified after drafting")
         flow.locator("#discardDraft").click()
         check(original in flow.locator("#simulation").inner_text(), "Discard restores the exact original dialogue")
+        import copy
+        # Import the actual exported draft into a new browser session, without altering the published graph.
+        flow.reload()
+        flow.wait_for_function("document.querySelector('#importDraft')?.disabled===false&&document.querySelector('#graphTitle')?.textContent.length>0")
+        def import_file(data):
+            flow.evaluate("document.querySelector('#status').textContent='Import test pending'")
+            flow.locator("#draftFile").set_input_files({"name":"draft.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
+        import_file(draft_file)
+        draft.wait_for(state="visible")
+        check(draft.locator("[data-draft-field=body-en]").input_value()=="Temporary local QA edit." and flow.locator("#draftStatus").inner_text()=="Published story · read-only", "Imported draft opens for review without changing the published preview")
+        check(draft.locator("#applyDraft").evaluate("e=>e.getBoundingClientRect().bottom<innerHeight"), "Sticky drafting footer keeps Apply visible")
+        draft.locator("#applyDraft").click()
+        flow.locator("[data-choice=draft-choice-1]").click()
+        check("A separate test ending." in flow.locator("#simulation").inner_text(), "Downloaded draft round-trips and remains playable after reload")
+        flow.locator("#discardDraft").click()
+        invalid=copy.deepcopy(draft_file)
+        invalid["conversation"]["nodes"][0]["choices"][0]["next"]="missing"
+        import_file(invalid)
+        flow.wait_for_function("document.querySelector('#status').textContent.includes('Not a valid')")
+        check(not draft.is_visible() and original in flow.locator("#simulation").inner_text(), "Import rejects a dangling destination without mutating the published story")
+        for change in ["cycle","flags"]:
+            invalid=copy.deepcopy(draft_file)
+            if change=="cycle":invalid["conversation"]["nodes"][0]["choices"][0]["next"]=invalid["conversation"]["startNodeId"]
+            else:invalid["conversation"]["nodes"][0]["choices"][0]["requiresFlags"]={"invalid":True}
+            import_file(invalid)
+            flow.wait_for_function("document.querySelector('#status').textContent.includes('Not a valid')")
+            assert not draft.is_visible() and "Not a valid" in flow.locator("#status").inner_text()
+        check(True, "Import rejects cycles and malformed flag structures")
+        published=json.loads((DIST/"flow/graph.json").read_text())
+        blocked=copy.deepcopy(draft_file)
+        blocked["conversation"]=copy.deepcopy(next(s for s in published["conversations"] if s["spoiler"]))
+        blocked["conversation"]["spoiler"]=False
+        import_file(blocked)
+        flow.wait_for_function("document.querySelector('#status').textContent.includes('spoiler-gated')")
+        check(not draft.is_visible(), "Imported metadata cannot bypass the canonical spoiler gate")
+        tampered=copy.deepcopy(draft_file)
+        tampered["conversation"]["relatedEntryIds"]=["invalid"]
+        tampered["conversation"]["nodes"][0]["discoveries"]=[{"id":"fake","title":{"en":"FAKE"}}]
+        import_file(tampered)
+        draft.wait_for(state="visible");draft.locator("#applyDraft").click()
+        with flow.expect_download() as repaired:
+            flow.locator("#downloadDraft").click()
+        cleaned=json.loads(repaired.value.path().read_text())
+        check(cleaned["conversation"]["relatedEntryIds"]==draft_file["conversation"]["relatedEntryIds"] and cleaned["conversation"]["nodes"][0].get("discoveries")==draft_file["conversation"]["nodes"][0].get("discoveries"), "Imported source and discovery metadata is normalized to the published records")
+        flow.locator("#discardDraft").click()
+        flow.locator("[data-lang=uk]").click()
+        check(flow.locator("#importDraft").inner_text()=="Імпорт чернетки JSON", "Draft import is localized in Ukrainian")
+        flow.locator("[data-lang=ru]").click()
+        check(flow.locator("#importDraft").inner_text()=="Импорт черновика JSON", "Draft import is localized in Russian")
+        flow.locator("[data-lang=en]").click()
+        with flow.expect_download() as sample:
+            flow.locator(".sample-draft-link").click()
+        sample_data=json.loads(sample.value.path().read_text())
+        import_file(sample_data)
+        draft.wait_for(state="visible");draft.locator("#applyDraft").click()
+        flow.locator("[data-choice=draft-choice-1]").click()
+        check("A crown is easy to paint" in flow.locator("#simulation").inner_text(), "The downloadable noncanonical example is actually importable and playable")
+        flow.locator("#discardDraft").click()
         flow.close()
         check(not ERRORS, "Mobile and fallback render without errors: "+repr(ERRORS))
         fallback.close()

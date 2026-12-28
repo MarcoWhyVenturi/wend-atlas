@@ -712,3 +712,6 @@ input[type=range]{width:100%;accent-color:#b78f52}
 .atlas-destination[data-action="model-gallery"]>img{object-fit:contain;background:#102023;object-position:center 0}
 @media(prefers-reduced-motion:reduce){.atlas-destination>img{transition:none}.atlas-destination:hover>img{transform:none}}
 .atlas-destination:last-child:nth-child(odd){grid-column:1/-1;min-height:116px}
+
+/* Keep automatic 3D labels out of the fixed map controls; hover/focus still reveals the name. */
+#atlasScene .wend-map-marker[data-chrome-hidden="true"]:not(:hover):not(:focus-visible) .wend-map-marker-name{display:none!important}

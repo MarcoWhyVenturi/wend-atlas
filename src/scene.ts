@@ -163,27 +163,44 @@ function markerVisible(marker:AtlasMarker,zoom:number,layers:Record<string,boole
  return zoom>=3.0
 }
 type MarkerElement={data:AtlasMarker;button:HTMLButtonElement;model?:THREE.Group;contact?:THREE.Mesh}
-function hideOverlappingLabels(items:{e:MarkerElement;x:number;y:number}[],w:number,h:number){
+type LabelBox={l:number;r:number;t:number;b:number}
+const chromeBoxCache=new WeakMap<HTMLElement,{at:number;w:number;h:number;boxes:LabelBox[]}>()
+function reservedMapChrome(root:HTMLElement,w:number,h:number):LabelBox[]{
+ const now=performance.now(),cached=chromeBoxCache.get(root)
+ if(cached&&cached.w===w&&cached.h===h&&now-cached.at<220)return cached.boxes
+ const map=root.closest('.map-window'),bounds=root.getBoundingClientRect(),boxes:LabelBox[]=[]
+ map?.querySelectorAll<HTMLElement>('.small-map-title,.view-tools,.stage-controls,.world-navigator,.region-indicator,.zoom-readout,#journeyHud,#photoBar,#layersPanel,#soundPanel').forEach(el=>{
+   const r=el.getBoundingClientRect()
+   if(r.width<1||r.height<1||r.right<bounds.left||r.left>bounds.right||r.bottom<bounds.top||r.top>bounds.bottom||getComputedStyle(el).visibility==='hidden')return
+   boxes.push({l:r.left-bounds.left-5,r:r.right-bounds.left+5,t:r.top-bounds.top-5,b:r.bottom-bounds.top+5})
+ })
+ chromeBoxCache.set(root,{at:now,w,h,boxes});return boxes
+}
+function hideOverlappingLabels(items:{e:MarkerElement;x:number;y:number}[],w:number,h:number,root:HTMLElement){
  const available=items.filter(v=>!v.e.button.hidden&&v.e.button.dataset.tour!=='false')
- const placed:{l:number;r:number;t:number;b:number}[]=[]
- const intersects=(a:{l:number;r:number;t:number;b:number},b:{l:number;r:number;t:number;b:number})=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
+ const placed:LabelBox[]=[],chrome=reservedMapChrome(root,w,h)
+ const intersects=(a:LabelBox,b:LabelBox)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
+ let chromeHidden=0
  for(const {e,x,y} of available){
    const button=e.button
-   button.style.setProperty('--wend-label-dx','0px');button.style.setProperty('--wend-label-dy','0px')
+   button.style.setProperty('--wend-label-dx','0px');button.style.setProperty('--wend-label-dy','0px');delete button.dataset.chromeHidden
    if(button.dataset.tour==='true')continue
    const selected=button.dataset.selected==='true',country=e.data.kind==='country-heraldry',natural=e.data.kind==='ocean'||e.data.kind?.includes('water')
    if(button.dataset.showname!=='1'&&!selected)continue
-   const tw=Math.max(32,Math.min(340,e.data.label.length*(country?9.8:natural?10:7.8)+16)),top=y+13
-   const opts=country?[[0,0],[0,14],[-17,0],[17,0],[-20,13],[20,13],[0,28],[-32,22],[32,22],[-36,0],[36,0]]:natural?[[0,0],[0,12],[-18,0],[18,0]]:[[0,0]]
-   let found=false
+   const tw=Math.max(32,Math.min(340,e.data.label.length*(country?10.4:natural?10:7.8)+16)),top=y+13
+   const opts=country?[[0,0],[0,14],[-17,0],[17,0],[-20,13],[20,13],[0,28],[-32,22],[32,22],[-36,0],[36,0]]:natural?[[0,0],[0,12],[-18,0],[18,0]]:selected?[[0,0],[0,18],[0,-36],[-25,0],[25,0]]:[[0,0]]
+   let found=false,chromeConflict=false
    for(const [dx,dy] of opts){
-     const box={l:x+dx-tw/2,r:x+dx+tw/2,t:top+dy,b:top+dy+21}
+     const box={l:x+dx-tw/2,r:x+dx+tw/2,t:top+dy,b:top+dy+23}
+     const blocked=chrome.some(p=>intersects(box,p))||box.l<4||box.r>w-4||box.t<4||box.b>h-4
+     if(blocked){chromeConflict=true;continue}
      const hits=placed.some(p=>intersects(box,p))||available.some(v=>v.e!==e&&intersects(box,{l:v.x-12,r:v.x+12,t:v.y-12,b:v.y+12}))
-     if(!selected&&(hits||box.l<4||box.r>w-4||box.b>h-4))continue
+     if(!selected&&hits)continue
      button.style.setProperty('--wend-label-dx',dx+'px');button.style.setProperty('--wend-label-dy',dy+'px');placed.push(box);found=true;break
    }
-   if(!found)button.dataset.showname='0'
+   if(!found){button.dataset.showname='0';if(chromeConflict){button.dataset.chromeHidden='true';chromeHidden++}}
  }
+ root.dataset.chromeHiddenLabels=String(chromeHidden)
 }
  const loadImg=(path:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const im=new Image;im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Image failed: '+path));im.src=asset(path)})
 const loadLayerManifest=async()=>await fetch(asset('map/layers.json')).then(r=>{if(!r.ok)throw Error('Map manifest unavailable');return r.json() as Promise<MapLayer[]>})
@@ -232,7 +249,7 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
       if(!b.hidden)occupied.push({x:px,y:py})
       b.dataset.labels=layers.labels?'on':'off';b.dataset.showname=view.zoom>2?'1':'0'
     }
-    hideOverlappingLabels(sorted.map(e=>{const a=glyphAnchor(e.data,view.zoom);return {e,x:left+a.x*4608*scale,y:top+a.y*2411*scale}}),width,height)
+    hideOverlappingLabels(sorted.map(e=>{const a=glyphAnchor(e.data,view.zoom);return {e,x:left+a.x*4608*scale,y:top+a.y*2411*scale}}),width,height,root)
     if(!lastReported||lastReported.x!==view.x||lastReported.y!==view.y||lastReported.zoom!==view.zoom){lastReported={...view};callbacks.onView?.({...view,region:regionAt(view.x,view.y)})}
  }
  loadImg('map/3d/elevation.png').then(im=>{if(dead)return;const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const c=cv.getContext('2d')!;c.drawImage(im,0,0);mask=c.getImageData(0,0,cv.width,cv.height);lastReported=null;apply()}).catch(()=>{})
@@ -620,7 +637,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        root.dataset.groundedSettlementCorrections=String(towns.filter(p=>{const a=settlementAnchor(p.xy[0],p.xy[1]);return !land(p.xy[0],p.xy[1])&&land(a.x,a.y)}).length)
      }
    }
-   hideOverlappingLabels(candidates,w,h)
+   hideOverlappingLabels(candidates,w,h,root)
  }
  let pointerDown:{x:number;y:number;button:number}|null=null
  const pointer=(e:PointerEvent)=>{pointerDown={x:e.clientX,y:e.clientY,button:e.button}}

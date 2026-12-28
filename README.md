@@ -44,7 +44,9 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![The session-local drafting desk: trilingual node and choice editing, destinations and flags](docs/latest-narrative-drafting.webp)
 
-![An edited local draft tested in the live branch simulator](docs/latest-draft-preview.webp)
+![An actual portable local draft tested in the live branch simulator](docs/latest-draft-preview.webp)
+
+[Download a noncanonical sample draft](https://marcowhyventuri.github.io/wend-atlas/flow/examples/union-local-draft.json) and reopen it with **Import draft JSON**. The example was exported from the real drafting desk and replayed after reimport.
 
 <details>
 <summary>More actual screenshots from the development process</summary>
@@ -71,7 +73,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - The author's map, 97 named cartographic anchors with individual descriptions, 20 researched historical points and 53 original environment concepts.
 - An illustrated index with 53 distinct full-size environment paintings (including unique artwork for every city and capital), lightweight preview cards, keyboard navigation, and links back to the relevant geographic record.
 - Four map-lens presets (Living, Political, Chronicle and Nature), with individually adjustable layers and preserved source geography.
-- Illustrated atlas destinations, a localized wordmark and genuine staged loading with a progress indicator. Gallery toolbars remain accessible while browsing long collections.
+- Illustrated atlas destinations, a localized wordmark and genuine staged loading with a progress indicator. Gallery toolbars remain accessible while browsing long collections; automatic 3D labels avoid the map controls and screen edges.
 - A world navigator derived from exact registered map layers, with the actual camera footprint, direct map navigation, keyboard panning, and compact mobile support.
 - A searchable trilingual index (English, Ukrainian and Russian), illustrated place records, historical layer controls and optional story spoilers.
 - A sculpted mountain and land mesh with procedurally shaded natural surfaces, a separate 3D ocean with multidirectional geometric swell, wind ripples, coastal foam and reflections, dense instanced woods, eight ray-marched volumetric cloud banks with internal light and parallax, and articulated ship, animal and bird models.
@@ -85,7 +87,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - A cartographer’s photography studio with fullscreen composition, optional title frame and labels, PNG downloads rendered at up to double screen resolution (maximum 4096 px), and shareable view links restoring location, language, camera angle, map mode and light. Both WebGL and illustrated fallback support local export.
 - Three localized graphics presets (economy, balanced, high), adjusting actual renderer resolution, cloud ray-march samples and woodland density; the illustrated 2D chart is unaffected.
 - Eighteen branching, illustrated conversations with 130 localized nodes, eleven original guide portraits and 56 journal discoveries, with optional spoiler gates and saved progress. Three fictional role-play encounters have distinct choices and endings without changing world canon.
-- A session-local dialogue drafting desk: edit all three languages, speaker, choices, destinations and flags; add connected endings, validate references and cycles, immediately simulate the draft and export its own JSON with derived QA. Published stories and exports remain immutable.
+- A session-local dialogue drafting desk with portable JSON import and export: edit all three languages, speaker, choices, destinations and flags; add connected endings, validate references and cycles, immediately simulate the draft and export its own JSON with derived QA. Imported drafts reopen in the editor for review, with bounded validation and preserved canon/spoiler metadata. Published stories and exports remain immutable.
 - An interactive pantheon relationships diagram with eighteen deity portraits, ten explicitly attested personal bonds and whole-allegiance attitudes, filters, directional arrows, and accessible full-portrait dossiers in all three languages. No unspecified individual feuds are inferred.
 - An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, single-flag and conjunctive conditions, a zoomable branching graph and portable JSON/CSV exports (not a native Articy project). A 92-path test matrix is derived from the authored graph, with replayable sequences, expected flags and discoveries, CSV export, and an undoable playthrough trail.
 - Relief-draped double-line political boundaries derived only from 873 original painted dots; the original dotted 2D layer remains byte-identical.

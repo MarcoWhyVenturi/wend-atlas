@@ -1,0 +1,363 @@
+{
+  "format": "WEND-local-dialogue-draft",
+  "version": 1,
+  "provenance": "Draft export · not a published story",
+  "locales": [
+    "en",
+    "uk",
+    "ru"
+  ],
+  "speakers": {
+    "cartographer": {
+      "en": "Cartographer",
+      "ru": "Картограф",
+      "uk": "Картограф"
+    },
+    "scholar": {
+      "en": "Archivist",
+      "ru": "Архивариус",
+      "uk": "Архіваріус"
+    },
+    "pilot": {
+      "en": "Harbour pilot",
+      "ru": "Лоцман",
+      "uk": "Лоцман"
+    },
+    "guide": {
+      "en": "Northern guide",
+      "ru": "Северный проводник",
+      "uk": "Північний провідник"
+    },
+    "chronicler": {
+      "en": "Chronicler",
+      "ru": "Летописец",
+      "uk": "Літописець"
+    },
+    "curator": {
+      "en": "Keeper of the atlas",
+      "ru": "Хранитель атласа",
+      "uk": "Хранитель атласу"
+    },
+    "carver": {
+      "en": "Stone artisan",
+      "ru": "Мастер резьбы",
+      "uk": "Майстриня різьблення"
+    },
+    "witness": {
+      "en": "Keeper of memories",
+      "ru": "Хранительница памяти",
+      "uk": "Хранителька пам’яті"
+    },
+    "market-clerk": {
+      "en": "Market clerk",
+      "ru": "Рыночный писарь",
+      "uk": "Ринковий писар"
+    },
+    "dockmaster": {
+      "en": "Harbour keeper",
+      "ru": "Смотрительница гавани",
+      "uk": "Доглядачка гавані"
+    },
+    "traveller": {
+      "en": "Traveller",
+      "ru": "Путница",
+      "uk": "Мандрівниця"
+    }
+  },
+  "conversation": {
+    "id": "union-three-voices",
+    "title": {
+      "en": "Three cities, one crown",
+      "ru": "Три города, одна корона",
+      "uk": "Три міста, одна корона"
+    },
+    "description": {
+      "en": "Read the shape of power in the heart of the continent.",
+      "ru": "Разобраться в устройстве власти в сердце материка.",
+      "uk": "Розібратися в устрої влади в серці материка."
+    },
+    "locationId": "psd-76",
+    "relatedEntryIds": [
+      "psd-76",
+      "psd-131",
+      "psd-132",
+      "psd-133",
+      "author-export-82"
+    ],
+    "relatedCodexIds": [
+      "union-crowns"
+    ],
+    "startNodeId": "opening",
+    "dramatized": true,
+    "spoiler": false,
+    "nodes": [
+      {
+        "id": "opening",
+        "speaker": "scholar",
+        "body": {
+          "en": "On a map, a single crest can make a very difficult agreement look effortless. Three ancient city communities became the Union through both conquest and negotiation. If you had to explain this country to a stranger, where would you begin?",
+          "ru": "На карте один герб может скрывать историю непростого соглашения. Три древних полиса создали Объединение путем завоеваний и договоров. С чего бы вы начали, если бы пришлось объяснить устройство этой державы чужестранцу?",
+          "uk": "На мапі один герб може приховувати історію непростої угоди. Три давні поліси утворили Об’єднання шляхом завоювань і договорів. З чого б ви почали, якби мали пояснити устрій цієї держави чужинцеві?"
+        },
+        "choices": [
+          {
+            "id": "perspective-a",
+            "label": {
+              "en": "With the crown. Who chooses its bearer?",
+              "ru": "С короны. Кто выбирает ее обладателя?",
+              "uk": "З корони. Хто обирає її носія?"
+            },
+            "next": "answer-a",
+            "grantsFlag": "union-three-voices:first-perspective"
+          },
+          {
+            "id": "perspective-b",
+            "label": {
+              "en": "With the land. What connects these cities?",
+              "ru": "С земли. Что связывает эти города?",
+              "uk": "Із землі. Що поєднує ці міста?"
+            },
+            "next": "answer-b"
+          },
+          {
+            "id": "draft-choice-1",
+            "label": {
+              "en": "With the people. What makes a crown worth obeying?",
+              "uk": "З людей. Що спонукає визнавати владу корони?",
+              "ru": "С людей. Что заставляет признавать власть короны?"
+            },
+            "next": "draft-ending-1"
+          }
+        ]
+      },
+      {
+        "id": "answer-a",
+        "speaker": "scholar",
+        "body": {
+          "en": "The monarchy is elective, not simply hereditary. And the crown is only one centre of authority: the tribunal of the High Ones and the academies suggest other sources of influence. Avoid the temptation to write one simple chain of command.",
+          "ru": "Монархия здесь выборная, а не просто наследственная. И корона лишь один из центров власти: трибунал Высших и Академия указывают на другие источники влияния. Не поддавайтесь искушению свести все к простой лестнице подчинения.",
+          "uk": "Монархія тут виборна, а не просто спадкова. І корона лише один із центрів влади: трибунал Вищих та Академія вказують на інші джерела впливу. Не піддавайтеся спокусі звести все до простої ієрархії підлеглості."
+        },
+        "discoveries": [
+          {
+            "id": "union-powers",
+            "title": {
+              "en": "An elective crown",
+              "ru": "Выборная корона",
+              "uk": "Виборна корона"
+            },
+            "description": {
+              "en": "Record the balance of monarchy, religion and learning.",
+              "ru": "Отметить соотношение монархии, религии и учености.",
+              "uk": "Занотувати співвідношення монархії, релігії та вченості."
+            },
+            "entryIds": [
+              "psd-76"
+            ],
+            "codexIds": [
+              "union-crowns"
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "id": "reflect-a",
+            "label": {
+              "en": "Back to the question.",
+              "ru": "Вернемся к вопросу.",
+              "uk": "Повернімося до запитання."
+            },
+            "next": "reflection"
+          }
+        ]
+      },
+      {
+        "id": "answer-b",
+        "speaker": "scholar",
+        "body": {
+          "en": "Begin with Vigerval, Kerrot and Eskop, then look at the Great Shira. The central lands are shaped by water, marsh, woodland and mountains. Comparing their positions tells you more than drawing a triumphant line around the borders.",
+          "ru": "Начните с Вигерваля, Керрота и Эскопа, затем взгляните на Великую Ширу. Центральные земли сформированы водами, болотами, лесами и горами. Сопоставление этих мест скажет больше, чем победная черта вокруг границы.",
+          "uk": "Почніть із Вігерваля, Керрота й Ескопа, а далі погляньте на Велику Ширу. Центральні землі сформовані водами, болотами, лісами й горами. Зіставлення цих місць скаже більше, ніж переможна лінія довкола кордону."
+        },
+        "discoveries": [
+          {
+            "id": "union-land",
+            "title": {
+              "en": "The geography of union",
+              "ru": "География Объединения",
+              "uk": "Географія Об’єднання"
+            },
+            "description": {
+              "en": "Compare the three cities and the Great Shira.",
+              "ru": "Сопоставьте три города и Великую Ширу.",
+              "uk": "Зіставте три міста й Велику Ширу."
+            },
+            "entryIds": [
+              "psd-131",
+              "psd-132",
+              "psd-133",
+              "author-export-82"
+            ],
+            "codexIds": [
+              "union-crowns"
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "id": "reflect-b",
+            "label": {
+              "en": "Back to the question.",
+              "ru": "Вернемся к вопросу.",
+              "uk": "Повернімося до запитання."
+            },
+            "next": "reflection"
+          }
+        ]
+      },
+      {
+        "id": "reflection",
+        "speaker": "scholar",
+        "body": {
+          "en": "Both readings belong in the margin of a good map. A state is at once an arrangement of people and a particular piece of earth. Neither alone tells the whole story.",
+          "ru": "Оба прочтения достойны заметки на полях хорошей карты. Держава одновременно и союз людей, и определенная часть земли. Ни одно прочтение не дает полной картины.",
+          "uk": "Обидва прочитання варті нотатки на полях доброї мапи. Держава водночас є союзом людей і певною частиною землі. Жодне прочитання не дає повної картини."
+        },
+        "choices": [
+          {
+            "id": "follow-up",
+            "label": {
+              "en": "Can faith and the crown be treated as the same institution?",
+              "ru": "Можно ли считать веру и корону одним институтом?",
+              "uk": "Чи можна вважати віру й корону однією інституцією?"
+            },
+            "next": "deeper-end",
+            "requiresFlag": "union-three-voices:first-perspective"
+          },
+          {
+            "id": "depart",
+            "label": {
+              "en": "Close the conversation.",
+              "ru": "Завершить беседу.",
+              "uk": "Завершити розмову."
+            },
+            "next": "end"
+          }
+        ]
+      },
+      {
+        "id": "end",
+        "speaker": "scholar",
+        "body": {
+          "en": "Keep the cities in view whenever you return to the crest.",
+          "ru": "Возвращаясь к гербу, не забывайте о городах.",
+          "uk": "Повертаючись до герба, не забувайте про міста."
+        },
+        "choices": []
+      },
+      {
+        "id": "deeper-end",
+        "speaker": "scholar",
+        "body": {
+          "en": "No. The sources name both civic and religious institutions; they should remain distinct in your notes. Their exact relationships can depend on the period of the chronicle.",
+          "ru": "Нет. Источники называют и светские, и религиозные институты; в ваших записях они должны оставаться различными. Их точные взаимоотношения могут зависеть от периода хроники.",
+          "uk": "Ні. Джерела називають і світські, і релігійні інституції; у ваших записах вони мають залишатися окремими. Їхні точні взаємини можуть залежати від періоду хроніки."
+        },
+        "choices": []
+      },
+      {
+        "id": "draft-ending-1",
+        "speaker": "scholar",
+        "body": {
+          "en": "A crown is easy to paint, harder to live beneath. The archivist traces the roads that meet beneath the crest. “A city is not merely its walls. It is the hands that raise them, the voices that bargain within them, and the people who bear the cost of every choice. Look for those people whenever a chronicle speaks of power.”",
+          "uk": "Корону легко зобразити на гербі. Значно важче жити під її владою. Архіваріус веде пальцем уздовж доріг, що сходяться під гербом. «Місто живе не самими мурами. У ньому руки, які їх зводять, голоси тих, хто укладає угоди, і люди, яким доводиться платити за кожен вибір. Шукай їх щоразу, коли хроніка говорить про владу».",
+          "ru": "Корону легко изобразить на гербе. Куда труднее жить под ее властью. Архивариус проводит пальцем по дорогам, сходящимся под гербом. «Город живет не одними стенами. В нем руки, что их возводят, голоса тех, кто заключает договоры, и люди, которым приходится платить за каждый выбор. Ищи их всякий раз, когда хроника говорит о власти»."
+        },
+        "choices": []
+      }
+    ]
+  },
+  "qa": {
+    "cases": [
+      {
+        "ending": "deeper-end",
+        "steps": [
+          {
+            "node": "opening",
+            "choice": "perspective-a"
+          },
+          {
+            "node": "answer-a",
+            "choice": "reflect-a"
+          },
+          {
+            "node": "reflection",
+            "choice": "follow-up"
+          }
+        ],
+        "flags": [
+          "union-three-voices:first-perspective"
+        ],
+        "discoveries": [
+          "union-powers"
+        ]
+      },
+      {
+        "ending": "end",
+        "steps": [
+          {
+            "node": "opening",
+            "choice": "perspective-a"
+          },
+          {
+            "node": "answer-a",
+            "choice": "reflect-a"
+          },
+          {
+            "node": "reflection",
+            "choice": "depart"
+          }
+        ],
+        "flags": [
+          "union-three-voices:first-perspective"
+        ],
+        "discoveries": [
+          "union-powers"
+        ]
+      },
+      {
+        "ending": "end",
+        "steps": [
+          {
+            "node": "opening",
+            "choice": "perspective-b"
+          },
+          {
+            "node": "answer-b",
+            "choice": "reflect-b"
+          },
+          {
+            "node": "reflection",
+            "choice": "depart"
+          }
+        ],
+        "flags": [],
+        "discoveries": [
+          "union-land"
+        ]
+      },
+      {
+        "ending": "draft-ending-1",
+        "steps": [
+          {
+            "node": "opening",
+            "choice": "draft-choice-1"
+          }
+        ],
+        "flags": [],
+        "discoveries": []
+      }
+    ],
+    "truncated": false
+  }
+}
