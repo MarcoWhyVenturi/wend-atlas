@@ -11,6 +11,8 @@ import { heraldicModel } from './scene-heraldry'
 import {createLightingState,type AtlasLight} from './scene-lighting'
 
 export type AtlasMarker={id:string;x:number;y:number;label:string;kind?:string}
+export const graphicsModes=['low','balanced','high'] as const
+export type AtlasGraphics=typeof graphicsModes[number]
 export type AtlasLocale='en'|'ru'|'uk'
 export type AtlasRegion='sea'|'forest'|'plains'|'mountain'
 export type AtlasRoutePoint={x:number;y:number}
@@ -18,7 +20,7 @@ export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion}
 export type AtlasCallbacks={onSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void}
 export interface AtlasScene {
  setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
- getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;reset():void;dispose():void
+ getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;reset():void;dispose():void
 }
 type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
 const W=120,H=W*2411/4608, MAX_ELEVATION=4.5
@@ -258,7 +260,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  let renderer:THREE.WebGLRenderer
  try {renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}
  catch {return fallbackScene(container,callbacks,{root,markerLayer})}
- renderer.setClearColor('#081614',0);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping
+ let quality:AtlasGraphics='high'
+ const nativePixelRatio=()=>Math.min(window.devicePixelRatio||1,1.65)
+ renderer.setClearColor('#081614',0);renderer.setPixelRatio(nativePixelRatio());renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping
  renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','Interactive world atlas');root.insertBefore(renderer.domElement,markerLayer)
  const scene=new THREE.Scene();scene.background=null
  // Celestial illustration lives behind the transparent WebGL scene. No
@@ -336,6 +340,8 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    root.style.backgroundPosition=(50+Math.sin(yaw)*6).toFixed(2)+'% '+(50+pitch*5).toFixed(2)+'%'
  }
  const resize=()=>{renderer.setSize(width(),height(),false);fitStamp='';fitProjection()}
+ const syncGraphics=()=>{const ratio=mode==='2d'?nativePixelRatio():quality==='low'?Math.min(window.devicePixelRatio||1,.75):quality==='balanced'?Math.min(window.devicePixelRatio||1,1.15):nativePixelRatio();renderer.setPixelRatio(ratio);root.dataset.graphics=quality;root.dataset.pixelRatio=ratio.toFixed(2);resize()}
+ function setGraphics(next:AtlasGraphics){quality=next;if(!fallback)syncGraphics()}
   const ro=new ResizeObserver(resize);ro.observe(root);resize()
  const textureLoader=new THREE.TextureLoader()
  const configureMap=(t:THREE.Texture,colors=true)=>{t.colorSpace=colors?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
@@ -379,7 +385,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  function syncWorldMode(){
     const relief=mode==='3d',show=layerStates.terrain!==false
     if(strategyMesh)strategyMesh.visible=relief&&show
-    if(strategy)strategy.water.visible=relief&&show
+    if(strategy){strategy.water.visible=relief&&show;strategy.rivers.visible=relief&&show;root.dataset.rivers=String(relief&&show?strategy.riverTriangleCount:0)}
     if(terrainMesh)terrainMesh.visible=!relief&&show
     if(overlayMesh)overlayMesh.visible=relief&&show
     if(flatOverlayMesh)flatOverlayMesh.visible=!relief&&show
@@ -438,7 +444,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    }else{applyOrbitLimits(false)
      const d=Math.max(90,camera.position.distanceTo(controls.target));const v=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,savedAngle.phi,savedAngle.theta));camera.position.copy(controls.target).add(v)
    }
-   mode=m;controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
+   mode=m;syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
  }
  type LODEntry<M extends {root:THREE.Group}>={model:M;far:M;detail?:M;index:number;size:number}
  type ShipModel=ReturnType<typeof shipModel>|ReturnType<typeof farShipModel>
@@ -491,7 +497,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     birdGroup.visible=active&&layerStates.birds!==false&&camera.zoom>=1.75
     herdGroup.visible=active&&layerStates.wildlife!==false&&camera.zoom>=2.05
     const v=currentView(),limX=.65/camera.zoom+.05,limY=.75/camera.zoom+.05
-    ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state)
+    ecology?.update(t,v,active,layerStates.vegetation!==false,layerStates.mist!==false,lighting.state,quality==='low'?.50:quality==='balanced'?.76:1)
     if(shipGroup.visible)for(const s of ships){const a=t*s.speed+s.phase,x=s.cx+Math.cos(a)*s.rx,y=s.cy+Math.sin(a)*s.ry
        const visible=Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY;chooseLOD(s,camera.zoom>=2.05,visible,shipGroup,()=>shipModel(s.index));if(!visible)continue
        s.model.root.position.set(worldX(x),.068+Math.sin(t*1.2+s.phase)*.034,worldZ(y));s.model.root.rotation.y=Math.atan2(-Math.sin(a)*s.rx*W,Math.cos(a)*s.ry*H)
@@ -565,7 +571,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    frame=requestAnimationFrame(animate)
    if(document.body.classList.contains('model-inspector-open')||document.querySelector('dialog[open]'))return
    if(document.hidden&&now-lastFrame<180)return
-   if(now-lastFrame<16)return;lastFrame=now
+   if(now-lastFrame<(mode==='3d'&&quality==='low'?33:16))return;lastFrame=now
    const l=lighting.step(Math.min(1,Math.max(0,(now-lastLightTime)/1000)),reducedMotion.matches);lastLightTime=now
    if(mode==='3d'){hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower;sun.color.copy(l.sunColor);sun.intensity=l.sunPower;sun.position.copy(l.sun).multiplyScalar(70);strategy?.setLighting(l)}
    if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&layerStates.labels!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92)}
@@ -592,7 +598,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       let palette:ImageData|undefined
       if(paletteIm){const g=document.createElement('canvas');g.width=paletteIm.width;g.height=paletteIm.height;const gc=g.getContext('2d')!;gc.drawImage(paletteIm,0,0);palette=gc.getImageData(0,0,g.width,g.height)}
       strategy=createStrategyTerrain(maskImage,W,H,geography,palette)
-      strategyMesh=new THREE.Mesh(strategy.geometry,strategy.material);strategyMesh.name='Sculpted land relief';scene.add(strategyMesh,strategy.water);makeSettlementLights()
+      strategyMesh=new THREE.Mesh(strategy.geometry,strategy.material);strategyMesh.name='Sculpted land relief';scene.add(strategyMesh,strategy.water,strategy.rivers);makeSettlementLights()
       const flatGeo=new THREE.PlaneGeometry(W,H);flatGeo.rotateX(-Math.PI/2)
       terrainMesh=new THREE.Mesh(flatGeo,new THREE.MeshBasicMaterial({map:flatTexture}));scene.add(terrainMesh)
       const overlayGeo=strategy.geometry.clone();const ov=overlayGeo.attributes.position;for(let i=0;i<ov.count;i++)ov.setY(i,ov.getY(i)+.078);ov.needsUpdate=true
@@ -631,7 +637,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       }
       layoutMarkers()
     },
-    focus,setRoute,getRegionAt,setLocale,setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
+    focus,setRoute,getRegionAt,setLocale,setGraphics,setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
     zoomBy(factor){if(fallback){fallback.zoomBy(factor);return}const v=currentView();focus(v.x,v.y,(transition?.toZoom??v.zoom)*factor)},
     panBy(dx,dy){if(fallback){fallback.panBy(dx,dy);return}const v=currentView();focus(v.x+dx,v.y+dy,v.zoom)},
     setLayer(id,visible){layerStates[id]=visible;if(fallback){fallback.setLayer(id,visible);return}if(id==='terrain')syncWorldMode();lastDrawState='';composite();layoutMarkers()},

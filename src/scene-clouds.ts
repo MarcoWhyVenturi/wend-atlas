@@ -35,7 +35,7 @@ export function createCloudVolume(size:number,phase:number,opacity:number){
  const geometry=new THREE.BoxGeometry(2,2,2)
  const halfSize=new THREE.Vector3(size*(.54+.05*Math.sin(phase)),size*.13,size*(.34+.06*Math.cos(phase)))
  const uniforms={
-  time:{value:0},seed:{value:phase+2.7},opacity:{value:opacity},scale:{value:halfSize.clone()},
+  steps:{value:24},time:{value:0},seed:{value:phase+2.7},opacity:{value:opacity},scale:{value:halfSize.clone()},
   sunDir:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},cloudTint:{value:new THREE.Vector3(.86,.90,.91)}
  }
  const material=new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,side:THREE.FrontSide,
@@ -45,7 +45,7 @@ export function createCloudVolume(size:number,phase:number,opacity:number){
   `,
   fragmentShader:`
    varying vec3 localPoint;
-   uniform float time,seed,opacity;
+   uniform float time,seed,opacity;uniform int steps;
    uniform vec3 scale,sunDir,cloudTint;
    ${noise3d}
    void main(){
@@ -55,10 +55,11 @@ export function createCloudVolume(size:number,phase:number,opacity:number){
     vec3 farP=(vec3(1.)-o*sign(ray))/(abs(ray)+vec3(.00001));
     float dist=min(min(farP.x,farP.y),farP.z);
     if(dist<.001)discard;
-    const int STEPS=24;float stepSize=dist/float(STEPS),transmittance=1.;
+    const int STEPS=24;float stepSize=dist/float(steps),transmittance=1.;
     vec3 sum=vec3(0.);
     vec3 lightRay=normalize(sunDir/scale);
     for(int j=0;j<STEPS;j++){
+      if(j>=steps)break;
       vec3 p=o+ray*(float(j)+.5)*stepSize;
       float density=cloudDensity(p);
       if(density>0.005){
@@ -76,7 +77,8 @@ export function createCloudVolume(size:number,phase:number,opacity:number){
    }`
  })
  const mesh=new THREE.Mesh(geometry,material);mesh.scale.copy(halfSize);mesh.name='Ray-marched atmospheric cloud';mesh.renderOrder=2
- const update=(t:number,op:number,l?:LightingState)=>{
+ const update=(t:number,op:number,l?:LightingState,steps=24)=>{
+  uniforms.steps.value=steps
   uniforms.time.value=t;uniforms.opacity.value=op
   if(l){uniforms.sunDir.value.copy(l.sun);const dusk=Math.max(0,1-Math.abs(l.sky-1)),night=Math.max(0,l.sky-1);
    uniforms.cloudTint.value.set(.86+dusk*.12-night*.32,.90-dusk*.17-night*.33,.91-dusk*.28-night*.19)}

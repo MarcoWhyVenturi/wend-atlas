@@ -1,5 +1,5 @@
 import './style.css';
-import {createAtlasScene} from './scene';
+import {createAtlasScene,graphicsModes,type AtlasGraphics} from './scene';
 import {lightingModes,type AtlasLight} from './scene-lighting';
 import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
@@ -21,6 +21,7 @@ const storage={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return 
 let lang:Lang=langs.includes(storage.get('wend-atlas-language') as Lang)?storage.get('wend-atlas-language') as Lang:'en';
 let mode:'2d'|'3d'='3d';
 let orbitEnabled=false;
+let atlasGraphics:AtlasGraphics=graphicsModes.includes(storage.get('wend-atlas-graphics') as AtlasGraphics)?storage.get('wend-atlas-graphics') as AtlasGraphics:matchMedia('(max-width: 800px)').matches?'balanced':'high';
 let atlasLight:AtlasLight=lightingModes.includes(storage.get('wend-atlas-light') as AtlasLight)?storage.get('wend-atlas-light') as AtlasLight:'day';
 let tab:'world'|'chronicles'|'index'|'journeys'='world';
 let chronicleView:'events'|'codex'|'stories'='events';
@@ -102,7 +103,7 @@ app.innerHTML=`
         </div>
         <aside id="layersPanel" class="map-popover decorative-panel" hidden>
           <div class="popover-head"><div><small class="small-label">ATLAS</small><h2 data-t="layerTitle"></h2></div><button id="closeLayers" class="icon-control" data-title="close">${icon('cross')}</button></div>
-          <div id="layerOptions"></div>
+          <section id="graphicsOptions" class="layer-list graphics-options"><h3 data-t="graphicsTitle"></h3><div class="graphics-switch" role="group" aria-label="Graphics quality">${graphicsModes.map(k=>`<button type="button" data-graphics="${k}" aria-pressed="false" data-t="graphics-${k}"></button>`).join('')}</div><p class="layer-caption" id="graphicsHint"></p></section><div id="layerOptions"></div>
           <p class="layer-caption relief-only-note" id="reliefNote" data-t="reliefEffects" hidden></p>
           <p class="layer-caption" data-t="layerInfo"></p>
           <button id="resetLayers" class="text-control" data-t="resetLayers"></button>
@@ -187,6 +188,10 @@ function updateRegionLabel(){
 }
 function renderLayers(){
   $('reliefNote').hidden=mode==='3d'&&!fallback;
+  $('graphicsOptions').hidden=mode!=='3d'||fallback;
+  $('graphicsOptions').querySelector('.graphics-switch')?.setAttribute('aria-label',t('graphicsTitle'));
+  $('graphicsOptions').querySelectorAll<HTMLButtonElement>('[data-graphics]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.graphics===atlasGraphics)));
+  $('graphicsHint').textContent=t('graphicsHint-'+atlasGraphics);
   $('layerOptions').innerHTML=Object.entries(groups).map(([key,items])=>`<section class="layer-list"><h3>${t(key)}</h3>${items.map(id=>`<button type="button" class="layer-row" role="switch" aria-checked="${layers[id]}" data-layer="${id}"><span>${t(id)}</span><span class="art-toggle" aria-hidden="true"></span></button>`).join('')}</section>`).join('');
 }
 function renderCard(entry:Entry,compact=false) {
@@ -617,6 +622,7 @@ function bind(){
   $('clearSearch').addEventListener('click',()=>{$<HTMLInputElement>('searchInput').value='';renderSearch();$('searchInput').focus()});
   $('searchResults').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-search-index]');if(b)chooseResult(Number(b.dataset.searchIndex))});
   $('orbitToggle').addEventListener('click',()=>setOrbit(!orbitEnabled));
+  $('graphicsOptions').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-graphics]');if(b&&graphicsModes.includes(b.dataset.graphics as AtlasGraphics)){atlasGraphics=b.dataset.graphics as AtlasGraphics;storage.set('wend-atlas-graphics',atlasGraphics);scene?.setGraphics?.(atlasGraphics);renderLayers();$('announce').textContent=t('graphics-'+atlasGraphics)}});
   $('lightSwitch').addEventListener('click',ev=>{const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-light]');if(b&&lightingModes.includes(b.dataset.light as AtlasLight))setAtlasLight(b.dataset.light as AtlasLight)});
   $('mode3d').addEventListener('click',()=>setMode('3d'));$('mode2d').addEventListener('click',()=>setMode('2d'));
   $('zoomIn').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1.35)});$('zoomOut').addEventListener('click',()=>{if(journey?.playing)setJourneyPlaying(false);scene?.zoomBy(1/1.35)});$('resetMap').addEventListener('click',resetMap);
@@ -671,7 +677,7 @@ bind();
 applyLocale();
 try{
   scene=createAtlasScene($('atlasScene'),{onSelect:handleSceneSelect,onView,onReady:()=>{$('sceneLoading').hidden=true;syncSceneMode();initialMobileView();$('announce').textContent=fallback?t('viewUnavailable'):t('ready');}});
-  scene.setLocale?.(lang);scene.setLighting?.(atlasLight);
+  scene.setLocale?.(lang);scene.setLighting?.(atlasLight);scene.setGraphics?.(atlasGraphics);
   syncSceneMode();refreshMarkers(true);for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);
   setMode(fallback?'2d':'3d');
   window.setTimeout(()=>{$('sceneLoading').hidden=true;initialMobileView()},6500);

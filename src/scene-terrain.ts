@@ -113,13 +113,16 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  pos.needsUpdate=true;geometry.computeVertexNormals()
  // Skip open-ocean surface cells entirely; the separate water mesh fills them.
  // Keep a conservative two-native-pixel land margin so tiny canonical islands survive.
- const activeIndices:number[]=[]
+ const activeIndices:number[]=[],riverIndices:number[]=[]
  const spanX=sx+1
  for(let j=0;j<sy;j++)for(let i=0;i<sx;i++){
    const k=idx((i+.5)/sx,(j+.5)/sy)
    if(!land[k]&&offshore[k]>3.5)continue
    const a=j*spanX+i,b=a+spanX,c=b+1,e=a+1
    activeIndices.push(a,b,e,b,c,e)
+   // A sparse subset of the real relief triangles. Sample a conservative
+   // margin so narrow tributaries cannot fall through between vertices.
+   if(geography&&riverDistance&&riverDistance[k]<6.5)riverIndices.push(a,b,e,b,c,e)
  }
  geometry.setIndex(activeIndices)
 
@@ -300,9 +303,64 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  })
  const waterGeometry=new THREE.PlaneGeometry(width*1.28,height*1.40,216,Math.round(216*height/width));waterGeometry.rotateX(-Math.PI/2)
  const water=new THREE.Mesh(waterGeometry,waterMaterial);water.position.y=-.09;water.name='Animated deep ocean and coastal shelves'
+ // Recorded river pixels become their own slightly raised water surface,
+ // aligned to the same triangle interpolation as the sculpted valley.
+ // The mask clips the geometry exactly; roads and borders remain above it.
+ const riverGeometry=new THREE.BufferGeometry()
+ const riverPositions:number[]=[],riverUV:number[]=[],riverNormals:number[]=[],riverFaces:number[]=[]
+ const vertexMap=new Map<number,number>(),norm=geometry.attributes.normal
+ for(const v of riverIndices){
+   let k=vertexMap.get(v)
+   if(k===undefined){
+     k=vertexMap.size;vertexMap.set(v,k)
+     riverPositions.push(pos.getX(v),pos.getY(v)+.025,pos.getZ(v))
+     riverUV.push(uv.getX(v),uv.getY(v))
+     riverNormals.push(norm.getX(v),norm.getY(v),norm.getZ(v))
+   }
+   riverFaces.push(k)
+ }
+ riverGeometry.setAttribute('position',new THREE.Float32BufferAttribute(riverPositions,3))
+ riverGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(riverUV,2))
+ riverGeometry.setAttribute('normal',new THREE.Float32BufferAttribute(riverNormals,3))
+ riverGeometry.setIndex(riverFaces)
+ const riverMaterial=new THREE.ShaderMaterial({
+   uniforms,side:THREE.FrontSide,transparent:true,depthWrite:false,
+   vertexShader:`
+    varying vec2 mapUV;varying vec3 pWorld,nWorld;
+    void main(){mapUV=vec2(uv.x,1.-uv.y);pWorld=position;nWorld=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+   `,
+   fragmentShader:`
+    uniform sampler2D geoMap,guide;uniform float time,waves,reflectionPower;uniform vec3 lightDirection,waterTint,reflectionTint;
+    varying vec2 mapUV; varying vec3 pWorld,nWorld;
+    ${glslNoise}
+    void main(){
+      float mask=texture2D(geoMap,mapUV).r;
+      if(mask<.13||texture2D(guide,mapUV).r<.5)discard;
+      vec2 p=pWorld.xz;
+      float px=max(length(dFdx(p)),length(dFdy(p)));
+      float detail=1.-smoothstep(.055,.20,px);
+      vec2 downhill=normalize(nWorld.xz+vec2(.005,.009));
+      vec2 flow=p*5.-downhill*time*.64*waves;
+      float broad=fbm(flow),fine=noise2(p*23.-downhill*time*1.7*waves);
+      vec3 n=normalize(vec3(nWorld.x*.38,1.,nWorld.z*.38)+vec3((broad-.5)*.18,0.,(fine-.5)*.12)*detail*waves);
+      vec3 eye=normalize(cameraPosition-pWorld);
+      float glint=pow(max(0.,dot(n,normalize(lightDirection+eye))),22.);
+      float sky=pow(1.-max(0.,dot(n,eye)),3.);
+      // Shallow dark-green freshwater, an irregular moving reflected sky
+      // and pale flecks of rapids where the real relief descends most steeply.
+      vec3 color=mix(vec3(.065,.235,.230),vec3(.18,.39,.37),smoothstep(.25,.78,broad)*(.45+.55*detail));
+      color=mix(color,vec3(.38,.48,.45),sky*.32);
+      color+=reflectionTint*glint*reflectionPower*.13;
+      float rapids=smoothstep(.15,.48,length(nWorld.xz))*smoothstep(.72,.91,fine)*detail*waves;
+      color=mix(color,vec3(.55,.67,.63),rapids*.45);
+      gl_FragColor=vec4(color*waterTint,smoothstep(.13,.75,mask));
+    }
+   `
+ })
+ const rivers=new THREE.Mesh(riverGeometry,riverMaterial);rivers.name='Animated freshwater channels traced from the original chart';rivers.renderOrder=2
  const setCloudBanks=(banks:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(8,banks.length);for(let i=0;i<uniforms.cloudCount.value;i++)uniforms.cloudBanks.value[i].copy(banks[i])}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
  const setLighting=(l:LightingState)=>{uniforms.lightDirection.value.copy(l.sun);uniforms.landTint.value.copy(l.tint);uniforms.waterTint.value.copy(l.water);uniforms.reflectionTint.value.copy(l.reflection);uniforms.lightAmbient.value=l.ambient;uniforms.lightDirect.value=l.direct;uniforms.reflectionPower.value=l.glow}
- const dispose=()=>{geometry.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent()}
- return {geometry,material,water,elevation,region,climate,update,setLighting,setCloudBanks,dispose}
+ const dispose=()=>{geometry.dispose();material.dispose();waterGeometry.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent()}
+ return {geometry,material,water,rivers,riverTriangleCount:riverFaces.length/3,elevation,region,climate,update,setLighting,setCloudBanks,dispose}
 }

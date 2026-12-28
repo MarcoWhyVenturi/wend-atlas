@@ -114,12 +114,12 @@ export function createEcology(coords:AtlasCoords){
    const phase=rng()*tau,volume=createCloudVolume(size,phase,opacity+.06)
    volume.mesh.position.set(wx(x),alt,wz(y));mist.add(volume.mesh);volumes.push({volume,x,y,alt,size,opacity:opacity+.06,phase})
  }
- function update(time:number,view:{x:number;y:number;zoom:number},enabled:boolean,treesOn:boolean,mistOn:boolean,lighting?:LightingState){
+ function update(time:number,view:{x:number;y:number;zoom:number},enabled:boolean,treesOn:boolean,mistOn:boolean,lighting?:LightingState,quality=1){
    vegetation.visible=enabled&&treesOn;mist.visible=enabled&&mistOn;wind.value=time
    if(vegetation.visible)for(const b of batches){
      const visible=Math.abs(b.cx-view.x)<1.2/view.zoom+.1&&Math.abs(b.cy-view.y)<1.5/view.zoom+.15
      b.mesh.visible=visible;b.trunk.visible=visible&&view.zoom>=3.4
-     const fraction=view.zoom<1.6?.43:view.zoom<2.6?.66:view.zoom<3.5?.84:1
+     const fraction=(view.zoom<1.6?.43:view.zoom<2.6?.66:view.zoom<3.5?.84:1)*quality
      b.mesh.count=Math.max(1,Math.round(b.total*fraction));b.trunk.count=b.mesh.count
    }
    if(mist.visible)for(const c of clouds){
@@ -130,7 +130,7 @@ export function createEcology(coords:AtlasCoords){
    if(mist.visible)for(const c of volumes){
      const x=c.x+Math.sin(time*.025+c.phase)*.013,y=c.y+Math.cos(time*.018+c.phase)*.008
      const mesh=c.volume.mesh;mesh.visible=Math.abs(x-view.x)<.91/view.zoom+.14&&Math.abs(y-view.y)<.95/view.zoom+.15
-     if(mesh.visible){mesh.position.set(wx(x),c.alt+.075*Math.sin(time*.21+c.phase),wz(y));c.volume.update(time,c.opacity*(.90+.1*Math.sin(time*.23+c.phase))*(view.zoom<1.5?.68:view.zoom<2.5?.84:1),lighting)}
+     if(mesh.visible){mesh.position.set(wx(x),c.alt+.075*Math.sin(time*.21+c.phase),wz(y));c.volume.update(time,c.opacity*(.90+.1*Math.sin(time*.23+c.phase))*(view.zoom<1.5?.68:view.zoom<2.5?.84:1),lighting,quality>=1?24:quality>=.7?16:10)}
    }
  }
  function dispose(){leafGeos.forEach(g=>g.dispose());stemGeo.dispose();leafMaterial.dispose();trunkMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose()});mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}

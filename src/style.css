@@ -634,3 +634,11 @@ input[type=range]{width:100%;accent-color:#b78f52}
 .map-window[data-mode="3d"][data-light=dusk] .wend-world-render{background-blend-mode:screen;background-color:#180d09!important}
 .map-window[data-mode="3d"][data-light=night] .wend-world-render{background-blend-mode:multiply;background-color:#90acd5!important}
 @media(max-width:650px){.light-option{min-width:34px;padding:4px 6px}.light-option span{display:none}.light-switch{padding:2px}}
+
+/* Quiet quality selector inside the existing layer panel, not another map overlay. */
+.graphics-options[hidden]{display:none}
+.graphics-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.graphics-switch button{min-height:32px;padding:5px 2px;text-align:center;border:1px solid #67573d;background:#111d21;color:#ccba90;font-size:11px}
+.graphics-switch button[aria-pressed=true]{color:#f4dca5;background:linear-gradient(#662f37,#3d252a);border-color:#c29c5f;box-shadow:inset 0 0 0 1px #251712}
+.graphics-switch button:focus-visible{outline:2px solid #e1c68f;outline-offset:2px}
+.graphics-options .layer-caption{margin:8px 0;color:#cabb9e}
