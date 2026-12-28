@@ -102,10 +102,14 @@ for(const c of narrativeConversations){
 assert.equal(nodeCount,100);assert.equal(discoveryCount,40);assert.ok(reachablePaths>=40);
 hasAsset('map/3d/regional-palette.png');
 const pantheonJS=ts.transpileModule(readFileSync('src/pantheon.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const {pantheon}=await import('data:text/javascript;base64,'+Buffer.from(pantheonJS).toString('base64'));
+const {pantheon,divineRelations}=await import('data:text/javascript;base64,'+Buffer.from(pantheonJS).toString('base64'));
 const deityIds=new Set(pantheon.map(p=>p.id));assert.equal(deityIds.size,18);assert.equal(pantheon.length,18);
 for(const alignment of ['dark','light','neutral'])assert.equal(pantheon.filter(p=>p.alignment===alignment).length,6);
 for(const p of pantheon){loc(p.name,p.id);loc(p.ideal,p.id);loc(p.body,p.id);if(p.spoiler)loc(p.spoiler,p.id);for(const link of p.links??[]){assert.ok(deityIds.has(link.id),link.id);loc(link.label,p.id)}for(const id of p.places??[])assert.ok(ids.has(id),id);hasAsset('map/pantheon/'+p.id+'.webp');hasAsset('map/pantheon/thumbs/'+p.id+'.webp')}
+assert.equal(divineRelations.length,10);assert.equal(new Set(divineRelations.map(r=>r.id)).size,10);
+const alignmentTargets=new Set(['group:dark','group:light','group:neutral']);
+for(const r of divineRelations){assert.ok(deityIds.has(r.from),r.id);assert.ok(deityIds.has(r.to)||alignmentTargets.has(r.to),r.id);assert.ok(r.from!==r.to,r.id);assert.equal(r.kind==='attitude',alignmentTargets.has(r.to),r.id);assert.ok(!r.mutual||r.kind==='bond',r.id);loc(r.label,r.id);loc(r.description,r.id)}
+
 
 const collectionJS=ts.transpileModule(readFileSync('src/model-collection.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {collectionEntries}=await import('data:text/javascript;base64,'+Buffer.from(collectionJS).toString('base64'));
@@ -129,4 +133,4 @@ for (const x of Object.values(pack.tracks)){
   offset+=x.length;
 }
 assert.equal(offset,sound.length-8-hdr);
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones, 9 derived river crossings, 12 traced merchant routes.');
+console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');

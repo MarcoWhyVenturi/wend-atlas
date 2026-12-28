@@ -22,6 +22,8 @@ Explore a hand-painted fantasy continent as a living miniature: travel between s
 
 ![Interactive illustrated deity dossier](docs/v11-harmaront-uk.webp)
 
+![Interactive relationships of the High Ones](docs/v16-divine-web.webp)
+
 ![Interactive illustrated dialogue at Shtirn](docs/v08-shtirn-opening.webp)
 
 ![Gothic fortress in the live 3D landmark inspector](docs/v10-vigerval-latest.webp)
@@ -66,6 +68,7 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 - A cartographer’s photography studio with fullscreen composition, optional title frame and labels, PNG downloads rendered at up to double screen resolution (maximum 4096 px), and shareable view links restoring location, language, camera angle, map mode and light. Both WebGL and illustrated fallback support local export.
 - Three localized graphics presets (economy, balanced, high), adjusting actual renderer resolution, cloud ray-march samples and woodland density; the illustrated 2D chart is unaffected.
 - Fifteen branching, illustrated conversations with 100 localized nodes, eight original guide portraits and 40 journal discoveries, with optional spoiler gates and saved progress.
+- An interactive pantheon relationships diagram with eighteen deity portraits, ten explicitly attested personal bonds and whole-allegiance attitudes, filters, directional arrows, and accessible full-portrait dossiers in all three languages. No unspecified individual feuds are inferred.
 - An [interactive Dialogue Flow Explorer](https://marcowhyventuri.github.io/wend-atlas/flow/) inspired by articy:draft, with playable preview, single-flag and conjunctive conditions, a zoomable branching graph and portable JSON/CSV exports (not a native Articy project).
 - Live rotatable 3D inspection for settlement landmarks and country shields, alongside concept illustrations; distinct Gothic fortifications, fortified market towns, ruined city districts, coastal harbors and an animated waterwheel at Eskop.
 - An eleven-model living collection with four ship designs, horse and deer studies, three birds, and two articulated merchant wagons; real rendered thumbnails, independent movement and orbit controls, and localized descriptions.
