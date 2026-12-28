@@ -1,7 +1,7 @@
 /** Procedural, regionally varied architecture. Real geometry, world-scale masonry and batched surfaces. */
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-type Surface='stone'|'slate'|'wood'|'plaster'|'paving'|'metal'|'glass'|'dark'|'cloth'|'snow'
+type Surface='stone'|'slate'|'wood'|'plaster'|'paving'|'metal'|'glass'|'dark'|'cloth'|'snow'|'leaf'
 type Palette={wall:string;trim:string;shadow:string;roof:string;wood:string;plaster:string;metal:string;cloth:string;floor:string;snow:boolean}
 const TAU=Math.PI*2
 const box=new THREE.BoxGeometry(1,1,1),chamfer=new RoundedBoxGeometry(1,1,1,1,.045),cyl=new THREE.CylinderGeometry(1,1,1,16),cyl8=new THREE.CylinderGeometry(1,1,1,8),smallCone=new THREE.ConeGeometry(1,1,12)
@@ -98,7 +98,7 @@ const P:Palette[]=[
  {wall:'#a0a7a3',trim:'#bec4b8',shadow:'#616964',roof:'#404e5a',wood:'#64523e',plaster:'#b9b7a5',metal:'#787c6d',cloth:'#766777',floor:'#8e9384',snow:false},
  {wall:'#b7b19b',trim:'#cfcab0',shadow:'#797e71',roof:'#4a615a',wood:'#70523c',plaster:'#d7cbb1',metal:'#7c826b',cloth:'#a17a4b',floor:'#9d9580',snow:false}
 ]
-function palette(id:string,arch:string){const n=Number(id.split('-').at(-1));if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#a49a85',trim:'#c0b398',roof:'#514749'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(n===131)return {...P[0],wall:'#96958b',trim:'#b2a995',roof:'#34434e'};if(n===132)return {...P[2],wall:'#b7a58b',roof:'#824f3e'};if(n===133)return {...P[0],wall:'#a69b82',roof:'#495a5f'};if(arch==='ruined-city'&&[134,135].includes(n))return {...P[3],wall:'#81776a',trim:'#a29079',shadow:'#58544c',roof:'#625854'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
+function palette(id:string,arch:string){const n=Number(id.split('-').at(-1));if(n===181)return {...P[2],wall:'#cfb88c',trim:'#e3cba1',shadow:'#967e5c',roof:'#915d43',floor:'#b4a080',metal:'#ad8c56'};if(n===141)return {...P[0],wall:'#b5a68a',trim:'#d4c2a0',roof:'#5b5147'};if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#a49a85',trim:'#c0b398',roof:'#514749'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(n===131)return {...P[0],wall:'#73797b',trim:'#aaa28f',shadow:'#4c5359',plaster:'#94938e',roof:'#283c49'};if(n===132)return {...P[2],wall:'#b7a58b',roof:'#824f3e'};if(n===133)return {...P[0],wall:'#a69b82',roof:'#495a5f'};if(arch==='ruined-city'&&[134,135].includes(n))return {...P[3],wall:'#81776a',trim:'#a29079',shadow:'#58544c',roof:'#625854'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
 function foundation(g:Sculpt,p:Palette,w:number,d:number){g.b('stone',p.shadow,0,.012,0,w*1.04,.028,d*1.04);g.b('stone',p.trim,0,.031,0,w*1.015,.014,d*1.015)}
 function archPath(sh:THREE.Shape|THREE.Path,w:number,h:number,reverse=false,x=0,y=0){
  const r=w/2,spring=h*.53,arch=h-spring
@@ -427,16 +427,174 @@ function ruinedCity(g:Sculpt,p:Palette,k:number){
  const debris=new THREE.IcosahedronGeometry(1,0)
  for(let i=0;i<54;i++){const x=(r()-.5)*.88,z=(r()-.5)*.81;g.add(debris,'stone',i%3?p.shadow:p.trim,x,.013+r()*.018,z,.014+r()*.027,.012+r()*.025,.014+r()*.026,r()*.3,r()*TAU,r()*.4)}
 }
+/** Signature city dioramas: architectural interpretations of the painted atlas,
+ * not canon claims about the exact plan of each city. All surfaces are baked. */
+function terrace(g:Sculpt,p:Palette,x:number,z:number,w:number,d:number,h:number){
+ const q=g.at(x,0,z);q.b('stone',p.shadow,0,h/2,0,w,h,d,0,true)
+ q.b('stone',p.wall,0,h*.57,0,w*1.015,h*.74,d*1.015,0,true)
+ q.b('stone',p.trim,0,h-.008,0,w*1.035,.026,d*1.035,0,true)
+ q.b('paving',p.floor,0,h+.004,0,w*.98,.012,d*.98)
+ return g.at(x,h+.011,z)
+}
+function stairway(g:Sculpt,p:Palette,x:number,z:number,w:number,run:number,rise:number,n=7){
+ const a=g.at(x,0,z);for(let j=0;j<n;j++){const h=rise*(j+1)/n;a.b('stone',p.trim,0,h/2,run/2-(j+.5)*run/n,w,h,run/n+.003,0,true)}
+ for(const side of [-1,1]){a.rod('stone',p.shadow,V(side*w*.53,.018,run/2),V(side*w*.53,rise+.018,-run/2),.012)}
+}
+function tallGothicCity(g:Sculpt,p:Palette,k:number){
+ // A monumental silhouette with a defensible lower town and elevated cathedral precinct.
+ const high=terrace(g,p,0,-.23,.95,.62,.13)
+ cathedral(high,p,0,-.018,k)
+ squareTower(high,p,0,-.20,.156,.64,true,k+2)
+ for(const side of [-1,1]){
+  house(high,p,side*.365,-.12,.15,.23,.245,.145,side*.05,true,k+1+(side+1))
+  house(high,p,side*.37,.17,.15,.165,.18,.13,side*.04,false,k+2)
+  // Rear pinnacles and parapets carve a distinctive Gothic skyline.
+  squareTower(g,p,side*.48,-.47,.12,.45,true,k+3)
+  house(g,p,side*.36,.285,.23,.24,.21,.16,side*.17,true,k+2)
+  house(g,p,side*.30,.45,.175,.16,.15,.11,side*.12,true,k+3)
+  for(const z of [-.40,-.20,.02]){
+   const x=side*.47;g.b('stone',p.shadow,x,.071,z,.051,.142,.071,0,true)
+   g.b('stone',p.trim,x,.143,z,.061,.018,.083)
+  }
+ }
+ road(g,p,0,.38,.21,.34);stairway(g,p,0,.16,.205,.22,.143,8)
+ cityRamparts(g,p,k,1.02)
+}
+function seismitTradeCity(g:Sculpt,p:Palette,k:number){
+ // The road divides the old citadel from an unmistakable open trading precinct.
+ const upper=terrace(g,p,0,-.31,.84,.43,.085)
+ house(upper,p,0,-.01,.36,.32,.27,.16,Math.PI/2,false,k)
+ squareTower(upper,p,.285,-.03,.13,.45,true,k+2)
+ squareTower(upper,p,-.285,-.03,.13,.33,false,k+1)
+ stairway(g,p,0,-.02,.23,.16,.096,5)
+ const warm={...p,roof:'#52463b',cloth:'#85453a'}
+ road(g,warm,0,.19,.63,.37)
+ market(g,warm,-.14,.17,k+1);market(g,{...warm,cloth:'#536b65'},.13,.28,k+3)
+ for(const side of [-1,1]){
+  house(g,warm,side*.42,-.02,.19,.23,.22,.13,side*.03,true,k+2)
+  house(g,warm,side*.43,.27,.18,.23,.17,.11,-side*.15,true,k+3)
+  squareTower(g,warm,side*.47,-.42,.11,.28,false,k)
+ }
+ // A well and stone fountains form a central focal point at the open entrance.
+ g.c('stone',p.shadow,0,.032,.08,.042,.046);g.c('stone',p.trim,0,.063,.08,.049,.020);g.c('dark','#52656c',0,.074,.08,.033,.003)
+ // Open, lower market walls and square watch gates distinguish this town from Vigerval.
+ for(const side of [-1,1]){
+  wall(g,p,[side*.52,-.51],[side*.52,.39],.11,.043)
+  wall(g,p,[side*.52,.39],[side*.20,.45],.105,.043)
+  squareTower(g,p,side*.516,-.47,.13,.225,false,k+1)
+  squareTower(g,p,side*.195,.465,.12,.235,false,k+3)
+  flag(g,warm,side*.195,.235,.53,.043,.095)
+ }
+ wall(g,p,[-.51,-.51],[.51,-.51],.12,.043)
+ road(g,p,0,.49,.25,.25)
+}
+function colonnade(g:Sculpt,p:Palette,x:number,z:number,n:number,span=.105,h=.135,ry=0){
+ const a=g.at(x,0,z,ry),len=n*span,w=span*.75,d=.057
+ for(let j=0;j<n;j++){
+  const xx=(-.5+(j+.5)/n)*len
+  const sh=new THREE.Shape();sh.moveTo(-span/2,0);sh.lineTo(-span/2,h);sh.lineTo(span/2,h);sh.lineTo(span/2,0);sh.lineTo(w/2,0);sh.lineTo(w/2,h*.54)
+  sh.quadraticCurveTo(w/2,h*.77,0,h*.85);sh.quadraticCurveTo(-w/2,h*.77,-w/2,h*.54);sh.lineTo(-w/2,0);sh.closePath()
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:d,curveSegments:7,bevelEnabled:false});geo.translate(0,0,-d/2);a.mesh(geo,'stone',p.wall,xx,0,0)
+ }
+ for(let j=0;j<=n;j++){
+  const xx=(-.5+j/n)*len
+  a.b('stone',p.trim,xx,.013,0,.034,.026,.076)
+  a.b('stone',p.trim,xx,h*.60,0,.023,h*.95,.068,0,true)
+ }
+ a.b('stone',p.trim,0,h+.007,0,len+.024,.027,.086,0,true)
+}
+function dome(g:Sculpt,p:Palette,x:number,y:number,z:number,r:number,h:number){
+ const a=g.at(x,y,z),n=32
+ a.c('stone',p.shadow,0,.025,0,r*1.035,.05)
+ a.c('stone',p.wall,0,.079,0,r,.078)
+ for(let j=0;j<12;j++){const t=j*TAU/12;windowArch(a,p,Math.sin(t)*r*.995,.055,Math.cos(t)*r*.995,r*.23,.043,t,j%3===1)}
+ a.c('stone',p.trim,0,.122,0,r*1.06,.017)
+ const pts:Array<THREE.Vector2>=[]
+ for(let j=0;j<=14;j++){const u=j*Math.PI/28;pts.push(new THREE.Vector2(Math.max(.003,r*Math.cos(u)),.13+h*Math.sin(u)))}
+ a.mesh(new THREE.LatheGeometry(pts,n),'metal','#916b37',0,0,0,0,[r*TAU/.22,h/.22])
+ for(let j=0;j<12;j++){const a0=j*TAU/12
+  for(let i=0;i<9;i++){const u=i*Math.PI/18,v=(i+1)*Math.PI/18;const pt=(s:number)=>V((r+.003)*Math.cos(s)*Math.sin(a0),.13+(h+.004)*Math.sin(s),(r+.003)*Math.cos(s)*Math.cos(a0));a.rod('metal','#c09b55',pt(u),pt(v),.0035)}
+ }
+ a.c('metal',p.metal,0,.139+h,0,.012,.020);a.rod('metal','#bb9556',V(0,.145+h,0),V(0,.198+h,0),.0045)
+}
+function smallTree(g:Sculpt,p:Palette,x:number,z:number,cypress=false,k=0){
+ const a=g.at(x,0,z)
+ a.c('wood',p.wood,0,.034,0,.006,.068)
+ if(cypress){
+  const geo=new THREE.LatheGeometry([[.018,0],[.03,.036],[.024,.077],[.014,.135],[.003,.168]].map(([r,y])=>new THREE.Vector2(r,y)),9)
+  a.mesh(geo,'leaf',k%2?'#51674b':'#435d42',0,.03,0)
+  for(let j=0;j<3;j++)a.add(new THREE.IcosahedronGeometry(1,1),'leaf',j%2?'#6b7850':'#3d573c',Math.sin(j*2.4)*.015,.085+j*.024,Math.cos(j*2.4)*.015,.022,.039,.023)
+ }else{
+  const leaf=new THREE.IcosahedronGeometry(1,1)
+  for(let j=0;j<6;j++){const t=j*TAU/6;a.rod('wood',p.wood,V(0,.04,0),V(Math.sin(t)*.029,.089,Math.cos(t)*.029),.003);a.add(leaf,'leaf',j%2?'#758059':'#51674b',Math.sin(t)*.029,.096+(j%3)*.011,Math.cos(t)*.029,.031,.023,.028,.04,t,0)}
+ }
+}
+function metronusTerraces(g:Sculpt,p:Palette,k:number){
+ const high=terrace(g,p,0,-.28,.76,.43,.19)
+ const middle=terrace(g,p,0,.05,.99,.32,.095)
+ const q=high.at(0,0,-.035)
+ q.b('stone',p.wall,0,.11,0,.44,.22,.29,0,true)
+ q.b('stone',p.trim,0,.223,0,.46,.025,.31,0,true)
+ for(const side of [-1,1])for(let i=0;i<4;i++){windowArch(q,p,(i-1.5)*.101,.039,side*.147,.057,.127,side>0?0:Math.PI,i%2===0)}
+ dome(q,p,0,.235,0,.134,.10)
+ for(const side of [-1,1]){
+  const t=high.at(side*.29,0,-.03)
+  t.b('stone',p.wall,0,.16,0,.105,.31,.108,0,true)
+  for(const z of [-.055,.055])windowArch(t,p,0,.204,z,.041,.071,z>0?0:Math.PI,true)
+  t.b('stone',p.trim,0,.318,0,.126,.02,.126)
+  hip(t,p,.11,.11,.33,.045)
+  house(middle,p,side*.32,.025,.22,.22,.16,.065,side*.05,false,k+1)
+  house(g,p,side*.45,.25,.19,.24,.15,.07,side*.12,false,k+1)
+  house(g,p,side*.35,.45,.17,.16,.12,.07,side*.07,false,k+3)
+  colonnade(middle,p,side*.27,.163,4,.084,.103)
+  smallTree(high,p,side*.205,.155,true,k+1)
+  smallTree(middle,p,side*.15,.11,true,k)
+  smallTree(g,p,side*.53,.39,false,k+2)
+  smallTree(g,p,side*.214,.45,false,k+3)
+ }
+ stairway(g,p,0,.27,.21,.26,.106,7)
+ stairway(middle,p,0,-.077,.18,.16,.095,6)
+ road(g,p,0,.44,.25,.3)
+}
+function karveHarbor(g:Sculpt,p:Palette,k:number){
+ // A cold fortified port, timber great-house and quay beneath a stone watch keep.
+ const high=terrace(g,p,0,-.30,.92,.44,.08)
+ house(high,p,0,-.01,.43,.34,.255,.218,Math.PI/2,true,k)
+ for(const side of [-1,1]){
+  roundTower(high,p,side*.355,-.08,.092,.41,true,k+side+1)
+  // Sculpted roof-end posts and carved wooden gables on the northern hall.
+  const pole=high.at(side*.215,.33,.02)
+  pole.rod('wood',p.wood,V(0,-.05,0),V(side*.014,.09,0),.013)
+  pole.rod('wood',p.wood,V(side*.014,.09,0),V(side*.032,.078,0),.009)
+  house(g,p,side*.35,.02,.21,.28,.19,.16,side*.04,true,k+2)
+  house(g,p,side*.35,.29,.18,.18,.15,.12,-side*.04,true,k+3)
+  wall(g,p,[side*.5,-.49],[side*.5,.18],.145,.045)
+ }
+ wall(g,p,[-.5,-.52],[.5,-.52],.17,.05);stairway(g,p,0,-.01,.214,.18,.095,5)
+ road(g,p,0,.14,.19,.30)
+ // Deep, snow-rimmed wooden jetties and stone sea-defense pier.
+ for(const x of [-.30,.0,.30]){
+  g.b('stone',p.shadow,x,.028,.354,.16,.058,.10);g.b('wood',p.wood,x,.048,.51,.132,.023,.26)
+  for(let z=.396;z<=.64;z+=.075)for(const side of [-1,1]){
+   g.c('wood',p.shadow,x+side*.06,.05,z,.009,.11);g.b('snow','#c4ced0',x+side*.059,.11,z,.022,.009,.022)
+  }
+ }
+}
+
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'outpost','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
-const capitals:Record<string,string>={'psd-137':'harbor-capital','psd-141':'citadel','psd-145':'gothic','psd-146':'citadel','psd-147':'market-capital','psd-162':'harbor-capital','psd-168':'gothic','psd-173':'northern','psd-181':'market-capital'}
-const cityArchetypes:Record<string,string>={'psd-131':'gothic-fortress','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-153':'gothic','psd-154':'district','psd-155':'walled-market','psd-163':'harbor','psd-164':'harbor-capital'}
+const capitals:Record<string,string>={'psd-137':'harbor-capital','psd-141':'seismit-trade-city','psd-145':'gothic','psd-146':'citadel','psd-147':'market-capital','psd-162':'harbor-capital','psd-168':'gothic','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
+const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-153':'gothic','psd-154':'district','psd-155':'walled-market','psd-163':'harbor','psd-164':'harbor-capital'}
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id=''){
  const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%4,key=arch+':'+p.wall+':'+k
  if(!templates.has(key)){
   const g=new Sculpt()
-  if(arch==='citadel')citadel(g,p,k)
+  if(arch==='tall-gothic-city')tallGothicCity(g,p,k)
+  else if(arch==='seismit-trade-city')seismitTradeCity(g,p,k)
+  else if(arch==='metronus-terraces')metronusTerraces(g,p,k)
+  else if(arch==='karve-harbor')karveHarbor(g,p,k)
+  else if(arch==='citadel')citadel(g,p,k)
   else if(arch==='northern')northern(g,p,k)
   else if(arch==='gothic')gothicTown(g,p,k)
   else if(arch==='gothic-fortress')gothicFortress(g,p,k)
@@ -453,7 +611,7 @@ export function settlementModel(kind:string,id=''){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=arch==='harbor'||arch==='harbor-capital';templates.set(key,baked)
+  const baked=bake(g.root);if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=arch==='harbor'||arch==='harbor-capital'||arch==='karve-harbor';templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m
