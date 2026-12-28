@@ -40,7 +40,7 @@ def check(condition, title):
 
 def watch(page, expected_no_webgl=False):
     page.on("pageerror", lambda e: ERRORS.append(str(e)))
-    page.on("console", lambda e: ERRORS.append(e.text) if e.type == "error" and "favicon.ico" not in e.text and not (expected_no_webgl and ("Error creating WebGL context" in e.text or ("A WebGL context could not be created" in e.text and "disabled by enterprise policy or commandline switch" in e.text))) else None)
+    page.on("console", lambda e: ERRORS.append(e.text) if e.type == "error" and "favicon.ico" not in e.text and not (expected_no_webgl and ("Error creating WebGL context" in e.text or ("A WebGL context could not be created" in e.text and ("disabled by enterprise policy or commandline switch" in e.text or "Failed to create a WebGL2 context" in e.text)))) else None)
     page.on("response", lambda r: ERRORS.append(f"{r.status}: {r.url}") if r.status >= 400 and not r.url.endswith("favicon.ico") else None)
     page.set_default_timeout(180000)
 
