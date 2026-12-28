@@ -17,3 +17,6 @@ Red Tailed Hawk, Herring Gull and Raven by [vinish.dev](https://vinish.dev/free-
 
 ### Original architectural surface sheet
 The three architecture albedo/height pairs in public/map/3d/materials/architecture were generated for WEND and processed for texture repetition and regional material pigments. [Source prompt and processing notes](docs/ARCHITECTURE-MATERIALS.md). No third-party game textures were copied.
+
+### Ecosystem and heraldic surface assets
+The newly generated woodland, shoreline, snow and bark surfaces are original WEND-specific material studies. The 13 heraldic relief and enamel assets derive exclusively from the exact existing WEND crest images. [Ecosystem material source](docs/ECOSYSTEM-MATERIALS.md) and [heraldic relief derivation](docs/HERALDIC-RELIEFS.md).

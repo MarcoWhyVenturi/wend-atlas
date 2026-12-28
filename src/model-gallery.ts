@@ -21,7 +21,7 @@ export function createModelGallery(o:{getLang:()=>Lang;lookup:(id:string)=>Entry
    const l=o.getLang(),w=words[l],c=collectionWords[l]
    const life=collectionEntries.map(x=>({id:x.id,group:'life' as const,image:'map/3d/collection/'+x.id+'.webp',life:x,name:x.title[l],kind:c[x.category]}))
    const landmarks=signatureLandmarkIds.map(id=>o.lookup(id)).filter((e):e is Entry=>!!e).map(e=>({id:e.id,group:'landmarks' as const,image:'map/3d/landmarks/'+e.id+'.webp',entry:e,name:titleFor(e,l),kind:kindTitle(l,e)}))
-   const heraldry=o.getRealms().map(e=>({id:e.id,group:'heraldry' as const,image:'map/3d/crests/'+e.id+'.png',entry:e,name:titleFor(e,l),kind:w.crest}))
+   const heraldry=o.getRealms().map(e=>({id:e.id,group:'heraldry' as const,image:'map/3d/crest-preview/'+e.id+'.webp',entry:e,name:titleFor(e,l),kind:w.crest}))
    return [...landmarks,...life,...heraldry] as Exhibit[]
  }
  function renderGrid(){

@@ -193,3 +193,9 @@ See [NOTICE](NOTICE.md) for authorship and asset-use information. This repositor
 - Fine water tiles subdivide real wave geometry around the camera, matching the neighboring coarse edge displacement. Distant water uses one overview mesh, preserving draw-call efficiency. Directional ripples, coastal foam and reflected light are shader-driven.
 - Four independently animated ship designs have weathered stitched sails, darker hull gradients, raised deck grating, rope coils and cargo hardware. Each still exports as a real animated model.
 - Original generated ashlar, slate and paving albedo/height pairs, stronger Gothic tracery at Vigerval and restrained dark-stone pigments. [Material source and processing](docs/ARCHITECTURE-MATERIALS.md).
+
+### Live ecosystem and original heraldic relief
+
+- Four near-view tree forms now have real branching bark geometry, six terrain-detail albedos, a bark albedo/height pair and small 3D reeds following the original waterways. [Original material prompt and derivation](docs/ECOSYSTEM-MATERIALS.md).
+- Far and studio wildlife remain independent of scenery scale. Close-map deer, horses and wolves are proportionate to the trees, with independent drift, ground-tested pauses, and species-specific pacing; solitary raptors and rotating gull/raven formations alternate flight and glide.
+- All 13 exact original heraldic motifs now have tessellated physical embossing and improved sampling, and their original authored image hashes are unmodified. [Heraldic technical notes](docs/HERALDIC-RELIEFS.md).

@@ -3,7 +3,7 @@ import {createCloudVolume} from './scene-clouds'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {LightingState} from './scene-lighting'
 type Region='sea'|'plains'|'forest'|'mountain'
-type AtlasCoords={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;excluded:[number,number][]}
+type AtlasCoords={width:number;height:number;bark?:THREE.Texture;barkHeight?:THREE.Texture;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;excluded:[number,number][]}
 const mulberry=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 const tau=2*Math.PI
 // Compact natural silhouettes, not oversized game props. Alternate ragged
@@ -73,6 +73,33 @@ function branchCrown(kind:number){
  }
  const result=mergeGeometries(parts)!;parts.forEach(g=>g.dispose());return result
 }
+function detailedStem(kind:number){
+ const conifer=kind===0||kind===2,alpine=kind===2,willow=kind===3,r=mulberry(4286+kind*941),parts:THREE.BufferGeometry[]=[]
+ const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
+ const beam=(a:THREE.Vector3,b:THREE.Vector3,base:number,tip:number)=>{
+  const d=b.clone().sub(a),g=new THREE.CylinderGeometry(tip,base,d.length(),5,1,true);
+  const q=new THREE.Quaternion().setFromUnitVectors(v(0,1,0),d.normalize());g.applyQuaternion(q);g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);parts.push(g)
+ }
+ const apex=conifer?.91:willow?.62:.70
+ let last=v(0,-.018,0)
+ for(let i=1;i<=6;i++){const t=i/6,point=v(.014*Math.sin(t*2.7+kind),t*apex,.012*Math.sin(t*4.1+kind));beam(last,point,.030*(1-(i-1)/6)*.86+.004,.030*(1-t)*.86+.004);last=point}
+ for(let j=0;j<5;j++){const a=j*tau/5+r()*.46;beam(v(Math.cos(a)*.047,.002,Math.sin(a)*.047),v(0,.091,0),.007,.013)}
+ if(conifer){
+  for(let i=0;i<5;i++)for(let j=0;j<4;j++){
+   const t=i/5,y=.17+i*.126,a=j*tau/4+i*.97+r()*.20,len=(alpine?.088:.145)*Math.pow(1-t,.95)
+   const start=v(.014*Math.sin(y*3.1+kind),y,.012*Math.sin(y*4.5+kind)),joint=v(Math.cos(a)*len*.42,y+.008,Math.sin(a)*len*.42),end=v(Math.cos(a)*len,y-.025,Math.sin(a)*len)
+   beam(start,joint,.009*(1-t*.6),.005*(1-t*.5));beam(joint,end,.005*(1-t*.5),.0020)
+   const side=j%2===0?-1:1;beam(joint,v(Math.cos(a+side*.44)*len*.81,y+.028,Math.sin(a+side*.44)*len*.81),.004,.0016)
+  }
+ }else{
+  for(let j=0;j<7;j++){const a=j*tau/7+r()*.45,y=.27+r()*.13,len=.12+r()*.08
+   const start=v(0,y,0),joint=v(Math.cos(a)*len*.5,y+.12,Math.sin(a)*len*.5),end=v(Math.cos(a)*len,y+(willow?.09:.24),Math.sin(a)*len)
+   beam(start,joint,.016,.009);beam(joint,end,.009,.0032)
+   for(const side of [-1,1])beam(joint,v(Math.cos(a+side*.65)*len*.86,y+(willow?.12:.21),Math.sin(a+side*.65)*len*.86),.006,.002)
+  }
+ }
+ const g=mergeGeometries(parts)!;parts.forEach(p=>p.dispose());return g
+}
 function canopyShadow(){
  const n=48,data=new Uint8Array(n*n*4)
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
@@ -102,7 +129,7 @@ export function createEcology(coords:AtlasCoords){
    return u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)
  }
  const palettes=[['#456343','#4a6243','#39563c','#57734a','#416448'],['#6a8146','#54783e','#74934f','#4b653d','#85964e'],['#395448','#3c6554','#476459','#506d5e','#607971'],['#6e8d46','#89a356','#607e3e','#79935c','#5a713d']]
- const gridsX=590,gridsY=Math.round(gridsX*coords.height/coords.width)
+ const gridsX=650,gridsY=Math.round(gridsX*coords.height/coords.width)
  const treeGroups=new Map<string,Tree[]>(),dummy=new THREE.Object3D(),tileCountX=12,tileCountY=7
  let treeCount=0
  // Stratified fine-scale canopy, with correlated gaps and variation rather
@@ -117,7 +144,7 @@ export function createEcology(coords:AtlasCoords){
    let surround=0
    for(let k=0;k<6;k++){const a=k*tau/6,dx=.006*Math.cos(a),dy=.010*Math.sin(a);if(coords.region(x+dx,y+dy)==='forest')surround++}
    const edge=surround/6
-   const density=region==='forest'?(.26+.62*edge)*(.73+.37*clusters):region==='plains'?.012+.055*Math.max(0,clusters-.40)+.16*edge*edge:alt<1.65?.045+.11*edge:.006
+   const density=region==='forest'?(.34+.59*edge)*(.73+.37*clusters):region==='plains'?.012+.055*Math.max(0,clusters-.40)+.16*edge*edge:alt<1.65?.045+.11*edge:.006
    const climaticDensity=density*(1-climate.ash*.91)*(1-climate.dry*.48)*(1-climate.cold*.64)
    if(rng()>climaticDensity||alt>2.35||coords.clearSurface?.(x,y))continue
    if(coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.48))continue
@@ -128,11 +155,11 @@ export function createEcology(coords:AtlasCoords){
    const tx=Math.floor(x*tileCountX),ty=Math.floor(y*tileCountY),key=tx+','+ty+','+kind
    const batch=treeGroups.get(key)??[];batch.push({x,y,scale,angle,kind,tint});treeGroups.set(key,batch);treeCount++
  }
- const leafGeos=[pineGeometry(),deciduousGeometry(),pineGeometry(true),deciduousGeometry(true)],nearLeafGeos=[0,1,2,3].map(branchCrown),stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
+ const leafGeos=[pineGeometry(),deciduousGeometry(),pineGeometry(true),deciduousGeometry(true)],nearLeafGeos=[0,1,2,3].map(branchCrown),nearStemGeos=[0,1,2,3].map(detailedStem),stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
  const canopyTexture=canopyShadow(),canopyGeo=new THREE.PlaneGeometry(.75,.75);canopyGeo.rotateX(-Math.PI/2)
  const canopyMat=new THREE.MeshBasicMaterial({map:canopyTexture,transparent:true,opacity:.52,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
  const leafMaterial=new THREE.MeshStandardMaterial({color:'#b9c7a0',roughness:1,metalness:0,vertexColors:true})
- const trunkMaterial=new THREE.MeshStandardMaterial({color:'#61553c',roughness:1,flatShading:true})
+ const trunkMaterial=new THREE.MeshStandardMaterial({color:coords.bark?'#b19e82':'#61553c',map:coords.bark??null,bumpMap:coords.barkHeight??coords.bark??null,bumpScale:coords.bark?.004:0,roughness:1,flatShading:false})
  const wind={value:0}
  leafMaterial.onBeforeCompile=shader=>{
    shader.uniforms.windTime=wind;shader.vertexShader='uniform float windTime;\n'+shader.vertexShader
@@ -143,7 +170,7 @@ export function createEcology(coords:AtlasCoords){
       transformed.z+=cos(windTime*.75+seed)*.015*pow(max(0.,position.y),1.7);
     #endif`)
  }
- const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number;kind:number;near:boolean}[]=[]
+ const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number;kind:number;near:boolean;trunkDetail:boolean}[]=[]
  for(const [key,trees] of treeGroups){
    const [tx,ty,kind]=key.split(',').map(Number)
    // Deterministic instance order allows an even density reduction at far zoom.
@@ -159,7 +186,7 @@ export function createEcology(coords:AtlasCoords){
      dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-slopeX,1,-slopeZ).normalize());dummy.scale.set(tree.scale,tree.scale,tree.scale);dummy.updateMatrix();shadow.setMatrixAt(k,dummy.matrix)
    })
    crown.instanceMatrix.needsUpdate=true;trunk.instanceMatrix.needsUpdate=true;shadow.instanceMatrix.needsUpdate=true;crown.computeBoundingSphere();trunk.computeBoundingSphere();shadow.computeBoundingSphere();vegetation.add(shadow,crown,trunk)
-   batches.push({mesh:crown,trunk,shadow,cx:(tx+.5)/tileCountX,cy:(ty+.5)/tileCountY,total:trees.length,kind,near:false})
+   batches.push({mesh:crown,trunk,shadow,cx:(tx+.5)/tileCountX,cy:(ty+.5)/tileCountY,total:trees.length,kind,near:false,trunkDetail:false})
  }
  // Deterministic sparse rock fragments in the lower mountain flanks.
  const rockRng=mulberry(631974),rocks:{x:number;y:number;s:number;tint:THREE.Color}[]=[]
@@ -205,6 +232,31 @@ export function createEcology(coords:AtlasCoords){
  }
  const cragBatches:{mesh:THREE.InstancedMesh;cx:number;cy:number}[]=[]
  for(const [key,group] of cragGroups){const [tx,ty]=key.split(',').map(Number),mesh=new THREE.InstancedMesh(cragGeo,cragMat,group.length);group.forEach((c,i)=>{dummy.position.set(wx(c.x),surface(c.x,c.y)-c.sz*.23,wz(c.y));dummy.rotation.set(.14,c.angle,.06);dummy.scale.set(c.sz*1.25,c.sz*.53,c.sz*.52);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,c.color)});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.visible=false;outcrops.add(mesh);cragBatches.push({mesh,cx:(tx+.5)/12,cy:(ty+.5)/7})}
+ // Tiny actual 3D reeds, riparian bushes and pebble beds follow the
+ // registered waterways/coastal mask. The clumps use true angled blades
+ // and sit on terrain, rather than being painted onto water or the map.
+ const reedP:number[]=[],reedC:number[]=[],reedRng=mulberry(51719),reedN=10
+ for(let blade=0;blade<reedN;blade++){const a=blade*tau/reedN+(reedRng()-.5)*.51,l=.08+reedRng()*.12,w=.006+reedRng()*.006,r=.025+reedRng()*.028
+  const b0=new THREE.Vector3(Math.cos(a)*r*.28,0,Math.sin(a)*r*.28),mid=new THREE.Vector3(Math.cos(a)*r*.72,l*.53,Math.sin(a)*r*.72),tip=new THREE.Vector3(Math.cos(a)*r*1.8,l,Math.sin(a)*r*1.8),side=new THREE.Vector3(-Math.sin(a)*w,0,Math.cos(a)*w)
+  const a1=b0.clone().add(side),a2=b0.clone().sub(side),b1=mid.clone().addScaledVector(side,.7),b2=mid.clone().addScaledVector(side,-.7)
+  for(const [v,h]of [[a1,.54],[a2,.54],[b1,.76],[a2,.54],[b2,.74],[b1,.76],[b1,.76],[b2,.74],[tip,.97]] as [THREE.Vector3,number][]){reedP.push(v.x,v.y,v.z);reedC.push(h*.88,h,h*.68)}
+ }
+ const reedGeo=new THREE.BufferGeometry();reedGeo.setAttribute('position',new THREE.Float32BufferAttribute(reedP,3));reedGeo.setAttribute('color',new THREE.Float32BufferAttribute(reedC,3));reedGeo.computeVertexNormals()
+ const reedMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,side:THREE.DoubleSide,roughness:1})
+ reedMaterial.onBeforeCompile=shader=>{shader.uniforms.windTime=wind;shader.vertexShader='uniform float windTime;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ #ifdef USE_INSTANCING
+ float phase=instanceMatrix[3].x*.79+instanceMatrix[3].z*.42;transformed.x+=sin(windTime*1.3+phase)*position.y*.13;transformed.z+=cos(windTime*1.0+phase)*position.y*.09;
+ #endif`)}
+ const bankGroups=new Map<string,{x:number;y:number;s:number;angle:number;tint:THREE.Color}[]>()
+ for(let j=1;j<290;j++)for(let i=1;i<560;i++){if(reedRng()>.25)continue;const x=(i+reedRng())/560,y=(j+reedRng())/290,region=coords.region(x,y);if(region==='sea')continue
+  const distRiver=coords.riverBank?.(x,y)??1e6,distShore=coords.shoreBank?.(x,y)??1e6,nearRiver=distRiver>.09&&distRiver<.25,nearShore=distShore>.075&&distShore<.21
+  if(!nearRiver&&!nearShore||((coords.roadDistance?.(x,y)??1e6)<.17)||coords.excluded.some(([cx,cy])=>Math.hypot((x-cx)*coords.width,(y-cy)*coords.height)<.41))continue
+  const c=coords.climate?.(x,y)??{dry:0,ash:0,cold:0};if(c.ash>.45||c.cold>.60||reedRng()<c.dry*.70)continue
+  const tint=new THREE.Color(nearRiver?'#6d8855':'#a09463').lerp(new THREE.Color('#aca16b'),c.dry).multiplyScalar(.87+reedRng()*.22),key=Math.floor(x*12)+','+Math.floor(y*7),list=bankGroups.get(key)??[]
+  list.push({x,y,s:.42+reedRng()*.41,angle:reedRng()*tau,tint});bankGroups.set(key,list)
+ }
+ const bankBatches:{mesh:THREE.InstancedMesh;cx:number;cy:number}[]=[];let bankClumps=0
+ for(const [key,list] of bankGroups){const [tx,ty]=key.split(',').map(Number),mesh=new THREE.InstancedMesh(reedGeo,reedMaterial,list.length);list.forEach((b,i)=>{dummy.position.set(wx(b.x),surface(b.x,b.y)+.009,wz(b.y));dummy.rotation.set(0,b.angle,0);dummy.scale.setScalar(b.s);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,b.tint)});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.visible=false;vegetation.add(mesh);bankBatches.push({mesh,cx:(tx+.5)/12,cy:(ty+.5)/7});bankClumps+=list.length}
  const mistMap=mistTexture(),clouds:{sprite:THREE.Sprite;x:number;y:number;alt:number;phase:number;size:number;opacity:number}[]=[],volumes:{volume:ReturnType<typeof createCloudVolume>;x:number;y:number;alt:number;phase:number;size:number;opacity:number}[]=[]
  for(let j=0;j<8;j++)for(let i=0;i<15;i++){
    const x=(i+.25+.5*rng())/15,y=(j+.25+.5*rng())/8,region=coords.region(x,y)
@@ -224,15 +276,17 @@ export function createEcology(coords:AtlasCoords){
    volume.mesh.position.set(wx(x),alt,wz(y));mist.add(volume.mesh);volumes.push({volume,x,y,alt,size,opacity:opacity+.06,phase})
  }
  function update(time:number,view:{x:number;y:number;zoom:number},enabled:boolean,treesOn:boolean,mistOn:boolean,lighting?:LightingState,quality=1){
-   vegetation.visible=enabled&&treesOn;mist.visible=enabled&&mistOn;outcrops.visible=enabled&&view.zoom>=2.45;wind.value=time
+   vegetation.visible=enabled&&treesOn;mist.visible=enabled&&mistOn;outcrops.visible=enabled&&view.zoom>=2.45;wind.value=time;let nearTrees=0,branchedTrees=0
    if(vegetation.visible)for(const b of batches){
      const visible=Math.abs(b.cx-view.x)<1.2/view.zoom+.1&&Math.abs(b.cy-view.y)<1.5/view.zoom+.15
      const near=visible&&view.zoom>=9.2&&quality>=.75&&Math.abs(b.cx-view.x)<.052&&Math.abs(b.cy-view.y)<.075
      if(near!==b.near){b.mesh.geometry=near?nearLeafGeos[b.kind]:leafGeos[b.kind];b.near=near}
+     const branched=near&&quality>=.99&&view.zoom>=13.5;if(branched!==b.trunkDetail){b.trunk.geometry=branched?nearStemGeos[b.kind]:stemGeo;b.trunkDetail=branched}
      b.mesh.visible=visible;b.trunk.visible=visible&&view.zoom>=3.4;b.shadow.visible=visible&&view.zoom>=2.5&&quality>=.7
      const fraction=(view.zoom<1.6?.43:view.zoom<2.6?.66:view.zoom<3.5?.84:1)*quality
-     b.mesh.count=Math.max(1,Math.round(b.total*fraction));b.trunk.count=b.mesh.count;b.shadow.count=b.mesh.count
+     b.mesh.count=Math.max(1,Math.round(b.total*fraction));b.trunk.count=b.mesh.count;b.shadow.count=b.mesh.count;if(near)nearTrees+=b.mesh.count;if(branched)branchedTrees+=b.trunk.count
    }
+   if(vegetation.visible)for(const c of bankBatches)c.mesh.visible=view.zoom>=7.5&&quality>=.75&&Math.abs(c.cx-view.x)<.54/view.zoom+.06&&Math.abs(c.cy-view.y)<.67/view.zoom+.08
    if(outcrops.visible)for(const c of cragBatches)c.mesh.visible=view.zoom>=5.5&&quality>=.75&&Math.abs(c.cx-view.x)<.52/view.zoom+.055&&Math.abs(c.cy-view.y)<.65/view.zoom+.08
    if(mist.visible)for(const c of clouds){
      const x=c.x+Math.sin(time*.025+c.phase)*.013,y=c.y+Math.cos(time*.018+c.phase)*.008
@@ -244,8 +298,9 @@ export function createEcology(coords:AtlasCoords){
      const mesh=c.volume.mesh;mesh.visible=Math.abs(x-view.x)<.91/view.zoom+.14&&Math.abs(y-view.y)<.95/view.zoom+.15
      if(mesh.visible){mesh.position.set(wx(x),c.alt+.075*Math.sin(time*.21+c.phase),wz(y));c.volume.update(time,c.opacity*(.90+.1*Math.sin(time*.23+c.phase))*(view.zoom<1.5?.68:view.zoom<2.5?.84:1),lighting,quality>=1?24:quality>=.7?16:10)}
    }
+   return {nearTrees,branchedTrees}
  }
- function dispose(){leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());stemGeo.dispose();leafMaterial.dispose();trunkMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();rockGeo.dispose();rockMat.dispose();rockMesh.dispose();cragGeo.dispose();cragMat.dispose();cragBatches.forEach(c=>c.mesh.dispose());outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
+ function dispose(){leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());nearStemGeos.forEach(g=>g.dispose());coords.bark?.dispose();coords.barkHeight?.dispose();stemGeo.dispose();leafMaterial.dispose();trunkMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();rockGeo.dispose();rockMat.dispose();rockMesh.dispose();cragGeo.dispose();cragMat.dispose();cragBatches.forEach(c=>c.mesh.dispose());bankBatches.forEach(c=>c.mesh.dispose());reedGeo.dispose();reedMaterial.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
  const cloudBanks=volumes.map(c=>new THREE.Vector4(wx(c.x),wz(c.y),c.size,c.phase))
- return {vegetation,mist,outcrops,rockCount:rocks.length,cragCount:[...cragGroups.values()].reduce((n,g)=>n+g.length,0),treeCount,mistCount:clouds.length+volumes.length,volumetricCloudCount:volumes.length,cloudBanks,update,dispose}
+ return {vegetation,mist,outcrops,rockCount:rocks.length,cragCount:[...cragGroups.values()].reduce((n,g)=>n+g.length,0),bankClumps,treeCount,mistCount:clouds.length+volumes.length,volumetricCloudCount:volumes.length,cloudBanks,update,dispose}
 }

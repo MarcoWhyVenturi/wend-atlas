@@ -78,8 +78,14 @@ try:
         page.locator('#sceneLoading').wait_for(state='hidden')
         page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.fineWaterTiles)>0 && Number(document.querySelector('.wend-world-render').dataset.riggedBirds)>0 && Number(document.querySelector('.wend-world-render').dataset.faunaShadows)>0",timeout=120000)
         print('PASS: actual detail water mesh LOD, flying skinned birds and terrain-following shadows on source map',flush=True)
+        page.goto(f'http://127.0.0.1:{server.server_port}/?mode=3d&lang=en&view=0.71,0.465,17.0&angle=1.08,-0.38&light=day',wait_until='domcontentloaded')
+        page.locator('#sceneLoading').wait_for(state='hidden')
+        page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.branchedTrees)>0 && Number(document.querySelector('.wend-world-render').dataset.riggedFauna)>0",timeout=120000)
+        root=page.locator('.wend-world-render');assert 0<float(root.get_attribute('data-max-fauna-height'))<.26
+        assert float(root.get_attribute('data-max-fauna-ground-error'))<.04
+        print('PASS: actual branch-level forest and anatomically proportionate grounded map wildlife',flush=True)
         assert not errors,errors
-        print('ALL 10 SKINNED WILDLIFE, AVIAN FLIGHT, MAP LOD AND EXPORT CHECKS PASSED',flush=True)
+        print('ALL 11 SKINNED WILDLIFE, AVIAN FLIGHT, MAP LOD AND EXPORT CHECKS PASSED',flush=True)
         b.close()
 finally:
     server.shutdown()

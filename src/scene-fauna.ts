@@ -26,9 +26,14 @@ export function getFaunaSource(s:FaunaSpecies,q:FaunaQuality){return cache.get(k
 export function createRiggedFauna(s:FaunaSpecies,index:number,q:FaunaQuality='map'){
  const source=cache.get(key(s,q));if(!source)return null
  const model=clone(source.gltf.scene) as THREE.Group,root=new THREE.Group(),bones:THREE.Bone[]=[],materials:THREE.Material[]=[]
- const avian=isAvian(s),scale=avian?.40:s==='horse'?.42:s==='stag'?.35:.40
+ const avian=isAvian(s);model.updateMatrixWorld(true)
+ const rawBounds=new THREE.Box3().setFromObject(model),rawHeight=Math.max(.01,rawBounds.max.y-rawBounds.min.y)
+ // World scale is deliberately independent from the studio viewer. At a
+ // close map zoom, deer/horse should be visibly shorter than nearby trees.
+ const targetHeight=s==='horse'?.22:s==='stag'?.27:.18
+ const scale=avian?.40:q==='map'?targetHeight/rawHeight:s==='horse'?.42:s==='stag'?.35:.40
  model.scale.setScalar(scale);model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model)
- model.position.y=-bounds.min.y;const baseY=model.position.y;root.add(model);root.name='WEND '+s;root.userData.riggedFauna=s;root.userData.faunaLOD=q
+ model.position.y=-bounds.min.y;const baseY=model.position.y;root.add(model);root.name='WEND '+s;root.userData.riggedFauna=s;root.userData.faunaLOD=q;if(q==='map'&&!avian)root.userData.nominalMapHeight=targetHeight
  const palette=s==='horse'?['#d4b99a','#a07953','#6e655d','#d8d4c9']:s==='stag'?['#d0ad8c','#b69d82','#ddd3bc']:['#b8b8b0','#8a8279','#dfdfd8']
  model.traverse(o=>{if(o instanceof THREE.Bone)bones.push(o);if(o instanceof THREE.SkinnedMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;const adapt=(source:THREE.Material)=>{const m=source.clone() as THREE.MeshStandardMaterial;m.roughness=avian?Math.max(.48,m.roughness):.78;m.metalness=0;m.side=THREE.DoubleSide;if(!avian)m.color.set(q==='study'&&index===0?'#ffffff':palette[index%palette.length]);materials.push(m);return m};o.material=Array.isArray(o.material)?o.material.map(adapt):adapt(o.material)}})
  // Sample real skinned sole vertices, not invisible helper pivots. This keeps
