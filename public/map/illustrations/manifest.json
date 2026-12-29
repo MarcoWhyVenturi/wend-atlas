@@ -224,6 +224,12 @@
       "sha256": "91cbe1c9cbd309270386a808692a90f7f0c7f87aa7ff2320d3c1f1abee3f04c9"
     },
     {
+      "file": "irvainen-uncharted.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "22f4a5fcbbfc5fb28f8956f745a157a13d1016dcb1f4a85cfd2165ca151f560e"
+    },
+    {
       "file": "irvainen-west-village.webp",
       "width": 1536,
       "height": 1024,
@@ -231,9 +237,9 @@
     },
     {
       "file": "irvainen.webp",
-      "width": 1673,
-      "height": 940,
-      "sha256": "2eff4afb946d6689ba5d303d8e75e80aac41e51510238ab98a98f32c6a5e468b"
+      "width": 1672,
+      "height": 941,
+      "sha256": "c5ec2ef8a986017f6d8d291511ad87cef2d3a1d11063e608fc5dbbf37f49d9ad"
     },
     {
       "file": "karve-lattun.webp",

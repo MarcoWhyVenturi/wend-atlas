@@ -1,5 +1,5 @@
 {
-  "version": "0.128.0",
+  "version": "0.129.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -351,19 +351,23 @@
       "id": "irvainen",
       "category": "environment",
       "path": "illustrations/irvainen.webp",
-      "width": 1673,
-      "height": 940,
-      "sha256": "2eff4afb946d6689ba5d303d8e75e80aac41e51510238ab98a98f32c6a5e468b",
-      "bytes": 418086,
-      "originalColorSha256": "9c8a9503ddf6052f7b72ad01e8cad998ba96c36b117fbb612af40e87cc90c100",
-      "previousSha256": "e9e29ecad918667733910629fc2f50dbbedf53eb344558ee3ea4213dab76761d",
+      "width": 1672,
+      "height": 941,
+      "sha256": "c5ec2ef8a986017f6d8d291511ad87cef2d3a1d11063e608fc5dbbf37f49d9ad",
+      "bytes": 187742,
       "thumbnail": {
         "path": "illustrations/thumbs/irvainen.webp",
-        "width": 440,
-        "height": 247,
-        "sha256": "cd435412b991fa6d69b74621360d10e5b8ff3b19c3797e1371fc45d6da73d2ef",
-        "bytes": 41054
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "dc7ca56e8cffd67376d927e64d17bbfda6506dcd70272c5d848a246998fa33dd",
+        "bytes": 30614
+      },
+      "revision": "0.129.0",
+      "previousSha256": "2eff4afb946d6689ba5d303d8e75e80aac41e51510238ab98a98f32c6a5e468b",
+      "previousColorRevisions": [
+        "e9e29ecad918667733910629fc2f50dbbedf53eb344558ee3ea4213dab76761d"
+      ],
+      "originalColorSha256": "9c8a9503ddf6052f7b72ad01e8cad998ba96c36b117fbb612af40e87cc90c100"
     },
     {
       "id": "karve-lattun",
@@ -1269,17 +1273,21 @@
       "path": "pantheon/nera.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "0e3848795d3cebcb63e85ba7afd6c983dcd010d4a2379b0edefc71965ca83768",
-      "bytes": 386842,
+      "sha256": "e37bf31d7ef2632961e400d58af5d985035b9ba3562658cd3a494698cef183f2",
+      "bytes": 322970,
       "originalColorSha256": "2819efd4a835c82cf17ede1110d4cc43659b1eda5b9f3d5e2de9b90322b06900",
-      "previousSha256": "5299316a48e0f599c50b220be7b454d422dcbfffda822881a0d9f1fc5deace2d",
+      "previousSha256": "0e3848795d3cebcb63e85ba7afd6c983dcd010d4a2379b0edefc71965ca83768",
       "thumbnail": {
         "path": "pantheon/thumbs/nera.webp",
         "width": 360,
         "height": 450,
-        "sha256": "4667dff3a00d5f919c3571c88cfa470a4e0605e0838f28780d3bedefa300353d",
-        "bytes": 48934
-      }
+        "sha256": "c31d767f6a051f3366a969c601eaa3a74f5f64f01e278fca97dcbad26af6fda3",
+        "bytes": 41066
+      },
+      "previousColorRevisions": [
+        "5299316a48e0f599c50b220be7b454d422dcbfffda822881a0d9f1fc5deace2d"
+      ],
+      "revision": "0.129.0"
     },
     {
       "id": "safir",
@@ -1305,17 +1313,21 @@
       "path": "pantheon/vetras.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "57946482f3eef5ccaffa596b0db8fd72fb222c6dd355151d2430e09d905939d9",
-      "bytes": 368110,
+      "sha256": "06e6e8716815042a1a3e700db010d0212f081bee27d5961fcc42fa6ece42ebc3",
+      "bytes": 314762,
       "originalColorSha256": "5a4190146e8211f72884321516d02b04ecc4b591897e14bedd94f886b849dbc6",
-      "previousSha256": "89335f4db70d807ec72e8c276906397b0ed86546702c745987ce7913f7199967",
+      "previousSha256": "57946482f3eef5ccaffa596b0db8fd72fb222c6dd355151d2430e09d905939d9",
       "thumbnail": {
         "path": "pantheon/thumbs/vetras.webp",
         "width": 360,
         "height": 450,
-        "sha256": "870ff3f1110710e1797fbfb11088edfa024ebde09287cac5252ce0ab60d352c6",
-        "bytes": 44938
-      }
+        "sha256": "4e877d4c9afe4b8ebed333372049b5044f5e5886a0064dcad490bfc5f8e2fd90",
+        "bytes": 39038
+      },
+      "previousColorRevisions": [
+        "89335f4db70d807ec72e8c276906397b0ed86546702c745987ce7913f7199967"
+      ],
+      "revision": "0.129.0"
     },
     {
       "id": "virvin",
@@ -1434,10 +1446,14 @@
       "path": "narrative/portraits/guide.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "b4585348f06ddafbef7b32b2bbb365db291cd583b6e8bdf246431e3ef0952cc6",
-      "bytes": 328308,
+      "sha256": "b7baae6fe66a9e936fa9010cae07b8d1b50a8be0604902403f583e6159e9495e",
+      "bytes": 237592,
       "originalColorSha256": "34a7009ed262d3ba3d1e15cc1364421f0650259ac6bbf0bc271c6821149d954c",
-      "previousSha256": "d465604125ca84fd67228e3fab07b51ba5112344c4373e6993c48756b9319902"
+      "previousSha256": "b4585348f06ddafbef7b32b2bbb365db291cd583b6e8bdf246431e3ef0952cc6",
+      "previousColorRevisions": [
+        "d465604125ca84fd67228e3fab07b51ba5112344c4373e6993c48756b9319902"
+      ],
+      "revision": "0.129.0"
     },
     {
       "id": "market-clerk",
@@ -2687,6 +2703,26 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/psd-169.webp",
       "sourceMapSha256": "9372e468e310030ca3d4e6a13279780365c3dd2d30eddb03cae860ede3a9f922"
+    },
+    {
+      "id": "irvainen-uncharted",
+      "category": "environment",
+      "path": "illustrations/irvainen-uncharted.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "22f4a5fcbbfc5fb28f8956f745a157a13d1016dcb1f4a85cfd2165ca151f560e",
+      "bytes": 218362,
+      "thumbnail": {
+        "path": "illustrations/thumbs/irvainen-uncharted.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "13fc6c82b1bc097f725df140fd5fb66c2612e535f3fb53363f931d3936c56c7c",
+        "bytes": 38562
+      },
+      "revision": "0.129.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/supp-irvainen-lands.webp",
+      "sourceMapSha256": "401baf68bb6f89397cbe6a45292a1608e3b47700ff391f47970ccc8dd71040cd"
     }
   ]
 }

@@ -1697,29 +1697,74 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
   const corners:[number,number][]=[[-.46,-.36],[.43,-.36],[.48,.28],[.32,.40],[-.32,.40],[-.48,.28]]
   for(let i=0;i<corners.length;i++)if(i!==3&&i!==5)wall(g,p,corners[i],corners[(i+1)%corners.length],.139+(i%2)*.024,.047)
   wall(g,p,[-.48,.28],[-.465,-.135],.156,.047);wall(g,p,[-.465,-.305],[-.46,-.36],.156,.047);gate(g.at(-.465,0,-.22,-Math.PI/2),p,0,0,.17,.168,.084)
-  wall(g,p,[-.32,.40],[-.105,.40],.156,.047);wall(g,p,[.105,.40],[.32,.40],.156,.047)
+  // Keep the gate opening and wall endpoints; lower only the two foreground flanks so the exchange is visible.
+  parapet(g,-.2125,.40,.215);parapet(g,.2125,.40,.215)
   for(const [i,x,z] of [[0,-.46,-.36],[1,.43,-.36],[2,.48,.28],[3,-.48,.28]])roundTower(g,p,x,z,.068,.232+(i%3)*.027,i===0||i===1,k+i)
   gate(g,p,0,.401,.215,.204,.105)
   road(g,p,0,.20,.15,.41);road(g,p,0,.12,.70,.12);road(g,p,-.40,-.22,.10,.13,Math.PI/2)
   const upper=terrace(g,p,-.035,-.213,.70,.30,.075)
   house(upper,p,-.085,-.015,.28,.23,.24,.15,Math.PI/2,false,k)
-  squareTower(upper,p,.23,-.063,.125,.36,true,k+1)
+  // Mining works, interpreted from Emaritt's approved illustration. The portal is a visual
+  // recess within the existing terrace, not a claim about the location or geology of a mine.
+  const works=upper.at(.23,0,-.063),rock=new THREE.IcosahedronGeometry(1,0)
+  works.b('stone',p.shadow,0,.025,-.010,.218,.05,.15)
+  works.b('dark','#242a2b',0,.092,-.041,.151,.145,.027)
+  for(const side of [-1,1]){
+   works.add(rock,'stone',p.wall,side*.087,.103,-.040,.036,.109,.06,.08,side*.35,side*.14)
+   works.b('stone',p.shadow,side*.092,.084,-.008,.028,.13,.09)
+   works.b('wood',p.wood,side*.078,.094,.048,.020,.177,.022)
+   works.rod('wood',p.wood,V(side*.078,.136,.048),V(side*.042,.178,.048),.006)
+   works.b('wood',p.wood,side*.047,.010,.059,.009,.009,.106)
+   for(const z of [-.007,.027,.061,.095])works.b('wood',p.shadow,0,.008,z,.119,.006,.008)
+  }
+  works.add(rock,'stone',p.wall,0,.191,-.045,.11,.048,.053,.12,.36,.12)
+  works.b('wood',p.wood,0,.185,.048,.183,.023,.027)
+  works.b('wood','#b08d60',0,.190,.061,.178,.009,.005)
+  // Tall timber headframe and a readable pulley, silhouetted above the small mine entrance.
+  for(const z of [-.047,.033]){
+   for(const side of [-1,1]){
+    works.rod('wood',p.wood,V(side*.085,.03,z),V(side*.031,.314,z),.010)
+    works.rod('wood',p.wood,V(side*.074,.156,z),V(-side*.031,.284,z),.0055)
+   }
+   works.b('wood',p.wood,0,.293,z,.098,.014,.018)
+  }
+  works.b('wood',p.wood,0,.319,-.007,.090,.018,.112)
+  const pulley=works.at(0,.295,.049)
+  pulley.add(new THREE.TorusGeometry(.051,.005,6,12),'wood','#9b7950',0,0,0)
+  for(let j=0;j<6;j++){const a=j*TAU/6;pulley.rod('wood',p.wood,V(0,0,0),V(Math.cos(a)*.047,Math.sin(a)*.047,0),.0035)}
+  pulley.add(cyl8,'metal',p.metal,0,0,0,.012,.018,.012,Math.PI/2)
+  works.rod('wood','#b09a78',V(.042,.293,.057),V(.042,.222,.057),.0025)
+  works.b('wood',p.wood,.042,.210,.057,.040,.025,.032)
+  works.b('wood',p.shadow,.042,.224,.057,.043,.005,.035)
+  // Civic terrace arcade along the existing building frontage: recessed shadow and stone piers.
+  for(const x of [-.181,-.119,-.057,.005]){
+   upper.add(darkOpening,'dark','#38352e',x,.027,.134,.060,.077,1)
+   upper.add(stoneFrame,'stone',p.trim,x,.027,.137,.060,.077,.11)
+  }
+  for(const x of [-.210,-.150,-.088,-.026,.035])upper.b('stone',p.wall,x,.045,.139,.009,.09,.012)
+  upper.b('stone',p.trim,-.085,.110,.139,.25,.012,.014)
   house(upper,p,-.255,-.025,.13,.19,.14,.09,0,true,k+3)
   stairway(g,p,-.055,-.006,.17,.13,.083,6)
   for(const x of [-.24,.26])house(g,{...p,roof:x<0?'#696056':p.roof},x,.215,.152,.169,.142,.101,.08*Math.sign(x),true,k+2+Math.round(x*10))
   // Broad-timber sorting shed and exposed ore yard, out of the main carriageway.
-  const shed=g.at(.265,.003,.020,.04)
-  for(const side of [-1,1])for(const z of [-.061,.061]){shed.b('wood',p.wood,side*.073,.063,z,.012,.126,.012);shed.rod('wood',p.wood,V(side*.073,.108,z),V(side*.044,.13,z),.004)}
-  pitched(shed,{...p,roof:'#65594a'},.165,.15,.132,.070,false,.017);shed.b('wood',p.wood,0,.042,0,.143,.014,.067)
+  const shed=g.at(.265,.003,-.025,.04)
+  for(const side of [-1,1])for(const z of [-.035,.035]){shed.b('wood',p.wood,side*.073,.063,z,.012,.126,.012);shed.rod('wood',p.wood,V(side*.073,.108,z),V(side*.044,.13,z),.004)}
+  // Warm canvas canopy, not another slate-roofed castle building; preserves the carriageway.
+  for(const s of [-1,1]){
+   shed.mesh(quad(V(s*.091,.128,-.045),V(s*.091,.128,.045),V(0,.165,.045),V(0,.165,-.045),s===1),'cloth',s===1?'#aa6c3e':'#8e5431')
+   shed.rod('wood',p.wood,V(s*.091,.128,-.049),V(s*.091,.128,.049),.004)
+  }
+  shed.rod('wood',p.wood,V(0,.165,-.049),V(0,.165,.049),.004)
+  shed.b('wood',p.wood,0,.042,0,.143,.014,.067)
   for(const x of [-.052,.052])shed.b('wood',p.shadow,x,.022,0,.013,.044,.061)
-  const oreRock=new THREE.IcosahedronGeometry(1,1),oreColors=['#8d8c87','#b0a792','#8e6951','#a29d73','#627d77']
+  const oreRock=new THREE.IcosahedronGeometry(1,0),oreColors=['#8d8c87','#b0a792','#8e6951','#a29d73','#627d77']
   const oreRng=rng(881+k)
   for(let j=0;j<3;j++){
-   const x=-.31+j*.064,z=.020+(j%2)*.018
+   const x=-.31+j*.064,z=-.009+(j%2)*.012
    g.b('wood',p.wood,x,.012,z,.061,.021,.075)
    for(const side of [-1,1])g.b('wood',p.shadow,x+side*.029,.028,z,.007,.035,.078)
-   for(let i=0;i<10;i++){
-    const r=.008+oreRng()*.008;g.add(oreRock,'stone',oreColors[(j+i)%oreColors.length],x+(oreRng()-.5)*.042,.027+oreRng()*.016,z+(oreRng()-.5)*.055,r,r*.8,r*.9,oreRng()*2,oreRng()*4,oreRng())
+   for(let i=0;i<4;i++){
+    const r=.015+oreRng()*.008;g.add(oreRock,'stone',oreColors[(j+i)%oreColors.length],x+(oreRng()-.5)*.034,.037+oreRng()*.016,z+(oreRng()-.5)*.046,r,r*.8,r*.9,oreRng()*2,oreRng()*4,oreRng())
    }
   }
   // Two compact miner carts with real wooden spoked wheels and ore loads.
