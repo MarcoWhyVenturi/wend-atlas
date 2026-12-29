@@ -1,0 +1,55 @@
+{
+  "source": "eroded-relief-v8.png",
+  "sourceSha256": "c793e91b5bca86410c1059d48441c1d34e510f3746a6ff916cce3be90ef6debe",
+  "detailSha256": "ab174378cad0aef6c6fa1a0c837b8974458a6f19971858a9d603f584956c68ce",
+  "roadSha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "changedPixels": 25312,
+  "protectedPixels": 2972748,
+  "protectedMaxDelta": 0,
+  "maxCut": 0.2949875593185425,
+  "maxFill": 0.1299840211868286,
+  "roadSamples": 3188,
+  "meanSlopeBefore": 1.272713283164768,
+  "meanSlopeAfter": 0.92666937029905,
+  "p90SlopeBefore": 2.449312963463403,
+  "p90SlopeAfter": 1.9845307750117493,
+  "representativePoints": [
+    {
+      "x": 0.5702375989995832,
+      "y": 0.20239043824701194,
+      "delta": -0.295,
+      "slope": 1.5425441718060215
+    },
+    {
+      "x": 0.6123384743643184,
+      "y": 0.22071713147410357,
+      "delta": -0.295,
+      "slope": 1.2373109628667136
+    },
+    {
+      "x": 0.6544393497290538,
+      "y": 0.7402390438247012,
+      "delta": -0.295,
+      "slope": 3.403385353446679
+    },
+    {
+      "x": 0.5014589412255106,
+      "y": 0.6932270916334662,
+      "delta": -0.27184011717780926,
+      "slope": 0.9386693745187029
+    },
+    {
+      "x": 0.6786160900375157,
+      "y": 0.5816733067729084,
+      "delta": -0.2704592168264011,
+      "slope": 2.215353758836803
+    },
+    {
+      "x": 0.8290954564401835,
+      "y": 0.5442231075697211,
+      "delta": -0.1929986902225074,
+      "slope": 1.2271073363296177
+    }
+  ],
+  "method": "bounded local smoothing of highland relief along registered road alpha, exact protected water land mask settlements and Honar arid regions; original map and road geometry unchanged"
+}
