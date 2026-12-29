@@ -104,8 +104,8 @@ World and original project: **Marco Venturi and Serhii Slobodyanuk**.
 ## What's inside
 
 - Two independent cartographic modes: an illustrated 2D author map and an actual WebGL strategy relief; interactive 2D fallback on devices without WebGL.
-- The author's map, 97 named and five provisionally described cartographic anchors with individual descriptions, 20 researched historical points and 53 original environment concepts.
-- An illustrated index with 53 distinct full-size environment paintings (including unique artwork for every city and capital), lightweight preview cards, keyboard navigation, and links back to the relevant geographic record.
+- The author's map, 97 named and five provisionally described cartographic anchors with individual descriptions, 20 researched historical points and 62 original environment concepts.
+- An illustrated index with 62 distinct full-size environment paintings (including unique artwork for every city and capital), lightweight preview cards, keyboard navigation, and links back to the relevant geographic record.
 - Four map-lens presets (Living, Political, Chronicle and Nature), with individually adjustable layers and preserved source geography.
 - Illustrated atlas destinations, a localized wordmark and genuine staged loading with a progress indicator. Gallery toolbars remain accessible while browsing long collections; automatic 3D labels avoid the map controls and screen edges.
 - A dedicated high-resolution render of Vigerval in the model gallery, with a safer inspection-camera framing checked on desktop and narrow screens.
