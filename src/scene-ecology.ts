@@ -10,7 +10,7 @@ import {getNaturalAssets,preloadNaturalAssets,naturalAssetsFailed,type NaturalAs
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {LightingState} from './scene-lighting'
 type Region='sea'|'plains'|'forest'|'mountain'
-type AtlasCoords={width:number;height:number;bark?:THREE.Texture;barkHeight?:THREE.Texture;granite?:THREE.Texture;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
+type AtlasCoords={width:number;height:number;bark?:THREE.Texture;barkHeight?:THREE.Texture;granite?:THREE.Texture;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;freshwaterBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>Region;climate?:(x:number,y:number)=>{dry:number;ash:number;cold:number};clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
 const mulberry=(seed:number)=>()=>{let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 const tau=2*Math.PI
 // Compact natural silhouettes, not oversized game props. Alternate ragged

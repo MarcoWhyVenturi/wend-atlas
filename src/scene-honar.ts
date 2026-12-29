@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 type Climate={dry:number;ash:number;cold:number}
 type Point={x:number;y:number;zoom:number}
-type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>string;climate?:(x:number,y:number)=>Climate;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
+type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>string;climate?:(x:number,y:number)=>Climate;riverBank?:(x:number,y:number)=>number;shoreBank?:(x:number,y:number)=>number;freshwaterBank?:(x:number,y:number)=>number;roadDistance?:(x:number,y:number)=>number;clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
 const TAU=Math.PI*2
 const rng=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
@@ -115,6 +115,17 @@ function desertRosette(seed:number,near:boolean){
 }
 
 function scrub(seed:number,near:boolean){const r=rng(seed),b=new MeshBuilder(),wood=color('#8b7653'),leaf=color('#7b8754');for(let j=0;j<(near?9:6);j++){const a=j*2.399,reach=.12+r()*.11,h=.11+r()*.12,tip=v(Math.cos(a)*reach,h,Math.sin(a)*reach);b.tube([v(0,0,0),tip.clone().multiplyScalar(.6),tip],.012,.003,4,wood);for(let k=0;k<(near?5:2);k++){const p=tip.clone().multiplyScalar(.46+.53*k/5),q=p.clone().add(v(Math.cos(a+.8)*.07,.043,Math.sin(a+.8)*.07));b.tri(p,q,p.clone().add(v(-Math.sin(a)*.025,.032,Math.cos(a)*.025)),leaf)}}return b.geometry()}
+/** Native reedbed for an existing fresh-water shoreline, not dry scrub. */
+function oasisReeds(seed:number,near:boolean){
+ const r=rng(seed),b=new MeshBuilder(),green=color('#667b42'),young=color('#879357'),brown=color('#9a7848'),count=near?12:6;
+ for(let i=0;i<count;i++){
+  const a=i*2.399+r()*.31,dir=v(Math.cos(a),0,Math.sin(a)),side=v(-Math.sin(a),0,Math.cos(a)),off=dir.clone().multiplyScalar(.027+r()*.04),h=.20+r()*.17,tip=off.clone().addScaledVector(dir,.028+r()*.027).add(v(0,h,0));
+  b.tube([off,off.clone().lerp(tip,.45),tip],.0045,.002,4,green);
+  for(let j=0;j<(near?3:2);j++){const t=.24+j*.17,p=off.clone().lerp(tip,t),s=j%2?1:-1,end=p.clone().addScaledVector(side,s*(.043+r()*.045)).addScaledVector(dir,.021).add(v(0,.065+r()*.044,0)),mid=p.clone().lerp(end,.48).add(v(0,.018,0)),wide=dir.clone().multiplyScalar(.012);b.tri(p,mid.clone().add(wide),mid,young,.89);b.tri(mid,mid.clone().add(wide),end,young,1.05);b.tri(p,mid,mid.clone().sub(wide),green,.86);b.tri(mid,end,mid.clone().sub(wide),green,.95)}
+  if(i%3===0){const top=new THREE.CapsuleGeometry(.006,.034,3,5);top.translate(tip.x,tip.y+.012,tip.z);b.add(top,brown)}
+ }
+ return b.geometry()
+}
 export function createHonarVegetation(o:Options){
  const group=new THREE.Group();group.name='Honar · native desert date palms, cacti and dry scrub';const random=rng(684177),dummy=new THREE.Object3D(),time={value:0},mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94,side:THREE.DoubleSide})
  mat.onBeforeCompile=s=>{s.uniforms.honarWind=time;s.vertexShader='uniform float honarWind;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -122,8 +133,8 @@ export function createHonarVegetation(o:Options){
  float phase=instanceMatrix[3].x*1.3+instanceMatrix[3].z*.9;
  transformed.x+=sin(honarWind*1.3+phase)*pow(max(0.,position.y-.55),2.)*.08;
  #endif`)}
- const models=[(near:boolean)=>palm(2214,near),(near:boolean)=>palm(94821,near),(near:boolean)=>cactus(627,near),(near:boolean)=>cactus(147,near,true),(near:boolean)=>scrub(9332,near)]
- const alternate=[(near:boolean)=>palm(7817,near),(near:boolean)=>palm(19413,near),(near:boolean)=>cactus(842,near),(near:boolean)=>pricklyPear(254,near),(near:boolean)=>desertRosette(13792,near)];const geos=models.map((make,i)=>[make,alternate[i]].map(build=>({far:build(false),near:build(true)})));type Plant={x:number;y:number;s:number;angle:number};const tiles=new Map<string,Plant[]>(),counts=[0,0,0,0,0];const W=o.width,H=o.height
+ const models=[(near:boolean)=>palm(2214,near),(near:boolean)=>palm(94821,near),(near:boolean)=>cactus(627,near),(near:boolean)=>cactus(147,near,true),(near:boolean)=>scrub(9332,near),(near:boolean)=>oasisReeds(1388,near),(near:boolean)=>palm(23321,near)]
+ const alternate=[(near:boolean)=>palm(7817,near),(near:boolean)=>palm(19413,near),(near:boolean)=>cactus(842,near),(near:boolean)=>pricklyPear(254,near),(near:boolean)=>desertRosette(13792,near),(near:boolean)=>oasisReeds(9247,near),(near:boolean)=>palm(92214,near)];const geos=models.map((make,i)=>[make,alternate[i]].map(build=>({far:build(false),near:build(true)})));type Plant={x:number;y:number;s:number;angle:number};const tiles=new Map<string,Plant[]>(),counts=[0,0,0,0,0,0,0];const W=o.width,H=o.height
  for(let j=0;j<160;j++)for(let i=0;i<95;i++){
   const x=.105+.17*(i+random())/95,y=.645+.305*(j+random())/160,c=o.climate?.(x,y)??{dry:0,ash:0,cold:0};
   if(!isHonarArid(x,y,c)||o.region(x,y)==='sea'||o.clearSurface?.(x,y)||o.urbanGround?.(x,y)||o.elevation(x,y)>1.28||o.excluded.some(([a,b])=>Math.hypot((a-x)*W,(b-y)*H)<.52))continue
@@ -138,7 +149,21 @@ export function createHonarVegetation(o:Options){
   const scale=kind<2?.37+random()*.21:kind===2?.22+random()*.14:kind===3?.20+random()*.15:.16+random()*.14
   const key=Math.floor(x*28)+','+Math.floor(y*16)+','+kind,b=tiles.get(key)??[];b.push({x,y,s:scale,angle:random()*TAU});tiles.set(key,b);counts[kind]++
  }
+ // Vatuno is an actual enclosed body of water in the original mask.
+ // Add modest date groves and reeds only at verified freshwater banks;
+ // no new lakes, roads, forest symbols or settlement coordinates.
+ const lake={x:.16455078125,y:.7450980392156863},oasisRng=rng(171992),occupied=[...tiles.values()].flat().filter(p=>Math.hypot((p.x-lake.x)*W,(p.y-lake.y)*H)<4.0);
+ for(let j=0;j<3700&&(counts[5]<44||counts[6]<27);j++){
+  const angle=oasisRng()*TAU,rad=.68+oasisRng()*2.72,x=lake.x+Math.cos(angle)*rad/W,y=lake.y+Math.sin(angle)*rad/H,c=o.climate?.(x,y)??{dry:0,ash:0,cold:0};
+  const fresh=o.freshwaterBank?.(x,y)??99,shore=o.shoreBank?.(x,y)??99,road=o.roadDistance?.(x,y)??99;
+  if(x<.105||x>.275||y<.64||y>.86||o.region(x,y)==='sea'||c.dry<.20||c.ash>.25||c.cold>.28||fresh<.075||fresh>.57||shore<.07||road<.20||o.elevation(x,y)>1.05||o.clearSurface?.(x,y)||o.urbanGround?.(x,y)||o.excluded.some(([a,b])=>Math.hypot((a-x)*W,(b-y)*H)<.67))continue;
+  const d=.065,slope=Math.hypot((o.elevation(x+d/W,y)-o.elevation(x-d/W,y))/(2*d),(o.elevation(x,y+d/H)-o.elevation(x,y-d/H))/(2*d));if(slope>.47)continue;
+  const kind=fresh<.23&&counts[5]<44?5:6;if(kind===6&&(counts[6]>=27||fresh<.16))continue;
+  if(occupied.some(p=>Math.hypot((x-p.x)*W,(y-p.y)*H)<(kind===5?.105:.22)))continue;
+  const plant={x,y,s:kind===5?.24+oasisRng()*.15:.40+oasisRng()*.20,angle:oasisRng()*TAU},key=Math.floor(x*28)+','+Math.floor(y*16)+','+kind,b=tiles.get(key)??[];
+  b.push(plant);tiles.set(key,b);occupied.push(plant);counts[kind]++;
+ }
  const batches:{mesh:THREE.InstancedMesh;kind:number;variant:number;cx:number;cy:number;near:boolean}[]=[]
- for(const [key,plants] of tiles){const [tx,ty,kind]=key.split(',').map(Number),variant=(tx*13+ty*7+kind)%2,mesh=new THREE.InstancedMesh(geos[kind][variant].far,mat,plants.length);mesh.name=['Date palm · arching fronds','Date palm · broad crown','Ribbed cactus · branched','Ribbed cactus · barrel','Drought scrub'][kind];plants.forEach((p,i)=>{dummy.position.set((p.x-.5)*W,o.elevation(p.x,p.y)+.003,(p.y-.5)*H);dummy.rotation.set(0,p.angle,0);dummy.scale.setScalar(p.s);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.receiveShadow=true;group.add(mesh);batches.push({mesh,kind,variant,cx:(tx+.5)/28,cy:(ty+.5)/16,near:false})}
- return {group,counts,update(t:number,view:Point,enabled:boolean,quality:number){time.value=t;group.visible=enabled;const visible=[0,0,0,0,0];for(const b of batches){b.mesh.visible=enabled&&view.zoom>=3.5&&(b.kind<2||view.zoom>=7)&&Math.abs(b.cx-view.x)<.8/view.zoom+.05&&Math.abs(b.cy-view.y)<1/view.zoom+.075;const near=b.mesh.visible&&view.zoom>=15&&quality>=.75;if(near!==b.near){b.mesh.geometry=near?geos[b.kind][b.variant].near:geos[b.kind][b.variant].far;b.near=near}b.mesh.castShadow=near&&b.kind<4;if(b.mesh.visible)visible[b.kind]+=b.mesh.count}return {palms:visible[0]+visible[1],cacti:visible[2]+visible[3],scrub:visible[4]}},dispose(){for(const b of batches)b.mesh.dispose();geos.flat().forEach(g=>{g.far.dispose();g.near.dispose()});mat.dispose();group.removeFromParent()}}
+ for(const [key,plants] of tiles){const [tx,ty,kind]=key.split(',').map(Number),variant=(tx*13+ty*7+kind)%2,mesh=new THREE.InstancedMesh(geos[kind][variant].far,mat,plants.length);mesh.name=['Date palm · arching fronds','Date palm · broad crown','Ribbed cactus · branched','Ribbed cactus · barrel','Drought scrub','Freshwater reedbed','Vatuno date palm'][kind];plants.forEach((p,i)=>{dummy.position.set((p.x-.5)*W,o.elevation(p.x,p.y)+.003,(p.y-.5)*H);dummy.rotation.set(0,p.angle,0);dummy.scale.setScalar(p.s);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.receiveShadow=true;group.add(mesh);batches.push({mesh,kind,variant,cx:(tx+.5)/28,cy:(ty+.5)/16,near:false})}
+ return {group,counts,update(t:number,view:Point,enabled:boolean,quality:number){time.value=t;group.visible=enabled;const visible=[0,0,0,0,0,0,0];for(const b of batches){b.mesh.visible=enabled&&view.zoom>=3.5&&(b.kind<2||b.kind===6||view.zoom>=7)&&Math.abs(b.cx-view.x)<.8/view.zoom+.05&&Math.abs(b.cy-view.y)<1/view.zoom+.075;const near=b.mesh.visible&&view.zoom>=15&&quality>=.75;if(near!==b.near){b.mesh.geometry=near?geos[b.kind][b.variant].near:geos[b.kind][b.variant].far;b.near=near}b.mesh.castShadow=near&&(b.kind<4||b.kind===6);if(b.mesh.visible)visible[b.kind]+=b.mesh.count}return {palms:visible[0]+visible[1]+visible[6],cacti:visible[2]+visible[3],scrub:visible[4],oasisReeds:visible[5],oasisPalms:visible[6]}},dispose(){for(const b of batches)b.mesh.dispose();geos.flat().forEach(g=>{g.far.dispose();g.near.dispose()});mat.dispose();group.removeFromParent()}}
 }
