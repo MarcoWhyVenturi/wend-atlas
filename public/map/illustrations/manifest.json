@@ -116,6 +116,12 @@
       "sha256": "d5d81ab86fffa85629ccf84bf8dff1beeb84b0fe52938ac524a3ffca9c3e213e"
     },
     {
+      "file": "eye-latgun-lake.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "4345353bef049e6e0937afd149838ae2171894a7939aefcc84b14eacbc59938b"
+    },
+    {
       "file": "fer.webp",
       "width": 1672,
       "height": 941,
@@ -267,9 +273,9 @@
     },
     {
       "file": "kotenton.webp",
-      "width": 1673,
-      "height": 940,
-      "sha256": "e8cb4810ed9d46a7ab60898e7f43de5603bbaa444e8fec1a02642caccbc56a3e"
+      "width": 1672,
+      "height": 941,
+      "sha256": "50b2f4ae3ae66f158f3cb09d3aa05bbca069d43ca1301656fb4db4100d2855b0"
     },
     {
       "file": "laiti-frontier.webp",
@@ -512,6 +518,12 @@
       "sha256": "8da53b6ef571ae91c3e2dcc718f59f00d36b1f50d6eac9764c797c5277e2d441"
     },
     {
+      "file": "stavernautu-ice.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ba118da547685972b4fa63a7d3d22a038f387953e14e02f0beaf895965faf4c7"
+    },
+    {
       "file": "ulgenton.webp",
       "width": 1672,
       "height": 941,
@@ -597,9 +609,9 @@
     },
     {
       "file": "yanden.webp",
-      "width": 1671,
+      "width": 1672,
       "height": 941,
-      "sha256": "f28a60a0d6b9c79c6e204e90d1e600665ae6c16b79946619f5b9f4dda9aeba9c"
+      "sha256": "24a52f2d67929b1a396ee70506d394f9b95ba6285c19cd57385f24d30dc676b0"
     },
     {
       "file": "yanteym.webp",

@@ -1,6 +1,7 @@
 import type {LightingState} from './scene-lighting'
 import * as THREE from 'three'
 import {createWaterTiles} from './scene-water-tiles'
+import {renderShoreCoverage} from './shore-coverage'
 
 // Original 2D atlas remains untouched. This is an interpretive relief derived
 // from its registered coastal mask and painted mountain/woodland guide.
@@ -35,22 +36,6 @@ function distanceField(w:number,h:number,source:Uint8Array,landDistance:boolean)
    if(y<h-1){d[i]=Math.min(d[i],d[i+w]+1);if(x>0)d[i]=Math.min(d[i],d[i+w-1]+diag);if(x<w-1)d[i]=Math.min(d[i],d[i+w+1]+diag)}
  }
  return d
-}
-/** Display-only monotone interpolation of the actual source G channel.
- * All even output nodes are the original samples, exactly; intermediate
- * values stay within adjacent endpoint values. This never touches binary
- * land, CPU ground elevation, shore distances or water displacement. */
-function renderShoreCoverage(mask:Uint8ClampedArray,w:number,h:number){
- const sw=2*w-1,sh=2*h-1,rows=new Uint8Array(sw*h),samples=new Uint8Array(sw*sh)
- const midpoint=(prev:number,a:number,b:number,next:number)=>Math.round(clamp((-prev+9*a+9*b-next)/16,Math.min(a,b),Math.max(a,b)))
- const green=(i:number,j:number)=>mask[(j*w+i)*4+1]
- for(let j=0;j<h;j++){
-   for(let i=0;i<w;i++)rows[j*sw+2*i]=green(i,j)
-   for(let i=0;i<w-1;i++)rows[j*sw+2*i+1]=midpoint(green(Math.max(0,i-1),j),green(i,j),green(i+1,j),green(Math.min(w-1,i+2),j))
- }
- for(let j=0;j<h;j++)samples.set(rows.subarray(j*sw,(j+1)*sw),2*j*sw)
- for(let j=0;j<h-1;j++)for(let i=0;i<sw;i++)samples[(2*j+1)*sw+i]=midpoint(rows[Math.max(0,j-1)*sw+i],rows[j*sw+i],rows[(j+1)*sw+i],rows[Math.min(h-1,j+2)*sw+i])
- return {samples,width:sw,height:sh}
 }
 const glslNoise=`
 float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}

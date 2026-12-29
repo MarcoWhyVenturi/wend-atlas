@@ -80,6 +80,44 @@ with sync_playwright() as p:
   if image.count():image.evaluate('e=>e.decode()')
  page.screenshot(path=str(out/'WEND-0.50-narrative.png'))
  page.keyboard.press('Escape')
+ # Exact named book portraits in the archive, complete thumbnails and zoom.
+ portraits=[x for x in data if x['category']=='history-portrait']
+ if portraits:
+  page.locator('#searchInput').fill('Vitol Aranai Riddon')
+  page.locator('.search-result').filter(has_text='Vitol Aranai Riddon').first.click()
+  archive=page.locator('dialog.chronology-dialog');archive.wait_for(state='visible')
+  assert archive.locator('.archive-person--portrait').count()==len(portraits)
+  assert archive.locator('.archive-person-spoiler').count()==0
+  for lang in ['uk','ru','en']:
+   archive.locator(f'[data-archive-lang={lang}]').click()
+   for entry in portraits:
+    card=archive.locator('#history-person-'+entry['id'])
+    btn=card.locator('[data-archive-portrait]')
+    assert btn.count()==1
+    im=btn.locator('img');im.evaluate('e=>e.decode()')
+    assert im.get_attribute('src').endswith(entry['thumbnail']['path'])
+    btn.click()
+    viewer=page.locator('dialog.archive-portrait-dialog');viewer.wait_for(state='visible')
+    im=viewer.locator('img');im.evaluate('e=>e.decode()')
+    assert im.get_attribute('src').endswith(entry['path']) and im.get_attribute('alt')
+    assert viewer.locator('#archivePortraitTitle').inner_text()
+    if lang=='en' and entry['id']=='vitol-riddon':page.screenshot(path=str(out/'history-vitol-lightbox.png'))
+    page.keyboard.press('Escape');viewer.wait_for(state='hidden')
+  archive.locator('#history-person-vitol-riddon').evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+  page.screenshot(path=str(out/'history-portraits-desktop.png'))
+  page.keyboard.press('Escape');archive.wait_for(state='hidden')
+  page.set_viewport_size({'width':430,'height':932})
+  page.locator('#searchInput').fill('Vitol Aranai Riddon')
+  page.locator('.search-result').filter(has_text='Vitol Aranai Riddon').first.click()
+  archive.wait_for(state='visible');archive.locator('#history-person-vitol-riddon img').evaluate('e=>e.decode()')
+  page.wait_for_timeout(300)
+  archive.locator('#history-person-vitol-riddon').evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+  page.wait_for_timeout(200)
+  page.screenshot(path=str(out/'history-portraits-mobile.png'))
+  assert archive.locator('#history-person-vitol-riddon').evaluate('e=>e.scrollWidth<=e.clientWidth+2')
+  assert archive.locator('#history-person-vitol-riddon').evaluate("e=>e.getBoundingClientRect().top>=document.querySelector('.archive-head').getBoundingClientRect().bottom-2")
+  page.keyboard.press('Escape')
+  print('Historical book portraits, thumbnail and lightbox in three languages; spoiler guard and mobile layout passed.',flush=True)
  assert not errors,errors
  print('Gallery in three languages, lightbox, pantheon in three languages, narrative portrait passed.',flush=True)
  browser.close()

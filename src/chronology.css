@@ -28,3 +28,29 @@
 
 .archive-card-body>span{font-size:13px;line-height:1.5}
 @media(min-width:900px){.archive-nav{position:sticky;top:var(--archive-head-h,135px);z-index:4;background:#142527ed;padding-top:11px;backdrop-filter:blur(8px)}.archive-group,.archive-person{scroll-margin-top:calc(var(--archive-head-h,135px) + var(--archive-nav-h,52px) + 14px)}}
+
+/* Named chronicles portraits use complete art, not cropped faces. */
+.archive-person--portrait{display:grid;grid-column:1/-1;grid-template-columns:minmax(220px,32%) minmax(0,1fr)}
+.archive-person--portrait figure{display:flex;align-items:center;background:radial-gradient(ellipse at 50% 25%,#34413d,#17282b);border-right:1px solid #927b5366}
+.archive-portrait-button{display:block;position:relative;width:100%;border:0;background:transparent;padding:0;cursor:zoom-in;text-align:left}
+.archive-person--portrait figure img{width:100%;height:auto;aspect-ratio:4/5;object-fit:contain}
+.archive-portrait-button span{position:absolute;right:8px;bottom:8px;width:27px;height:27px;display:grid;place-items:center;background:#152125d9;border:1px solid #bda779;color:#ecd3a0}
+.archive-portrait-button .icon{width:15px;height:15px}
+.archive-portrait-button:focus-visible{outline:2px solid #efd5a3;outline-offset:-3px}
+.archive-portrait-dialog{width:min(680px,92vw);max-height:94vh;padding:0;border:1px solid #b4a177;background:#15272d;color:#f0d9ab;overflow:auto}
+.archive-portrait-dialog::backdrop{background:#071016db}
+.archive-portrait-dialog header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #927b5366}
+.archive-portrait-dialog h2{margin:0;font:400 24px Georgia,serif}
+.archive-portrait-dialog header button{display:grid;place-items:center;width:34px;height:34px;background:#263737;border:1px solid #987c53;color:#ecd3a0;cursor:pointer}
+.archive-portrait-dialog header .icon{width:16px;height:16px}
+.archive-portrait-dialog>img{display:block;max-width:100%;max-height:calc(94vh - 58px);margin:0 auto;object-fit:contain}
+@media(max-width:480px){.archive-person--portrait{grid-template-columns:1fr}.archive-person--portrait figure{border-right:0;border-bottom:1px solid #927b5366}.archive-person--portrait figure img{max-height:300px}.archive-portrait-button span{right:12px;bottom:12px}}
+
+.archive-person--portrait .archive-person-body{padding:20px;gap:12px}
+.archive-person--portrait .archive-person-body h4{font-size:27px}
+.archive-person--portrait .archive-person-body p{font-size:15px;max-width:65ch}
+.archive-person--portrait .archive-person-links{margin-top:2px}
+@media(max-width:899px){.chronology-dialog .archive-group,.chronology-dialog .archive-person{scroll-margin-top:calc(var(--archive-head-h,160px) + 12px)}}
+@media(max-width:600px){.chronology-dialog .archive-groups{padding:16px 12px}.chronology-dialog .archive-group{grid-template-columns:minmax(0,1fr);gap:8px}.chronology-dialog .archive-group-inner{grid-column:1/-1;min-width:0}.chronology-dialog .archive-group>.archive-badge{display:none}.chronology-dialog .archive-group:not(:last-child)::before{display:none}.chronology-dialog .archive-person-grid{grid-template-columns:minmax(0,1fr)}.chronology-dialog .archive-person--portrait{grid-template-columns:minmax(0,1fr)}.archive-person--portrait figure{border-right:0;border-bottom:1px solid #927b5366}.archive-person--portrait figure img{max-height:310px}.archive-person--portrait .archive-person-body{padding:14px;gap:8px}.archive-person--portrait .archive-person-body h4{font-size:23px}}
+
+.chronology-dialog{overflow-anchor:none}

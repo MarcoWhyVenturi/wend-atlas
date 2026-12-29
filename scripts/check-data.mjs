@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import './check-2d-zoom.mjs';
+import './check-shore-coverage.mjs';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
@@ -85,10 +86,11 @@ for(const x of artworkManifest){assert.ok(x.width>=1250&&x.height>=700,x.file);a
 // A coherent art release: all 82 paintings plus their existing thumbnail derivatives.
 const restyle=json('public/map/illustration-restyle-manifest.json');
 assert.match(restyle.version,/^0\.\d+\.0$/);
-assert.equal(restyle.artworks.length,conceptArt.length+18+11);
+const historicalPortraits=restyle.artworks.filter(x=>x.category==='history-portrait');
+assert.equal(restyle.artworks.length,conceptArt.length+18+11+historicalPortraits.length);
 const restyledPaths=new Set(restyle.artworks.map(x=>x.path));
 assert.equal(restyledPaths.size,restyle.artworks.length);
-for(const [category,count] of [['environment',conceptArt.length],['pantheon',18],['narrative',11]]){
+for(const [category,count] of [['environment',conceptArt.length],['pantheon',18],['narrative',11],['history-portrait',historicalPortraits.length]]){
   assert.equal(restyle.artworks.filter(x=>x.category===category).length,count);
 }
 for(const x of restyle.artworks){
@@ -96,6 +98,8 @@ for(const x of restyle.artworks){
   if(x.origin==='source-map-study'){
     assert.ok(x.sourceMapPath&&x.sourceMapSha256,x.path);
     assert.equal(createHash('sha256').update(readFileSync('public/map/'+x.sourceMapPath)).digest('hex'),x.sourceMapSha256,x.path);
+  }else if(x.origin==='source-book-study'){
+    assert.equal(x.category,'history-portrait');assert.match(x.sourceBookFile,/^[a-z0-9-]+\.webp$/);assert.match(x.sourceBookSha256,/^[a-f0-9]{64}$/);assert.notEqual(x.sha256,x.sourceBookSha256,x.path);
   }else{
     assert.notEqual(x.sha256,x.previousSha256,x.path);
     assert.match(x.originalColorSha256,/^[a-f0-9]{64}$/,x.path);
@@ -171,7 +175,8 @@ for(const g of archiveGroups)for(const l of ['en','uk','ru'])assert.ok(g.title[l
 const {historicalPeople}=await atlasModule('src/historical-people.ts');
 const {historicalRelations}=await atlasModule('src/historical-relations.ts');assert.equal(historicalRelations.length,12);const personIds=new Set(historicalPeople.map(p=>p.id));for(const r of historicalRelations){assert.ok(personIds.has(r.a)&&personIds.has(r.b)&&r.a!==r.b);for(const l of ['en','uk','ru'])assert.ok(r.label[l]);assert.ok(Number.isInteger(r.source))}
 assert.equal(historicalPeople.length,15);assert.equal(new Set(historicalPeople.map(x=>x.id)).size,15);
-for(const p of historicalPeople){hasAsset(p.art);assert.ok(p.source.startsWith('WEND bestiary'));for(const id of p.placeIds)assert.ok(ids.has(id),id);for(const l of ['en','uk','ru']){assert.ok(p.name[l].length&&p.role[l].length&&p.summary[l].length);if(p.spoiler)assert.ok(p.spoiler[l].length)}}
+assert.equal(historicalPeople.filter(p=>p.portrait).length,historicalPortraits.length);
+for(const p of historicalPeople){hasAsset(p.art);if(p.portrait){hasAsset(p.portrait);assert.ok(historicalPortraits.some(a=>a.id===p.id&&'map/'+a.path===p.portrait),p.id);}assert.ok(p.source.startsWith('WEND bestiary'));for(const id of p.placeIds)assert.ok(ids.has(id),id);for(const l of ['en','uk','ru']){assert.ok(p.name[l].length&&p.role[l].length&&p.summary[l].length);if(p.spoiler)assert.ok(p.spoiler[l].length)}}
 
 const codexJS=ts.transpileModule(readFileSync('src/codex.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {codexEntries}=await import('data:text/javascript;base64,'+Buffer.from(codexJS).toString('base64'));
