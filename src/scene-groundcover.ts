@@ -63,10 +63,10 @@ export function createGroundcover(o:Options){
    const density=(reg==='plains'?.76:reg==='forest'?.35:.17)*Math.max(0,f)*(1-c.ash)*(1-c.cold*.6)*(1-c.dry*.56)
    if(r()>density)continue
    const color=new THREE.Color(pals[Math.floor(r()*pals.length)]).lerp(new THREE.Color('#a28b59'),c.dry*.75).lerp(new THREE.Color('#85917c'),c.cold*.4)
-   const p={x,y,s:.39+r()*.55,a:r()*Math.PI*2,c:color};plants.push(p)
+   const coldPlant=THREE.MathUtils.smoothstep(c.cold,.31,.72);color.lerp(new THREE.Color('#a09a7f'),coldPlant*.78);const p={x,y,s:(.39+r()*.55)*(1-coldPlant*.46),a:r()*Math.PI*2,c:color};plants.push(p)
    // Sparse native leaf and flower forms in compatible damp climates, not identical meadow scatter everywhere. Independent seed preserves legacy grass positions.
    const m=microRng(),patch=.5+.25*Math.sin(x*691+y*487)+.25*Math.sin(x*267-y*981);if(m<.038+.06*Math.max(0,patch)&&c.dry<.62&&c.ash<.15&&slope<.38){const kind=c.cold>.44?3:reg==='forest'?2:reg==='plains'?(microRng()<.67?0:1):-1;if(kind>=0){const n=kind<2?4:1;for(let z=0;z<n;z++){const theta=microRng()*Math.PI*2,rad=z===0?0:.026+microRng()*.032,xx=x+Math.cos(theta)*rad/o.width,yy=y+Math.sin(theta)*rad/o.height;if(o.region(xx,yy)==='sea'||o.clearSurface?.(xx,yy)||o.urbanGround?.(xx,yy))continue;micro[kind].push({x:xx,y:yy,s:(kind===2?.072:kind===3?.047:.029)+microRng()*(kind===2?.045:.025),a:microRng()*Math.PI*2,c:white})}}}
-   if(reg!=='mountain'&&r()<.09&&slope<.4)shrubs.push({...p,s:.63+r()*.45,c:new THREE.Color('#4f7446').lerp(color,.45)})
+   if(reg!=='mountain'&&r()<.09&&slope<.4&&c.cold<.38)shrubs.push({...p,s:.63+r()*.45,c:new THREE.Color('#4f7446').lerp(color,.45)})
   }
   const tileGroup=new THREE.Group()
   const make=(list:Plant[],geo:THREE.BufferGeometry,material:THREE.Material)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,material,list.length);list.forEach((a,i)=>{dummy.position.set((a.x-.5)*o.width,surface(a.x,a.y)+.005,(a.y-.5)*o.height);dummy.rotation.set(0,a.a,0);dummy.scale.setScalar(a.s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,a.c)});m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();tileGroup.add(m);return m}
