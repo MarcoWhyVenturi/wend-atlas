@@ -39,7 +39,7 @@
   "okfurt-scholar-tragedy": "map/illustrations/okfurt-scholar-tragedy.webp",
   "vigerval-conflict": "map/illustrations/vigerval-conflict.webp",
   "psd-168": "map/illustrations/vegeliad.webp",
-  "psd-169": "map/illustrations/vegeliad.webp",
+  "psd-169": "map/illustrations/aliseym-palace.webp",
   "karve-naval-conflict": "map/illustrations/karve-naval-conflict.webp",
   "psd-145": "map/illustrations/asaliy.webp",
   "psd-147": "map/illustrations/mirr.webp",
@@ -114,5 +114,9 @@
   "author-export-24": "map/illustrations/eye-latgun-lake.webp",
   "author-export-25": "map/illustrations/stavernautu-ice.webp",
   "author-export-84": "map/illustrations/harmaront-mountains.webp",
-  "author-export-94": "map/illustrations/terrible-lands-void.webp"
+  "author-export-94": "map/illustrations/terrible-lands-void.webp",
+  "author-export-32": "map/illustrations/northern-battlefields.webp",
+  "author-export-49": "map/illustrations/laiti-mass-graves.webp",
+  "battlefield-staden": "map/illustrations/northern-battlefields.webp",
+  "battlefield-mass-graves": "map/illustrations/laiti-mass-graves.webp"
 }

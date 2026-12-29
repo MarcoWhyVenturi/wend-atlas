@@ -2,6 +2,12 @@
   "kind": "WEND environments individually redrawn in expressive color brushwork, preserving the original color palette and composition",
   "artworks": [
     {
+      "file": "aliseym-palace.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d0ea06a39649250dd05185fd93c6ee02efd54e5c95b61eb74ab30cf2d4189977"
+    },
+    {
       "file": "amligelme.webp",
       "width": 1671,
       "height": 941,
@@ -290,6 +296,12 @@
       "sha256": "90f3bf5073272014f41eb043e8d9aa3095fb252c74f2ea0f517194a5a8cbb355"
     },
     {
+      "file": "laiti-mass-graves.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "606823f426c07e382b165ae6e93ea3f66b1fc45a832b7a1a58158cf00ff29bfa"
+    },
+    {
       "file": "lake-arnill.webp",
       "width": 1536,
       "height": 1024,
@@ -384,6 +396,12 @@
       "width": 1672,
       "height": 941,
       "sha256": "f138792f18c23e04994e5c9f3cc29f720b02ffd57c79cb344df672cd61348b36"
+    },
+    {
+      "file": "northern-battlefields.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "b514fedbb161dbc85cf0f4c912bc5022a00f8698e0d449878171affef03809bd"
     },
     {
       "file": "okaime.webp",
@@ -568,8 +586,8 @@
     {
       "file": "vegeliad.webp",
       "width": 1672,
-      "height": 940,
-      "sha256": "895c143e6c7fae27e633f742f8c4e12e0b734f9dece9a69a910bbdf04dd3b4a7"
+      "height": 941,
+      "sha256": "97ad6c3f8b9ccd5af347b85736483e617cd0d205c1035c1c30dcc54adcbdd06b"
     },
     {
       "file": "verd.webp",

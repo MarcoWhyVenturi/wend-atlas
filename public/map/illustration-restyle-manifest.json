@@ -1,5 +1,5 @@
 {
-  "version": "0.127.0",
+  "version": "0.128.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -888,18 +888,22 @@
       "category": "environment",
       "path": "illustrations/vegeliad.webp",
       "width": 1672,
-      "height": 940,
-      "sha256": "895c143e6c7fae27e633f742f8c4e12e0b734f9dece9a69a910bbdf04dd3b4a7",
-      "bytes": 523792,
-      "originalColorSha256": "6dc17da94a7a8f8f03d377f6b680e86431a7b85ab603470e971d150b52b6faf0",
-      "previousSha256": "7a49ff193532b033bb2b13a8b2138e7ab7c9e1e2c4061ee1bb0f2ffedaaba93c",
+      "height": 941,
+      "sha256": "97ad6c3f8b9ccd5af347b85736483e617cd0d205c1035c1c30dcc54adcbdd06b",
+      "bytes": 586636,
       "thumbnail": {
         "path": "illustrations/thumbs/vegeliad.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "872b016b77dc57407a5fdb72c62ec9ecc86e30cf9d39d20a0bdfd98c0b7a109e",
-        "bytes": 64652
-      }
+        "width": 440,
+        "height": 248,
+        "sha256": "91c4dfda87c951d4c5dd433b5ecd791b3d6e0abff45b1aeb56ed2a01d8cbfed2",
+        "bytes": 48492
+      },
+      "revision": "0.128.0",
+      "previousSha256": "895c143e6c7fae27e633f742f8c4e12e0b734f9dece9a69a910bbdf04dd3b4a7",
+      "previousColorRevisions": [
+        "7a49ff193532b033bb2b13a8b2138e7ab7c9e1e2c4061ee1bb0f2ffedaaba93c"
+      ],
+      "originalColorSha256": "6dc17da94a7a8f8f03d377f6b680e86431a7b85ab603470e971d150b52b6faf0"
     },
     {
       "id": "verd",
@@ -1153,17 +1157,21 @@
       "path": "pantheon/idrian.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "787d4fd0580618acc4cf6795724d22fe9a49e40330fc3999d781cb3435d0fc65",
-      "bytes": 319100,
+      "sha256": "ecf6204b86587875b427ce106f0916b324e80ff549316107f227aaa3400e184b",
+      "bytes": 420322,
       "originalColorSha256": "96426da5d659276756935a9b653b506f7d87a0ff57d61bee9c73e6617174deca",
-      "previousSha256": "babbdd6f6261080a0f3bdd121f2915cf0181feb5abab2322d1e0c3e0b604efbb",
+      "previousSha256": "787d4fd0580618acc4cf6795724d22fe9a49e40330fc3999d781cb3435d0fc65",
       "thumbnail": {
         "path": "pantheon/thumbs/idrian.webp",
         "width": 360,
         "height": 450,
-        "sha256": "a8c32ccdcfc99791b3f79bf64593a07cc46f2201f976d73d99d1b6f09082d9db",
-        "bytes": 48818
-      }
+        "sha256": "2198b6094ba57c2b1deadc843c0f4e6c4c782120f31a268631ae61c7050a62d7",
+        "bytes": 49620
+      },
+      "previousColorRevisions": [
+        "babbdd6f6261080a0f3bdd121f2915cf0181feb5abab2322d1e0c3e0b604efbb"
+      ],
+      "revision": "0.128.0"
     },
     {
       "id": "iovl",
@@ -1315,17 +1323,21 @@
       "path": "pantheon/virvin.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "745f3734e52a35def764878778a679bab7b72c2e01245aa1b484facf76cf2784",
-      "bytes": 241722,
+      "sha256": "e9d2a00f9ab054a168c15dfb1a8ba5747fae63161ae537aa348221c3c651d475",
+      "bytes": 188848,
       "originalColorSha256": "76005ef2b9c5dbf40c5b8bb1b44e6b5579b36c1fb275831608bcd60cb5e27727",
-      "previousSha256": "731363d05027d40c02279f757d19590136b1da69880f9f4175db95e3fefb7a19",
+      "previousSha256": "745f3734e52a35def764878778a679bab7b72c2e01245aa1b484facf76cf2784",
       "thumbnail": {
         "path": "pantheon/thumbs/virvin.webp",
         "width": 360,
         "height": 450,
-        "sha256": "52b662298d6970c719b201323ac9b2a87396243ceb9857e1c97e075d6f2ad04c",
-        "bytes": 29098
-      }
+        "sha256": "b49fbe82155db97c2d3c45cd3788006a978c349757ceb1d4094fc41c4bb976e0",
+        "bytes": 24860
+      },
+      "previousColorRevisions": [
+        "731363d05027d40c02279f757d19590136b1da69880f9f4175db95e3fefb7a19"
+      ],
+      "revision": "0.128.0"
     },
     {
       "id": "vistr",
@@ -1366,10 +1378,14 @@
       "path": "narrative/portraits/carver.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "3a5dfbae0306bf5de25e24b148f30f987af0548e96a93cc149b09071cd3fdf8e",
-      "bytes": 318208,
+      "sha256": "7befa3f372577d956c82be65969ce496f434abf6cea4f24fb7ef4812a7fd8646",
+      "bytes": 208328,
       "originalColorSha256": "60f7a9cdd2b1dc778cacd48b0f68c7ba540d18139c19f7ecd2542b6d44b3333b",
-      "previousSha256": "0a476e92d73282491a70b476bdf7b470c2268a97dac12e84d670b2356b2871d1"
+      "previousSha256": "3a5dfbae0306bf5de25e24b148f30f987af0548e96a93cc149b09071cd3fdf8e",
+      "previousColorRevisions": [
+        "0a476e92d73282491a70b476bdf7b470c2268a97dac12e84d670b2356b2871d1"
+      ],
+      "revision": "0.128.0"
     },
     {
       "id": "chronicler",
@@ -1388,10 +1404,14 @@
       "path": "narrative/portraits/curator.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "ce794b1e496d01d28bbbb39448b820b4447bcc3ec7a39494bdc2770f4b2518a1",
-      "bytes": 403068,
+      "sha256": "d8a1a9648c6630a1959f69ad3ddafe9d4c3a2ec892d0fa62cf1b29a57cba2bc5",
+      "bytes": 307074,
       "originalColorSha256": "b515a547d9d4d8672b1ca90e77f2370bc2e20b11441a2642ec7e282b42edef3a",
-      "previousSha256": "0a2d5e00c2fe07630b5beaf85b802b449d1c9291c26273e34b11c3a773911d99"
+      "previousSha256": "ce794b1e496d01d28bbbb39448b820b4447bcc3ec7a39494bdc2770f4b2518a1",
+      "previousColorRevisions": [
+        "0a2d5e00c2fe07630b5beaf85b802b449d1c9291c26273e34b11c3a773911d99"
+      ],
+      "revision": "0.128.0"
     },
     {
       "id": "dockmaster",
@@ -1399,10 +1419,14 @@
       "path": "narrative/portraits/dockmaster.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "b38d3c37223c8fb1b704c5d59000b46dfbb04822c80ba497defdc5ae5ebcaeb0",
-      "bytes": 391130,
+      "sha256": "fbd40c7815f417a6ee57ab8dc0187dae168e1fbdf3fa7f470dd539ed1c0f41af",
+      "bytes": 271980,
       "originalColorSha256": "a4f4cf29eeaf91c0633cb1edd3dde7fa091a5cd0bd26030c58bbd6207b14639a",
-      "previousSha256": "59c71a6422da3e5428f4d66a36fc9b7afdd2c7e9f472b454c2f95d4fcdc6c56a"
+      "previousSha256": "b38d3c37223c8fb1b704c5d59000b46dfbb04822c80ba497defdc5ae5ebcaeb0",
+      "previousColorRevisions": [
+        "59c71a6422da3e5428f4d66a36fc9b7afdd2c7e9f472b454c2f95d4fcdc6c56a"
+      ],
+      "revision": "0.128.0"
     },
     {
       "id": "guide",
@@ -2603,6 +2627,66 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/author-export-3.webp",
       "sourceMapSha256": "446ce6422e0c6c6255ce9133deb3de6336521db170e721fdbc8fd010768627aa"
+    },
+    {
+      "id": "northern-battlefields",
+      "category": "environment",
+      "path": "illustrations/northern-battlefields.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "b514fedbb161dbc85cf0f4c912bc5022a00f8698e0d449878171affef03809bd",
+      "bytes": 366864,
+      "thumbnail": {
+        "path": "illustrations/thumbs/northern-battlefields.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "fc45ee424918c0b6064494cdd81af7e31ce6bc2e73ff97310740c778686eb52b",
+        "bytes": 52228
+      },
+      "revision": "0.128.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-32.webp",
+      "sourceMapSha256": "9d495b8d04631fc77cb4e30dbb85e4d1f13ab122952a6d475c836480ad3b13a7"
+    },
+    {
+      "id": "laiti-mass-graves",
+      "category": "environment",
+      "path": "illustrations/laiti-mass-graves.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "606823f426c07e382b165ae6e93ea3f66b1fc45a832b7a1a58158cf00ff29bfa",
+      "bytes": 315778,
+      "thumbnail": {
+        "path": "illustrations/thumbs/laiti-mass-graves.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "5db6e6d9c6c81c7d32effe35f1bbea7f8f7ebe28862a3cbe304cb4cf6af28350",
+        "bytes": 45710
+      },
+      "revision": "0.128.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-49.webp",
+      "sourceMapSha256": "bab1ad486c2eeba42caa4ea29d2d4486980985ec3fb6c695dfd898544f4f3378"
+    },
+    {
+      "id": "aliseym-palace",
+      "category": "environment",
+      "path": "illustrations/aliseym-palace.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d0ea06a39649250dd05185fd93c6ee02efd54e5c95b61eb74ab30cf2d4189977",
+      "bytes": 454194,
+      "thumbnail": {
+        "path": "illustrations/thumbs/aliseym-palace.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "197ce1e2accbc9fedeac2b2d3202cfde767b883645ae74b1c52aeeaab5fa1be0",
+        "bytes": 38576
+      },
+      "revision": "0.128.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-169.webp",
+      "sourceMapSha256": "9372e468e310030ca3d4e6a13279780365c3dd2d30eddb03cae860ede3a9f922"
     }
   ]
 }
