@@ -622,7 +622,7 @@
     },
     "psd-149": {
       "file": "landmarks/psd-149.webp",
-      "sha256": "9447dac0715428dba7423b11810b54717845160e7c68ac15ad61f88fb57418b5",
+      "sha256": "eaa31824fd265dde8f7c9e5abd1e89ae0fea6ebf9aaf1f3a45b7929b09a38994",
       "sourceCapture": "psd-149-studio.png",
       "captureSize": [
         1314,
@@ -634,11 +634,11 @@
         1314,
         781
       ],
-      "revision": "0.122.0"
+      "revision": "0.123.0"
     },
     "psd-167": {
       "file": "landmarks/psd-167.webp",
-      "sha256": "a294e11214f4dae6dc033a2d88f7347b918af45a1cc76f116318cbf844873e4f",
+      "sha256": "9b5f23cc5f2bbda66eedaabacf09df28d235db0a38ce3c79b976f6bb50d1d13c",
       "sourceCapture": "psd-167-studio.png",
       "captureSize": [
         1314,
@@ -650,7 +650,7 @@
         1314,
         781
       ],
-      "revision": "0.122.0"
+      "revision": "0.123.0"
     }
   }
 }

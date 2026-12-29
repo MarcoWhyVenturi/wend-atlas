@@ -37,10 +37,10 @@
   "khreigriar-trade": "map/illustrations/khreigriar.webp",
   "kollos-azur-gate": "map/illustrations/kollos-azur-gate.webp",
   "okfurt-scholar-tragedy": "map/illustrations/okfurt-scholar-tragedy.webp",
-  "vigerval-conflict": "map/illustrations/vigerval.webp",
+  "vigerval-conflict": "map/illustrations/vigerval-conflict.webp",
   "psd-168": "map/illustrations/vegeliad.webp",
   "psd-169": "map/illustrations/vegeliad.webp",
-  "karve-naval-conflict": "map/illustrations/karve-lattun.webp",
+  "karve-naval-conflict": "map/illustrations/karve-naval-conflict.webp",
   "psd-145": "map/illustrations/asaliy.webp",
   "psd-147": "map/illustrations/mirr.webp",
   "psd-132": "map/illustrations/kerrot.webp",
@@ -96,5 +96,9 @@
   "author-export-109": "map/illustrations/bassena-tragedy.webp",
   "battlefield-bassena": "map/illustrations/bassena-tragedy.webp",
   "author-export-52": "map/illustrations/lake-rin.webp",
-  "author-export-60": "map/illustrations/lake-natanlialel.webp"
+  "author-export-60": "map/illustrations/lake-natanlialel.webp",
+  "army-staden-front": "map/illustrations/staden-northern-front.webp",
+  "kerrot-smuta": "map/illustrations/kerrot-smuta.webp",
+  "author-export-77": "map/illustrations/sea-selirium.webp",
+  "author-export-95": "map/illustrations/sea-hundred-bodies.webp"
 }

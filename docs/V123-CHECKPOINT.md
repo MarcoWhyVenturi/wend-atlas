@@ -1,0 +1,9 @@
+# v0.123 local checkpoint — 29 December 2026
+
+Local only: the approved public release remains v0.118.
+
+- Laiti and Kollos Azur Gate local map aprons now use existing native elevation sampling rather than planar extensions. Exact source anchor coordinates unchanged, mask value 255 both; measured confirmed one-sided source approach bearings 230 and 119 degrees. Hardware tests: Laiti 1,680 fitted vertices, correction 0.0106, gap 0; Kollos 420 vertices, correction 0.112, gap 0. Original nearby ridge still partially obscures Kollos gate from the test camera: no geographic flattening or invented through-road. Representative original crossing-01 bridge and registered road contact remained grounded; zero renderer errors. Shortened flat studio templates recaptured, hashes updated.
+- Six distinct new paintings: Staden northern front, Karve Lattun naval conflict, Kerrot Second Turmoil, Vigerval conflict, Sea Selirium, Sea of a Hundred Bodies. Historical art replaces shared city artwork where needed, and the dangerous sea painting avoids inventing an origin or exact disaster.
+- Two high-spoiler historical paintings are excluded from the default gallery. Actual browser regression explicitly toggles existing spoilers on (both cards present under historical events), then off (both absent).
+- Coverage: 102/122 map records have assigned art; 87 unique paintings; 20 missing; 11 unresolved shared extra links plus four intentional same-feature aliases. All 122 descriptions trilingual; 12 geographical-context records remain pending richer canon.
+- Data validation, TypeScript, production build, 221 exact-size HTTP image decodes; trilingual gallery, historical filters and spoiler protection, lightbox, pantheon, narrative all passed. Hardware terrain approach and bridge checks passed before final thumbnail-only rebuild.

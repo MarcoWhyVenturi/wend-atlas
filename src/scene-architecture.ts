@@ -279,13 +279,13 @@ class Sculpt{
 function geom(points:number[],uv?:number[]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
 function quad(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,d:THREE.Vector3,reverse=false){return geom((reverse?[a,c,b,a,d,c]:[a,b,c,a,c,d]).flatMap(v=>v.toArray()),reverse?[0,0,1,1,1,0,0,0,0,1,1,1]:[0,0,1,0,1,1,0,0,1,1,0,1])}
 function bake(root:THREE.Group){
- const batches=new Map<Surface,{pos:number[];nor:number[];uv:number[];col:number[];bend:number[]}>()
+ const batches=new Map<string,{surface:Surface;pos:number[];nor:number[];uv:number[];col:number[];bend:number[]}>()
  const a=new THREE.Vector3(),n=a.clone(),l=a.clone(),tm=new THREE.Matrix3(),color=new THREE.Color(),pig=new THREE.Color(),lamps:{position:number[];priority:number}[]=[],chimneys:number[][]=[]
  root.updateMatrixWorld(true)
  root.traverse(o=>{
   if(!(o instanceof THREE.Mesh))return
   const {s,color:hex,uv:scale}=o.userData as {s:Surface;color:string;uv?:[number,number]};if(!s)return
-  let q=batches.get(s);if(!q){q={pos:[],nor:[],uv:[],col:[],bend:[]};batches.set(s,q)}
+  const batchKey=s+(o.userData.terrainApron===true?':terrain-apron':'');let q=batches.get(batchKey);if(!q){q={surface:s,pos:[],nor:[],uv:[],col:[],bend:[]};batches.set(batchKey,q)}
   const g=o.geometry,p=g.getAttribute('position'),norm=g.getAttribute('normal'),uv=g.getAttribute('uv'),ix=g.index
   if(!g.boundingBox)g.computeBoundingBox();const bounds=g.boundingBox!,dy=Math.max(.001,bounds.max.y-bounds.min.y)
   // Keep exact local glass / lantern anchors before batched meshes are merged.
@@ -302,7 +302,7 @@ function bake(root:THREE.Group){
   }
  })
  const out=new THREE.Group();out.userData.lanternAnchors=lamps;out.userData.chimneyAnchors=chimneys
- for(const [s,q]of batches){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.col,3));if(s==='banner')g.setAttribute('bannerBend',new THREE.Float32BufferAttribute(q.bend,1));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat(s));m.name='Wend architecture · '+s;out.add(m)}
+ for(const [batchKey,q]of batches){const s=q.surface,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q.col,3));if(s==='banner')g.setAttribute('bannerBend',new THREE.Float32BufferAttribute(q.bend,1));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat(s));m.name='Wend architecture · '+s;if(batchKey.endsWith(':terrain-apron')){m.name='Wend terrain-conforming entrance apron';m.userData.terrainApron=true}out.add(m)}
  return out
 }
 const P:Palette[]=[
@@ -488,6 +488,14 @@ function gate(g:Sculpt,p:Palette,x:number,z:number,w=.33,h=.24,d=.14){
  a.b('wood',p.shadow,0,h*.52,0,f*.98,.011,.008)
 }
 function road(g:Sculpt,p:Palette,x:number,z:number,w:number,d:number,ry=0){g.b('paving',p.floor,x,.008,z,w,.016,d,ry)}
+/** Keep these few external approach slabs separately batched, subdivided
+ * for map-only terrain fitting. The unchanged flat studio / export template
+ * remains available, and other roads/buildings keep their existing batches. */
+const approachSlab=new THREE.BoxGeometry(1,1,1,3,1,8)
+function terrainApron(g:Sculpt,p:Palette,x:number,z:number,w:number,d:number,ry=0){
+ const mesh=g.add(approachSlab,'paving',p.floor,x,.006,z,w,.012,d,0,ry);
+ mesh.userData.terrainApron=true;
+}
 function step(g:Sculpt,p:Palette,x:number,z:number,w:number){
  const a=g.at(x,0,z);for(let i=0;i<3;i++)a.b('stone',p.trim,0,(i+1)*.008,-i*.018,w*(1-i*.055),(i+1)*.016,.076-i*.014)
 }
@@ -958,12 +966,12 @@ function laitiFrontierOutpost(g:Sculpt,p:Palette,k:number){
  }
  // Continuous ground-level Y junction within model footprint. Paths are a
  // local entrance apron, not roads added to the source atlas network.
- road(base,p,0,.126,.104,.17);road(g,p,0,.24,.099,.155)
+ road(base,p,0,.126,.104,.17);terrainApron(g,p,0,.218,.099,.115)
  for(const side of [-1,1]){
-  const from=V(0,.007,.31),to=V(side*.17,.007,.44),m=from.clone().lerp(to,.5),dx=to.x-from.x,dz=to.z-from.z
-  road(g,p,m.x,m.z,.081,Math.hypot(dx,dz)+.026,Math.atan2(dx,dz))
+  const from=V(0,.007,.269),to=V(side*.108,.007,.353),m=from.clone().lerp(to,.5),dx=to.x-from.x,dz=to.z-from.z
+  terrainApron(g,p,m.x,m.z,.066,Math.hypot(dx,dz)+.018,Math.atan2(dx,dz))
  }
- g.b('paving',p.floor,0,.008,.309,.110,.016,.083,Math.PI/4)
+ terrainApron(g,p,0,.267,.078,.065,Math.PI/4)
 }
 /** Kollos Azur Gate is a formal guarded mountain entrance into Kotenton.
  * A genuinely open vertical tunnel, high square flanking towers and stepped
@@ -972,7 +980,7 @@ function kollosAzurGate(g:Sculpt,p:Palette,k:number){
  p={...p,snow:false,wall:'#9e9e95',trim:'#c2c0b1',shadow:'#686f6d',roof:'#3e5660',wood:'#655b4f',floor:'#a9aca0',metal:'#92938a'}
  // A small solid stone threshold at the registered mountain entrance. Both
  // ends of the passage are open; the surrounding landform is unchanged.
- road(g,p,0,0,.143,.76)
+ terrainApron(g,p,0,0,.143,.49)
  const main=g.at(0,0,0),width=.39,height=.43,opening=.174,spring=.242,depth=.187
  const sh=new THREE.Shape();sh.moveTo(-width/2,.012);sh.lineTo(-width/2,height);sh.lineTo(width/2,height);sh.lineTo(width/2,.012)
  sh.lineTo(opening/2,.012);sh.lineTo(opening/2,spring)

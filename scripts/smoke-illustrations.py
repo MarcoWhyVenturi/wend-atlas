@@ -30,6 +30,8 @@ with sync_playwright() as p:
  page.locator('[data-action=illustrated]').click();page.locator('[data-action=art-index]').click()
  gallery=page.locator('dialog.art-index-dialog');gallery.wait_for(state='visible')
  assert gallery.locator('.gallery-full-card').count()==expected_gallery_count()
+ for hidden in ['kerrot-smuta','vigerval-conflict']:
+  assert gallery.locator(f'[data-gallery-open={hidden}]').count()==0,('high spoiler leaked',hidden)
  page.evaluate("Promise.all([...document.querySelectorAll('.art-index-dialog img')].filter(e=>e.getBoundingClientRect().top<innerHeight).map(e=>e.decode()))")
  page.screenshot(path=str(out/'WEND-0.50-art-gallery.png'))
  for lang in ['uk','ru','en']:
@@ -47,6 +49,20 @@ with sync_playwright() as p:
  assert 'vigerval.webp' in art.locator('img').first.get_attribute('src')
  page.screenshot(path=str(out/'WEND-0.50-vigerval-lightbox.png'))
  page.keyboard.press('Escape');gallery.locator('[data-gallery-action=close]').click()
+ # Historical art is discoverable only after the existing explicit spoiler switch.
+ page.locator('#openLayers').click()
+ switch=page.locator('#layersPanel [data-layer=spoilers]');assert switch.get_attribute('aria-checked')=='false'
+ switch.click();page.locator('#openLayers').click()
+ page.locator('[data-action=art-index]').click();gallery.wait_for(state='visible')
+ gallery.locator('[data-gallery-filter=events]').click()
+ for hidden in ['kerrot-smuta','vigerval-conflict']:
+  assert gallery.locator(f'[data-gallery-open={hidden}]').count()==1,('unavailable authorized spoiler art',hidden)
+ gallery.locator('[data-gallery-action=close]').click();page.locator('#openLayers').click()
+ switch=page.locator('#layersPanel [data-layer=spoilers]');assert switch.get_attribute('aria-checked')=='true'
+ switch.click();page.locator('#openLayers').click()
+ page.locator('[data-action=art-index]').click();gallery.wait_for(state='visible')
+ assert gallery.locator('[data-gallery-open=kerrot-smuta],[data-gallery-open=vigerval-conflict]').count()==0
+ gallery.locator('[data-gallery-action=close]').click()
  page.locator('#searchInput').fill('Haavil');page.locator('.search-result').filter(has_text='Pantheon of the High Ones').first.click()
  divine=page.locator('dialog.pantheon-dialog');divine.wait_for(state='visible')
  divine.locator('.divine-portrait img').evaluate('e=>e.decode()')

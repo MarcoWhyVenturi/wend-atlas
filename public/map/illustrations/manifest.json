@@ -206,6 +206,18 @@
       "sha256": "454996e337bd9e157ee15bb5e5ca49977cca9b4ff0f5af021da99ba0b1f4218e"
     },
     {
+      "file": "karve-naval-conflict.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "29b623b17b14201f279bd61f0c491d49699aff782d5380c5512c926fc9472ab8"
+    },
+    {
+      "file": "kerrot-smuta.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "56ff21e7e0001b22b20f7a2bd66ef1ede7d5c121553072ee97317df388737f31"
+    },
+    {
       "file": "kerrot.webp",
       "width": 1672,
       "height": 941,
@@ -380,6 +392,18 @@
       "sha256": "68fa750529919da100c68185df7775d54bebf9064ca5e1b806a54d22271dc283"
     },
     {
+      "file": "sea-hundred-bodies.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "713762352825eba7ab631dbc1d4b3fdaf35cee5b0c84c67c7200dedfc9086f2c"
+    },
+    {
+      "file": "sea-selirium.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "a4b2c74e17b2d9fcb7df8bb6a9ec15768707a39816bdc2eb75032187905208d9"
+    },
+    {
       "file": "seismit.webp",
       "width": 1672,
       "height": 941,
@@ -396,6 +420,12 @@
       "width": 1672,
       "height": 941,
       "sha256": "58d2a9ad65224e940cdcaa172c867d7e7cb7c0ea36eb48c439c5d52c76ae8e40"
+    },
+    {
+      "file": "staden-northern-front.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "bdad45b07e1cb04b5dc5a4a1a2f90aedcf66b5f40e48d4ed2788ebedacb66c70"
     },
     {
       "file": "staden-refuge.webp",
@@ -444,6 +474,12 @@
       "width": 1672,
       "height": 941,
       "sha256": "17c89f7e78a65cf02e16eb584d0001e0ef55a273be3c972861706e8ed92b20cb"
+    },
+    {
+      "file": "vigerval-conflict.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "a2bab86ee39cdd6a74005a3e89ee8fb416bc9e1647dc06006ac803cfafbe2139"
     },
     {
       "file": "vigerval.webp",

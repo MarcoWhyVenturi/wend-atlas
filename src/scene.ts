@@ -761,7 +761,44 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     }
     root.dataset.riggedBirds=String(riggedBirds);root.dataset.birdBankLeft=String(bankLeft);root.dataset.birdBankRight=String(bankRight);root.dataset.birdClearanceMin=Number.isFinite(clearanceMin)?clearanceMin.toFixed(4):'0';root.dataset.birdPitchMax=pitchMax.toFixed(4);root.dataset.birdFlightSamples=JSON.stringify(flightSamples);root.dataset.faunaShadows=String(faunaShadows.end())
  }
- const highlandRoadFacing:Record<string,number>={'psd-144':60,'psd-151':44,'psd-177':138}
+ // Direction toward the nearby source road, measured in registered raster
+ // coordinates (not a new route). Laiti's one-sided road lies SW at ~230
+ // degrees, Kollos's nearest approach at ~119; neither is a through-road
+ // on both sides of the authored landmark anchor.
+ const highlandRoadFacing:Record<string,number>={'psd-144':60,'psd-151':44,'psd-177':138,'psd-149':230,'psd-167':119}
+ const terrainApproachIds=new Set(['psd-149','psd-167']),mapApronGeometries=new Set<THREE.BufferGeometry>()
+ function fitLandmarkApron(model:THREE.Group,id:string){
+   if(!strategy||mode!=='3d'||!model.visible||!terrainApproachIds.has(id)||model.userData.mapApronFitted)return
+   model.updateMatrixWorld(true)
+   let vertices=0,maxGap=0,maxCorrection=0
+   const v=new THREE.Vector3()
+   model.traverse(o=>{
+     if(!(o instanceof THREE.Mesh)||o.userData.terrainApron!==true)return
+     // The native studio/GLB template is immutable; modify this map instance
+     // alone. Subdivided ribbons adapt to the same sampled terrain the
+     // renderer uses. Retain the central threshold to protect open arches.
+     const geom=o.geometry.clone(),pos=geom.getAttribute('position'),sy=model.scale.y
+     for(let i=0;i<pos.count;i++){
+       const x=pos.getX(i),ly=pos.getY(i),z=pos.getZ(i)
+       v.set(x,ly,z).applyMatrix4(o.matrixWorld)
+       const nx=v.x/W+.5,ny=v.z/H+.5,ground=elevation(nx,ny)
+       const roadNearby=1-THREE.MathUtils.smoothstep(strategy!.roadDistance(nx,ny),.025,.14)
+       // Existing terrain roads are raised .031; merge a thin stone apron
+       // with that surface without sinking it or floating over bare ground.
+       const base=ground+.001+roadNearby*.018;
+       const weight=id==='psd-149'?THREE.MathUtils.smoothstep(z,.162,.226):THREE.MathUtils.smoothstep(Math.abs(z),.085,.159)
+       const correction=(base-model.position.y)*weight/sy
+       pos.setY(i,ly+correction);maxCorrection=Math.max(maxCorrection,Math.abs(correction*sy));vertices++
+       if(ly<.002&&weight>.99)maxGap=Math.max(maxGap,Math.abs(model.position.y+(ly+correction)*sy-base))
+     }
+     pos.needsUpdate=true;geom.computeVertexNormals();geom.computeBoundingBox();geom.computeBoundingSphere()
+     o.geometry=geom;mapApronGeometries.add(geom)
+   })
+   model.userData.mapApronFitted=vertices>0
+   model.userData.mapApronVertices=vertices
+   model.userData.mapApronMaxGap=maxGap
+   model.userData.mapApronCorrection=maxCorrection
+ }
  function alignHarbor(model:THREE.Group,m:AtlasMarker){
    if(highlandRoadFacing[m.id]!==undefined&&!model.userData.harborAligned){model.rotation.y=THREE.MathUtils.degToRad(highlandRoadFacing[m.id]);model.userData.harborAligned=true;return}
    if(!mapData||!model.userData.harborFacing||model.userData.harborAligned)return
@@ -854,13 +891,13 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
-       if(mapData&&(cityKind(k)||sourceRegisteredModels.has(m.id))){
+       if(mapData&&(cityKind(k)||sourceRegisteredModels.has(m.id)||terrainApproachIds.has(m.id))){
          const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
          if(!grounded)waterAnchored++;else if(!land(m.x,m.y))groundedCorrections++
          e.button.dataset.modelGrounded=grounded?'true':'false'
        }
        if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}
-       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});if(highlandRoadFacing[m.id]!==undefined)e.button.dataset.modelBearing=THREE.MathUtils.radToDeg(e.model.rotation.y).toFixed(1);if(strategy&&!e.contact)e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
+       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});fitLandmarkApron(e.model,m.id);if(terrainApproachIds.has(m.id)&&e.model.userData.mapApronFitted){e.button.dataset.modelApron='native-terrain';e.button.dataset.modelApronVertices=String(e.model.userData.mapApronVertices);e.button.dataset.modelApronMaxGap=Number(e.model.userData.mapApronMaxGap).toFixed(5);e.button.dataset.modelApronCorrection=Number(e.model.userData.mapApronCorrection).toFixed(4)}if(highlandRoadFacing[m.id]!==undefined)e.button.dataset.modelBearing=THREE.MathUtils.radToDeg(e.model.rotation.y).toFixed(1);if(strategy&&!e.contact)e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
      }
      if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&(o.geometry.getAttribute('bannerBend')||o.geometry.getAttribute('nativeClothBend')))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
@@ -1072,7 +1109,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     dispose(){
       if(disposed)return;disposed=true;if(fallback){fallback.dispose();return}
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lossHandler)
-      vigervalPlatform?.dispose();townSmoke.dispose();settlementContacts.dispose();faunaShadows.dispose();weather.dispose();ecology?.dispose();honarHarbors?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();districts?.dispose();terrainTiles?.dispose();strategy?.dispose();localTownLights.forEach(l=>{l.removeFromParent();l.dispose()});settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();sun.shadow.map?.dispose();renderer.dispose();root.remove()
+      mapApronGeometries.forEach(g=>g.dispose());mapApronGeometries.clear();vigervalPlatform?.dispose();townSmoke.dispose();settlementContacts.dispose();faunaShadows.dispose();weather.dispose();ecology?.dispose();honarHarbors?.dispose();bridges?.dispose();caravans?.dispose();boundaries?.dispose();farmland?.dispose();districts?.dispose();terrainTiles?.dispose();strategy?.dispose();localTownLights.forEach(l=>{l.removeFromParent();l.dispose()});settlementLights?.geometry.dispose();settlementLights?.material.dispose();settlementLightTexture?.dispose();clearRouteGeometry();terrainMesh?.geometry.dispose();overlayMesh?.geometry.dispose();flatOverlayMesh?.geometry.dispose();terrainMesh?.material.dispose();overlayMesh?.material.dispose();flatOverlayMesh?.material.dispose();flatTexture?.dispose();overlayTexture.dispose();sun.shadow.map?.dispose();renderer.dispose();root.remove()
     }
  }
 }

@@ -1,5 +1,5 @@
 {
-  "version": "0.122.0",
+  "version": "0.123.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -1999,6 +1999,126 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/author-export-60.webp",
       "sourceMapSha256": "93c055a77a07aaeaeb19a2fe2c6b62b5f41259bf52fa8e60fb663c4b353e3f0a"
+    },
+    {
+      "id": "staden-northern-front",
+      "category": "environment",
+      "path": "illustrations/staden-northern-front.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "bdad45b07e1cb04b5dc5a4a1a2f90aedcf66b5f40e48d4ed2788ebedacb66c70",
+      "bytes": 210328,
+      "thumbnail": {
+        "path": "illustrations/thumbs/staden-northern-front.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "29db8e7a10a2d0cd7539dc06e5252f28de1f839eb11f087bd6619b4f86a9d9a9",
+        "bytes": 30850
+      },
+      "revision": "0.123.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/army-staden-front.jpg",
+      "sourceMapSha256": "025781d706b38355822c5a64dd8fbe3137f62085c59fe826f4e618c2cd01de8f"
+    },
+    {
+      "id": "karve-naval-conflict",
+      "category": "environment",
+      "path": "illustrations/karve-naval-conflict.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "29b623b17b14201f279bd61f0c491d49699aff782d5380c5512c926fc9472ab8",
+      "bytes": 137666,
+      "thumbnail": {
+        "path": "illustrations/thumbs/karve-naval-conflict.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "fb5b94c70d5d3f4021d0efb7591e55374544e6b2901e7653dbd335c61fc03f14",
+        "bytes": 19780
+      },
+      "revision": "0.123.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/karve-naval-conflict.jpg",
+      "sourceMapSha256": "285147f3d0b853d3045f602162da0f89a7665af260b07011e42cc0fccc8139e0"
+    },
+    {
+      "id": "kerrot-smuta",
+      "category": "environment",
+      "path": "illustrations/kerrot-smuta.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "56ff21e7e0001b22b20f7a2bd66ef1ede7d5c121553072ee97317df388737f31",
+      "bytes": 455814,
+      "thumbnail": {
+        "path": "illustrations/thumbs/kerrot-smuta.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "b5b203e5cedcbbfc8cfcbfc5cd73f8b7dd9650837667381d687112f9e1ffcc9c",
+        "bytes": 37064
+      },
+      "revision": "0.123.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/kerrot-smuta.jpg",
+      "sourceMapSha256": "875eda17dbd11bf2bb297487fd9ade1308d8cb553de1afb680f3fcd33ff0a074"
+    },
+    {
+      "id": "vigerval-conflict",
+      "category": "environment",
+      "path": "illustrations/vigerval-conflict.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "a2bab86ee39cdd6a74005a3e89ee8fb416bc9e1647dc06006ac803cfafbe2139",
+      "bytes": 283684,
+      "thumbnail": {
+        "path": "illustrations/thumbs/vigerval-conflict.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "024a37d62ca261b32f39f6cefb8a27c1b8fef6ae24fdfa4c6bac251267e811ea",
+        "bytes": 23588
+      },
+      "revision": "0.123.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/vigerval-conflict.jpg",
+      "sourceMapSha256": "311b61789323c4824ef705313fb444688a226ae6c5d0fba3c2742c89ead567a9"
+    },
+    {
+      "id": "sea-selirium",
+      "category": "environment",
+      "path": "illustrations/sea-selirium.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "a4b2c74e17b2d9fcb7df8bb6a9ec15768707a39816bdc2eb75032187905208d9",
+      "bytes": 366528,
+      "thumbnail": {
+        "path": "illustrations/thumbs/sea-selirium.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "e44e0de8278171552031769e16812a61db4b7e283c86553f6febf2642b00abbd",
+        "bytes": 55066
+      },
+      "revision": "0.123.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-77.webp",
+      "sourceMapSha256": "039eca150e74159298e450cdb5bfdbdc8ae61ffaba04b9c1bffc31e4e4aec21c"
+    },
+    {
+      "id": "sea-hundred-bodies",
+      "category": "environment",
+      "path": "illustrations/sea-hundred-bodies.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "713762352825eba7ab631dbc1d4b3fdaf35cee5b0c84c67c7200dedfc9086f2c",
+      "bytes": 172666,
+      "thumbnail": {
+        "path": "illustrations/thumbs/sea-hundred-bodies.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "441b577037b900f6a5b8320cf5d9621635a7e2e5f8fc5c6e8085148f98bfad7c",
+        "bytes": 27472
+      },
+      "revision": "0.123.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-95.webp",
+      "sourceMapSha256": "ecc50b28449638733777b87a4cfe77e007e4a034366e197e5f96c32051f369fe"
     }
   ]
 }
