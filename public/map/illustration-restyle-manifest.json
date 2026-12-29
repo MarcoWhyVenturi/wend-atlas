@@ -1,5 +1,5 @@
 {
-  "version": "0.146.0",
+  "version": "0.147.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -339,17 +339,21 @@
       "path": "illustrations/hvella.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "b12bd34a070e7ba499caab4fe5056845cbee602657110c89dd8d9170d5f1a6f7",
-      "bytes": 544832,
-      "originalColorSha256": "d72d6b41e9b2a525872d597df8f65bd7159e7c823cbfb1e766462a972faeb217",
-      "previousSha256": "b27e12e50952e54975c4350389b91c53f892bb78d32590b6648b85daa9ace00d",
+      "sha256": "c82f6f1c2a5f37c0ce78819b7c31494ec88310423e132dbd57e216a21d79f107",
+      "bytes": 464666,
       "thumbnail": {
         "path": "illustrations/thumbs/hvella.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "171f9d0e9d93198422441b6d6a2cfeaf0adeddf4bc1bca3a9804cf33ef7905f7",
-        "bytes": 63538
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "201669521859c8e94c3cbb1d3d95868ecdc196b95460631615f8ad154e1bd7f8",
+        "bytes": 66238
+      },
+      "revision": "0.147.0",
+      "previousSha256": "b12bd34a070e7ba499caab4fe5056845cbee602657110c89dd8d9170d5f1a6f7",
+      "previousColorRevisions": [
+        "b27e12e50952e54975c4350389b91c53f892bb78d32590b6648b85daa9ace00d"
+      ],
+      "originalColorSha256": "d72d6b41e9b2a525872d597df8f65bd7159e7c823cbfb1e766462a972faeb217"
     },
     {
       "id": "idis",
@@ -709,17 +713,21 @@
       "path": "illustrations/rata.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "9b51ff478e16bff20ae0d394a891cecf8bac1858d78feddcdfe837608a9b566d",
-      "bytes": 434960,
-      "originalColorSha256": "014b5ee75d66f28924a64cb2b84aac5e684d9548c27c41e433e15df3ff585ad3",
-      "previousSha256": "c3f1e3c736c4fe04fcb3d17373002da58e324b46db23a7584d131e85033fefc1",
+      "sha256": "d49df42aef56fe83de612acef4ddd43bfa56c4b351ef27b799ec88572f7019ed",
+      "bytes": 404570,
       "thumbnail": {
         "path": "illustrations/thumbs/rata.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "a2379b54df1abaffcb46360b7140f6499991c306684ab2758166469af59e73d1",
-        "bytes": 48424
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "9e5c74c2d5dee1bd18e554785c0ef3d26fdb63740264330a9c8821f6150b657b",
+        "bytes": 56046
+      },
+      "revision": "0.147.0",
+      "previousSha256": "9b51ff478e16bff20ae0d394a891cecf8bac1858d78feddcdfe837608a9b566d",
+      "previousColorRevisions": [
+        "c3f1e3c736c4fe04fcb3d17373002da58e324b46db23a7584d131e85033fefc1"
+      ],
+      "originalColorSha256": "014b5ee75d66f28924a64cb2b84aac5e684d9548c27c41e433e15df3ff585ad3"
     },
     {
       "id": "revirrium",
@@ -727,17 +735,21 @@
       "path": "illustrations/revirrium.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "ad6156777763e60cd21ef599d44ce9f8542633578924709221c1fb7adac92529",
-      "bytes": 421278,
-      "originalColorSha256": "a45fd5b93ccf7d192a68d5aabe735d6a7eea8e4b14a5181360dfb3c268745829",
-      "previousSha256": "9c7272bbdc04f9d9a43aa8674a7af263cc0576fd60c02db7deeabc0048640c26",
+      "sha256": "6c92bc138d1225c3282a30beca5da2637a17f7318ba71986ac83ed13d45403e0",
+      "bytes": 406392,
       "thumbnail": {
         "path": "illustrations/thumbs/revirrium.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "1e3fd04ddbbcbaae34b23c8283f10494dedfde8884013714be6cc61d48b179af",
-        "bytes": 54698
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "7b85e33348a7296e7f386b71c97635437c42aa643c7fd8a88fd2ad456c9959ca",
+        "bytes": 56802
+      },
+      "revision": "0.147.0",
+      "previousSha256": "ad6156777763e60cd21ef599d44ce9f8542633578924709221c1fb7adac92529",
+      "previousColorRevisions": [
+        "9c7272bbdc04f9d9a43aa8674a7af263cc0576fd60c02db7deeabc0048640c26"
+      ],
+      "originalColorSha256": "a45fd5b93ccf7d192a68d5aabe735d6a7eea8e4b14a5181360dfb3c268745829"
     },
     {
       "id": "rifus",
@@ -745,17 +757,21 @@
       "path": "illustrations/rifus.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "5b5e94775f9a618bb65e33bbe7b921d78b9ffe6d9928b5ca0887b31620af9d38",
-      "bytes": 375102,
-      "originalColorSha256": "7971e4c8e51625bf35ff0075c464e9e06d916903152d3c38b3092ac87d0d1d27",
-      "previousSha256": "d70e1626e49eb1b0e5aba00b70ec795f425a7ec3620d4752adc88540e1a1fa9f",
+      "sha256": "5b14ec360200c499ede444119050b0f4f64cd95a6e62b00f70a3122aee1190cf",
+      "bytes": 369722,
       "thumbnail": {
         "path": "illustrations/thumbs/rifus.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "5558e3ee72429ca611a4351de2b52d0ca0f56315c84f341a5300b2845e4a693d",
-        "bytes": 47064
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "67cbe436b8186f57f91ca10938a336345674b566165b0f3425f65a12633e6c58",
+        "bytes": 51186
+      },
+      "revision": "0.147.0",
+      "previousSha256": "5b5e94775f9a618bb65e33bbe7b921d78b9ffe6d9928b5ca0887b31620af9d38",
+      "previousColorRevisions": [
+        "d70e1626e49eb1b0e5aba00b70ec795f425a7ec3620d4752adc88540e1a1fa9f"
+      ],
+      "originalColorSha256": "7971e4c8e51625bf35ff0075c464e9e06d916903152d3c38b3092ac87d0d1d27"
     },
     {
       "id": "rineilan",
@@ -763,17 +779,21 @@
       "path": "illustrations/rineilan.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "c49f3dc1f361dcd97b203ab7d967322d9aab01018535db171a363fe5682be62e",
-      "bytes": 504160,
-      "originalColorSha256": "1fa2d79e17f36734f55f619e78564b4a4abc417c40d31e9e76b660d7f7348fe1",
-      "previousSha256": "ea42d8f04693bd1e3b8dcb649464d5bc79c131a6f35100645fbc095f45c8b132",
+      "sha256": "084c381c618c90a508a35cf9e3ffa5f10328017db8bf04817573a55c35fb8a60",
+      "bytes": 479346,
       "thumbnail": {
         "path": "illustrations/thumbs/rineilan.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "08f20bb1093a47a8eb32a87cc7d940a8606a519ef0f72c9611676f35e45c21ba",
-        "bytes": 56240
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "243b98d82a428693eff75150b609ce2f5e55fc19d8538313694f8b5a15e44c40",
+        "bytes": 58566
+      },
+      "revision": "0.147.0",
+      "previousSha256": "c49f3dc1f361dcd97b203ab7d967322d9aab01018535db171a363fe5682be62e",
+      "previousColorRevisions": [
+        "ea42d8f04693bd1e3b8dcb649464d5bc79c131a6f35100645fbc095f45c8b132"
+      ],
+      "originalColorSha256": "1fa2d79e17f36734f55f619e78564b4a4abc417c40d31e9e76b660d7f7348fe1"
     },
     {
       "id": "rizerial",
@@ -803,17 +823,21 @@
       "path": "illustrations/samora.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "68fa750529919da100c68185df7775d54bebf9064ca5e1b806a54d22271dc283",
-      "bytes": 477032,
-      "originalColorSha256": "83336cda4738bbd83541d2773d6e35b1e3401a3102b2ccaa3a4963ee12ca97a0",
-      "previousSha256": "38e0a650fb9a5c4726946fcfb512b4e4dd326716fef779dad310c4ea8ab7ebf6",
+      "sha256": "4fec082b26ddf73e22eb253e26d726552f5c127004849952542eb328ca45b9aa",
+      "bytes": 348652,
       "thumbnail": {
         "path": "illustrations/thumbs/samora.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "9870f82c7e75efb89250e08d98db65f6252fc17f5f11748129eca4febad0c30d",
-        "bytes": 54430
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "a98fa310bf226c58c1f9d3640ec4f5f097f9bf5e528515ca624c853bba175ec6",
+        "bytes": 46078
+      },
+      "revision": "0.147.0",
+      "previousSha256": "68fa750529919da100c68185df7775d54bebf9064ca5e1b806a54d22271dc283",
+      "previousColorRevisions": [
+        "38e0a650fb9a5c4726946fcfb512b4e4dd326716fef779dad310c4ea8ab7ebf6"
+      ],
+      "originalColorSha256": "83336cda4738bbd83541d2773d6e35b1e3401a3102b2ccaa3a4963ee12ca97a0"
     },
     {
       "id": "seismit",
@@ -887,17 +911,21 @@
       "path": "illustrations/staden-refuge.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "85846f225a3b9eaf4569cfd52825299f1dcad43c9cc9e8122d84c0b4c327b1c5",
-      "bytes": 456644,
-      "originalColorSha256": "5be8a23907cb216a146b323b7ebda1dc9175c14f6163be6fffddea6205dcab85",
-      "previousSha256": "256ceba121163e3fa4130d7215c871fb1f387200c70ae80d84677b483681e03b",
+      "sha256": "c7431cce3879aafb10948a8fb30c5bc97855917aae37f5409a4483672e12d7b9",
+      "bytes": 353904,
       "thumbnail": {
         "path": "illustrations/thumbs/staden-refuge.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "e61cc7e1c15ab3e2ef623615fecf35c1c5de8356bf89d766a6a3f9503ad095c9",
-        "bytes": 59160
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "6d8983962b7cd6f98aa351bbc599d025a760d88b51caff9569cf54faba45a438",
+        "bytes": 54344
+      },
+      "revision": "0.147.0",
+      "previousSha256": "85846f225a3b9eaf4569cfd52825299f1dcad43c9cc9e8122d84c0b4c327b1c5",
+      "previousColorRevisions": [
+        "256ceba121163e3fa4130d7215c871fb1f387200c70ae80d84677b483681e03b"
+      ],
+      "originalColorSha256": "5be8a23907cb216a146b323b7ebda1dc9175c14f6163be6fffddea6205dcab85"
     },
     {
       "id": "staver",
@@ -927,17 +955,21 @@
       "path": "illustrations/ulgenton.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "bdec7f7f4c5cdcf86e75b41a1ad742cad3ac157d94eb34b30e267bf5a2ff7f42",
-      "bytes": 473008,
-      "originalColorSha256": "64b751dceb38a51dfe3bebe569409e0ee216d09600c3c2bfb3f4795242d64d77",
-      "previousSha256": "cd35046c5758e49593531a30658796ac34707e58ff5b4b3d0ba4fd16231bb8fc",
+      "sha256": "b0d5bc75a8d97f587f55edd568e794b8985291e6808962ccd119c968eebfadac",
+      "bytes": 523956,
       "thumbnail": {
         "path": "illustrations/thumbs/ulgenton.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "ec82aa4853b54010f26f61cd3e0189b15ed2bdedfe5fe7fa519d97cba3c1cbd7",
-        "bytes": 58382
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "2c48ebe1596d8c1cf3ba3d2978ef482482e0b9b96a4aebff59f3603f999701a0",
+        "bytes": 66576
+      },
+      "revision": "0.147.0",
+      "previousSha256": "bdec7f7f4c5cdcf86e75b41a1ad742cad3ac157d94eb34b30e267bf5a2ff7f42",
+      "previousColorRevisions": [
+        "cd35046c5758e49593531a30658796ac34707e58ff5b4b3d0ba4fd16231bb8fc"
+      ],
+      "originalColorSha256": "64b751dceb38a51dfe3bebe569409e0ee216d09600c3c2bfb3f4795242d64d77"
     },
     {
       "id": "union",
@@ -1056,35 +1088,43 @@
       "path": "illustrations/virminyon.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "2a456eb6dcab71408dfc1ea562d676405c462a6a0676962cebfda8612912066e",
-      "bytes": 442376,
-      "originalColorSha256": "be95081bdf98a9c710656457ad29f44d06f00fa1a3a572070e584c1149404b43",
-      "previousSha256": "bb58a2468a4707fd71a15971cc7eba27f41be778b2ae34db28f4261928c2243e",
+      "sha256": "214d46ba3161af822da3bbc15a393778d694a8604c071f678e79f6b7d7deead1",
+      "bytes": 374228,
       "thumbnail": {
         "path": "illustrations/thumbs/virminyon.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "dea507e1ddba49404f0e39c41267f32cf15e6d6080ffe66c649995579536c77b",
-        "bytes": 51458
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "ef1b15f5557e6ee772b707d0ad017cae441874272f5b291ffba2454781b07a80",
+        "bytes": 54984
+      },
+      "revision": "0.147.0",
+      "previousSha256": "2a456eb6dcab71408dfc1ea562d676405c462a6a0676962cebfda8612912066e",
+      "previousColorRevisions": [
+        "bb58a2468a4707fd71a15971cc7eba27f41be778b2ae34db28f4261928c2243e"
+      ],
+      "originalColorSha256": "be95081bdf98a9c710656457ad29f44d06f00fa1a3a572070e584c1149404b43"
     },
     {
       "id": "yanden-crossing",
       "category": "environment",
       "path": "illustrations/yanden-crossing.webp",
       "width": 1672,
-      "height": 940,
-      "sha256": "1c212b3c619c3abad3e828f9cf096e2efc47a78c30f170f88a681cd9bbe4e002",
-      "bytes": 507218,
-      "originalColorSha256": "08ab9f71c88b246d069802720e058d3ef3ea7476b034d554aab36508c67e3ca3",
-      "previousSha256": "b2d728bdd7746c5f3f5ab6166ed84c8c79cb1769575314c935bfb633e7b73169",
+      "height": 941,
+      "sha256": "04047699fabacda0457ded41bf7792c04848a559483f206f3e109ee8b669baf2",
+      "bytes": 563960,
       "thumbnail": {
         "path": "illustrations/thumbs/yanden-crossing.webp",
-        "width": 440,
-        "height": 247,
-        "sha256": "220d12f7f665126ee1bc8ac31fab949f0dca86a3b82689acc672afce7ff56133",
-        "bytes": 48062
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "9171779b95b71c8f3875291b832c6474649f04bdf15db215ec18d5637c73d36a",
+        "bytes": 68752
+      },
+      "revision": "0.147.0",
+      "previousSha256": "1c212b3c619c3abad3e828f9cf096e2efc47a78c30f170f88a681cd9bbe4e002",
+      "previousColorRevisions": [
+        "b2d728bdd7746c5f3f5ab6166ed84c8c79cb1769575314c935bfb633e7b73169"
+      ],
+      "originalColorSha256": "08ab9f71c88b246d069802720e058d3ef3ea7476b034d554aab36508c67e3ca3"
     },
     {
       "id": "yanden",
@@ -1114,17 +1154,21 @@
       "path": "illustrations/yanteym.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "f771b95837e6f244bafc96415859528731cd1f48117bebad4a78b662d62f520d",
-      "bytes": 512508,
-      "originalColorSha256": "7b275f3ece6992b41723211a0e1a08e075027986129284b24bdab77ff8032cb8",
-      "previousSha256": "a3ac102cb823f40520b2b82d73744d8aaeed00992a2d9e18ed59e062f775671e",
+      "sha256": "486334825fc1a5f1a7044a3056076474f600c92a6cdd92fb7cf5bec2a67b22e4",
+      "bytes": 435188,
       "thumbnail": {
         "path": "illustrations/thumbs/yanteym.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "f8d8a5828f259adb414224534481c93dbdf3c4c86ecbe63526ea0e8073cf6ffc",
-        "bytes": 58626
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "9a28133ccbc044b192e6b180a9eb6b876f93a6e730d664dca7abf6e459bfade4",
+        "bytes": 57496
+      },
+      "revision": "0.147.0",
+      "previousSha256": "f771b95837e6f244bafc96415859528731cd1f48117bebad4a78b662d62f520d",
+      "previousColorRevisions": [
+        "a3ac102cb823f40520b2b82d73744d8aaeed00992a2d9e18ed59e062f775671e"
+      ],
+      "originalColorSha256": "7b275f3ece6992b41723211a0e1a08e075027986129284b24bdab77ff8032cb8"
     },
     {
       "id": "amisala",
@@ -1352,17 +1396,21 @@
       "path": "pantheon/merfaviel.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "bee7d1aa5cecd60fae1c9de142eebca2f6baf954b50a29b4572a690a5927ea97",
-      "bytes": 470088,
+      "sha256": "e83dd864facedabdc2c3567e500cdc038081eaed30edfa7bf5f2ad4a34314dd0",
+      "bytes": 432896,
       "originalColorSha256": "726a52918eb5fa7a5075091d02049aa4fde810b5151e14069c51f08afb8abd5b",
-      "previousSha256": "809c8d06f3565fd7ba13d5f0a10f1104d57b0147ca013a9f1cc454937ad59cee",
+      "previousSha256": "bee7d1aa5cecd60fae1c9de142eebca2f6baf954b50a29b4572a690a5927ea97",
       "thumbnail": {
         "path": "pantheon/thumbs/merfaviel.webp",
         "width": 360,
         "height": 450,
-        "sha256": "117a8691bdd0a4e7df0ce41b7b8d96bba01f1f303e279ed61bc698573c5a6ab7",
-        "bytes": 54142
-      }
+        "sha256": "211cffaa92a7374f524b8426cafedc6dcb65c15bcd9232229be3090da2edb973",
+        "bytes": 51394
+      },
+      "previousColorRevisions": [
+        "809c8d06f3565fd7ba13d5f0a10f1104d57b0147ca013a9f1cc454937ad59cee"
+      ],
+      "revision": "0.147.0"
     },
     {
       "id": "near-horror",
@@ -1370,17 +1418,21 @@
       "path": "pantheon/near-horror.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "0e6982730edf7f421b61efb0b598d9f200ff37b4071f71b9cb1c1c34342b55ab",
-      "bytes": 330578,
+      "sha256": "b8e3bbdfb24d80ade34e06be17ed0db3ff7ae4649bfc1d28b8e0458325a03877",
+      "bytes": 187446,
       "originalColorSha256": "44219dbf6b908e39cc13d1c545adc6b2838eb371366c6242f3bc9f9a53d19080",
-      "previousSha256": "c2645c04670ce91ef927b0cc5bcc17233407a9f743f1485bb1511cd261bf7029",
+      "previousSha256": "0e6982730edf7f421b61efb0b598d9f200ff37b4071f71b9cb1c1c34342b55ab",
       "thumbnail": {
         "path": "pantheon/thumbs/near-horror.webp",
         "width": 360,
         "height": 450,
-        "sha256": "f020d4c5583c3d92baededf864b1a50c4f617db4dd11545745463c2ae3dade8b",
-        "bytes": 38200
-      }
+        "sha256": "4379b3749eeef5ffbbeadb5f762f9487f56ec4624244fe9be9842e1a005a48c6",
+        "bytes": 20400
+      },
+      "previousColorRevisions": [
+        "c2645c04670ce91ef927b0cc5bcc17233407a9f743f1485bb1511cd261bf7029"
+      ],
+      "revision": "0.147.0"
     },
     {
       "id": "neil",
@@ -1388,17 +1440,21 @@
       "path": "pantheon/neil.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "60c43c62031aef2bf855c4d617ae73d6a2e7d11962edc4010ecc3cb46f577771",
-      "bytes": 511384,
+      "sha256": "a841fdf282ac01f1ddd3412477332887d929870f74eeb62bebe8baefa959f179",
+      "bytes": 513644,
       "originalColorSha256": "c67e6c3964f9e36108eaf1f74810cedd841f2f26bf182f3d7806966259daa385",
-      "previousSha256": "cc27e887140209a2184c9d027dc478b25ee2db36918c3f1d26c4116a0262d8c1",
+      "previousSha256": "60c43c62031aef2bf855c4d617ae73d6a2e7d11962edc4010ecc3cb46f577771",
       "thumbnail": {
         "path": "pantheon/thumbs/neil.webp",
         "width": 360,
         "height": 450,
-        "sha256": "f7231d2af826ea778d0fba43ec2135f59995af6aa9a32b1ed07c795348f16320",
-        "bytes": 58840
-      }
+        "sha256": "cf44f41e7d0545c51add0051e661ec83b687de970ef91e9f75bcebc0820de311",
+        "bytes": 57276
+      },
+      "previousColorRevisions": [
+        "cc27e887140209a2184c9d027dc478b25ee2db36918c3f1d26c4116a0262d8c1"
+      ],
+      "revision": "0.147.0"
     },
     {
       "id": "nera",
@@ -1428,17 +1484,21 @@
       "path": "pantheon/safir.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "06f91309c1d2c59ce810cb8daf0980117b9238d9304df3168b4f53eca8f7c913",
-      "bytes": 431584,
+      "sha256": "5ca133d161574c6f006bcbeb0791a9b030279dab62df0288cc61773c8aed15d9",
+      "bytes": 402940,
       "originalColorSha256": "fda5b53630a5c48e1540718ad5fbb6fb676dc2717530cb53a29ee7796f9f6f6c",
-      "previousSha256": "ce011e9db32638c3402a97eaa36119e11f51feaadccc68ad0e6d9d8ea2a83026",
+      "previousSha256": "06f91309c1d2c59ce810cb8daf0980117b9238d9304df3168b4f53eca8f7c913",
       "thumbnail": {
         "path": "pantheon/thumbs/safir.webp",
         "width": 360,
         "height": 450,
-        "sha256": "dd6512616e69a5337b77d8e8222cc4731d77dffc4bea05597f1950b224da9093",
-        "bytes": 53826
-      }
+        "sha256": "1e9af9b5ada3443587cd8c07fe0fc8e13a83d97abceb0dc98fa16ae16d391af5",
+        "bytes": 50094
+      },
+      "previousColorRevisions": [
+        "ce011e9db32638c3402a97eaa36119e11f51feaadccc68ad0e6d9d8ea2a83026"
+      ],
+      "revision": "0.147.0"
     },
     {
       "id": "vetras",
@@ -1490,17 +1550,21 @@
       "path": "pantheon/vistr.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "3d127a649ad55395583e1f5cfd7678c9ae3ec1753ce8ba791482487258282a6c",
-      "bytes": 384262,
+      "sha256": "d4f7168ff2f430ba24e72099cb5549d5e88943b3ffadbea83b0199b046d6c4f2",
+      "bytes": 304128,
       "originalColorSha256": "e691facd6cf6dd3d05aabcbc6f34cbeda053edf12c391b8bd610f000d3bf1f51",
-      "previousSha256": "050ede6711fbe534d735fbe18f3f798a600689860ef2d642648c5a34c234f3a4",
+      "previousSha256": "3d127a649ad55395583e1f5cfd7678c9ae3ec1753ce8ba791482487258282a6c",
       "thumbnail": {
         "path": "pantheon/thumbs/vistr.webp",
         "width": 360,
         "height": 450,
-        "sha256": "012b986cfee611ccc38b159fd87c141a0e9f22a4d6027dadc5da9911703074f4",
-        "bytes": 54250
-      }
+        "sha256": "62a19592fa6b1f79ccf7ef8a188c4b0fdc0fa263f4bad904e8672114a7a575ef",
+        "bytes": 42636
+      },
+      "previousColorRevisions": [
+        "050ede6711fbe534d735fbe18f3f798a600689860ef2d642648c5a34c234f3a4"
+      ],
+      "revision": "0.147.0"
     },
     {
       "id": "cartographer",
@@ -2711,16 +2775,18 @@
       "path": "illustrations/eye-latgun-lake.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "4345353bef049e6e0937afd149838ae2171894a7939aefcc84b14eacbc59938b",
-      "bytes": 514074,
+      "sha256": "5304f5f152a5384a53800661867d8bb06b1896dd41c0ce4c10f6bc836ebdc875",
+      "bytes": 419474,
       "thumbnail": {
         "path": "illustrations/thumbs/eye-latgun-lake.webp",
         "width": 560,
         "height": 315,
-        "sha256": "043ce4e00a7d081928f1127cf51540b5a49adcf659e5b8001e364840fe1eead1",
-        "bytes": 77398
+        "sha256": "c443d0822612829e260e821f542ce3380335ff942e584b96c23a32af25687274",
+        "bytes": 58764
       },
-      "revision": "0.126.0",
+      "revision": "0.147.0",
+      "previousSha256": "4345353bef049e6e0937afd149838ae2171894a7939aefcc84b14eacbc59938b",
+      "previousColorRevisions": [],
       "origin": "source-map-study",
       "sourceMapPath": "places/author-export-24.webp",
       "sourceMapSha256": "54bf270731941021197bbc380de338e93ef3ece7c55a804c9dade7a23af890ec"
