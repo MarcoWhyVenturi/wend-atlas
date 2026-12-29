@@ -925,6 +925,99 @@ function palace(g:Sculpt,p:Palette,k:number){
  for(const s of [-1,1])house(g,p,s*.26,.11,.15,.21,.18,.125,s*.09,false,k+3)
  step(g,p,0,.18,.23);flag(g,p,-.19,.255,.14);flag(g,p,.19,.255,.14)
 }
+/** Laiti's frontier painting: squat pale limestone enclosure, low
+ * roofed keep, square corner towers and compact forked entrance apron.
+ * No claim about a present garrison, faction flag or political status. */
+function laitiFrontierOutpost(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:false,wall:'#b8ad93',trim:'#d8c9ad',shadow:'#80796a',roof:'#4d5559',wood:'#695a48',floor:'#ac9678',metal:'#988569'}
+ const base=terrace(g,p,0,-.075,.64,.45,.018)
+ // Wide low curtain walls, open arch in the centre and shallow hipped roof
+ // silhouettes echo the painting rather than Loda's tall watchtower.
+ wall(base,p,[-.292,-.20],[.292,-.20],.128,.043)
+ for(const side of [-1,1]){
+  wall(base,p,[side*.292,-.20],[side*.292,.19],.128,.043)
+  wall(base,p,[side*.292,.19],[side*.111,.19],.128,.043)
+  squareTower(base,p,side*.292,.19,.129,.234,false,k+side)
+  const a=base.at(side*.292,.012,.19)
+  // Roof clears the actual merlon height (.234+.026+.087).
+  // Slender uprights carry a shallow roof above the battlement, with
+  // a shaded observation opening rather than stone penetrating the slate.
+  for(const x of [-.053,.053])for(const z of [-.053,.053])a.b('wood',p.wood,x,.338,z,.011,.108,.011)
+  a.b('wood',p.shadow,0,.394,0,.147,.014,.147)
+  hip(a,p,.147,.147,.403,.047)
+ }
+ gate(base,p,0,.19,.222,.165,.103)
+ const keep=base.at(0,0,-.084);foundation(keep,p,.258,.205)
+ keep.b('stone',p.wall,0,.148,0,.258,.226,.205,0,true)
+ for(const side of [-1,1])for(const x of [-.082,.082])windowArch(keep,p,x,.116,side*.104,.029,.059,side<0?Math.PI:0,false)
+ for(const side of [-1,1])for(const z of [-.075,.075])keep.b('stone',p.trim,side*.122,.161,z,.016,.245,.017,0,true)
+ keep.b('stone',p.trim,0,.266,0,.274,.023,.22,0,true);hip(keep,p,.26,.21,.282,.071)
+ for(const side of [-1,1]){
+  house(base,p,side*.205,-.035,.124,.135,.10,.055,Math.PI/2,false,k+2+side)
+  house(base,p,side*.205,.096,.108,.125,.094,.052,.05*side,false,k+4+side)
+ }
+ // Continuous ground-level Y junction within model footprint. Paths are a
+ // local entrance apron, not roads added to the source atlas network.
+ road(base,p,0,.126,.104,.17);road(g,p,0,.24,.099,.155)
+ for(const side of [-1,1]){
+  const from=V(0,.007,.31),to=V(side*.17,.007,.44),m=from.clone().lerp(to,.5),dx=to.x-from.x,dz=to.z-from.z
+  road(g,p,m.x,m.z,.081,Math.hypot(dx,dz)+.026,Math.atan2(dx,dz))
+ }
+ g.b('paving',p.floor,0,.008,.309,.110,.016,.083,Math.PI/4)
+}
+/** Kollos Azur Gate is a formal guarded mountain entrance into Kotenton.
+ * A genuinely open vertical tunnel, high square flanking towers and stepped
+ * stone wings give a distinct monumental silhouette; no unconfirmed crest. */
+function kollosAzurGate(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:false,wall:'#9e9e95',trim:'#c2c0b1',shadow:'#686f6d',roof:'#3e5660',wood:'#655b4f',floor:'#a9aca0',metal:'#92938a'}
+ // A small solid stone threshold at the registered mountain entrance. Both
+ // ends of the passage are open; the surrounding landform is unchanged.
+ road(g,p,0,0,.143,.76)
+ const main=g.at(0,0,0),width=.39,height=.43,opening=.174,spring=.242,depth=.187
+ const sh=new THREE.Shape();sh.moveTo(-width/2,.012);sh.lineTo(-width/2,height);sh.lineTo(width/2,height);sh.lineTo(width/2,.012)
+ sh.lineTo(opening/2,.012);sh.lineTo(opening/2,spring)
+ sh.quadraticCurveTo(opening/2,.315,0,.365);sh.quadraticCurveTo(-opening/2,.315,-opening/2,spring)
+ sh.lineTo(-opening/2,.012);sh.closePath()
+ const tunnel=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:1,curveSegments:12,steps:1});tunnel.translate(0,0,-depth/2)
+ main.mesh(tunnel,'stone',p.wall)
+ // Individually modelled stone voussoirs and deep jambs on each open face.
+ // Use independent arch ring, leaving no opaque plaque in the aperture.
+ for(const front of [-1,1]){
+  const a=main.at(0,.011,front*(depth*.5+.005),front>0?0:Math.PI)
+  for(const side of [-1,1]){
+   a.b('stone',p.trim,side*.104,.118,.012,.034,.206,.028,0,true)
+   for(const y of [.043,.094,.145,.196])a.b('stone',p.shadow,side*.104,y,.029,.033,.003,.003)
+  }
+  const ringInner:THREE.Vector3[]=[]
+  const ringOuter:THREE.Vector3[]=[]
+  for(let j=0;j<=12;j++){
+   const t=j*Math.PI/12;ringInner.push(V(Math.cos(t)*.088,.227+Math.sin(t)*.127,.015));ringOuter.push(V(Math.cos(t)*.12,.224+Math.sin(t)*.155,.021))
+  }
+  for(let j=0;j<12;j++)a.mesh(quad(ringInner[j],ringOuter[j],ringOuter[j+1],ringInner[j+1],false),'stone',j%3===0?p.shadow:p.trim)
+  // Deep lateral buttresses with no obstruction inside the walk-through.
+  for(const side of [-1,1]){
+   a.b('stone',p.shadow,side*.165,.107,.022,.042,.213,.070,0,true)
+   a.b('stone',p.trim,side*.165,.221,.022,.047,.023,.073,0,true)
+  }
+ }
+ main.b('stone',p.shadow,0,.419,0,.42,.025,.206,0,true)
+ main.b('stone',p.trim,0,.44,0,.436,.024,.218,0,true)
+ for(const front of [-1,1])crenels(main,p,0,.466,front*.094,.419,.040)
+ for(const side of [-1,1]){
+  // Higher watchtowers frame the arch, standing clear of its opening.
+  const x=side*.257;squareTower(g,p,x,-.01,.158,.56,false,k+side)
+  // Unroofed crenellated upper platforms distinguish Kollos's massive
+  // formal gate from the roofed frontier watchtowers of Laiti.
+  // Two stepped wing walls taper toward the pass, rather than broad castle.
+  wall(g,p,[side*.313,-.04],[side*.423,-.11],.244,.055)
+  wall(g,p,[side*.423,-.11],[side*.465,-.18],.158,.047)
+  // Short structural buttresses at base outside the actual open lane.
+  for(const z of [-.13,.12]){
+   const b=g.at(side*.260,0,z);b.b('stone',p.shadow,0,.055,0,.196,.11,.09,0,true);b.b('stone',p.trim,0,.113,0,.182,.015,.078)
+  }
+ }
+}
+
 function outpost(g:Sculpt,p:Palette,k:number,isGate=false){
  if(isGate){roundTower(g,p,-.21,0,.078,.31,false,k);roundTower(g,p,.21,0,.078,.31,false,k+1);gate(g,p,0,0,.31,.225,.15);wall(g,p,[-.29,0],[-.42,0],.17,.047);wall(g,p,[.29,0],[.42,0],.17,.047)}
  else{squareTower(g,p,.035,-.06,.18,.32,false,k);house(g,p,-.16,.13,.13,.18,.135,.09,-.21,true,k);wall(g,p,[-.245,-.20],[.20,-.18],.115,.045);wall(g,p,[.20,-.18],[.23,.20],.115,.045)}
@@ -1790,7 +1883,7 @@ function indramPort(g:Sculpt,p:Palette,k:number){
  }
 }
 
-const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
+const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
 const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
@@ -1827,6 +1920,8 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='arnill-ponds-village')arnillPondsVillage(g,p,k)
   else if(arch==='cold-hearth-village')coldHearthVillage(g,p,k)
   else if(arch==='loda-border-outpost')lodaOutpost(g,p,k)
+  else if(arch==='laiti-frontier-outpost')laitiFrontierOutpost(g,p,k)
+  else if(arch==='kollos-azur-gate')kollosAzurGate(g,p,k)
   else if(arch==='nafaret-curio-town')nafaretCurioTown(g,p,k)
   else if(arch==='irbil-sailors-village')irbilSailorsVillage(g,p,k)
   else if(arch==='urnas-hunting-village')urnasHuntingVillage(g,p,k)

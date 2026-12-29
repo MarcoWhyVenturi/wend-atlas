@@ -1,5 +1,5 @@
 {
-  "version": "0.121.0",
+  "version": "0.122.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -521,17 +521,21 @@
       "path": "illustrations/nafaret.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "de9c8c18af4a993e5370f0fd98e7d9e152b663eed038792d22dd2f735aca13a1",
-      "bytes": 440978,
-      "originalColorSha256": "063604b05cde8f3769d4630d514843160e32998272bb9926c9716c1440aac6d1",
-      "previousSha256": "86f408f126cd444f4641959cb1175b16889017e866c56a2a38f27a8e06dd1b37",
+      "sha256": "bb94f2eded8fdfa0468a0b01594db294e0a9a0820c63c9dc58f3b1145bd04429",
+      "bytes": 500536,
       "thumbnail": {
         "path": "illustrations/thumbs/nafaret.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "2271d693da24a1bfd60d95b654cf6ad898189a79ca536c258c19a58c9ccbea8f",
-        "bytes": 57944
-      }
+        "width": 440,
+        "height": 248,
+        "sha256": "4210db6a4fae1eccdfff4431217bb693f95887a4bc117294010618785c1ab48f",
+        "bytes": 41266
+      },
+      "revision": "0.122.0",
+      "previousSha256": "de9c8c18af4a993e5370f0fd98e7d9e152b663eed038792d22dd2f735aca13a1",
+      "previousColorRevisions": [
+        "86f408f126cd444f4641959cb1175b16889017e866c56a2a38f27a8e06dd1b37"
+      ],
+      "originalColorSha256": "063604b05cde8f3769d4630d514843160e32998272bb9926c9716c1440aac6d1"
     },
     {
       "id": "niiz",
@@ -1895,6 +1899,106 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/author-export-97.webp",
       "sourceMapSha256": "8f05b5ed0285b6583bfe377246fb3ab7b0bb44b9b599f353ea5d6e53fb457f5e"
+    },
+    {
+      "id": "bassena-tragedy",
+      "category": "environment",
+      "path": "illustrations/bassena-tragedy.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "0a671ad6076a302c5634da3c0f547f8f7aec2b50d3c5e8a944fc1bca652aab45",
+      "bytes": 327794,
+      "thumbnail": {
+        "path": "illustrations/thumbs/bassena-tragedy.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "7c9e61092ed94b17d9a9866dbef39b755f2927040375d4db9a908dd368663847",
+        "bytes": 48524
+      },
+      "revision": "0.122.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-109.webp",
+      "sourceMapSha256": "019ad9176614fb61f679f2f98f08af23788a52c3dc732bd56d12d0e5ae6f5d41"
+    },
+    {
+      "id": "okfurt-scholar-tragedy",
+      "category": "environment",
+      "path": "illustrations/okfurt-scholar-tragedy.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "ea095d07c3df5fe30e4bb715a02dc7404cdc504d5906cfeb4d03bc8ca45ed2c6",
+      "bytes": 222760,
+      "thumbnail": {
+        "path": "illustrations/thumbs/okfurt-scholar-tragedy.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "311ce5479f420c98e11bc90f54650d703aff35a8a6b4e8f35e20023d4a40b0b9",
+        "bytes": 35548
+      },
+      "revision": "0.122.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/okfurt-scholar-tragedy.jpg",
+      "sourceMapSha256": "64fa17f60b2d12ea3ea670084df020a685c11838f35f0f56b73a781d68264c43"
+    },
+    {
+      "id": "kollos-azur-gate",
+      "category": "environment",
+      "path": "illustrations/kollos-azur-gate.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "9ad1e094422caf8f9f8b6ed67b7e4d6e272aa6446d6a9bb2e45fd93b0e88f9e3",
+      "bytes": 503870,
+      "thumbnail": {
+        "path": "illustrations/thumbs/kollos-azur-gate.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "cb8104aa12523637cb340c0d5706557325f84e0201a72b5c981568ff0076c937",
+        "bytes": 36668
+      },
+      "revision": "0.122.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-167.webp",
+      "sourceMapSha256": "0625bc375ab000b8607a190ce2bb3039be8af66cf573fbc8fff150b32bff6c34"
+    },
+    {
+      "id": "lake-rin",
+      "category": "environment",
+      "path": "illustrations/lake-rin.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "e91865d465c1b699c9b60fff6b0ff0e5cd271581233a72ae25617f25f9036d9b",
+      "bytes": 421978,
+      "thumbnail": {
+        "path": "illustrations/thumbs/lake-rin.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "922ad1ffccec8fed40c3c32b572ee8df9506db905a98afe62b8e7942bb4dc693",
+        "bytes": 64112
+      },
+      "revision": "0.122.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-52.webp",
+      "sourceMapSha256": "d2b1128a4a1fd00fb3d1eab092164ed9fc23f0b49114a134bfff9a671746285e"
+    },
+    {
+      "id": "lake-natanlialel",
+      "category": "environment",
+      "path": "illustrations/lake-natanlialel.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "08b55b69c533ca6098a912f2a57cb82448247bbd4a3411c2719c73457036b681",
+      "bytes": 315942,
+      "thumbnail": {
+        "path": "illustrations/thumbs/lake-natanlialel.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "e79a70b1704153d3d6a09b9c78d62b69bdcf2d0e3365fca585560ed081ebc807",
+        "bytes": 48784
+      },
+      "revision": "0.122.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-60.webp",
+      "sourceMapSha256": "93c055a77a07aaeaeb19a2fe2c6b62b5f41259bf52fa8e60fb663c4b353e3f0a"
     }
   ]
 }

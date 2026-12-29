@@ -44,6 +44,12 @@
       "sha256": "b9c200fb17da6d55eb59d9b416d3803568dd90b188465a3018c7c6740993fe04"
     },
     {
+      "file": "bassena-tragedy.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "0a671ad6076a302c5634da3c0f547f8f7aec2b50d3c5e8a944fc1bca652aab45"
+    },
+    {
       "file": "bassena.webp",
       "width": 1673,
       "height": 940,
@@ -212,6 +218,12 @@
       "sha256": "0d5db4ff86d09378e36315657da386b3549128660e2a254323858d81bd37fb20"
     },
     {
+      "file": "kollos-azur-gate.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "9ad1e094422caf8f9f8b6ed67b7e4d6e272aa6446d6a9bb2e45fd93b0e88f9e3"
+    },
+    {
       "file": "kotenton.webp",
       "width": 1673,
       "height": 940,
@@ -228,6 +240,18 @@
       "width": 1536,
       "height": 1024,
       "sha256": "bb2e66f84519e06905d126db61b086b6aa8e4c459704f13e22f3ac8e116d8817"
+    },
+    {
+      "file": "lake-natanlialel.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "08b55b69c533ca6098a912f2a57cb82448247bbd4a3411c2719c73457036b681"
+    },
+    {
+      "file": "lake-rin.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "e91865d465c1b699c9b60fff6b0ff0e5cd271581233a72ae25617f25f9036d9b"
     },
     {
       "file": "liton.webp",
@@ -269,7 +293,7 @@
       "file": "nafaret.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "de9c8c18af4a993e5370f0fd98e7d9e152b663eed038792d22dd2f735aca13a1"
+      "sha256": "bb94f2eded8fdfa0468a0b01594db294e0a9a0820c63c9dc58f3b1145bd04429"
     },
     {
       "file": "niiz.webp",
@@ -282,6 +306,12 @@
       "width": 1672,
       "height": 941,
       "sha256": "9eb26e2dfd814b45d7f42aa899e54f86a437dc57ef6d8df10221c25f59becbdc"
+    },
+    {
+      "file": "okfurt-scholar-tragedy.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "ea095d07c3df5fe30e4bb715a02dc7404cdc504d5906cfeb4d03bc8ca45ed2c6"
     },
     {
       "file": "okfurt.webp",

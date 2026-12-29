@@ -1,0 +1,8 @@
+# v0.122 local checkpoint — 29 December 2026
+
+Local only; approved public release remains v0.118.
+
+- Laiti and Kollos Azur Gate have independent architecture and actual open passages. Laiti has a broad limestone enclosure and covered towers; Kollos has a taller monumental gate and open crenellated watch platforms. Roof collisions found visually and corrected. Exact source anchor land mask 255 for both; visible map and studio captures on RTX 3070, no frame clipping or browser errors. New native previews verified, 58 total 3D exhibits / 33 landmarks, both cards open correct live model; 42 entries have hash-verified native studio provenance.
+- Six distinct environmental painting additions/revisions: Bassena Tragedy, Okfurt Scholar Tragedy (different location), Nafaret, Kollos Azur Gate, Lake Rin, Lake Natanlialel. These follow verified canon and map reference; symbolic/graphic invented history avoided. Exact-repeat map labels for the same Bassena battlefield and same gate share an intentional record alias; the separate Okfurt incident and natural Azur Pass have independent pictures.
+- Coverage: 98/122 records with assigned art, 81 unique paintings, 24 missing, 13 unresolved shared links plus four explicitly documented exact-feature aliases. Description coverage 122/122 trilingual, 12 geographic-only entries waiting for richer canon. `npm run audit:coverage` reports current exact gaps.
+- Data validation, TypeScript, production build and 209 real HTTP image decodes at exact dimensions passed; gallery in three languages, historical event filter, lightbox, pantheon, narrative. Real hardware gallery count/decodes and both new model inspectors passed.
