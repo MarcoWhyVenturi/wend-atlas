@@ -728,7 +728,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     }
     root.dataset.riggedBirds=String(riggedBirds);root.dataset.birdBankLeft=String(bankLeft);root.dataset.birdBankRight=String(bankRight);root.dataset.birdClearanceMin=Number.isFinite(clearanceMin)?clearanceMin.toFixed(4):'0';root.dataset.birdPitchMax=pitchMax.toFixed(4);root.dataset.birdFlightSamples=JSON.stringify(flightSamples);root.dataset.faunaShadows=String(faunaShadows.end())
  }
+ const highlandRoadFacing:Record<string,number>={'psd-144':60,'psd-151':44,'psd-177':138}
  function alignHarbor(model:THREE.Group,m:AtlasMarker){
+   if(highlandRoadFacing[m.id]!==undefined&&!model.userData.harborAligned){model.rotation.y=THREE.MathUtils.degToRad(highlandRoadFacing[m.id]);model.userData.harborAligned=true;return}
    if(!mapData||!model.userData.harborFacing||model.userData.harborAligned)return
    // Coast-aware orientation, preserving the exact geographic anchor.
    let best=Infinity,bestAngle=0
@@ -825,7 +827,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
          e.button.dataset.modelGrounded=grounded?'true':'false'
        }
        if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}
-       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});if(strategy&&!e.contact)e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
+       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});if(highlandRoadFacing[m.id]!==undefined)e.button.dataset.modelBearing=THREE.MathUtils.radToDeg(e.model.rotation.y).toFixed(1);if(strategy&&!e.contact)e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
      }
      if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&(o.geometry.getAttribute('bannerBend')||o.geometry.getAttribute('nativeClothBend')))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}

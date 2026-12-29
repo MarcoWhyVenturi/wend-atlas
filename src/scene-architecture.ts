@@ -1154,11 +1154,12 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
   // Emaritt: broad, low stone enclosure on the plains; the upper civic precinct
   // is terraced, with an open forecourt rather than four copies of one house.
   const corners:[number,number][]=[[-.46,-.36],[.43,-.36],[.48,.28],[.32,.40],[-.32,.40],[-.48,.28]]
-  for(let i=0;i<corners.length;i++)if(i!==3)wall(g,p,corners[i],corners[(i+1)%corners.length],.139+(i%2)*.024,.047)
+  for(let i=0;i<corners.length;i++)if(i!==3&&i!==5)wall(g,p,corners[i],corners[(i+1)%corners.length],.139+(i%2)*.024,.047)
+  wall(g,p,[-.48,.28],[-.465,-.135],.156,.047);wall(g,p,[-.465,-.305],[-.46,-.36],.156,.047);gate(g.at(-.465,0,-.22,-Math.PI/2),p,0,0,.17,.168,.084)
   wall(g,p,[-.32,.40],[-.105,.40],.156,.047);wall(g,p,[.105,.40],[.32,.40],.156,.047)
   for(const [i,x,z] of [[0,-.46,-.36],[1,.43,-.36],[2,.48,.28],[3,-.48,.28]])roundTower(g,p,x,z,.068,.232+(i%3)*.027,i===0||i===1,k+i)
   gate(g,p,0,.401,.215,.204,.105)
-  road(g,p,0,.20,.15,.41);road(g,p,0,.12,.70,.12)
+  road(g,p,0,.20,.15,.41);road(g,p,0,.12,.70,.12);road(g,p,-.40,-.22,.10,.13,Math.PI/2)
   const upper=terrace(g,p,-.035,-.213,.70,.30,.075)
   house(upper,p,-.085,-.015,.28,.23,.24,.15,Math.PI/2,false,k)
   squareTower(upper,p,.23,-.063,.125,.36,true,k+1)
@@ -1176,34 +1177,37 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
   // Lok Igan: a fortified through-road into the eastern highlands.
   p={...p,wall:'#b5a58b',trim:'#d3c3a5',shadow:'#6f685b',roof:'#76574a',cloth:'#875742',plaster:'#c2b29a'}
   const front=.393,rear=-.405
-  for(const z of [front,rear]){
-   for(const s of [-1,1])wall(g,p,[s*.115,z],[s*.455,z+(z===rear?.05:-.03)],.175,.052)
-   gate(g,p,0,z,.235,.23,.112)
-  }
-  for(const s of [-1,1]){
-   wall(g,p,[s*.455,-.355],[s*.455,.365],.174,.052)
-   roundTower(g,p,s*.455,.36,.072,.275,false,k+2)
-   roundTower(g,p,s*.455,-.355,.068,.29,true,k+3)
-  }
-  // Continuous real carriageway, no model crosses the road.
-  road(g,p,0,0,.145,.89)
-  const l=terrace(g,p,-.276,-.07,.28,.54,.059)
-  house(l,p,0,-.118,.19,.22,.245,.125,0,false,k)
-  house(l,p,0,.134,.197,.193,.174,.105,0,true,k+5)
-  stairway(g.at(-.095,0,-.07,Math.PI/2),p,0,0,.115,.075,.065,5)
+  for(const side of [-1,1])wall(g,p,[side*.115,front],[side*.455,.363],.175,.052)
+  gate(g,p,0,front,.235,.23,.112)
+  wall(g,p,[.455,-.355],[.455,.365],.174,.052)
+  wall(g,p,[-.455,-.19],[-.455,.365],.174,.052)
+  wall(g,p,[-.22,rear],[.455,-.355],.175,.052)
+  // The second entrance faces the actual oblique western road. Chamfered
+  // masonry joins the two side walls without covering the open arch.
+  const a=V(-.455,0,-.19),b=V(-.22,0,rear),mid=a.clone().lerp(b,.5),tan=b.clone().sub(a).normalize(),halfGate=.103;
+  wall(g,p,[a.x,a.z],[mid.x-tan.x*halfGate,mid.z-tan.z*halfGate],.175,.052)
+  wall(g,p,[mid.x+tan.x*halfGate,mid.z+tan.z*halfGate],[b.x,b.z],.175,.052)
+  gate(g.at(mid.x,0,mid.z,Math.atan2(-tan.z,-tan.x)),p,0,0,.206,.218,.102)
+  for(const side of [-1,1])roundTower(g,p,side*.455,.36,.072,.275,false,k+2)
+  roundTower(g,p,.455,-.355,.068,.29,true,k+3)
+  // A continuous carriageway bends through the open western gate.
+  road(g,p,0,.19,.145,.43);road(g,p,-.15,-.13,.132,.43,-2.26)
+  const l=terrace(g,p,-.276,.080,.28,.34,.059)
+  house(l,p,0,-.075,.19,.135,.195,.117,0,false,k)
+  house(l,p,0,.090,.197,.13,.148,.105,0,true,k+5)
+  stairway(g.at(-.095,0,.07,Math.PI/2),p,0,0,.115,.075,.065,5)
   const r=terrace(g,p,.277,-.113,.275,.46,.085)
   squareTower(r,p,.051,-.069,.14,.37,true,k+1)
   house(r,p,-.035,.088,.165,.186,.20,.11,0,false,k+2)
   stairway(g.at(.107,0,-.035,-Math.PI/2),p,0,0,.13,.075,.093,6)
   house(g,p,.285,.228,.177,.16,.145,.105,-.04,true,k+5)
-  house(g,p,-.277,.26,.16,.113,.128,.085,.02,true,k+6)
   // Open colonnaded staging porch, lattice and masonry piers at the gate.
   for(const s of [-1,1]){
    for(const z of [.25,-.25]){
     g.b('stone',p.trim,s*.101,.038,z,.022,.076,.024,0,true)
     g.b('wood',p.wood,s*.12,.103,z,.016,.10,.016)
    }
-   for(const z of [front,rear]){flag(g,p,s*.10,.20,z+.057,.034,.073)}
+   flag(g,p,s*.10,.20,front+.057,.034,.073)
   }
   return
  }
@@ -1230,19 +1234,20 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
  // Two rows of individually varied houses with a timber/store building.
  house(upper,p,.247,-.012,.138,.205,.155,.12,.12,true,k+4)
  house(g,p,-.29,.047,.18,.22,.146,.141,-.21,true,k+2)
- house(g,p,.29,.046,.17,.23,.178,.157,.15,true,k+3)
+ // Eastern approach is an open lane, not obstructed by a copy of a lodge.
  house(g,p,-.29,.29,.18,.16,.113,.12,.19,true,k+4)
  house(g,p,.28,.28,.20,.18,.134,.131,-.15,true,k+5)
- road(g,p,0,.23,.15,.39);stairway(g,p,-.025,.058,.16,.12,.094,7)
+ road(g,p,0,.23,.15,.39);road(g,p,.24,.09,.11,.48,Math.PI/2);stairway(g,p,-.025,.058,.16,.12,.094,7)
  for(const s of [-1,1]){
-  wall(g,p,[s*.43,-.32],[s*.46,.11],.105,.039)
+  wall(g,p,[s*.43,-.32],[s*.46,s>0?-.01:.11],.105,.039)
   parapet(g,s*.38,.43,.18,0)
   g.b('stone',p.shadow,s*.13,.053,.40,.083,.106,.078,0,true)
   g.b('wood',p.wood,s*.13,.138,.40,.049,.171,.054)
   g.rod('wood',p.wood,V(s*.13,.210,.40),V(0,.292,.40),.014)
   g.rod('wood','#8a7557',V(s*.127,.178,.412),V(s*.066,.224,.412),.007)
  }
- const gateRoof=g.at(0,0,.40);pitched(gateRoof,p,.31,.095,.217,.083,true,.011)
+ const gateRoof=g.at(0,0,.40);pitched(gateRoof,p,.31,.095,.217,.083,true,.011);
+ const sideGate=g.at(.45,0,.09,Math.PI/2);for(const side of [-1,1]){sideGate.b('stone',p.shadow,side*.067,.041,0,.061,.082,.061,0,true);sideGate.b('wood',p.wood,side*.067,.112,0,.038,.137,.038)}pitched(sideGate,p,.19,.075,.181,.069,true,.009)
 }
 function indramPort(g:Sculpt,p:Palette,k:number){
  const upper=terrace(g,p,0,-.26,.76,.38,.075)
