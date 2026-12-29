@@ -1,0 +1,45 @@
+{
+  "source": "eroded-relief-v9.png",
+  "sourceSha256": "ab174378cad0aef6c6fa1a0c837b8974458a6f19971858a9d603f584956c68ce",
+  "detailSha256": "b050fee8157b1872828083f2a7f3239084e25a273109660297a6fa3f67d7f4cf",
+  "roadSha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "protectedCount": 3005349,
+  "maxProtected": 0,
+  "cities": [
+    {
+      "id": "psd-144",
+      "anchor": [
+        0.6024447031431898,
+        0.37486095661846497
+      ],
+      "level": 1.1,
+      "outerRadius": 1.92,
+      "changed": 5411,
+      "maxFill": 0.6368047608148317,
+      "maxCut": 1.0525062943465324,
+      "bufferedPixels": 106,
+      "footprintSamples": 121,
+      "footprintRangeBefore": 1.5757381551842526,
+      "footprintRangeAfter": 0.007553215838864702,
+      "maxContactDelta": 0.003982604715037752
+    },
+    {
+      "id": "psd-177",
+      "anchor": [
+        0.589930151338766,
+        0.22080088987764182
+      ],
+      "level": 1.39,
+      "outerRadius": 1.63,
+      "changed": 3640,
+      "maxFill": 1.0181048294804302,
+      "maxCut": 0.4998855573357748,
+      "bufferedPixels": 173,
+      "footprintSamples": 121,
+      "footprintRangeBefore": 0.977386129549096,
+      "footprintRangeAfter": 0.007553215838864702,
+      "maxContactDelta": 0.003913939116502618
+    }
+  ],
+  "method": "bounded rounded-square mountain town benches with smooth radial transitions and protected land/water/river cells; source anchors and roads unchanged"
+}

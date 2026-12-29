@@ -9,7 +9,7 @@ for(const [name,x,y] of [['northern-pass',.570237599,.202390438],['midlands-pass
 await page.goto('http://127.0.0.1:'+server.address().port+'/?mode=3d&lang=en&view='+x+','+y+',20&angle=1.01,-.42&light=day',{waitUntil:'domcontentloaded'});await page.locator('#sceneLoading').waitFor({state:'hidden'});await page.waitForFunction(()=>Number(document.querySelector('.wend-world-render').dataset.fineTerrainTiles)>0&&Number(document.querySelector('.wend-world-render').dataset.roads)>0);
 await page.waitForTimeout(2200);
 const state=await page.locator('.wend-world-render').evaluate(e=>({relief:e.dataset.reliefProfile,revision:e.dataset.reliefRevision,resolution:e.dataset.reliefResolution,roads:Number(e.dataset.roads),renderer:e.querySelector('canvas').getContext('webgl2')?.getParameter(7937),triangles:Number(e.dataset.renderTriangles)}));
-if(state.relief!=='eroded-16bit'||state.revision!=='9'||!state.roads)throw Error('Missing true terrain and mapped roads');
+if(state.relief!=='eroded-16bit'||state.revision!==(process.env.WEND_RELIEF_REVISION||'10')||!state.roads)throw Error('Missing true terrain and mapped roads');
 results.push({name,...state});await page.screenshot({path:path.join(out,name+'.png')});console.log(name+' '+JSON.stringify(state));}
 if(errors.length)throw Error(errors.join('; '));
 }finally{if(browser)await browser.close();server.close();fs.writeFileSync(path.join(out,'passes-checks.json'),JSON.stringify({results,errors},null,2))}})().catch(e=>{console.error(e);process.exitCode=1});
