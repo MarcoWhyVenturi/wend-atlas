@@ -351,15 +351,26 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float sandMask=honarMask*smoothstep(.42,.86,biome.r)*(1.-rock*mix(.82,.24,duneZone))*(1.-beach*.48);
       // Match the actual wind direction and asymmetric native relief v11.
       // Color is only a surface interpretation; height is the encoded mesh.
-      vec2 dunes=vec2(p.x*.91+p.y*.42,p.y*.91-p.x*.42);
+      // The terrain generator uses absolute map coordinates, not the
+      // centred WebGL plane. Compute the same phase so light and colour
+      // track the dune crests rather than forming offset false ridges.
+      vec2 desertXY=mapUV*worldSize;
+      vec2 dunes=vec2(desertXY.x*.91+desertXY.y*.42,desertXY.y*.91-desertXY.x*.42);
       float sandFlow=fbm(dunes*.54+warp*.65);
       float dunePhase=fract(dunes.x*.49+.20*sin(dunes.y*.45)+.12*sin(dunes.y*.99+dunes.x*.13));
       float duneFace=smoothstep(.05,.69,dunePhase)*(1.-smoothstep(.70,.985,dunePhase));
-      float ripplePhase=dunes.x*38.+6.4*fbm(dunes*1.7)+2.1*sin(dunes.y*1.7);
-      float sandRipple=sin(ripplePhase)*fineFade;
-      vec3 duneColor=mix(vec3(.53,.39,.23),vec3(.83,.68,.44),smoothstep(.12,.92,duneFace*.56+sandFlow*.44));
-      duneColor*=.96+.038*sandRipple+.065*noise2(p*10.);
-      base=mix(base,duneColor,sandMask*.91);
+      // Fine directional wind ripples are derivative-filtered at distance.
+      // Long smooth undulations are no longer buried in generic gravel noise.
+      float ripplePhase=dunes.x*74.+4.3*fbm(dunes*1.8)+3.8*sin(dunes.y*2.1);
+      float rippleFootprint=max(abs(dFdx(ripplePhase)),abs(dFdy(ripplePhase)));
+      float rippleAA=1.-smoothstep(.52,2.8,rippleFootprint);
+      float rippleRidge=sin(ripplePhase)+.23*sin(ripplePhase*2.+.56);
+      float ripplePatch=smoothstep(.20,.82,fbm(dunes*.96+1.9));
+      float sandRipple=rippleRidge*rippleAA*fineFade*(.34+.66*ripplePatch);
+      float sandSpeckle=noise2(dunes*23.)-.5;
+      vec3 duneColor=mix(vec3(.59,.432,.263),vec3(.84,.683,.45),smoothstep(.10,.93,duneFace*.64+sandFlow*.36));
+      duneColor*=.985+.019*sandRipple+.042*noise2(dunes*4.)+.012*sandSpeckle*fineFade;
+      base=mix(base,duneColor,sandMask*.96);
       float wetBand=(1.-smoothstep(.002,.012,sampleMap.a))*(1.-rock*.72);
       vec3 honarWetSand=mix(vec3(.32,.27,.19),vec3(.65,.54,.33),smoothstep(.002,.022,sampleMap.a));
       base=mix(base,honarWetSand,honarMask*wetBand*.83);
@@ -371,11 +382,11 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       vec3 oasisGreen=mix(vec3(.26,.30,.15),vec3(.36,.49,.23),oasisPatch);
       base=mix(base,oasisGreen,oasisBank*(.34+.48*oasisPatch));
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
-      base*=.91+.18*grain+.17*(fine-.5)*fineFade;
-      base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry));
+      base*=mix(.91+.18*grain+.17*(fine-.5)*fineFade,.985+.035*grain,sandMask);
+      base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry)*(1.-sandMask*.88));
       // Screen-space bump derivative: geometry supplies the main slope,
       // micro relief is bounded and fades at distant map scales.
-      float bump=(grain-.5)*.015*microFade+(fine-.5)*.003*fineFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump-fault*.011+sandMask*((duneFace-.5)*.012*microFade+sandRipple*.0025);
+      float bump=((grain-.5)*.015*microFade+(fine-.5)*.003*fineFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump-fault*.011)*(1.-sandMask*.78)+sandMask*sandRipple*.00065;
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);
