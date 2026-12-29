@@ -11,3 +11,7 @@ The heightfield can be regenerated with `node scripts/derive-honar-dunes.cjs` an
 ## v0.75 — regional settlement silhouettes
 
 The existing illustrations now guide distinct city compositions: Rizerial has an arcaded domed market hall, fortified walls, a fountain and courtyard; Hvella has terraced buildings with an open low-roof tower; Ulgenton has sandstone harbor warehouses and fortified quay details. Geometry is procedural and local, not new lore. Seven scene samples ran at 60 FPS after loading, with independent vegetation and 2D switches; no browser errors. Further work is needed to connect the actual waterfront piers to the observed shoreline and refine the architecture's raised slab silhouette.
+
+## v0.76 — real shore-registered jetties
+
+The Hvella and Ulgenton waterfronts now have 2 and 3 piers respectively, aligned to the actual map coastline, with plank seams, piles, mooring fittings and stone foundations. Warm district houses require their expanded footprint to remain on land; the prior floating/inland mock docks were removed. Seven region frames sampled 60 FPS after loading, other regions receive no Honar port geometry, toggles passed and there were no browser errors. Further shoreline material detail and urban hillside integration remain open.

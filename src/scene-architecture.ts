@@ -1058,7 +1058,7 @@ function honarTown(g:Sculpt,p:Palette,k:number,coastal=false,id=''){
   colonnade(mid,p,0,-.125,3,.085,.117);stairway(g,p,0,.118,.16,.26,.109,7);stairway(g,p,0,.389,.16,.19,.045,4)
   for(const side of [-1,1])wall(top,p,[side*.32,-.16],[side*.32,.13],.075,.031)
   // Terraced approach and small shoreline piers on the original harbor side.
-  for(const x of [-.23,.23]){g.b('stone',p.shadow,x,.026,.42,.15,.052,.13);g.b('wood',p.wood,x,.045,.51,.117,.018,.20);for(let i=0;i<3;i++)g.c('wood',p.wood,x+(i%2?-.05:.05),.061,.46+i*.053,.008,.090)}
+  for(const x of [-.23,.23]){g.b('stone',p.shadow,x,.026,.42,.15,.052,.13);g.b('paving',p.floor,x,.055,.42,.135,.012,.115)}
   return
  }
  // Ulgenton: terracotta basin with a distinct fortified stone quay and sheds.
@@ -1071,8 +1071,7 @@ function honarTown(g:Sculpt,p:Palette,k:number,coastal=false,id=''){
  }
  road(quay,p,0,.07,.20,.32);stairway(g,p,0,.28,.19,.17,.065,5)
  for(const x of [-.29,0,.29]){
-  g.b('stone',p.wall,x,.026,.40,.17,.052,.15,0,true);g.b('wood',p.wood,x,.045,.53,.13,.022,.26)
-  for(let i=0;i<5;i++){const z=.435+i*.045;g.c('wood',p.wood,x+(i%2?-.060:.060),.066,z,.009,.092)}
+  g.b('stone',p.wall,x,.026,.40,.17,.052,.15,0,true);g.b('paving',p.floor,x,.055,.40,.15,.012,.13)
   for(let j=0;j<3;j++)g.b('wood',p.wood,x-.04+j*.04,.083,.40,.031,.052,.035,0,true)
  }
 }
