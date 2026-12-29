@@ -1,5 +1,5 @@
 {
-  "version": "0.124.0",
+  "version": "0.125.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -151,19 +151,23 @@
       "id": "ebb",
       "category": "environment",
       "path": "illustrations/ebb.webp",
-      "width": 1673,
-      "height": 940,
-      "sha256": "cebd2d376fa60a14d9dd69d8d6bed56347d0de9bafb9b0366e4b712325cf7cc6",
-      "bytes": 426728,
-      "originalColorSha256": "51a59cca717f17a1fb1e615f1bc0cf99280730a111b88d68cd43dcb7dc609f98",
-      "previousSha256": "2b3d4eec6adb516fdf210e5b01cef04357a88c8a144f42c86b15f7fdc2fc6670",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d111e4ae528ebe213cf8a19c016e6e565bb1ad568113f2dd41be1633ebfd05a5",
+      "bytes": 449352,
       "thumbnail": {
         "path": "illustrations/thumbs/ebb.webp",
         "width": 440,
-        "height": 247,
-        "sha256": "972ebdbcabddc841e954841eeb5357b694fd3f92235ec87b1c2f604ea18a90bf",
-        "bytes": 41622
-      }
+        "height": 248,
+        "sha256": "0d95285029668a16a3656413518a28cffca4166d8ef92bc734039450157a3be7",
+        "bytes": 39564
+      },
+      "revision": "0.125.0",
+      "previousSha256": "cebd2d376fa60a14d9dd69d8d6bed56347d0de9bafb9b0366e4b712325cf7cc6",
+      "previousColorRevisions": [
+        "2b3d4eec6adb516fdf210e5b01cef04357a88c8a144f42c86b15f7fdc2fc6670"
+      ],
+      "originalColorSha256": "51a59cca717f17a1fb1e615f1bc0cf99280730a111b88d68cd43dcb7dc609f98"
     },
     {
       "id": "emaritt",
@@ -269,17 +273,21 @@
       "path": "illustrations/honar.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "1829d5669fb67731905ee2db009bbca4c7f86c26c39baad98debcd174608e640",
-      "bytes": 476628,
-      "originalColorSha256": "0f0552610bc5c0fc0e6f9b064b3a182768ec87006c6ebebcc4020fcbca232734",
-      "previousSha256": "460b2dd07a81f4d3d5ed5e5c8e95fefba2f92c5f0bbd07ec285985a2acd7f25e",
+      "sha256": "86132aaa60d69a8820c0b30f38abdee3b00464812417b284c3e9b50138547714",
+      "bytes": 500524,
       "thumbnail": {
         "path": "illustrations/thumbs/honar.webp",
         "width": 440,
         "height": 248,
-        "sha256": "92977fccd94fe27abdec05bc7b35172bc19d309b5788b2d164f192311b8b6367",
-        "bytes": 50744
-      }
+        "sha256": "41210d06dba8127c4ba2213f76b17aef2ceb0c3c96feb1779ca829c1cbb1dfc4",
+        "bytes": 43264
+      },
+      "revision": "0.125.0",
+      "previousSha256": "1829d5669fb67731905ee2db009bbca4c7f86c26c39baad98debcd174608e640",
+      "previousColorRevisions": [
+        "460b2dd07a81f4d3d5ed5e5c8e95fefba2f92c5f0bbd07ec285985a2acd7f25e"
+      ],
+      "originalColorSha256": "0f0552610bc5c0fc0e6f9b064b3a182768ec87006c6ebebcc4020fcbca232734"
     },
     {
       "id": "hvella",
@@ -783,19 +791,23 @@
       "id": "staver",
       "category": "environment",
       "path": "illustrations/staver.webp",
-      "width": 1671,
+      "width": 1672,
       "height": 941,
-      "sha256": "a991e19a10748acea0ae522557e8fbd71b6c5b0ea9abd4d04608d1461324f9de",
-      "bytes": 475938,
-      "originalColorSha256": "4b77489628f7b888d1c672a6d68fc10a8e8a5bd4b05bef92013cc86f6cfc2109",
-      "previousSha256": "4e0c2c134b45592e9d86f8fcfe178e32dddb7e31d763f670c62c1155bba37d41",
+      "sha256": "8da53b6ef571ae91c3e2dcc718f59f00d36b1f50d6eac9764c797c5277e2d441",
+      "bytes": 254480,
       "thumbnail": {
         "path": "illustrations/thumbs/staver.webp",
-        "width": 440,
-        "height": 248,
-        "sha256": "f374ed307f9b900ef75f24f7c33cd55f24bbafdfd1c06a0c9e27cea9a48ceb0a",
-        "bytes": 47030
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "211596d6b36cb1a2f1304b6e87799203397e5cac0f15930c72938329df05f28e",
+        "bytes": 35176
+      },
+      "revision": "0.125.0",
+      "previousSha256": "a991e19a10748acea0ae522557e8fbd71b6c5b0ea9abd4d04608d1461324f9de",
+      "previousColorRevisions": [
+        "4e0c2c134b45592e9d86f8fcfe178e32dddb7e31d763f670c62c1155bba37d41"
+      ],
+      "originalColorSha256": "4b77489628f7b888d1c672a6d68fc10a8e8a5bd4b05bef92013cc86f6cfc2109"
     },
     {
       "id": "ulgenton",
@@ -821,17 +833,21 @@
       "path": "illustrations/union.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "7cc73fd59f3a44c289a0005a030e97223d403bbef3aca23a030ba22c454a0845",
-      "bytes": 411834,
-      "originalColorSha256": "e993fdf4fa0915adb72cfbbaec8f237cc315a46c2742629adbc74324fdbc669e",
-      "previousSha256": "2c443149988a303b98a9565df147f6cda14a1ca3fa909f19d89bde9d8862dab9",
+      "sha256": "166616c566596af539d32cb074d24a4a04641b59295311799ed7c9434a1a22b9",
+      "bytes": 291180,
       "thumbnail": {
         "path": "illustrations/thumbs/union.webp",
-        "width": 440,
-        "height": 248,
-        "sha256": "37a3331a65a7c81de86666fe76c9978bccc7ef69a04f0defc11238b14444ca8f",
-        "bytes": 41024
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "b1837205b66f4304f29e2af0f055815ceb376f4991d4112d0fc1fe92b9d0f200",
+        "bytes": 37898
+      },
+      "revision": "0.125.0",
+      "previousSha256": "7cc73fd59f3a44c289a0005a030e97223d403bbef3aca23a030ba22c454a0845",
+      "previousColorRevisions": [
+        "2c443149988a303b98a9565df147f6cda14a1ca3fa909f19d89bde9d8862dab9"
+      ],
+      "originalColorSha256": "e993fdf4fa0915adb72cfbbaec8f237cc315a46c2742629adbc74324fdbc669e"
     },
     {
       "id": "vargen",
@@ -2359,6 +2375,46 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/author-export-128.webp",
       "sourceMapSha256": "810e45d920fafa2da0b6d89de3f16d65e9e824d2a2a3f44d90eb1dd730fb17cc"
+    },
+    {
+      "id": "lake-vatuno",
+      "category": "environment",
+      "path": "illustrations/lake-vatuno.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "67199a71d54469e9898f8466666d31bf02029ecc30fc9ed11130d9a4bdaa7414",
+      "bytes": 464272,
+      "thumbnail": {
+        "path": "illustrations/thumbs/lake-vatuno.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "d8258a45767c3ad5845eb724ee7729505db3292e265dfe644e91777f13d72eb2",
+        "bytes": 67724
+      },
+      "revision": "0.125.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-22.webp",
+      "sourceMapSha256": "47b39eb430719f452fe949eb2bf765e1fc5c172582226905f6c0c16d2868b837"
+    },
+    {
+      "id": "rizeri-ocean",
+      "category": "environment",
+      "path": "illustrations/rizeri-ocean.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "3bdd9c8ffa75b8532fb9ffa18378cc4b9cc41c7c9f481d396aa5968bc5f94d34",
+      "bytes": 120680,
+      "thumbnail": {
+        "path": "illustrations/thumbs/rizeri-ocean.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "3221fd9b79dd58cbbe6c4443f884c75603e8891b6fa244db9562eb936727c9a1",
+        "bytes": 19200
+      },
+      "revision": "0.125.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-0.webp",
+      "sourceMapSha256": "960c65c5d317fcbe3e6e2873188278460b185fb174291a89dcd098436e38e89a"
     }
   ]
 }

@@ -87,9 +87,9 @@
     },
     {
       "file": "ebb.webp",
-      "width": 1673,
-      "height": 940,
-      "sha256": "cebd2d376fa60a14d9dd69d8d6bed56347d0de9bafb9b0366e4b712325cf7cc6"
+      "width": 1672,
+      "height": 941,
+      "sha256": "d111e4ae528ebe213cf8a19c016e6e565bb1ad568113f2dd41be1633ebfd05a5"
     },
     {
       "file": "emarit-mountains.webp",
@@ -149,7 +149,7 @@
       "file": "honar.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "1829d5669fb67731905ee2db009bbca4c7f86c26c39baad98debcd174608e640"
+      "sha256": "86132aaa60d69a8820c0b30f38abdee3b00464812417b284c3e9b50138547714"
     },
     {
       "file": "hvella.webp",
@@ -302,6 +302,12 @@
       "sha256": "540fa70a2788ab6778bc2488f46a57a17c6007344679158b0063868c8905d94f"
     },
     {
+      "file": "lake-vatuno.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "67199a71d54469e9898f8466666d31bf02029ecc30fc9ed11130d9a4bdaa7414"
+    },
+    {
       "file": "lesser-emarites.webp",
       "width": 1672,
       "height": 941,
@@ -434,6 +440,12 @@
       "sha256": "c49f3dc1f361dcd97b203ab7d967322d9aab01018535db171a363fe5682be62e"
     },
     {
+      "file": "rizeri-ocean.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "3bdd9c8ffa75b8532fb9ffa18378cc4b9cc41c7c9f481d396aa5968bc5f94d34"
+    },
+    {
       "file": "rizerial.webp",
       "width": 1536,
       "height": 1024,
@@ -495,9 +507,9 @@
     },
     {
       "file": "staver.webp",
-      "width": 1671,
+      "width": 1672,
       "height": 941,
-      "sha256": "a991e19a10748acea0ae522557e8fbd71b6c5b0ea9abd4d04608d1461324f9de"
+      "sha256": "8da53b6ef571ae91c3e2dcc718f59f00d36b1f50d6eac9764c797c5277e2d441"
     },
     {
       "file": "ulgenton.webp",
@@ -509,7 +521,7 @@
       "file": "union.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "7cc73fd59f3a44c289a0005a030e97223d403bbef3aca23a030ba22c454a0845"
+      "sha256": "166616c566596af539d32cb074d24a4a04641b59295311799ed7c9434a1a22b9"
     },
     {
       "file": "urnas.webp",
