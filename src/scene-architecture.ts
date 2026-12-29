@@ -673,6 +673,40 @@ function hamlet(g:Sculpt,p:Palette,k:number){
  for(let i=0;i<6;i++){g.b('wood',p.wood,-.25+i*.043,.039,.23,.008,.073,.008);if(i<5)g.rod('wood',p.wood,V(-.25+i*.043,.050,.23),V(-.25+(i+1)*.043,.050,.23),.004)}
  g.c('stone',p.shadow,-.17,.029,-.19,.034,.049);g.c('stone',p.trim,-.17,.058,-.19,.039,.014);g.c('dark','#4c5550',-.17,.066,-.19,.029,.003)
 }
+/** Small domestic settlement at the creator-confirmed approximate source-B
+ * Raven's March anchor. The surveyed local roof footprints avoid the existing
+ * eastern/southern road; no new road, fortification, symbol or institution. */
+function ravenMarchVillage(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#96958a',trim:'#b8b2a4',shadow:'#5c605c',roof:'#39464c',wood:'#59483e',plaster:'#b7ae98',metal:'#887961',cloth:'#773e48',floor:'#939184'}
+ // Modest masonry basement blocks meet the original sloping land at each
+ // footprint without altering the native elevation field or source anchor.
+ // Local base and drop were surveyed using the registered .8692 map scale.
+ const cottage=(x:number,z:number,w:number,d:number,h:number,rh:number,turn:number,timbered:boolean,seed:number,y:number,drop:number)=>{
+   const a=g.at(x,y,z,turn)
+   a.b('stone',p.shadow,0,-drop*.51,0,w*1.03,drop,d*1.03)
+   a.b('stone',p.trim,0,-.005,0,w*1.045,.017,d*1.045)
+   const b=house(a,p,0,0,w,d,h,rh,0,timbered,seed)
+   // Simple weathered painted shutters. The color is decorative; no device,
+   // guild insignia, badge, cross or asserted heraldry.
+   for(const sx of [-1,1])for(const side of [-1,1])
+     b.b('wood',p.cloth,sx*w*.30+side*w*.115,.035+h*.45+h*.13,d*.504+.008,w*.065,h*.27,.008)
+   return b
+ }
+ const main=cottage(-.13,-.09,.19,.21,.145,.125,.05,true,k+1,.064,.110)
+ const stone=cottage(.10,-.175,.155,.18,.155,.105,-.12,false,k+2,.041,.110)
+ const annex=cottage(-.32,.015,.12,.13,.10,.083,-.08,true,k+3,.043,.090)
+ // One domestic porch, simple burgundy cloth and warm glazed lanterns.
+ // Their compact eaves remain inside the surveyed dry, road-clear footprint.
+ main.b('cloth',p.cloth,0,.122,.124,.082,.008,.036,0,true)
+ for(const side of [-1,1])main.b('wood',p.wood,side*.033,.077,.140,.006,.088,.007)
+ for(const [b,z] of [[main,.105],[stone,.090]] as const){
+   b.b('wood',p.wood,.025,.126,z+.006,.019,.009,.018)
+   b.b('glass','#d5a360',.025,.115,z+.012,.012,.022,.009).userData.localLantern=true
+   b.b('metal',p.metal,.025,.130,z+.012,.016,.005,.014)
+ }
+ // Small domestic supplies beneath the low annex eave (not public road).
+ for(let i=0;i<3;i++)annex.b('wood',i%2?p.shadow:p.wood,-.038+i*.026,.015,-.080,.019,.028,.022,0,true)
+}
 /** Hidden Ponds: compact stone-roof village silhouette on the documented island. */
 function hiddenPondsVillage(g:Sculpt,p:Palette,k:number){
  // The masked elite of Ebb: closed island precinct, stately mansions and a guarded entrance.
@@ -1999,7 +2033,7 @@ function indramPort(g:Sculpt,p:Palette,k:number){
 
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -2031,6 +2065,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='walled-market')walledMarket(g,p,k)
   else if(arch==='market-capital'||arch==='district')district(g,p,k,arch==='market-capital')
   else if(arch==='hamlet')hamlet(g,p,k)
+  else if(arch==='raven-march-village')ravenMarchVillage(g,p,k)
   else if(arch==='hidden-ponds-village')hiddenPondsVillage(g,p,k)
   else if(arch==='arnill-ponds-village')arnillPondsVillage(g,p,k)
   else if(arch==='cold-hearth-village')coldHearthVillage(g,p,k)
