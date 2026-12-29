@@ -391,4 +391,11 @@
 }
 @media(max-width:360px){
  .model-index-grid{grid-template-columns:minmax(0,1fr)}
+}/* The search icon and padding must reserve space before the input grows.
+   In the 600px Russian layout the previous width:100% overflowed its label
+   even though the outer gallery still fit. */
+@media(max-width:720px){
+ .model-index-search{flex:1 1 160px;min-width:min(160px,100%);max-width:100%}
+ .model-index-search input{flex:1 1 0;min-width:0;width:0;max-width:100%}
 }
+.model-index-search:focus-within{border-color:#e6c488;box-shadow:0 0 0 1px #e6c48866}
