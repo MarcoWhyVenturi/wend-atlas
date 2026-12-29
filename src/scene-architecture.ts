@@ -1850,17 +1850,36 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
  house(g,p,-.29,.047,.18,.22,.146,.141,-.21,true,k+2)
  // Eastern approach is an open lane, not obstructed by a copy of a lodge.
  house(g,p,-.29,.29,.18,.16,.113,.12,.19,true,k+4)
- // Winter Bears training courtyard: open hard-packed exercise space,
- // round wooden targets and warming shelter; no invented unit coat of arms.
+ // Winter Bears training courtyard: the wooden practice dummies and low
+ // log hurdles follow the existing Helziver illustration. No unit heraldry.
  road(g,{...p,floor:'#a6b3b2'},.275,.273,.24,.19)
  for(const side of [-1,1]){
   for(let j=0;j<5;j++)g.b('wood',p.wood,.275+side*.119,.031,.192+j*.035,.011,.062,.011)
   g.rod('wood',p.wood,V(.275+side*.119,.041,.192),V(.275+side*.119,.041,.349),.005)
  }
  for(let j=0;j<3;j++){
-  const x=.20+j*.067,zz=.337;g.b('wood',p.wood,x,.062,zz,.011,.122,.014)
-  g.add(cyl,'wood','#806a50',x,.095,zz-.012,.026,.010,.026,Math.PI/2)
-  g.add(cyl8,'metal','#a99574',x,.095,zz-.020,.008,.006,.008,Math.PI/2)
+  const x=.20+j*.067,zz=.337,dummy=g.at(x,0,zz,(j-1)*.04)
+  // Broad bound wooden/straw torsos, rounded head and short angled arms
+  // make the exercise figures read distinctly from simple fence posts.
+  dummy.b('wood',p.wood,0,.058,0,.011,.104,.012)
+  for(const s of [-1,1]){
+   dummy.rod('wood',p.wood,V(0,.055,0),V(s*.021,.008,.010),.004)
+   dummy.rod('wood',p.wood,V(s*.014,.096,0),V(s*.024,.082,0),.009)
+  }
+  dummy.rod('wood',p.wood,V(0,.055,0),V(0,.008,-.018),.004)
+  dummy.c('wood','#a68d67',0,.085,0,.018,.057,.021)
+  dummy.b('wood','#8e7653',0,.113,0,.042,.015,.027)
+  dummy.c('wood','#a68d67',0,.134,0,.014,.028,.013)
+  for(const y of [.070,.092])dummy.b('wood','#705c43',0,y,0,.039,.004,.037)
+ }
+ // Paired low log obstacles fit entirely in the existing open yard;
+ // no change to the two carriageways, gateway apertures or snow shelter.
+ for(const [z,h] of [[.216,.040],[.263,.054]]){
+  for(const x of [.185,.275]){
+   g.b('wood',p.wood,x,h*.42,z,.012,h*.84,.017)
+   g.b('stone',p.trim,x,.006,z,.024,.012,.025)
+  }
+  g.rod('wood','#8f7654',V(.177,h,z),V(.283,h,z),.008)
  }
  const shelter=g.at(.351,0,.232,0)
  for(const x of [-.040,.040])for(const z of [-.025,.025])shelter.b('wood',p.wood,x,.05,z,.009,.10,.009)
