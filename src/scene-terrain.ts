@@ -310,9 +310,21 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       // authoritative; this is local terrain interpretation.
       float exposure=smoothstep(.35,.82,slope)*smoothstep(.32,.78,fbm(vec2(p.x*1.5+p.y*.43,pWorld.y*3.2+p.y*.32)))*smoothstep(.35,1.1,alt);
       snow*=1.-exposure*(.42+.37*cliff);
+      // Real cross-slope concavity catches snow in mountain gullies.
+      // The heightfield remains untouched and the feature is limited to
+      // cold highlands at a readable scale; steep exposed rock stays bare.
+      if(cold>.23&&alt>.55&&pixelWorld<.18){
+        vec2 side=normalize(vec2(-n.z,n.x)+vec2(.0001,0.));
+        vec2 reach=side*.16/worldSize;
+        float trough=(terrainH(mapUV+reach)+terrainH(mapUV-reach))*.5-alt;
+        float pocket=smoothstep(.006,.063,trough)*smoothstep(.23,.62,cold);
+        float broken=smoothstep(.20,.78,fbm(vec2(p.x*1.8+p.y*.65,alt*4.2+p.y*.34)));
+        float runoff=pocket*(.56+.44*broken)*(1.-smoothstep(.52,.88,slope));
+        snow=max(snow,runoff*.80);
+      }
       snow=clamp(snow,0.,1.);
       float snowWeather=fbm(p*3.2+vec2(pWorld.y,alt*.7));
-      base=mix(base,mix(vec3(.59,.69,.76),vec3(.93,.94,.90),snowWeather),snow);
+      base=mix(base,mix(vec3(.57,.68,.76),vec3(.94,.96,.94),smoothstep(.10,.89,snowWeather)),snow);
       // Three original painterly albedo tiles are detail materials only.
       // The actual geography and climate palette remain the registered map data.
       // Two rotated samples and mirrored wrapping suppress repetitive tile seams;
@@ -386,7 +398,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry)*(1.-sandMask*.88));
       // Screen-space bump derivative: geometry supplies the main slope,
       // micro relief is bounded and fades at distant map scales.
-      float bump=((grain-.5)*.015*microFade+(fine-.5)*.003*fineFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump-fault*.011)*(1.-sandMask*.78)+sandMask*sandRipple*.00065;
+      float bump=((grain-.5)*.015*microFade+(fine-.5)*.003*fineFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump-fault*.011)*(1.-sandMask*.78)*(1.-snow*.56)+sandMask*sandRipple*.00065;
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);
