@@ -1014,26 +1014,67 @@ function arcadedHouse(g:Sculpt,p:Palette,x:number,z:number,w:number,d:number,h:n
  for(const side of [-1,1])windowArch(a,p,side*w*.29,.035+h*.38,d*.507,w*.18,h*.40,0,side>0)
  return a
 }
-function honarTown(g:Sculpt,p:Palette,k:number,coastal=false){
- const a=terrace(g,p,0,-.18,.60,.33,.075)
- arcadedHouse(a,p,0,-.035,.32,.25,.18,k)
- arcadedHouse(a,p,-.21,.07,.15,.17,.14,k+1,-.1)
- arcadedHouse(a,p,.21,.05,.16,.19,.16,k+2,.06)
- colonnade(a,p,0,.171,4,.085,.11)
- stairway(g,p,0,.10,.17,.20,.09,5)
+/** Interpret the three existing regional paintings in actual geometry:
+ * Rizerial's market and fortified city; Hvella's stepped coastal hillside;
+ * Ulgenton's stone quays and warehouses. All remain the original locations. */
+function honarBellTower(g:Sculpt,p:Palette,x:number,z:number,h:number,k:number){
+ const a=g.at(x,.008,z),w=.096,d=.096
+ a.b('stone',p.shadow,0,.022,0,w*1.14,.044,d*1.14,0,true)
+ a.b('stone',p.wall,0,h*.34,0,w,h*.68,d,0,true)
+ for(const s of [-1,1])for(const zz of [-1,1])a.b('stone',p.trim,s*w*.43,h*.5,zz*d*.43,.015,h,.015,0,true)
+ for(let j=0;j<4;j++){const angle=j*Math.PI/2;windowArch(a,p,Math.sin(angle)*w*.506,h*.30,Math.cos(angle)*d*.506,.024,.040,angle,j===k%4)
+  colonnade(a.at(0,h*.67,0),p,Math.sin(angle)*w*.49,Math.cos(angle)*d*.49,2,.046,.068,angle)}
+ a.b('stone',p.trim,0,h+.004,0,w*1.1,.026,d*1.1);hip(a,p,w,d,h+.015,.050)
+ a.rod('metal',p.metal,V(0,h+.061,0),V(0,h+.083,0),.0035)
+}
+function honarMarketCourtyard(g:Sculpt,p:Palette,x:number,z:number,w=.26){
+ const a=g.at(x,0,z);road(a,p,0,0,w,w*.82)
+ const stone=p.trim;a.c('stone',p.shadow,0,.018,0,.055,.036);a.c('stone',stone,0,.037,0,.052,.022)
+ a.c('glass','#448d8a',0,.050,0,.039,.004);a.c('stone',stone,0,.059,0,.013,.023)
+ a.c('glass','#7dc4bf',0,.083,0,.003,.041)
+ for(let j=0;j<12;j++){const t=j*TAU/12;a.b('stone',p.wall,Math.cos(t)*.049,.047,Math.sin(t)*.049,.018,.014,.018,-t)}
  for(const side of [-1,1]){
-  arcadedHouse(g,p,side*.29,.18,.18,.23,.14,k+3,side*.16)
-  arcadedHouse(g,p,side*.21,.35,.16,.16,.12,k+4,side*.19)
-  smallTree(g,p,side*.40,.24,true,k+side)
-  smallTree(g,p,side*.26,.43,false,k+3)
+  const q=a.at(side*.10,0,.02)
+  market(q,p,0,0,side);for(const z of [-.077,.084]){q.c('plaster','#b47545',side*.037,.016,z,.016,.032);smallTree(q,p,side*.037,z,false,side)}
  }
- if(coastal){
-  for(const x of [-.15,.15]){
-   g.b('stone',p.shadow,x,.022,.45,.15,.045,.13)
-   g.b('wood',p.wood,x,.043,.56,.12,.022,.20)
-   for(let i=0;i<4;i++)g.c('wood',p.wood,x+(i%2?-.054:.054),.065,.49+Math.floor(i/2)*.10,.009,.12)
-  }
- }else{road(g,p,0,.33,.20,.33);squareTower(g,p,.27,-.25,.11,.25,false,k)}
+}
+function honarTown(g:Sculpt,p:Palette,k:number,coastal=false,id=''){
+ p={...p,wall:'#c0a178',trim:'#dfc39b',shadow:'#8c765d',roof:'#a45c3a',cloth:'#d6b98b',floor:'#b29a7d'}
+ if(!coastal){
+  const upper=terrace(g,p,0,-.24,.77,.43,.106),court=terrace(g,p,0,.12,.81,.34,.055)
+  const hall=upper.at(0,0,-.016);hall.b('stone',p.wall,0,.098,0,.265,.196,.225,0,true);hall.b('stone',p.trim,0,.196,0,.29,.024,.25,0,true)
+  hip(hall,p,.265,.225,.205,.069);dome(hall,p,0,.252,0,.077,.085);colonnade(hall,p,0,.135,3,.086,.142);colonnade(hall,p,.145,0,2,.10,.142,Math.PI/2)
+  for(const side of [-1,1]){arcadedHouse(upper,p,side*.265,-.059,.16,.20,.18,k+side);squareTower(upper,p,side*.355,-.155,.095,.28,false,k+side);arcadedHouse(court,p,side*.29,.072,.16,.17,.135,k+side+2);smallTree(court,p,side*.29,.17,false,k+side)}
+  wall(upper,p,[-.37,-.21],[.37,-.21],.145,.04);wall(upper,p,[-.37,-.21],[-.37,.15],.14,.038);wall(upper,p,[.37,-.21],[.37,.15],.14,.038)
+  stairway(g,p,0,-.018,.20,.19,.105,7);honarMarketCourtyard(court,p,0,.035,.40)
+  for(const side of [-1,1]){smallTree(g,p,side*.40,.24,true,k+side);smallTree(g,p,side*.27,.41,false,k+3)}
+  road(g,p,0,.34,.18,.25);return
+ }
+ if(id==='psd-180'){
+  // Hvella: compact, terraced hill town with an open low-roof tower.
+  const top=terrace(g,p,.015,-.31,.65,.33,.19),mid=terrace(g,p,0,-.028,.76,.33,.105),low=terrace(g,p,-.02,.245,.73,.28,.041)
+  honarBellTower(top,p,.10,-.037,.35,k);arcadedHouse(top,p,-.115,-.015,.26,.21,.19,k+2)
+  for(const side of [-1,1]){arcadedHouse(mid,p,side*.25,-.06,.17,.22,.17,k+side);arcadedHouse(mid,p,side*.145,.097,.16,.17,.133,k+3);arcadedHouse(low,p,side*.25,.035,.16,.15,.125,k+side+4);smallTree(mid,p,side*.327,.08,true,k+side);smallTree(low,p,side*.13,.12,false,k)}
+  colonnade(mid,p,0,-.125,3,.085,.117);stairway(g,p,0,.118,.16,.26,.109,7);stairway(g,p,0,.389,.16,.19,.045,4)
+  for(const side of [-1,1])wall(top,p,[side*.32,-.16],[side*.32,.13],.075,.031)
+  // Terraced approach and small shoreline piers on the original harbor side.
+  for(const x of [-.23,.23]){g.b('stone',p.shadow,x,.026,.42,.15,.052,.13);g.b('wood',p.wood,x,.045,.51,.117,.018,.20);for(let i=0;i<3;i++)g.c('wood',p.wood,x+(i%2?-.05:.05),.061,.46+i*.053,.008,.090)}
+  return
+ }
+ // Ulgenton: terracotta basin with a distinct fortified stone quay and sheds.
+ const hill=terrace(g,p,0,-.28,.66,.38,.116),quay=terrace(g,p,0,.13,.83,.33,.061)
+ honarBellTower(hill,p,-.22,-.075,.30,k);arcadedHouse(hill,p,.09,-.055,.27,.22,.163,k+1)
+ for(const side of [-1,1]){
+  arcadedHouse(quay,p,side*.24,-.014,.22,.18,.145,k+side+2);colonnade(quay,p,side*.24,.094,2,.088,.095)
+  wall(g,p,[side*.41,-.22],[side*.41,.23],.111,.05);squareTower(g,p,side*.41,.26,.10,.27,false,k+side)
+  smallTree(hill,p,side*.295,.13,true,k+side)
+ }
+ road(quay,p,0,.07,.20,.32);stairway(g,p,0,.28,.19,.17,.065,5)
+ for(const x of [-.29,0,.29]){
+  g.b('stone',p.wall,x,.026,.40,.17,.052,.15,0,true);g.b('wood',p.wood,x,.045,.53,.13,.022,.26)
+  for(let i=0;i<5;i++){const z=.435+i*.045;g.c('wood',p.wood,x+(i%2?-.060:.060),.066,z,.009,.092)}
+  for(let j=0;j<3;j++)g.b('wood',p.wood,x-.04+j*.04,.083,.40,.031,.052,.035,0,true)
+ }
 }
 function tradePortCapital(g:Sculpt,p:Palette,k:number,cream=false,authoredGate=false){
  if(authoredGate)p={...p,roof:'#344552',wood:'#594b40',cloth:'#263947',wall:'#8f9691',trim:'#c0bca9'}
@@ -1141,7 +1182,7 @@ const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id='',enhanced=false){
  const authored=enhanced&&id==='psd-131'&&!!signatureCathedral,authoredGate=enhanced&&id==='psd-137'&&!!arkheitGate,authoredHall=enhanced&&id==='psd-141'&&!!seismitHall,authoredPalace=enhanced&&id==='psd-181'&&!!metronusPalace,authoredKeep=enhanced&&id==='psd-146'&&!!ferKeep,authoredCouncil=enhanced&&id==='psd-145'&&!!councilSignature.group,authoredWinter=enhanced&&id==='psd-173'&&!!winterSignature.group;
- const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':authoredKeep?':authored-fer-keep':authoredCouncil?':authored-asaliy-hall':authoredWinter?':authored-karve-hall':'')
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+(arch.startsWith('honar-')?id+':':'')+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':authoredKeep?':authored-fer-keep':authoredCouncil?':authored-asaliy-hall':authoredWinter?':authored-karve-hall':'')
  if(!templates.has(key)){
   const g=new Sculpt()
   if(arch==='asaliy-council')civicCapital(g,p,k,authoredCouncil)
@@ -1152,7 +1193,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='woodland-hall')woodlandHall(g,p,k)
   else if(arch==='lakeside-town')lakesideTown(g,p,k)
   else if(arch==='mountain-town')mountainTown(g,p,k)
-  else if(arch==='honar-town'||arch==='honar-port')honarTown(g,p,k,arch==='honar-port')
+  else if(arch==='honar-town'||arch==='honar-port')honarTown(g,p,k,arch==='honar-port',id)
   else if(arch==='indram-port')indramPort(g,p,k)
   else if(arch==='tall-gothic-city')tallGothicCity(g,p,k,authored)
   else if(arch==='seismit-trade-city')seismitTradeCity(g,p,k,authoredHall)

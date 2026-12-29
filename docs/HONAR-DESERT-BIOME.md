@@ -7,3 +7,7 @@ The 2400 × 1256 v7 terrain field derives from v6. It adds approximately 0.245 m
 Validation: TypeScript, Vite production build, data and asset-integrity check; actual Windows WebGL QA at 1440 × 900 (Honar South, Rizerial, Vatuno, Metronus, Karve). All five sampled 60 FPS after loading, desert foliage batches absent in Karve; vegetation and 2D toggles clear desert foliage independently. No browser errors in the targeted run. Screenshots and metrics are in the local QA folder. The scene still needs further architecture, water-edge and plant-detail refinement before a CK3-quality claim.
 
 The heightfield can be regenerated with `node scripts/derive-honar-dunes.cjs` and an installed `pngjs` module (or WEND_PNGJS). The local hardware QA runs via `node scripts/qa-honar.cjs dist <output>` with Playwright and Chromium. No third-party art was added.
+
+## v0.75 — regional settlement silhouettes
+
+The existing illustrations now guide distinct city compositions: Rizerial has an arcaded domed market hall, fortified walls, a fountain and courtyard; Hvella has terraced buildings with an open low-roof tower; Ulgenton has sandstone harbor warehouses and fortified quay details. Geometry is procedural and local, not new lore. Seven scene samples ran at 60 FPS after loading, with independent vegetation and 2D switches; no browser errors. Further work is needed to connect the actual waterfront piers to the observed shoreline and refine the architecture's raised slab silhouette.
