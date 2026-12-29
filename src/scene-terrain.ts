@@ -493,7 +493,14 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     warmSea=mix(warmSea,vec3(.35,.47,.34),shallow*.55);
     col=mix(col,warmSea,honarWater*.62);
     col*=.86+.25*clouds;
-    col=mix(col,mix(vec3(.063,.174,.209),vec3(.145,.281,.266),near*.65),lake*.75);
+    // Closed inland water bodies get a quiet, visible shallow shelf and
+    // deeper blue-green water. This reads as a lake rather than ocean foam
+    // or a flat colour cutout, without changing its registered shore.
+    float lakeShelf=1.-smoothstep(.65,7.4,d);
+    vec3 lakeDepth=mix(vec3(.036,.115,.158),vec3(.119,.257,.235),lakeShelf*.78);
+    vec3 lakeBed=mix(vec3(.18,.275,.211),vec3(.28,.38,.27),sandPatch);
+    lakeDepth=mix(lakeDepth,lakeBed,lakeShelf*lakeShelf*.48);
+    col=mix(col,lakeDepth*(.92+.15*clouds),lake*.87);
     // Isotropic moving capillary fields replace the old long diagonal stripes.
     // A subpixel fade suppresses shimmer and aliasing in the world overview.
     vec2 drift=vec2(time*.13,-time*.08)*waves;
@@ -625,9 +632,18 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float streak=smoothstep(.74,.98,ripple*.66+ripple2*.34)*smoothstep(.53,.84,noise2(vec2(longitudinal*1.8,crossing*3.1)+drift));
     col+=reflectionTint*streak*closeWater*(.032+.038*near)*(1.-lake*.54)*waves;
     // Inland water has fine reflected sky bands too, without ocean surf.
-    float lakeRipple=sin(dot(p,vec2(3.7,9.4))+fbm(p*.70)*5.2-time*.61*waves);
-    float lakeGlints=smoothstep(.63,.98,lakeRipple)*smoothstep(.30,.76,noise2(p*2.6))*lake*closeWater*waves;
-    col+=vec3(.10,.15,.17)*lakeGlints*(.39+.61*fresnel);
+    // Fine, overlapping freshwater wind ripples with gradual, broken
+    // highlights and screen-space filtering. Deliberately no whitecaps.
+    if(lake>.002){
+    float lakePhase=dot(p,vec2(12.7,24.4))+fbm(p*2.35)*8.1-time*.72*waves;
+    float lakePhase2=dot(p,vec2(-20.4,12.6))+fbm(p*1.19)*3.4+time*.51*waves;
+    float lAA=1.-smoothstep(.65,2.9,pixelWorld*30.0);
+    float lakeRipple=sin(lakePhase+.46*sin(lakePhase2));
+    float patches=smoothstep(.29,.82,fbm(p*4.1+drift*.4));
+    float lakeGlints=smoothstep(.71,.97,lakeRipple)*(.17+.83*patches)*lake*closeWater*waves*lAA;
+    col+=mix(vec3(.045,.072,.079),reflectionTint,.18)*lakeGlints*(.30+.45*fresnel);
+    col*=1.+lake*closeWater*lAA*(.016*lakeRipple)*waves;
+    }
     // Coarse chamfer distances are exactly registered but produce angular
     // iso-lines when drawn as bright narrow foam bands. Warp only the
     // visual foam coordinate (never the shore geometry), and break the
