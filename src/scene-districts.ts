@@ -27,6 +27,16 @@ function surfaceTile(roof:boolean){const old=tiles.get(roof);if(old)return old;c
  for(let y=0;y<128;y+=band){let shift=(Math.floor(y/band)%2)*13;for(let x=-28;x<128;x+=roof?26:32){const v=180+Math.floor(rng()*58),xx=x+shift;c.fillStyle='rgb('+v+','+v+','+(v-4)+')';c.fillRect(xx,y,roof?25:31,band-1);c.fillStyle='rgba(60,55,49,.42)';c.fillRect(xx,y+band-2,roof?25:31,1);c.fillStyle='rgba(255,250,232,.22)';c.fillRect(xx,y+1,roof?25:31,1)}}
  for(let i=0;i<1200;i++){const v=80+Math.floor(rng()*155);c.fillStyle='rgba('+v+','+v+','+v+',.09)';c.fillRect(rng()*128,rng()*128,.5+rng()*2,.5+rng()*2)}const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tiles.set(roof,t);return t}
 
+type Footprint={p:THREE.Vector2;u:THREE.Vector2;v:THREE.Vector2;hw:number;hd:number}
+function footprint(p:THREE.Vector2,w:number,d:number,rot:number):Footprint{
+ return {p:p.clone(),u:new THREE.Vector2(Math.cos(rot),-Math.sin(rot)),v:new THREE.Vector2(Math.sin(rot),Math.cos(rot)),hw:w*.61+.012,hd:d*.61+.012}
+}
+function overlaps(a:Footprint,b:Footprint){const shift=b.p.clone().sub(a.p);for(const axis of [a.u,a.v,b.u,b.v]){
+ const reach=a.hw*Math.abs(a.u.dot(axis))+a.hd*Math.abs(a.v.dot(axis))+b.hw*Math.abs(b.u.dot(axis))+b.hd*Math.abs(b.v.dot(axis));if(Math.abs(shift.dot(axis))>=reach)return false
+}return true}
+function inside(p:THREE.Vector2,f:Footprint,pad=.014){const d=p.clone().sub(f.p);return Math.abs(d.dot(f.u))<f.hw+pad&&Math.abs(d.dot(f.v))<f.hd+pad}
+const corners=(f:Footprint)=>[-1,1].flatMap(a=>[-1,1].map(b=>f.p.clone().addScaledVector(f.u,a*f.hw).addScaledVector(f.v,b*f.hd)));
+
 const palette={stone:new THREE.Color('#8e8471'),timber:new THREE.Color('#654d3a'),dark:new THREE.Color('#302e29'),glass:new THREE.Color('#b09c67'),roof:new THREE.Color('#48575d'),ground:new THREE.Color('#70624b')}
 type DistrictModel=ReturnType<typeof batches>&{setDetail:(active:boolean)=>{count:number;triangles:number;lights:number}}
 type Piece={pos:THREE.Vector3;scale:THREE.Vector3;rotation:number;color:THREE.Color;roof:boolean;glass?:boolean;timber?:boolean;cloth?:boolean}
@@ -49,15 +59,32 @@ function batches(pieces:Piece[]){const group=new THREE.Group(),mats:THREE.MeshSt
  * territorial claims or changes to the 2D chart. Shared material batches per
  * visible district, built only at close zoom. */
 export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],terrain:Terrain){
- const g=new THREE.Group();g.name='Terrain-aware illustrated city outskirts';const eligible=entries.filter(e=>['city','capital'].includes(e.kind));const warmIds=new Set(['psd-179','psd-180','psd-181','psd-182']);const squads=eligible.map(e=>({id:e.id,kind:e.kind,warm:warmIds.has(e.id),civic:e.id==='psd-145',xy:terrain.anchor(e.xy[0],e.xy[1]),model:null as DistrictModel|null,houses:0,lanes:0,stalls:0,links:0,groundPatches:0,groundTriangles:0,propWells:0,propYards:0,propStorage:0,propInstances:0}));
+ // Karve's mapped shore is a narrow peninsula. Choose its strongest
+ // available landward sector rather than dropping the harbor neighborhood
+ // when a random ring happens to face the sea.
+ const sectorFor=(id:string,xy:GridPoint)=>{
+  if(id!=='psd-173')return random(hash(id))()*Math.PI*2;
+  let best=-1,result=0;
+  for(let j=0;j<48;j++){const angle=j*Math.PI/24;let score=0;
+   for(const r of [1.2,1.4,1.6,1.8,2.0,2.2])for(const offset of [-.28,0,.28]){
+    const x=xy.x+Math.cos(angle+offset)*r/terrain.width,y=xy.y+Math.sin(angle+offset)*r/terrain.height;
+    if(!terrain.land(x,y)||terrain.clearSurface(x,y))continue;
+    const dx=.075/terrain.width,dz=.075/terrain.height,gradient=Math.hypot((terrain.elevation(x+dx,y)-terrain.elevation(x-dx,y))/.15,(terrain.elevation(x,y+dz)-terrain.elevation(x,y-dz))/.15);
+    if(gradient<.56)score+=1-gradient*.6
+   }
+   if(score>best){best=score;result=angle}
+  }
+  return result
+ };
+ const g=new THREE.Group();g.name='Terrain-aware illustrated city outskirts';const eligible=entries.filter(e=>['city','capital'].includes(e.kind));const warmIds=new Set(['psd-179','psd-180','psd-181','psd-182']);const squads=eligible.map(e=>({id:e.id,kind:e.kind,warm:warmIds.has(e.id),civic:e.id==='psd-145',xy:terrain.anchor(e.xy[0],e.xy[1]),model:null as DistrictModel|null,houses:0,lanes:0,stalls:0,links:0,groundPatches:0,groundTriangles:0,propWells:0,propYards:0,propStorage:0,propInstances:0,footprintRejected:0,pathRejected:0,doorLanes:0}));
  function build(c:(typeof squads)[number]){const rng=random(hash(c.id)),pieces:Piece[]=[],housePieces:Piece[]=[],placements:DistrictModulePlace[]=[],capital=c.kind==='capital',warm=c.warm,civic=c.civic,climate=terrain.climate(c.xy.x,c.xy.y),cold=climate.cold>.25,dry=climate.dry>.35,ash=climate.ash>.35,center=new THREE.Vector3((c.xy.x-.5)*terrain.width,0,(c.xy.y-.5)*terrain.height);const radius=capital?1.11:.99,centerLevel=terrain.elevation(c.xy.x,c.xy.y);const stone=(warm?new THREE.Color('#b9a785'):civic?new THREE.Color('#b5a27e'):palette.stone.clone()).lerp(new THREE.Color('#b6b9b6'),climate.cold*.7).lerp(new THREE.Color('#a79072'),climate.dry*.6).lerp(new THREE.Color('#6f6863'),climate.ash*.55),roof=(warm?new THREE.Color('#945c36'):civic?new THREE.Color('#526472'):palette.roof.clone()).lerp(new THREE.Color('#7e543a'),dry?.83:.05).lerp(new THREE.Color('#554e48'),ash?.67:.02);
-  const used:THREE.Vector2[]=[];let count=0;const sector=rng()*Math.PI*2;const groupCounts=[0,0,0];const groups:Piece[][]=[[],[],[]],supports:Piece[][]=[[],[],[]],positions:DistrictModulePlace[][]=[[],[],[]],locations:THREE.Vector2[][]=[[],[],[]];
-  for(let attempt=0;attempt<126&&count<(capital?32:19);attempt++){
+  const used:THREE.Vector2[]=[],footprints:Footprint[]=[];c.footprintRejected=0;c.pathRejected=0;c.doorLanes=0;let count=0;const baseSector=rng()*Math.PI*2,karve=c.id==='psd-173',sector=karve?sectorFor(c.id,c.xy):baseSector;const groupCounts=[0,0,0];const groups:Piece[][]=[[],[],[]],supports:Piece[][]=[[],[],[]],positions:DistrictModulePlace[][]=[[],[],[]],locations:THREE.Vector2[][]=[[],[],[]];
+  for(let attempt=0;attempt<210&&count<(capital?32:19);attempt++){
    // Three irregular groups, not a ring of identical evenly spaced houses.
-   const group=attempt%3,angle=sector+group*2.1+(rng()-.5)*.76,r=radius+.10+rng()*(capital?.72:.52),wx=center.x+Math.cos(angle)*r,wz=center.z+Math.sin(angle)*r,x=wx/terrain.width+.5,y=wz/terrain.height+.5;
+   const group=attempt%3,angle=sector+group*2.1+(rng()-.5)*.76,r=radius+.10+rng()*(karve?1.10:capital?.72:.52),wx=center.x+Math.cos(angle)*r,wz=center.z+Math.sin(angle)*r,x=wx/terrain.width+.5,y=wz/terrain.height+.5;
    if(x<.005||x>.995||y<.005||y>.995||!terrain.land(x,y)||terrain.clearSurface(x,y))continue;const pos=new THREE.Vector2(wx,wz);if(used.some(p=>p.distanceTo(pos)<.19))continue;
-   const form=Math.floor(rng()*4),ww=.115+rng()*.076,dd=.13+rng()*.09,hh=(form===0&&capital?.18:form===2?.075:.11)+rng()*.065,rr=(warm?.041:form===1?.105:.063)+rng()*(warm?.018:.042),rot=angle+Math.PI*.5+(rng()-.5)*.26;const level=terrain.elevation(x,y),edge=[[-ww/2,-dd/2],[ww/2,-dd/2],[-ww/2,dd/2],[ww/2,dd/2]].map(([ax,az])=>terrain.elevation((wx+ax*Math.cos(rot)+az*Math.sin(rot))/terrain.width+.5,(wz-ax*Math.sin(rot)+az*Math.cos(rot))/terrain.height+.5));if(warm&&[[-ww*.62,-dd*.64],[ww*.62,-dd*.64],[-ww*.62,dd*.64],[ww*.62,dd*.64]].some(([ax,az])=>!terrain.land((wx+ax*Math.cos(rot)+az*Math.sin(rot))/terrain.width+.5,(wz-ax*Math.sin(rot)+az*Math.cos(rot))/terrain.height+.5)))continue;if(Math.max(...edge)-Math.min(...edge)>.085||Math.abs(level-centerLevel)>.54)continue;
-   used.push(pos);locations[group].push(pos.clone());count++;groupCounts[group]++;const base=Math.max(level,...edge),foundation=Math.max(.025,base-Math.min(...edge)+.01),cos=Math.cos(rot),sin=Math.sin(rot),tone=.85+rng()*.28;
+   const form=Math.floor(rng()*4),ww=(.115+rng()*.076)*(karve?.84:1),dd=(.13+rng()*.09)*(karve?.84:1),hh=(form===0&&capital?.18:form===2?.075:.11)+rng()*.065,rr=(warm?.041:form===1?.105:.063)+rng()*(warm?.018:.042),baseRot=angle+Math.PI*.5+(rng()-.5)*.26;let rot=baseRot;if(terrain.roadDistance){const oldD=terrain.roadDistance(x,y);if(oldD<.95){let best=oldD-.08,bestAngle=baseRot;for(let j=0;j<18;j++){const a=j*Math.PI/9;for(const r of [.23,.43,.64]){const xx=x+Math.sin(a)*r/terrain.width,yy=y+Math.cos(a)*r/terrain.height;if(!terrain.land(xx,yy))continue;const d=terrain.roadDistance(xx,yy)+r*.07;if(d<best){best=d;bestAngle=a}}}rot=bestAngle+Math.atan2(Math.sin(baseRot-bestAngle),Math.cos(baseRot-bestAngle))*.07}}const fp=footprint(pos,ww,dd,rot);if(footprints.some(q=>overlaps(fp,q))||corners(fp).some(p=>{const x=p.x/terrain.width+.5,y=p.y/terrain.height+.5;const road=terrain.roadDistance?.(x,y)??99;return !terrain.land(x,y)||(terrain.clearSurface(x,y)&&(road<.16||road>.29))})){c.footprintRejected++;continue}const level=terrain.elevation(x,y),edge=[[-ww/2,-dd/2],[ww/2,-dd/2],[-ww/2,dd/2],[ww/2,dd/2]].map(([ax,az])=>terrain.elevation((wx+ax*Math.cos(rot)+az*Math.sin(rot))/terrain.width+.5,(wz-ax*Math.sin(rot)+az*Math.cos(rot))/terrain.height+.5));if(warm&&[[-ww*.62,-dd*.64],[ww*.62,-dd*.64],[-ww*.62,dd*.64],[ww*.62,dd*.64]].some(([ax,az])=>!terrain.land((wx+ax*Math.cos(rot)+az*Math.sin(rot))/terrain.width+.5,(wz-ax*Math.sin(rot)+az*Math.cos(rot))/terrain.height+.5)))continue;if(Math.max(...edge)-Math.min(...edge)>(karve?.105:.085)||Math.abs(level-centerLevel)>.54)continue;
+   used.push(pos);footprints.push(fp);locations[group].push(pos.clone());count++;groupCounts[group]++;const base=Math.max(level,...edge),foundation=Math.max(.025,base-Math.min(...edge)+.01),cos=Math.cos(rot),sin=Math.sin(rot),tone=.85+rng()*.28;
    if(civic||warm||!dry&&!ash){positions[group].push({kind:civic?(form===0||form===1?'Asaliy civic townhouse':'Asaliy artisan arcade'):warm?(form===1||form===0?'Honar terracotta lodge':'Honar courtyard house'):cold?'Northern stone lodge':form===2||form===1?'Merchant workshop':'Gothic townhouse',x:wx,y:base,z:wz,w:ww*1.15,h:hh+rr,d:dd*1.16,turn:rot,tint:new THREE.Color('#ffffff').lerp(new THREE.Color('#c5b79c'),((hash(c.id)+attempt*97)%31)/155)})}
    const add=(ax:number,ay:number,az:number,sx:number,sy:number,sz:number,col:THREE.Color,roof=false)=>groups[group].push({pos:new THREE.Vector3(wx+ax*cos+az*sin,base+ay,wz-ax*sin+az*cos),scale:new THREE.Vector3(sx,sy,sz),rotation:rot,color:col,roof,glass:col===palette.glass,timber:col===palette.timber});
    supports[group].push({pos:new THREE.Vector3(wx,base-foundation/2,wz),scale:new THREE.Vector3(ww*1.07,foundation,dd*1.07),rotation:rot,color:palette.ground,roof:false});add(0,hh/2,0,ww,hh,dd,stone.clone().multiplyScalar(tone));add(0,hh,0,ww*1.22,rr,dd*1.15,roof.clone().multiplyScalar(.82+rng()*.32),true);for(const s of [-1,1]){add(s*ww*.57,hh-.004,0,.012,.014,dd*1.16,palette.timber);add(0,hh*.34,s*dd*.51,ww*1.03,.009,.006,palette.timber)}
@@ -78,18 +105,39 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
 
    if(cold&&rng()<.7)add(0,hh+rr*.38,0,ww*1.14,rr*.10,dd*1.08,new THREE.Color('#a4aba9'),true);
   }
-  c.houses=0;c.lanes=0;c.stalls=0;c.links=0;const laneP:number[]=[],laneUV:number[]=[];const landLots:{homes:THREE.Vector2[];paths:[THREE.Vector2,THREE.Vector2][]}[]=[];const stallPositions:THREE.Vector2[]=[];let activePaths:[THREE.Vector2,THREE.Vector2][]=[];
+  c.houses=0;c.lanes=0;c.stalls=0;c.links=0;c.doorLanes=0;const laneP:number[]=[],laneUV:number[]=[];const landLots:{homes:THREE.Vector2[];paths:[THREE.Vector2,THREE.Vector2][]}[]=[];const stallPositions:THREE.Vector2[]=[];let activePaths:[THREE.Vector2,THREE.Vector2][]=[];
   const at=(wx:number,wz:number)=>{const x=wx/terrain.width+.5,y=wz/terrain.height+.5;return [wx,terrain.elevation(x,y)+.024,wz]}
   const viable=(p:THREE.Vector2)=>{const x=p.x/terrain.width+.5,y=p.y/terrain.height+.5;return terrain.land(x,y)&&!terrain.clearSurface(x,y)}
-  // A tiny connected network of illustrative courtyard paths, never new atlas
-  // roads. Each segment checks land and the original water/road exclusions.
+  // Door steps and footpaths are outside the real oriented footprints.
+  // Build a route only if its entire width is on land, clear of a house,
+  // and compatible with the original road/water corridor.
+  const occupiedPoint=(p:THREE.Vector2)=>footprints.some(f=>inside(p,f));
+  const door=(home:THREE.Vector2)=>{const f=footprints.find(q=>q.p.distanceTo(home)<.0001);return f?f.p.clone().addScaledVector(f.v,f.hd+.029):home.clone()};
+  const validSegment=(a:THREE.Vector2,b:THREE.Vector2)=>{
+   const d=b.clone().sub(a),len=d.length();if(len<.045||len>.85)return false;
+   const side=new THREE.Vector2(-d.y,d.x).normalize().multiplyScalar(.017),steps=Math.ceil(len/.026);
+   for(let k=0;k<=steps;k++){const p=a.clone().lerp(b,k/steps);if(!viable(p)||!viable(p.clone().add(side))||!viable(p.clone().sub(side))||occupiedPoint(p))return false}
+   return true
+  };
+  const drawSegment=(a:THREE.Vector2,b:THREE.Vector2)=>{
+   const d=b.clone().sub(a),len=d.length(),side=new THREE.Vector2(-d.y,d.x).normalize().multiplyScalar(.016),steps=Math.ceil(len/.043);
+   for(let k=0;k<steps;k++){const s=a.clone().lerp(b,k/steps),t=a.clone().lerp(b,(k+1)/steps),p=at(s.x+side.x,s.y+side.y),q=at(s.x-side.x,s.y-side.y),r=at(t.x+side.x,t.y+side.y),u=at(t.x-side.x,t.y-side.y);laneP.push(...p,...q,...r,...q,...u,...r);laneUV.push(0,0,1,0,0,1,1,0,1,1,0,1)}
+   activePaths.push([a.clone(),b.clone()])
+  };
   const lane=(a:THREE.Vector2,b:THREE.Vector2)=>{
-   const d=b.clone().sub(a),len=d.length();if(len<.1||len>.72)return
-   const side=new THREE.Vector2(-d.y,d.x).normalize().multiplyScalar(.016),steps=Math.ceil(len/.043);
-   for(let k=0;k<=steps;k++)if(!viable(a.clone().lerp(b,k/steps)))return
-   for(let k=0;k<steps;k++){const s=a.clone().lerp(b,k/steps),t=a.clone().lerp(b,(k+1)/steps);const p=at(s.x+side.x,s.y+side.y),q=at(s.x-side.x,s.y-side.y),r=at(t.x+side.x,t.y+side.y),u=at(t.x-side.x,t.y-side.y);laneP.push(...p,...q,...r,...q,...u,...r);laneUV.push(0,0,1,0,0,1,1,0,1,1,0,1)}
-   activePaths.push([a.clone(),b.clone()]);c.lanes++
-  }
+   const d=b.clone().sub(a),len=d.length();if(len<.065||len>.95)return false;
+   let segments:[THREE.Vector2,THREE.Vector2][]=[[a,b]];
+   if(!validSegment(a,b)){
+    const mid=a.clone().lerp(b,.5),side=new THREE.Vector2(-d.y,d.x).normalize();
+    let bend:THREE.Vector2|null=null;
+    for(const r of [.075,-.075,.14,-.14,.22,-.22,.30,-.30]){const q=mid.clone().addScaledVector(side,r);if(validSegment(a,q)&&validSegment(q,b)){bend=q;break}}
+    if(!bend){c.pathRejected++;return false}
+    segments=[[a,bend],[bend,b]];
+   }
+   for(const [p,q] of segments)drawSegment(p,q);
+   c.lanes++;c.doorLanes++;return true
+  };
+
   // Local pedestrian lanes gently meet the existing road network. The
   // source routes stay untouched: stop before the registered road shoulder,
   // avoid terrain exclusions and do not cross through another building.
@@ -98,30 +146,30 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
    const roadAt=(p:THREE.Vector2)=>terrain.roadDistance!(p.x/terrain.width+.5,p.y/terrain.height+.5)
    let best:{a:THREE.Vector2;b:THREE.Vector2;score:number}|null=null
    for(const home of cluster){
-    const old=roadAt(home);if(old<.17||old>.95)continue
+    const start=door(home),old=roadAt(start);if(old<.34||old>1.05)continue
     for(let j=0;j<18;j++){
-     const angle=j*Math.PI/9,dir=new THREE.Vector2(Math.cos(angle),Math.sin(angle));let last:THREE.Vector2|null=null
-     for(let d=.10;d<=.72;d+=.045){
-      const q=home.clone().addScaledVector(dir,d)
-      if(!viable(q)||used.some(h=>h.distanceTo(home)>.05&&h.distanceTo(q)<.10))break
-      last=q
-      const distance=roadAt(q)
-      if(distance<.25&&old-distance>.10){
-       const score=distance+d*.20;if(!best||score<best.score)best={a:home,b:q,score};break
-      }
+     const a=j*Math.PI/9,dir=new THREE.Vector2(Math.cos(a),Math.sin(a));
+     for(let d=.07;d<=.8;d+=.035){
+      const q=start.clone().addScaledVector(dir,d);
+      if(!viable(q)||occupiedPoint(q))break
+      const distance=roadAt(q);
+      // The registered clearance is roughly .28 world units, so join its
+      // shoulder rather than demanding an impossible point inside the mask.
+      if(distance<.345&&old-distance>.10){const score=distance+d*.20;if(!best||score<best.score)best={a:start,b:q,score};break}
      }
     }
    }
-   if(best){const before=c.lanes;lane(best.a,best.b);if(c.lanes>before)c.links++}
+   if(best&&lane(best.a,best.b))c.links++
+
   }
-  for(let j=0;j<3;j++)if(groupCounts[j]>=3){c.houses+=groupCounts[j];housePieces.push(...groups[j]);pieces.push(...supports[j]);placements.push(...positions[j]);const cluster=locations[j],done=new Set<number>([0]);activePaths=[];landLots.push({homes:cluster,paths:activePaths})
+  for(let j=0;j<3;j++)if(groupCounts[j]>=3||(karve&&groupCounts[j]>=1)){c.houses+=groupCounts[j];housePieces.push(...groups[j]);pieces.push(...supports[j]);placements.push(...positions[j]);const cluster=locations[j],done=new Set<number>([0]);activePaths=[];landLots.push({homes:cluster,paths:activePaths})
    // Minimum-distance links maintain the existing irregular clusters.
    while(done.size<cluster.length){let best=Infinity,a=-1,b=-1;for(const i of done)for(let k=0;k<cluster.length;k++)if(!done.has(k)){const d=cluster[i].distanceTo(cluster[k]);if(d<best){best=d;a=i;b=k}}
-    if(a<0||b<0)break;lane(cluster[a],cluster[b]);done.add(b)
+    if(a<0||b<0)break;lane(door(cluster[a]),door(cluster[b]));done.add(b)
    }
    connectToRoad(cluster)
    if(!ash&&cluster.length>=3){const centre=cluster.reduce((a,v)=>a.add(v),new THREE.Vector2()).divideScalar(cluster.length)
-    for(let k=0;k<7;k++){const angle=sector+j*2.1+k*.9,p=centre.clone().add(new THREE.Vector2(Math.cos(angle),Math.sin(angle)).multiplyScalar(.20+k*.015));if(!viable(p)||used.some(v=>v.distanceTo(p)<.19))continue
+    for(let k=0;k<7;k++){const angle=sector+j*2.1+k*.9,p=centre.clone().add(new THREE.Vector2(Math.cos(angle),Math.sin(angle)).multiplyScalar(.20+k*.015));if(!viable(p)||occupiedPoint(p)||used.some(v=>v.distanceTo(p)<.19))continue
      const x=p.x/terrain.width+.5,y=p.y/terrain.height+.5,base=terrain.elevation(x,y),rot=angle+Math.PI/2,cos=Math.cos(rot),sin=Math.sin(rot)
      const add=(a:number,h:number,z:number,sx:number,sy:number,sz:number,col:THREE.Color,cloth=false)=>pieces.push({pos:new THREE.Vector3(p.x+a*cos+z*sin,base+h,p.y-a*sin+z*cos),scale:new THREE.Vector3(sx,sy,sz),rotation:rot,color:col,roof:false,cloth,timber:!cloth})
      for(const a of [-1,1])for(const z of [-1,1])add(a*.055,.051,z*.041,.009,.10,.009,palette.timber)
@@ -138,8 +186,8 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
   }
   const worn=createSettlementGround(landLots,terrain,climate,warm,civic);c.groundPatches=worn?.patches??0;c.groundTriangles=worn?.triangles??0;if(worn){model.group.add(worn.mesh);const oldDispose=model.dispose;model.dispose=()=>{worn.dispose();oldDispose()}};const props=createSettlementProps(c.id,landLots,terrain,climate,warm,civic,used,stallPositions,new THREE.Vector2(center.x,center.z));c.propWells=props.counts.wells;c.propYards=props.counts.yards;c.propStorage=props.counts.storage;c.propInstances=props.instances;model.group.add(props.group);const oldDispose=model.dispose;model.dispose=()=>{props.dispose();oldDispose()};g.add(model.group);return model
  }
- function update(v:{x:number;y:number;zoom:number},show:boolean,sky=0){g.visible=show&&v.zoom>=4.1;let total=0,active=0,lit=0,lanes=0,stalls=0,modules=0,moduleTriangles=0,warmModules=0,civicModules=0,links=0,groundPatches=0,groundTriangles=0,propWells=0,propYards=0,propStorage=0,propInstances=0;if(!g.visible)return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,civicModules,links,groundPatches,groundTriangles,propWells,propYards,propStorage,propInstances};const hd=v.zoom>=12.4;const rangeX=.45/v.zoom+.045,rangeY=.55/v.zoom+.067;let budget=1;const ordered=[...squads].sort((a,b)=>Math.hypot(a.xy.x-v.x,a.xy.y-v.y)-Math.hypot(b.xy.x-v.x,b.xy.y-v.y));for(const c of ordered){const visible=Math.abs(c.xy.x-v.x)<rangeX&&Math.abs(c.xy.y-v.y)<rangeY;if(visible&&!c.model&&budget){budget--;c.model=build(c)}if(c.model){c.model.group.visible=visible;if(visible){if(hd){if(c.civic)void preloadCivicDistrictModules();else if(c.warm)void preloadWarmDistrictModules();else void preloadDistrictModules()}const d=c.model.setDetail(hd&&modules+c.houses<=56);c.model.setLight(sky);if(sky>.3)lit+=d.lights||c.model.lightCount;modules+=d.count;if(c.warm)warmModules+=d.count;if(c.civic)civicModules+=d.count;moduleTriangles+=d.triangles;total+=c.houses;lanes+=c.lanes;stalls+=c.stalls;links+=c.links;groundPatches+=c.groundPatches;groundTriangles+=c.groundTriangles;propWells+=c.propWells;propYards+=c.propYards;propStorage+=c.propStorage;propInstances+=c.propInstances;active++}}}return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,civicModules,links,groundPatches,groundTriangles,propWells,propYards,propStorage,propInstances}}
- const reserve=squads.map(c=>({x:c.xy.x,y:c.xy.y,capital:c.kind==='capital',sector:random(hash(c.id))()*Math.PI*2}))
- function isClearance(x:number,y:number){for(const c of reserve){const dx=(x-c.x)*terrain.width,dz=(y-c.y)*terrain.height,d=Math.hypot(dx,dz),core=c.capital?.89:.76;if(d<core)return true;if(d>(c.capital?2.10:1.79))continue;const a=Math.atan2(dz,dx);for(let j=0;j<3;j++){const off=a-(c.sector+j*2.1);if(Math.abs(Math.atan2(Math.sin(off),Math.cos(off)))<.52)return true}}return false}
+ function update(v:{x:number;y:number;zoom:number},show:boolean,sky=0){g.visible=show&&v.zoom>=4.1;let total=0,active=0,lit=0,lanes=0,stalls=0,modules=0,moduleTriangles=0,warmModules=0,civicModules=0,links=0,groundPatches=0,groundTriangles=0,propWells=0,propYards=0,propStorage=0,propInstances=0,footprintRejected=0,pathRejected=0,doorLanes=0;if(!g.visible)return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,civicModules,links,groundPatches,groundTriangles,propWells,propYards,propStorage,propInstances,footprintRejected,pathRejected,doorLanes};const hd=v.zoom>=12.4;const rangeX=.45/v.zoom+.045,rangeY=.55/v.zoom+.067;let budget=1;const ordered=[...squads].sort((a,b)=>Math.hypot(a.xy.x-v.x,a.xy.y-v.y)-Math.hypot(b.xy.x-v.x,b.xy.y-v.y));for(const c of ordered){const visible=Math.abs(c.xy.x-v.x)<rangeX&&Math.abs(c.xy.y-v.y)<rangeY;if(visible&&!c.model&&budget){budget--;c.model=build(c)}if(c.model){c.model.group.visible=visible;if(visible){if(hd){if(c.civic)void preloadCivicDistrictModules();else if(c.warm)void preloadWarmDistrictModules();else void preloadDistrictModules()}const d=c.model.setDetail(hd&&modules+c.houses<=56);c.model.setLight(sky);if(sky>.3)lit+=d.lights||c.model.lightCount;modules+=d.count;if(c.warm)warmModules+=d.count;if(c.civic)civicModules+=d.count;moduleTriangles+=d.triangles;total+=c.houses;lanes+=c.lanes;stalls+=c.stalls;links+=c.links;groundPatches+=c.groundPatches;groundTriangles+=c.groundTriangles;propWells+=c.propWells;propYards+=c.propYards;propStorage+=c.propStorage;propInstances+=c.propInstances;footprintRejected+=c.footprintRejected;pathRejected+=c.pathRejected;doorLanes+=c.doorLanes;active++}}}return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,civicModules,links,groundPatches,groundTriangles,propWells,propYards,propStorage,propInstances,footprintRejected,pathRejected,doorLanes}}
+ const reserve=squads.map(c=>({x:c.xy.x,y:c.xy.y,capital:c.kind==='capital',karve:c.id==='psd-173',sector:sectorFor(c.id,c.xy)}))
+ function isClearance(x:number,y:number){for(const c of reserve){const dx=(x-c.x)*terrain.width,dz=(y-c.y)*terrain.height,d=Math.hypot(dx,dz),core=c.capital?.89:.76;if(d<core)return true;if(d>(c.karve?2.46:c.capital?2.10:1.79))continue;const a=Math.atan2(dz,dx);for(let j=0;j<3;j++){const off=a-(c.sector+j*2.1);if(Math.abs(Math.atan2(Math.sin(off),Math.cos(off)))<.52)return true}}return false}
  return {group:g,update,isClearance,roofNormalsOutward,dispose:()=>{squads.forEach(c=>c.model?.dispose());g.removeFromParent()}}
 }
