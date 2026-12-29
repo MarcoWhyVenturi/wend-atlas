@@ -920,7 +920,18 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    const targetFps=mode==='3d'&&(quality==='low'||readingDrawer)?30:60;root.dataset.renderTargetFps=String(targetFps)
    const paced=pacedFrame(now,lastFrame,1000/targetFps);if(paced===null)return;lastFrame=paced
    const l=lighting.step(Math.min(1,Math.max(0,(now-lastLightTime)/1000)),reducedMotion.matches);lastLightTime=now
-   if(mode==='3d'){hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower;sun.color.copy(l.sunColor);sun.intensity=l.sunPower;sun.position.copy(l.sun).multiplyScalar(70).add(controls.target);sun.target.position.copy(controls.target);sun.target.updateMatrixWorld(true);strategy?.setLighting(l);setArchitectureLight(l.sky);sun.shadow.intensity=THREE.MathUtils.lerp(.66,.48,l.sky/2);fill.intensity=.72+l.sky*.22;fill.target.position.copy(controls.target);fill.target.updateMatrixWorld(true);fill.position.copy(controls.target).add(fillOffset);ambientFill.intensity=.31+l.sky*.35;settlementContacts.update(l.sun,l.sky)}
+   if(mode==='3d'){
+     // Close models receive a locally calibrated key/fill ratio. The broad
+     // cartographic view and the terrain's own light simulation stay unchanged.
+     // At night reduce broad fill instead of making bright walls compete with
+     // the actual warm window and lantern emitters. Fade in continuously as
+     // the regional shadow map becomes detailed enough to resolve courtyards.
+     const close=quality==='high'?THREE.MathUtils.smoothstep(camera.zoom,9,21):0,night=THREE.MathUtils.smoothstep(l.sky,.75,2),contrast=close*(.45+.55*night);
+     hemi.color.copy(l.hemi);hemi.groundColor.copy(l.ground);hemi.intensity=l.hemiPower*(1-contrast*.19);sun.color.copy(l.sunColor);sun.intensity=l.sunPower*(1+close*.045*(1-night));sun.position.copy(l.sun).multiplyScalar(70).add(controls.target);sun.target.position.copy(controls.target);sun.target.updateMatrixWorld(true);
+     strategy?.setLighting(l);setArchitectureLight(l.sky);sun.shadow.intensity=THREE.MathUtils.lerp(.66,.48,l.sky/2)+close*.085;
+     fill.intensity=(.72+l.sky*.22)*(1-contrast*.25);fill.target.position.copy(controls.target);fill.target.updateMatrixWorld(true);fill.position.copy(controls.target).add(fillOffset);ambientFill.intensity=(.31+l.sky*.35)*(1-contrast*.24);settlementContacts.update(l.sun,l.sky);
+     root.dataset.modelLightProfile=close>.5?'regional-key-fill':'cartographic';
+   }
    if(settlementLights){settlementLights.visible=mode==='3d'&&layerStates.terrain!==false&&l.sky>.25;settlementLights.material.opacity=THREE.MathUtils.clamp((l.sky-.25)*.55,0,.92)*(1-.66*THREE.MathUtils.smoothstep(camera.zoom,9,24));root.dataset.settlementLights=settlementLights.visible?'on':'off'}
    const t=reducedMotion.matches?0:(now-start)/1000;setArchitectureWind(t);strategy?.update(t,layerStates.water!==false,mode==='3d'&&layerStates.mist!==false)
    updateTransition(now);updateAngleTransition(now);controls.update()
