@@ -1,5 +1,5 @@
 {
-  "version": "0.134.0",
+  "version": "0.135.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -555,17 +555,21 @@
       "path": "illustrations/ludvil.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "e37184e84bc0c93f693909968bb6d043ce78592049871b8ffb90d9897021aedb",
-      "bytes": 480690,
-      "originalColorSha256": "188211450dee12137dc9bcccd848350700f8692733623357bc1d65df4539ae07",
-      "previousSha256": "48e48e9a2fd7823a97e891e612b9dbffb81443418fb41d5ffdf050975e2c3ae2",
+      "sha256": "7ae195fc6ebae4887e545594033dc53142a4450d3034ca9bddd0b70b8ab19f70",
+      "bytes": 269370,
       "thumbnail": {
         "path": "illustrations/thumbs/ludvil.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "6f7112d9cb76d5d5474ee2d3c3a197d05de4dc4a144f29f836406f7d588f2f1b",
-        "bytes": 55782
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "cff9b9352b491c13c217972d944648800c5b25f69fe257833eabea5f5a38e6f8",
+        "bytes": 40520
+      },
+      "revision": "0.135.0",
+      "previousSha256": "e37184e84bc0c93f693909968bb6d043ce78592049871b8ffb90d9897021aedb",
+      "previousColorRevisions": [
+        "48e48e9a2fd7823a97e891e612b9dbffb81443418fb41d5ffdf050975e2c3ae2"
+      ],
+      "originalColorSha256": "188211450dee12137dc9bcccd848350700f8692733623357bc1d65df4539ae07"
     },
     {
       "id": "metronus",
@@ -594,18 +598,22 @@
       "category": "environment",
       "path": "illustrations/mirr.webp",
       "width": 1672,
-      "height": 940,
-      "sha256": "7a1285c8db8a8659b4c28bd0da0038d239755f64665d2f3266d365b83c8ceb95",
-      "bytes": 512908,
-      "originalColorSha256": "7ecad59bf256e63b3b3aa748331025a3faace00a3bea3e0afd511902b50f45d9",
-      "previousSha256": "7a40079c4ed1a64d21e2c455c7f5cb1e8a3741b1c0aa6b54aab3b75e872b85c5",
+      "height": 941,
+      "sha256": "67710dd1a9b42317402d8bb826c102f6d9c122b414d7e7fb828efd24ef5d3d3a",
+      "bytes": 398066,
       "thumbnail": {
         "path": "illustrations/thumbs/mirr.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "38f7f3c60de463f7940dc42c25246785288684fe9d72f57ae01864f196ccf66a",
-        "bytes": 63042
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "191e55cffe05c3ed0dd15e2234273ba891d20a1acf40ef04d3246bc05a68059c",
+        "bytes": 56998
+      },
+      "revision": "0.135.0",
+      "previousSha256": "7a1285c8db8a8659b4c28bd0da0038d239755f64665d2f3266d365b83c8ceb95",
+      "previousColorRevisions": [
+        "7a40079c4ed1a64d21e2c455c7f5cb1e8a3741b1c0aa6b54aab3b75e872b85c5"
+      ],
+      "originalColorSha256": "7ecad59bf256e63b3b3aa748331025a3faace00a3bea3e0afd511902b50f45d9"
     },
     {
       "id": "nafaret",
@@ -633,19 +641,23 @@
       "id": "niiz",
       "category": "environment",
       "path": "illustrations/niiz.webp",
-      "width": 1671,
+      "width": 1672,
       "height": 941,
-      "sha256": "255f66be347cd6b54a4cc597943182c1666316148642e264311b124043deccd0",
-      "bytes": 408188,
-      "originalColorSha256": "0910e815cd6c5539e96945f6d708b7583379ae16a70ed36dd8508e7f905b2cf7",
-      "previousSha256": "3beb896df86c50d66d233ae4a31bfe9231fc74e2274cfc6b400f188268138b5c",
+      "sha256": "f525e58f1f7f5c2b98cd8adf3a36bec8e28f42bfb9158258806ba1041ddcda62",
+      "bytes": 625202,
       "thumbnail": {
         "path": "illustrations/thumbs/niiz.webp",
-        "width": 440,
-        "height": 248,
-        "sha256": "ca58f62b6cde17a84d9c26ae19870e7d4e3dd2f0d26e2f78d79c4740c2d6e9d9",
-        "bytes": 38062
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "ef69f3c03494ca7c72ca9519d39361b6d3f78f2ee9e8709360c75535bd2915ae",
+        "bytes": 86334
+      },
+      "revision": "0.135.0",
+      "previousSha256": "255f66be347cd6b54a4cc597943182c1666316148642e264311b124043deccd0",
+      "previousColorRevisions": [
+        "3beb896df86c50d66d233ae4a31bfe9231fc74e2274cfc6b400f188268138b5c"
+      ],
+      "originalColorSha256": "0910e815cd6c5539e96945f6d708b7583379ae16a70ed36dd8508e7f905b2cf7"
     },
     {
       "id": "okaime",
@@ -1313,17 +1325,21 @@
       "path": "pantheon/laafel.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "4825d175e945a10f18092acf1314909344e136d029de536fc13cca1024002e35",
-      "bytes": 419130,
+      "sha256": "fa1f8bf0dfce5ef11d2445a170392ad985344657a96690a3cdc8f34650da5c26",
+      "bytes": 323142,
       "originalColorSha256": "e27fa1070ebf24cca21a8ad53084dcb482a3a96954f9a56a5e3792ac178fcc9a",
-      "previousSha256": "0d785e6a8d414a098d841f1323b8ba94c195b0b0b58fd31b50b6129293e3144b",
+      "previousSha256": "4825d175e945a10f18092acf1314909344e136d029de536fc13cca1024002e35",
       "thumbnail": {
         "path": "pantheon/thumbs/laafel.webp",
         "width": 360,
         "height": 450,
-        "sha256": "9850bad0411c9d94cd2d0b794058263e38fbb830363775be535e55a30514e9d6",
-        "bytes": 48990
-      }
+        "sha256": "3c63eaffc8fcace356a6b9ca9d1d8740745eba1934e814a8e67b24b14a523829",
+        "bytes": 44196
+      },
+      "previousColorRevisions": [
+        "0d785e6a8d414a098d841f1323b8ba94c195b0b0b58fd31b50b6129293e3144b"
+      ],
+      "revision": "0.135.0"
     },
     {
       "id": "merfaviel",

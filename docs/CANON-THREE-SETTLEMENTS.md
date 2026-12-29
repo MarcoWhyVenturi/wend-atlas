@@ -24,3 +24,6 @@ Everyday architectural and visual details are interpretations, not invented hist
 - Urnas: small settlement of exceptional hunters stronger than the rest of Staver, venerating animal spirits/animal gods. Creator allowed incidental visual details.
 
 - Rizerial: principal academy of the desert mages called Ignites. Creator permits architectural details, not new magical powers.
+
+- Hvella: birthplace of Honar's most powerful mage, pupil of Idis (Marco, 22:29 local, question 12). Creator permits incidental local detail; no new disciple name or magic power asserted.
+- Ulgenton: mages attempt to expand the territory of Honar by magic; the port receives ships and shields the realm from northern pirate raids (Marco, 22:30 local, question 13). Creator permits incidental visual and everyday details. No actual successful coastline expansion asserted; original map stays unchanged.
