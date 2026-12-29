@@ -777,8 +777,34 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       dirt=mix(dirt,vec3(.27,.31,.19)*(.86+.28*coarse),middle*.48*wear*(1.-biome.r*.72)*(1.-biome.g*.82));
       dirt+=vec3(.041,.033,.021)*smoothstep(.80,.99,profile)*wear*(1.-middle*.6);
 
+      // The same registered road becomes packed sand in Honar, damp/slushy
+      // tracks with snowy shoulders in the cold north, and ordinary rutted
+      // soil elsewhere. No pixels of the source road alpha are changed.
+      float localSnow=texture2D(geoMap,mapUV).g;
+      float coldTrack=smoothstep(.21,.72,max(biome.b*.87,localSnow*.88)+.14*smoothstep(1.05,1.9,pWorld.y))*(1.-biome.r*.75);
+      float dryTrack=smoothstep(.28,.78,biome.r)*(1.-coldTrack);
+      vec3 compactSand=mix(vec3(.41,.31,.21),vec3(.63,.49,.33),coarse*.76+fine*.24);
+      compactSand*=1.-wheel*.23*wear;
+      dirt=mix(dirt,compactSand,dryTrack*.88);
+      float frostPatch=smoothstep(.22,.76,fbm(p*6.7+vec2(7.,1.)));
+      vec3 slush=mix(vec3(.25,.27,.265),vec3(.43,.44,.39),coarse);
+      slush*=1.-wheel*.26*wear;
+      dirt=mix(dirt,slush,coldTrack*.81);
+      float snowShoulder=(1.-smoothstep(.17,.46,profile))*(.60+.40*frostPatch);
+      float snowMiddle=smoothstep(.76,.97,profile)*(.45+.55*frostPatch);
+      float snowCover=clamp((snowShoulder*.89+snowMiddle*.78)*(1.-wheel*.92)*coldTrack*roadProfileOn,0.,.92);
+      vec3 packedSnow=mix(vec3(.50,.58,.59),vec3(.79,.83,.79),.24+.68*coarse)*(.91+.14*fine);
+      dirt=mix(dirt,packedSnow,snowCover);
+      // Close gravel and twin compressed wheel grooves perturb lighting
+      // on the existing actual terrain triangles, never add fake roads.
+      float bump=(soil-1.)*.004*wear+(middle*.004-wheel*.007)*wear;
+      bump+=smoothstep(.78,.95,stones)*.0035*close*(1.-snowCover*.8);
+      vec3 n=normalize(nWorld),q0=dFdx(pWorld),q1=dFdy(pWorld);
+      vec3 r0=cross(q1,n),r1=cross(n,q0);float det=dot(q0,r0);
+      if(abs(det)>1.e-7){vec3 grad=(r0*dFdx(bump)+r1*dFdy(bump))/det;n=normalize(n-grad*min(1.,.23/max(.001,length(grad))));}
+
       float shadow=terrainShadow(mapUV,pWorld.y,lightDirection,worldSize);
-      float shade=lightAmbient+lightDirect*max(0.,dot(normalize(nWorld),lightDirection))*(1.-shadow*.82);
+      float shade=lightAmbient+lightDirect*max(0.,dot(n,lightDirection))*(1.-shadow*.82);
       float alpha=smoothstep(.14,.81,a)*(1.-smoothstep(.23,.56,water));
       gl_FragColor=vec4(atmosphericColor(dirt*shade*landTint,pWorld),alpha*.96);
     }
