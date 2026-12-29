@@ -1517,12 +1517,12 @@
         "uk": "Північні місця битв"
       },
       "description": {
-        "en": "The author’s maps mark battlefields near Staden Refuge. No particular battle name or date is established.",
-        "ru": "На авторских картах обозначены места сражений у Приюта Штаден. Название конкретной битвы и ее дата неизвестны.",
-        "uk": "На авторських мапах позначено місця битв біля Прихистку Штаден. Назва конкретної битви та її дата невідомі."
+        "en": "The northern battlefields near Staden Refuge mark the war between Staver and Yanden. Yanden attempted a rapid offensive, but Staver’s winter warriors, accustomed to the severe cold, counterattacked and forced the invading troops to retreat. The conflict has since remained in a frozen, unresolved state. The precise date of the fighting is not established.",
+        "ru": "Северные места сражений у Приюта Штаден связаны с войной Ставера и Яндена. Янден предпринял стремительное наступление, но зимние воины Ставера, стойкие к суровому холоду, контратаковали и вынудили захватчиков отступить. С тех пор война остается в замороженном, неразрешенном состоянии. Точная дата сражений не установлена.",
+        "uk": "Північні місця битв біля Прихистку Штаден пов’язані з війною Ставеру та Яндена. Янден розпочав стрімкий наступ, але зимові воїни Ставеру, стійкі до суворого холоду, контратакували й змусили загарбників відступити. Відтоді війна залишається в замороженому, невирішеному стані. Точної дати битв не встановлено."
       },
       "aliases": [],
-      "era": "unknown historical era",
+      "era": "historical conflict; precise date unknown",
       "confidence": "map-visible",
       "xy": [
         0.57324219,
@@ -1532,7 +1532,9 @@
       "zoom": 1,
       "spoiler": "none",
       "sources": [
-        "author map"
+        "author map",
+        "world lore",
+        "Wend bestiary"
       ],
       "mapVariant": false,
       "icon": "map/poi/battlefield-staden.png",
@@ -1547,12 +1549,12 @@
         "uk": "Місця битв (великі могили)"
       },
       "description": {
-        "en": "The author’s maps mark battlefields and large graves near the Laiti frontier. No particular event or date is established.",
-        "ru": "На авторских картах обозначены места сражений и большие могилы близ рубежа Лайти. Конкретное событие и дата не установлены.",
-        "uk": "На авторських мапах позначено місця битв і великі могили поблизу рубежу Лайті. Конкретна подія та дата не встановлені."
+        "en": "Near the Laiti frontier lie the battlefields and mass graves from the old war between Yanden and Niiz. Yanden attacked Niiz and gained only a tiny strip of land, but suffered immense losses. Although it achieved a limited territorial gain, the campaign was effectively a defeat for Yanden by every meaningful measure. The graves preserve the memory of that war; its precise date has not been established.",
+        "ru": "У рубежа Лайти находятся места сражений и большие могилы времен старой войны Яндена с Ниизом. Янден напал на Нииз и захватил лишь крошечный участок земли, но понес огромные потери. Несмотря на формальное территориальное приобретение, по всем существенным показателям эта кампания фактически стала поражением Яндена. Могилы хранят память о той войне; ее точная дата не установлена.",
+        "uk": "Біля рубежу Лайті розташовані місця битв і великі могили часів давньої війни Яндена з Ніїзом. Янден напав на Ніїз і захопив лише крихітну ділянку землі, але зазнав величезних втрат. Попри формальне територіальне надбання, за всіма істотними показниками ця кампанія фактично стала поразкою Яндена. Могили зберігають пам’ять про ту війну; її точної дати не встановлено."
       },
       "aliases": [],
-      "era": "unknown historical era",
+      "era": "historical conflict; precise date unknown",
       "confidence": "map-visible",
       "xy": [
         0.49804688,
@@ -1562,7 +1564,9 @@
       "zoom": 1,
       "spoiler": "none",
       "sources": [
-        "author map"
+        "author map",
+        "world lore",
+        "Wend bestiary"
       ],
       "mapVariant": false,
       "icon": "map/poi/battlefield-mass-graves.png",
@@ -1642,9 +1646,9 @@
         "uk": "Великий перехід Яндена"
       },
       "description": {
-        "en": "The Great Yanden Crossing is named on the author’s map. Its exact construction and particular army movements are not established.",
-        "ru": "Великий переход Яндена обозначен на авторской карте. Точное устройство переправы и конкретные перемещения войск не установлены.",
-        "uk": "Великий перехід Яндена позначено на авторській мапі. Точна будова переправи й конкретні переміщення військ не встановлені."
+        "en": "South of the western Emarit Mountains, the Great Yanden Crossing cuts through what was once an impassable mountain ridge blocking the way north. Pyromancers and demolition specialists of Yanden broke through the ridge and opened a passage. This route later enabled Yanden to launch an attack on Staver. The precise date of the undertaking is not established.",
+        "ru": "Южнее западных гор Эмарита Великий переход Яндена проходит там, где прежде непроходимая горная гряда преграждала путь на север. Пиромаги и взрывотехники Яндена прорвали гряду и открыли проход. Впоследствии этот путь позволил Яндену напасть на Ставер. Точная дата создания перехода не установлена.",
+        "uk": "Південніше західних гір Емаріту Великий перехід Яндена пролягає там, де колись непрохідний гірський хребет перегороджував шлях на північ. Піромаги та вибухотехніки Яндена прорвали хребет і відкрили прохід. Згодом цей шлях дав Яндену змогу напасти на Ставер. Точної дати створення переходу не встановлено."
       },
       "aliases": [],
       "era": "geographical landmark; map era unspecified",
@@ -1657,7 +1661,9 @@
       "zoom": 1,
       "spoiler": "none",
       "sources": [
-        "author map"
+        "author map",
+        "world lore",
+        "Wend bestiary"
       ],
       "mapVariant": false,
       "icon": "map/poi/great-yanden-crossing.png",
