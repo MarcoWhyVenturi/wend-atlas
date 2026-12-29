@@ -699,6 +699,92 @@ function ruin(g:Sculpt,p:Palette,k:number){
  for(let i=0;i<6;i++){const h=.05+r()*.13;g.b('stone',p.wall,-.155+i*.059,h*.5,-.15,.055,h,.059,0,true)}
  for(let i=0;i<17;i++)g.b('stone',i%2?p.shadow:p.trim,(r()-.5)*.43,.019,(r()-.5)*.32,.025+r()*.026,.019+r()*.02,.027+r()*.025,r()*TAU,true)
 }
+/** Roofless Gothic tower and broken arcades based on the existing Idis art.
+ * Architectural interpretation only; the date and cause remain unknown.
+ * Every archway is open through to the other side. */
+function idisRuin(g:Sculpt,p:Palette,k:number){
+ const r=rng(5172+k),stone=['#b8a78d','#ae9e84','#baaa90','#a19177','#b2a287','#c0ad8f'],choose=()=>stone[Math.floor(r()*stone.length)]
+ const rock=(q:Sculpt,x:number,y:number,z:number,w:number,h:number,d:number)=>q.b('stone',choose(),x,y,z,w,h,d,(r()-.5)*.031,true)
+ function course(q:Sculpt,a:number,b:number,y:number,h:number,d:number,z=0){
+  if(b-a<.009)return
+  const n=Math.max(1,Math.round((b-a)/(.036+r()*.015))),step=(b-a)/n;
+  for(let j=0;j<n;j++)rock(q,a+step*(j+.5),y,z,step-.0012,h-.0011,d*(.96+r()*.075))
+ }
+ function pointed(q:Sculpt,cx:number,base:number,w:number,h:number,depth:number,thick:number,broken=0){
+  const half=w/2,spring=h*.57,arch=h-spring;
+  const pos=(side:number,t:number,outer=false)=>{const d=outer?thick:0;return new THREE.Vector2(side*(half+d)*(1-t*t),spring+(arch+d)*t)};
+  for(const side of [-1,1]){
+   for(let i=0;i<8;i++){
+    if(broken===1&&i>=4&&side===1||broken===2&&i>=3)continue
+    const a=i/8+.006,b=(i+1)/8-.006,i0=pos(side,a),i1=pos(side,b),o0=pos(side,a,true),o1=pos(side,b,true),sh=new THREE.Shape();
+    sh.moveTo(i0.x,i0.y);sh.lineTo(o0.x,o0.y);sh.lineTo(o1.x,o1.y);sh.lineTo(i1.x,i1.y);sh.closePath();
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:depth+.003,bevelEnabled:true,bevelThickness:.0013,bevelSize:.0013,bevelSegments:1,steps:1});
+    q.add(geo,'stone',choose(),cx,base,-depth*.5)
+   }
+   const n=Math.max(2,Math.round(spring/.031)),hh=spring/n;
+   for(let i=0;i<n;i++)rock(q,cx+side*(half+thick*.5),base+(i+.5)*hh,0,thick,hh-.0012,depth+.007)
+  }
+ }
+ function wallPanel(q:Sculpt,width:number,height:number,depth:number,windows:{base:number;w:number;h:number}[],topPhase:number){
+  const n=Math.ceil(height/.036),hh=height/n;
+  for(let i=0;i<n;i++){
+   const low=i*hh,mid=low+hh*.5,high=low+hh;
+   const active=windows.find(v=>high>v.base&&low<v.base+v.h);
+   if(!active){course(q,-width*.5,width*.5,mid,hh,depth);continue}
+   const spring=active.h*.57,dy=Math.max(0,low-active.base-spring),arc=active.h-spring;
+   const outer=active.w*.5*(1-Math.pow(Math.min(1,dy/arc),2))+.018;
+   course(q,-width*.5,-outer,mid,hh,depth);course(q,outer,width*.5,mid,hh,depth)
+  }
+  for(const v of windows)pointed(q,0,v.base,v.w,v.h,depth+.003,.018)
+  for(let i=0;i<7;i++)if((i+topPhase)%5!==2){const h=.019+r()*.02;rock(q,-width*.5+width*(i+.5)/7,height+h*.5,0,width/7-.002,h,depth+.008)}
+ }
+ const tower=g.at(-.16,.015,-.11),tw=.275,td=.255,th=.53;
+ tower.b('stone','#8b7d68',0,.018,0,tw+.049,.036,td+.05,0,true);
+ tower.b('stone','#b5a68b',0,.040,0,tw+.026,.013,td+.028,0,true);
+ const front=[{base:.047,w:.120,h:.164},{base:.276,w:.128,h:.197}];
+ for(const s of [-1,1]){
+  wallPanel(tower.at(0,.032,s*td*.5,s===1?0:Math.PI),tw,th,.039,front,s>0?0:1);
+  wallPanel(tower.at(s*tw*.5,.032,0,s>0?Math.PI/2:-Math.PI/2),td,th,.039,[{base:.076,w:.083,h:.139},{base:.279,w:.098,h:.177}],s>0?3:2)
+ }
+ for(const s of [-1,1])for(const z of [-1,1]){
+  for(let j=0;j<13;j++)rock(tower,s*tw*.49,.048+j*.039,z*td*.49,.050,.038,.050);
+  tower.b('stone','#bfb095',s*tw*.49,.281,z*td*.49,.058,.018,.055,0,true)
+ }
+ for(const s of [-1,1]){
+  tower.b('stone','#b7a587',0,.283,s*td*.52,tw+.020,.015,.025,0,true);
+  tower.b('stone','#b7a587',s*tw*.52,.283,0,.025,.014,td+.022,0,true)
+ }
+ const aisle=g.at(.05,0,.005,.06),bays=[{x:-.005,y:.018,w:.148,h:.256,c:0},{x:.185,y:.013,w:.143,h:.215,c:1},{x:.353,y:.008,w:.112,h:.142,c:2}];
+ for(const [j,a] of bays.entries()){
+  const q=aisle.at(0,a.y,0),d=.071;
+  for(const side of [-1,1]){
+   const x=a.x+side*(a.w*.5+.025),h=a.h*(side===1&&j===2?.53:.61);
+   for(let row=0;row<Math.ceil(h/.035);row++){const hh=h/Math.ceil(h/.035);rock(q,x,(row+.5)*hh,0,.044,hh-.0014,d)}
+   q.b('stone','#9c896e',x,.019,0,.064,.038,d+.02,0,true)
+  }
+  pointed(q,a.x,.013,a.w,a.h,d,.022,a.c);
+  // Surviving spandrel masonry gives the arches real wall thickness; the
+  // second bay keeps only its left crown and the final bay is a low remnant.
+  const top=a.h+.051,base=.013,spring=a.h*.57,arc=a.h-spring,half=a.w*.5;
+  for(let row=0;row<Math.ceil((top-base)/.029);row++){
+   const low=base+row*.029,dy=Math.max(0,low-base-spring),mid=low+.0135;
+   const edge=Math.max(.005,half*(1-Math.pow(Math.min(1,dy/arc),2))+.021);
+   const l=a.x-half-.041,rr=a.x+half+.041;
+   if(j===0||j===1&&low<a.h*.87)course(q,l,a.x-edge,mid,.027,d);
+   if(j===0||j===1&&low<a.h*.62)course(q,a.x+edge,rr,mid,.027,d);
+   if(j===0&&low>base+a.h+.012)course(q,a.x-edge,a.x+edge,mid,.027,d)
+  }
+ }
+ const back=g.at(0,.002,-.245,.035)
+ for(let i=0;i<15;i++){const xx=-.32+i*.043,rows=1+Math.floor(r()*3);for(let j=0;j<rows;j++)rock(back,xx,.015+j*.029,0,.041,.027,.052)}
+ const rubble=new THREE.IcosahedronGeometry(1,0)
+ for(let i=0;i<56;i++){
+  const x=(r()-.5)*.72,z=(r()-.5)*.44;
+  if(x<-.045&&x>-.31&&z<.043&&z>-.250)continue
+  const h=.013+r()*.026;
+  g.add(rubble,'stone',choose(),x,.009+h*.35,z,.017+r()*.021,h,.013+r()*.02,(r()-.5)*.7,r()*TAU,(r()-.5)*.6)
+ }
+}
 function bridge(g:Sculpt,p:Palette){
  const w=.21,r=.23;for(const s of [-1,1]){g.b('stone',p.shadow,0,.03,s*.28,w+.06,.06,.12);g.b('stone',p.wall,0,.07,s*.265,w+.03,.104,.12)}
  for(let i=0;i<14;i++){const a=-Math.PI/2+i*Math.PI/14,b=-Math.PI/2+(i+1)*Math.PI/14,az=Math.sin(a)*r,bz=Math.sin(b)*r,ay=.138*Math.cos(a)+.058,by=.138*Math.cos(b)+.058,d=V(0,by-ay,bz-az)
@@ -1339,10 +1425,11 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='outpost'||arch==='gate')outpost(g,p,k,arch==='gate')
   else if(arch==='guild'){house(g,p,0,-.065,.30,.43,.255,.16,0,true,k);squareTower(g,p,-.23,-.12,.13,.31,true,k);house(g,p,.22,.12,.13,.18,.14,.10,.11,true,k+1);market(g,p,0,.24,k)}
   else if(arch==='refuge'){house(g,p,0,-.08,.25,.31,.22,.13,0,true,k);roundTower(g,p,-.20,-.08,.072,.27,false,k);house(g,p,.21,.13,.14,.17,.14,.12,-.22,true,k);wall(g,p,[-.28,-.23],[.29,-.21],.12,.045)}
+  else if(arch==='ruin'&&id==='psd-183')idisRuin(g,p,k)
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
+  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

@@ -1,6 +1,6 @@
 {
   "name": "wend-world-atlas",
-  "version": "0.103.0",
+  "version": "0.104.0",
   "private": true,
   "type": "module",
   "description": "Interactive world atlas of WEND — The Age of Battles and Kings",
