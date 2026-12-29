@@ -96,7 +96,11 @@ try:
         check(root.get_attribute("data-boundary-segments")=="872", "873 source dots form 872 real terrain-following boundary segments")
         check(root.get_attribute("data-terrain-materials")=="6" and root.get_attribute("data-tree-bark")=="authored", "Six original ecosystem detail textures and bark material loaded")
         check(root.get_attribute("data-architecture-materials")=="3", "Three generated architecture albedo/height materials actually loaded")
-        check(root.get_attribute("data-grounded-settlement-corrections")=="4" and root.get_attribute("data-water-anchored-settlements")=="0", "Four offshore source-text anchors have grounded 3D miniatures without moving canonical records")
+        # Hidden Ponds (psd-142) joins the four previously offshore labels:
+        # its authored village glyph is on the island even though its text is offshore.
+        corrected_ids = ["psd-142", "psd-165", "psd-171", "psd-175", "psd-176"]
+        added_model_ids = ["psd-142", "psd-152", "psd-156", "psd-166", "supp-irvainen-north-city", "supp-irvainen-east-village", "supp-irvainen-innereast-village", "supp-irvainen-west-village", "supp-irvainen-south-village"]
+        check(root.get_attribute("data-grounded-settlement-corrections")==str(len(corrected_ids)) and root.get_attribute("data-water-anchored-settlements")=="0", "Five offshore source-text anchors have grounded 3D miniatures without moving canonical records")
         check(root.get_attribute("data-chrome-hidden-labels") is not None, "Automatic labels respect reserved map controls and viewport boundaries")
         page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.visibleWakes)>0")
         check(int(root.get_attribute("data-visible-wakes") or 0)>0, "Ships carry actual animated foam wake meshes")
@@ -124,8 +128,9 @@ try:
         page.wait_for_function("Number(document.querySelector('.wend-world-render')?.dataset.visibleFields)>0")
         check(int(root.get_attribute("data-visible-fields") or 0)>0, "Local rural field geometry appears when approaching the map")
         # At close map zoom the minor settlement records and their actual miniatures are loaded.
-        page.wait_for_function("document.querySelector('.wend-world-render')?.dataset.activeCorrectedSettlements==='4'")
-        check(all(page.locator(f'.wend-map-marker[data-id="{id}"]').get_attribute("data-model-grounded")=="true" for id in ["psd-165","psd-171","psd-175","psd-176"]), "All four formerly offshore miniatures have actual land-supported geometry at close zoom")
+        page.wait_for_function("count => document.querySelector('.wend-world-render')?.dataset.activeCorrectedSettlements===String(count)", arg=len(corrected_ids))
+        check(all(page.locator(f'.wend-map-marker[data-id="{id}"]').get_attribute("data-model-grounded")=="true" for id in corrected_ids), "All five offshore-label miniatures, including Hidden Ponds, have actual land-supported geometry at close zoom")
+        check(all(page.locator(f'.wend-map-marker[data-id="{id}"]').get_attribute("data-model-grounded")=="true" for id in added_model_ids) and root.get_attribute("data-water-anchored-settlements")=="0", "All nine restored source models are grounded and no loaded settlement is water-anchored")
         check(int(root.get_attribute("data-rural-details") or 0)>100 and int(root.get_attribute("data-settlement-contacts") or 0)>0, "Fields include actual fences and miniature shelters, with terrain-conforming settlement shadows")
         page.locator("#openLayers").click()
         page.locator("[data-lens=political]").click()
@@ -200,11 +205,11 @@ try:
         page.locator("[data-action=model-gallery]").click()
         model_gallery=page.locator("dialog.model-index-dialog")
         model_gallery.wait_for(state="visible")
-        check(model_gallery.locator(".model-index-card").count()==51, "The full model gallery contains 51 real studies and original emblems")
+        check(model_gallery.locator(".model-index-card").count()==56, "The full model gallery contains 56 real studies and original emblems")
         model_gallery.locator(".model-index-hero img").evaluate("e=>e.decode()")
         check(model_gallery.locator(".model-index-hero img").evaluate("e=>e.naturalWidth>=1000&&e.src.includes('psd-131-hero.webp')"), "The signature model gallery hero uses a native high-resolution actual render")
         model_gallery.locator("[data-model-index-filter=landmarks]").click()
-        check(model_gallery.locator(".model-index-card").count()==26, "Model gallery filters the signature landmark miniatures")
+        check(model_gallery.locator(".model-index-card").count()==31, "Model gallery filters the signature landmark miniatures")
         model_gallery.locator("[data-model-index-filter=heraldry]").click()
         check(model_gallery.locator(".model-index-card").count()==13, "Model gallery filters all exact sovereign emblems")
         model_gallery.locator(".model-index-card [data-model-index-id=psd-72]").click()

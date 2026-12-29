@@ -42,7 +42,7 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
  watch(page);ready(page,'en')
  check(check_heading(page,'World'),'Desktop actual illustrated hero and self-hosted Latin heading load')
- check(page.locator('.atlas-destination[data-action=model-gallery] small').inner_text().startswith('51'),'Model gallery count reflects actual exhibits')
+ check(page.locator('.atlas-destination[data-action=model-gallery] small').inner_text().startswith('56'),'Model gallery count reflects actual exhibits')
  check(page.locator('.workspace').evaluate('e=>e.scrollWidth<=e.clientWidth+2'),'Map and reading panel fit desktop')
  shot(page,'edition-desktop')
  page.locator('#openLayers').click()

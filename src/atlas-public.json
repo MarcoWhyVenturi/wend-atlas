@@ -782,7 +782,7 @@
       "id": "psd-166",
       "name": "Imp Colony",
       "sourceName": "Колония Имп",
-      "kind": "landmark",
+      "kind": "city",
       "zoom": 3,
       "priority": 55,
       "xy": [

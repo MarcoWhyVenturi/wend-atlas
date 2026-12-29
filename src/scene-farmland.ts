@@ -15,7 +15,7 @@ export function createFarmland(o:Options){
    const a=o.elevation(i/gx,j/gz),b=o.elevation(i/gx,(j+1)/gz),e=o.elevation((i+1)/gx,j/gz),c=o.elevation((i+1)/gx,(j+1)/gz)
    return u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)
  }
- const city=o.places.filter(p=>['city','capital','settlement'].includes(p.kind)&&!['psd-134','psd-135','psd-142','psd-152'].includes(p.id)&&!p.id.startsWith('supp-irvainen-'))
+ const city=o.places.filter(p=>['city','capital','settlement'].includes(p.kind)&&!['psd-134','psd-135','psd-142','psd-152','psd-166'].includes(p.id)&&!p.id.startsWith('supp-irvainen-'))
  const plots:{x:number;y:number;radius:number}[]=[]
  const base:number[]=[],baseColor:number[]=[],row:number[]=[],rowColor:number[]=[]
  const closePlots:{x:number;y:number;positions:number[];colors:number[]}[]=[]

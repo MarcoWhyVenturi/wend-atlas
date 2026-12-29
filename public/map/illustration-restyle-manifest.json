@@ -1,5 +1,5 @@
 {
-  "version": "0.118.0",
+  "version": "0.119.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -693,17 +693,21 @@
       "path": "illustrations/seismit.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "a335e62992c4f855e03e1662d61b06037d92d5b7c03a1f902ba9c1062a9654c3",
-      "bytes": 507378,
-      "originalColorSha256": "180265240a27783aa3af1179d15f536c81d571c04a38ea3673c249c6dbac1ad7",
-      "previousSha256": "702221758f660bc4ea70b4b0418675de8aee90cfe3be5fa66536cd2fa77a54b3",
+      "sha256": "71228a7619e8ec2018c118da87d8cb2830ee71b6c53676cd2b85d191d516992c",
+      "bytes": 561800,
       "thumbnail": {
         "path": "illustrations/thumbs/seismit.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "1e8bd4e1d6dc1935e176e2fb1bae3d77f53bb2582341186b82f3f895ff791947",
-        "bytes": 63412
-      }
+        "width": 440,
+        "height": 248,
+        "sha256": "d56a2c28340f89e77f2d6e19de52749e83be5a8a1dd9ddb476a99c67781eeb77",
+        "bytes": 46140
+      },
+      "revision": "0.119.0",
+      "previousSha256": "a335e62992c4f855e03e1662d61b06037d92d5b7c03a1f902ba9c1062a9654c3",
+      "previousColorRevisions": [
+        "702221758f660bc4ea70b4b0418675de8aee90cfe3be5fa66536cd2fa77a54b3"
+      ],
+      "originalColorSha256": "180265240a27783aa3af1179d15f536c81d571c04a38ea3673c249c6dbac1ad7"
     },
     {
       "id": "shtavern",
@@ -877,17 +881,21 @@
       "path": "illustrations/vigerval.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "68f634c282aa0269e547c8f1d43d7bd0b9059621f039033acc9389b350adb22d",
-      "bytes": 446828,
-      "originalColorSha256": "d874a52a8e87c7b30e0aaad2d2897766f7f8ccc3a0a3d3f5f0b4fc26d0b7de61",
-      "previousSha256": "acd2ef87c5a832b4e1637a4074e4b9a1b0308bf718a4118729c360c034816ded",
+      "sha256": "2512d96aeaa8a7c504577d5f0908324a80b7fae648190bc067d3cf025f875e86",
+      "bytes": 392344,
       "thumbnail": {
         "path": "illustrations/thumbs/vigerval.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "0ba12c3df6c367a5a91387a2c379461214f3232ad0ac3232b93758936a7acc29",
-        "bytes": 48840
-      }
+        "width": 440,
+        "height": 248,
+        "sha256": "9dd41d7d66f9f13a7f081af08f0bd63e3a28c62ae28ccf88f10f5a6d43c5f0d3",
+        "bytes": 36268
+      },
+      "revision": "0.119.0",
+      "previousSha256": "68f634c282aa0269e547c8f1d43d7bd0b9059621f039033acc9389b350adb22d",
+      "previousColorRevisions": [
+        "acd2ef87c5a832b4e1637a4074e4b9a1b0308bf718a4118729c360c034816ded"
+      ],
+      "originalColorSha256": "d874a52a8e87c7b30e0aaad2d2897766f7f8ccc3a0a3d3f5f0b4fc26d0b7de61"
     },
     {
       "id": "virminyon",
@@ -1589,6 +1597,126 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/supp-irvainen-south-village.webp",
       "sourceMapSha256": "01ff0abb43c04533269d95187670ed8562c6b275802ebb496ed056a45749190d"
+    },
+    {
+      "id": "psd-139-art",
+      "category": "environment",
+      "path": "illustrations/psd-139-art.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "e7e8276e8fe76f95435355410c4eca336d03a0817d1aacdc4e5eac0c017e28b7",
+      "bytes": 174796,
+      "thumbnail": {
+        "path": "illustrations/thumbs/psd-139-art.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "abfe1c2e2e5c48f0cac21eded55c0354dacf62653a60f352492f1dda3cd9fcb2",
+        "bytes": 28786
+      },
+      "revision": "0.119.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-139.webp",
+      "sourceMapSha256": "97a164215307ca5d0aacdc2313a20e0f02627c88a3bcee55c003c4ca7ab0f70e"
+    },
+    {
+      "id": "psd-165-art",
+      "category": "environment",
+      "path": "illustrations/psd-165-art.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "407e1c4fe3ddbf2985e48d74de9934edb34a651c9eed072855e29d003b9b285e",
+      "bytes": 171174,
+      "thumbnail": {
+        "path": "illustrations/thumbs/psd-165-art.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "566d529f3664995f53d4eb08f20d82c45bbe6c3d1f5ed7f657755030194d09a5",
+        "bytes": 27058
+      },
+      "revision": "0.119.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-165.webp",
+      "sourceMapSha256": "dd7a463a9d192de475cba760778d897c4de56c22a88fe5581c101e04a14962a2"
+    },
+    {
+      "id": "psd-175-art",
+      "category": "environment",
+      "path": "illustrations/psd-175-art.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "b55a429e69a06653f2f16d1ee793b0100b24d94cf864a7b090e3af859cd8feaa",
+      "bytes": 223696,
+      "thumbnail": {
+        "path": "illustrations/thumbs/psd-175-art.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "4252a4787f2e082b12eaf75c7f11c029b9f98a724feadf71a4dfdc28e4d1d165",
+        "bytes": 38534
+      },
+      "revision": "0.119.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-175.webp",
+      "sourceMapSha256": "9d22065137ea5d1b68fa734dd7ca5b9297e76de4993e3e4ac7af03238c660f73"
+    },
+    {
+      "id": "loda-outpost",
+      "category": "environment",
+      "path": "illustrations/loda-outpost.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "7a52d0d5156cf8bb6202a66a7f37830a57e94c50c1c3e135ec660db038d4cbd0",
+      "bytes": 277212,
+      "thumbnail": {
+        "path": "illustrations/thumbs/loda-outpost.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "c1abb5f8bca7b6330211ea27a438381eed32c008dd805212e9548a5ec4a4a15c",
+        "bytes": 39034
+      },
+      "revision": "0.119.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-150.webp",
+      "sourceMapSha256": "f998435da9748ffb52c412bd05940573804abd44f5e1a8e3caeadab27dcc3749"
+    },
+    {
+      "id": "irbil",
+      "category": "environment",
+      "path": "illustrations/irbil.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c2cf00e81b933b88988dc818a72f88eaf9955ea0bf7c7a618a06302915e6bf62",
+      "bytes": 168882,
+      "thumbnail": {
+        "path": "illustrations/thumbs/irbil.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "327aa73001017bfd651361ff5090d9e9cd0f2625270593e8be99fa16a11a0dfe",
+        "bytes": 28146
+      },
+      "revision": "0.119.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-171.webp",
+      "sourceMapSha256": "0bc1b855d67233a265fd7cea2192c0abc3d69c148766d4f552777fbe31032b1f"
+    },
+    {
+      "id": "cold-hearth",
+      "category": "environment",
+      "path": "illustrations/cold-hearth.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c0e047cd74b7d5b4ff73776ac072366304283ccff0f7fc24cea56d7688f8f26d",
+      "bytes": 204676,
+      "thumbnail": {
+        "path": "illustrations/thumbs/cold-hearth.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "5dceab0856341ef01b6b63ac5009ae946767af4f8d11496cf84de2e8efcbd908",
+        "bytes": 37158
+      },
+      "revision": "0.119.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-176.webp",
+      "sourceMapSha256": "69895b265557632b7805cf4acca8235035a0b8ecc6fb4dfb4e4579ada65787b2"
     }
   ]
 }

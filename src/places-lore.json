@@ -135,9 +135,9 @@
     "uk": "Форпост генерала Лайті стоїть на кордоні Яндена з Ніїзом. Історична енциклопедія згадує великий янденьський гарнізон у цьому районі як свідчення прагнень тріумвірату. Пізніші події змінили політику щодо Ніїзу; карта сама по собі не визначає нинішню залогу або дату сусідньої битви."
   },
   "psd-150": {
-    "en": "Loda Outpost is a cartographic landmark on the northern plains approaching the Harmaront Mountains. Its position is recorded, while additional details of its history remain to be established.",
-    "ru": "Застава Лода, ориентир на северной равнине перед горами Хармаронта. Ее положение отмечено на карте, а дополнительные сведения об истории еще требуют подтверждения.",
-    "uk": "Застава Лода, орієнтир на північній рівнині перед горами Хармаронту. Її місце позначено на мапі, а додаткові відомості про історію ще потребують підтвердження."
+    "en": "The outpost bears the name of Loda, a celebrated captain who defeated a mysterious invading force three times the size of his own detachment. The invaders wore black masks; beneath them were blind people. Their origin remains unknown, and Ebb denied that they were its citizens. The outpost was established after the encounter to watch the border between Ebb and Yanden.",
+    "ru": "Застава носит имя Лоды, прославленного капитана, чей отряд одолел загадочных вторженцев, втрое превосходивших его числом. Все они носили черные маски; под ними оказались слепые люди. Их происхождение до сих пор неизвестно, а Эбб отрицал, что они были его гражданами. После того случая воздвигли заставу, охраняющую границу Эбба и Яндена.",
+    "uk": "Застава носить ім'я Лоди, уславленого капітана, загін якого здолав загадкових нападників, що втричі переважали його чисельністю. Усі вони носили чорні маски; під ними виявилися сліпі люди. Їхнє походження досі невідоме, а Ебб заперечував, що вони були його громадянами. Після того випадку поставили заставу, яка охороняє кордон Еббу та Яндени."
   },
   "psd-153": {
     "en": "Okfurt was a city of Bassena. Its scholars and students appear in accounts of the tragedy that followed Yanden's invasion. The historical layer preserves this association separately from the city's location.",
@@ -398,5 +398,55 @@
     "en": "Irvainen is a remote archipelago in the far south-east. Five clusters of buildings can be seen from the sea. Sailors can distinguish the buildings from their ships, but no one who landed on Irvainen has returned to tell of what lies ashore. The names, inhabitants and history of the settlements remain unknown.",
     "ru": "Ирвайнен - далекий архипелаг на юго-востоке. С моря заметны пять групп строений. Моряки различают с кораблей строения, но никто из высадившихся на Ирвайнене не вернулся, чтобы рассказать о том, что находится на берегу. Названия, жители и история поселений остаются неизвестными.",
     "uk": "Ірвайнен - далекий архіпелаг на південному сході. З моря помітно п’ять груп споруд. Моряки розрізняють з кораблів споруди, але ніхто з тих, хто висадився на Ірвайнені, не повернувся, щоб розповісти про те, що є на березі. Назви, мешканці та історія поселень залишаються невідомими."
+  },
+  "psd-142": {
+    "en": "The Hidden Ponds are home to the cream of Ebb society, an enigmatic sect whose members are always masked and whose true faces are unknown. They collect secrets, but their purpose remains a mystery. Entering their island settlement is almost impossible. Those few who penetrated it and returned told such disturbing stories that others regarded them as mad.",
+    "ru": "Скрытые пруды - закрытое островное поселение сливок общества Эбба. Его обитатели всегда носят маски, и никто не знает их настоящих лиц. Загадочная секта собирает тайны, но ее цели неизвестны. Проникнуть в поселение практически невозможно, а немногих, кто сумел проникнуть и вернуться, после их невероятных рассказов считали безумцами.",
+    "uk": "Приховані ставки - закрите острівне поселення вершків суспільства Еббу. Його мешканці завжди носять маски, і ніхто не знає їхніх справжніх облич. Загадкова секта збирає таємниці, але її мета невідома. Потрапити до поселення майже неможливо, а небагатьох, хто зміг проникнути й повернутися, після їхніх неймовірних розповідей вважали божевільними."
+  },
+  "psd-152": {
+    "en": "Arnill Ponds is a young settlement devoted to crafting objects from drevotyazh, the extraordinary wood of the trees surrounding Lake Arnill. It does not burn, rivals metal in strength and is astonishingly light. Rumour has it that both the lake and these trees arose from a gift of one of the High Ones.",
+    "ru": "Арнильские пруды - молодое поселение, мастера которого изготавливают вещи из древотяжа, особенной древесины деревьев вокруг озера Арниль. Она не горит, по прочности сопоставима с металлом и обладает удивительно малым весом. Поговаривают, что озеро и сами деревья появились благодаря дару одного из Высших.",
+    "uk": "Арнільські ставки - молоде поселення, майстри якого виготовляють речі з древотяжу, особливої деревини дерев навколо озера Арніль. Вона не горить, за міцністю може зрівнятися з металом і має дивовижно малу вагу. Подейкують, що озеро й самі дерева виникли завдяки дару одного з Вищих."
+  },
+  "psd-166": {
+    "en": "Imp Colony was founded by pirates who decided that piracy deserved a city with its own government. The resulting harbour is a colourful refuge for seafarers and a notorious centre of indulgence. Almost any vice can be satisfied here, making it a place of temptation and sin.",
+    "ru": "Колонию бесов основали пираты, решившие, что пиратству необходим собственный город со своим правлением. Так возникло колоритное портовое поселение, ставшее прибежищем морских разбойников и средоточием пороков. Здесь можно найти почти все, что угодно для удовлетворения своих желаний и греховных страстей.",
+    "uk": "Колонію бісів заснували пірати, які вирішили, що піратству потрібне власне місто зі своїм правлінням. Так виникло колоритне портове поселення, яке стало прихистком морських розбійників і осередком пороків. Тут можна знайти майже все, що завгодно, аби задовольнити свої бажання й гріховні пристрасті."
+  },
+  "psd-176": {
+    "en": "Cold Hearth is a welcoming village of winter fishermen, the only settlement along the long road between the cities of Staver. In the northern cold, warm windows and the smell of smoked fish make it a welcome refuge for travellers. Fishing gear and the drying racks beside the houses mark the rhythm of its quiet life.",
+    "ru": "Холодный Очаг - приветливое поселение зимних рыбаков, единственное на долгом пути между городами Ставера. Среди северного холода теплый свет окон и запах копченой рыбы обещают путникам отдых. Рыбацкие снасти и сушильные стойки возле домов задают ритм его мирной жизни.",
+    "uk": "Холодне Вогнище - привітне поселення зимових рибалок, єдине на довгому шляху між містами Ставеру. Серед північного холоду тепле світло вікон і запах копченої риби обіцяють мандрівникам відпочинок. Рибальське спорядження та сушарні біля осель визначають ритм його тихого життя."
+  },
+  "psd-143": {
+    "en": "Nafaret is a strange city on the eastern shore of Lake Nathanlialel, as enigmatic as the island settlement across its waters. Its traders deal in curiosities, rare goods and unusual objects; the city itself feels like an enormous antique shop. Adventurers drawn by tales of the gifts of the High Ones often make their way here in search of leads.",
+    "ru": "Нафарет - странный город на восточном берегу озера Натанлиалель, столь же загадочный, как поселение на острове посреди озера. Здесь торгуют диковинками, редкими товарами и необычными предметами; весь город похож на огромную лавку древностей. Сюда часто заглядывают искатели приключений в поисках следов различных даров Высших.",
+    "uk": "Нафарет - дивне місто на східному березі озера Натанліалель, таке ж загадкове, як поселення на острові посеред озера. Тут торгують дивовижами, рідкісними товарами та незвичайними предметами; усе місто нагадує величезну крамницю старожитностей. Сюди часто навідуються шукачі пригод у пошуках слідів різних дарів Вищих."
+  },
+  "psd-171": {
+    "en": "Irbil is a small coastal settlement founded to serve ships whose crews wanted a quiet rest without calling at the great ports. Sailors still visit its wooden wharves, taverns and supply stores, where they can repair their gear, replenish provisions and spend a night ashore before continuing their voyage.",
+    "ru": "Ирбиль - небольшое прибрежное поселение, возникшее благодаря постоянному потоку кораблей, чьи экипажи предпочитали отдыхать вдали от больших портов. Моряки и сегодня останавливаются у его деревянных причалов, в тавернах и лавках, чтобы починить снасти, пополнить припасы и переночевать перед дальнейшим плаванием.",
+    "uk": "Ірбіль - невелике прибережне поселення, що виникло завдяки постійному потоку кораблів, екіпажі яких воліли відпочивати подалі від великих портів. Моряки й нині зупиняються біля його дерев'яних причалів, у тавернах і крамницях, щоб полагодити снасті, поповнити запаси та переночувати перед подальшим плаванням."
+  },
+  "psd-144": {
+    "en": "Emaritt is a large and wealthy mining city, home to miners and prospectors who extract a variety of minerals. Stone workshops, mineral markets and the routes that carry ore from the surrounding workings shape the city's prosperity and its distinctive mountain architecture.",
+    "ru": "Эмаритт - большой и богатый город шахтеров и добытчиков различных минералов. Каменные мастерские, минеральные рынки и пути, по которым доставляют руду из окрестных разработок, определяют его богатство и характер горной архитектуры.",
+    "uk": "Емарітт - велике й багате місто шахтарів і видобувачів різноманітних мінералів. Кам'яні майстерні, мінеральні ринки й шляхи, якими доправляють руду з навколишніх копалень, визначають його добробут і характер гірської архітектури."
+  },
+  "psd-177": {
+    "en": "Helziver is known as the city from which most leaders of Staver emerge. Here the special detachments known as the Winter Bears are trained: warriors who barely feel the cold and can swim in the icy sea. Training yards and the austere northern halls reflect a city where endurance and leadership are highly prized.",
+    "ru": "Хельзивер известен как город, откуда выходит большинство глав Ставера. Здесь готовят особые отряды, известные как Зимние медведи: их воины почти не чувствуют холода и способны плавать в ледяном море. Тренировочные дворы и суровые северные залы отражают характер города, где особенно ценят выносливость и умение вести за собой.",
+    "uk": "Хельзівер відомий як місто, звідки походить більшість очільників Ставеру. Тут готують особливі загони, відомі як Зимові ведмеді: їхні воїни майже не відчувають холоду й здатні плавати в крижаному морі. Тренувальні двори та суворі північні зали відображають характер міста, де особливо цінують витривалість і вміння вести за собою."
+  },
+  "psd-178": {
+    "en": "Urnas is a small settlement of extraordinarily strong hunters, said to surpass even the rest of Staver in strength. Its inhabitants honour the animal spirits, the animal gods of their faith. Carved wooden effigies and hunting lodges give the settlement a character distinct from the larger northern cities.",
+    "ru": "Урнас - небольшое поселение необычайно сильных охотников, превосходящих своей силой даже остальной Ставер. Его жители почитают духов животных, зверей-богов своей веры. Резные деревянные изваяния и охотничьи дома придают поселению характер, отличающий его от крупных северных городов.",
+    "uk": "Урнас - невелике поселення надзвичайно сильних мисливців, які силою перевершують навіть решту Ставеру. Його жителі шанують духів тварин, звірів-богів своєї віри. Різьблені дерев'яні зображення й мисливські оселі надають поселенню характеру, відмінного від великих північних міст."
+  },
+  "psd-179": {
+    "en": "Rizerial is home to Honar's principal academy of desert mages, known as the Ignites. Its distinctive scholarly architecture gives the city an identity of its own: towering halls, sheltered courtyards and spaces dedicated to learning in the desert heat.",
+    "ru": "Ризериаль - город, в котором находится главная школа-академия пустынных магов Хонара, известных как игниты. Его самобытная архитектура связана с обучением: высокие здания академии, укрытые от солнца внутренние дворы и места для занятий в пустынном зное.",
+    "uk": "Різеріаль - місто, у якому розташована головна школа-академія пустельних магів Хонару, відомих як ігніти. Його самобутня архітектура пов'язана з навчанням: високі будівлі академії, затінені внутрішні двори та місця для занять у пустельній спеці."
   }
 }

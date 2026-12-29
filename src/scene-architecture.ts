@@ -666,14 +666,19 @@ function hamlet(g:Sculpt,p:Palette,k:number){
 }
 /** Hidden Ponds: compact stone-roof village silhouette on the documented island. */
 function hiddenPondsVillage(g:Sculpt,p:Palette,k:number){
- const terraceBase=terrace(g,p,0,0,.70,.58,.043)
- const center=terraceBase.at(0,0,0);road(center,p,0,.08,.12,.46);road(center,p,0,.05,.56,.085,Math.PI/2)
- squareTower(center,p,-.06,-.14,.13,.31,true,k);house(center,p,.14,-.13,.20,.20,.16,.11,.08,true,k+1)
- house(center,p,-.23,.04,.15,.19,.13,.105,-.12,true,k+2);house(center,p,.23,.13,.14,.17,.12,.09,.15,true,k+3)
- house(center,p,-.16,.19,.15,.15,.115,.085,-.06,true,k+4);house(center,p,.02,.19,.12,.15,.11,.075,.18,true,k+5)
- for(const side of [-1,1]){wall(center,p,[side*.34,-.26],[side*.34,.25],.073,.032);wall(center,p,[side*.34,-.26],[0,-.26],.073,.032)}
- step(g,p,0,.30,.14)
+ // The masked elite of Ebb: closed island precinct, stately mansions and a guarded entrance.
+ p={...p,wall:'#737b79',trim:'#aba89d',shadow:'#464f50',roof:'#2c3b42',wood:'#55453a',plaster:'#aaa392',metal:'#a18457'}
+ const center=terrace(g,p,0,0,.74,.62,.054);road(center,p,0,.08,.13,.49);road(center,p,0,.055,.60,.095,Math.PI/2)
+ const manor=center.at(0,.005,-.14);house(manor,p,0,-.025,.28,.23,.24,.16,0,false,k);squareTower(manor,p,-.13,-.08,.09,.32,true,k+1);squareTower(manor,p,.13,-.08,.09,.32,true,k+2)
+ house(center,p,-.23,.045,.17,.24,.20,.13,-.07,false,k+3);house(center,p,.23,.035,.17,.24,.19,.13,.07,false,k+4)
+ house(center,p,-.24,.20,.15,.14,.12,.075,-.06,false,k+5);house(center,p,.24,.20,.15,.14,.12,.075,.08,false,k+6)
+ for(const side of [-1,1]){wall(center,p,[side*.35,-.28],[side*.35,.28],.145,.043);wall(center,p,[side*.35,-.28],[0,-.28],.145,.043);wall(center,p,[side*.35,.28],[side*.125,.28],.145,.043);roundTower(center,p,side*.35,-.28,.048,.205,false,k)}
+ gate(center,p,0,.28,.25,.202,.11);center.b('wood','#473b35',0,.081,.338,.126,.13,.015);for(const side of [-1,1])center.b('metal',p.metal,side*.028,.076,.348,.003,.103,.004)
+ // Discreet lanterns and a formal enclosed fountain; no invented sect emblem.
+ for(const side of [-1,1]){center.c('stone',p.shadow,side*.09,.023,.10,.035,.045);center.c('stone',p.trim,side*.09,.05,.10,.039,.013);center.c('leaf','#435548',side*.09,.073,.10,.031,.045)}
+ step(g,p,0,.337,.14)
 }
+
 /** Match the small red roof cluster of Arnill, without inventing civic lore. */
 function irvainenVillage(g:Sculpt,p:Palette,k:number,city=false){
  road(g,p,0,.04,.13,city?.62:.37);house(g,p,-.12,-.07,city?.22:.17,.20,.15,.11,.08*(k%3-1),true,k);house(g,p,.13,-.09,.17,.19,.14,.10,.17,true,k+1)
@@ -681,11 +686,16 @@ function irvainenVillage(g:Sculpt,p:Palette,k:number,city=false){
  if(city){house(g,p,0,-.27,.24,.22,.19,.133,0,true,k+4);house(g,p,.28,.03,.17,.20,.14,.10,-.12,true,k+5);house(g,p,-.28,.03,.17,.20,.14,.10,.11,true,k+6);road(g,p,0,.04,.58,.09,Math.PI/2)}
 }
 function arnillPondsVillage(g:Sculpt,p:Palette,k:number){
- p={...p,roof:'#8a5037',wall:'#ad9d78',trim:'#d2c29a',wood:'#69513b'};road(g,p,0,0,.14,.47)
- house(g,p,-.17,-.10,.20,.21,.18,.125,-.1,true,k);house(g,p,.16,-.13,.15,.19,.14,.10,.16,true,k+1)
- house(g,p,.13,.14,.20,.16,.13,.10,-.18,true,k+2);house(g,p,-.20,.16,.15,.15,.11,.09,.07,true,k+3)
- g.c('stone',p.shadow,0,.028,.17,.044,.056);g.c('stone',p.trim,0,.06,.17,.049,.013);g.c('dark','#384845',0,.068,.17,.033,.004)
+ // A young woodworking settlement around the old lake; lumber and open workstations are visible.
+ p={...p,roof:'#8a5037',wall:'#ad9d78',trim:'#d2c29a',wood:'#69513b'};road(g,p,0,0,.13,.49)
+ house(g,p,-.18,-.10,.22,.23,.17,.125,-.10,true,k);house(g,p,.15,-.15,.18,.22,.15,.10,.14,true,k+1);house(g,p,.20,.17,.16,.17,.13,.10,-.18,true,k+2)
+ const work=g.at(-.17,.015,.145);for(const side of [-1,1])for(const z of [-.08,.08])work.b('wood',p.wood,side*.09,.075,z,.014,.15,.014)
+ pitched(work,p,.22,.19,.15,.06,p.snow);work.b('wood',p.wood,0,.052,0,.19,.018,.085);for(const x of [-.07,.07])work.b('wood',p.wood,x,.028,0,.013,.056,.073)
+ for(let j=0;j<3;j++)for(let i=0;i<4-j;i++){const x=.19+(i-(3-j)*.5)*.027,y=.018+j*.025;g.rod('wood','#a38a63',V(x,y,-.005),V(x,y,.10),.012)}
+ for(let i=0;i<5;i++){const x=-.08+i*.032;g.b('wood','#987553',x,.032,.28,.022,.022,.15)}
+ g.c('stone',p.shadow,.01,.028,.20,.037,.056);g.c('stone',p.trim,.01,.06,.20,.042,.013);g.c('dark','#384845',.01,.068,.20,.030,.004)
 }
+
 /** Source glyph is a tower standing on a pointed rock; the council's history is described separately. */
 function indramPeakTower(g:Sculpt,p:Palette,k:number){
  p={...p,wall:'#c4b49a',trim:'#dcccb4',shadow:'#867c70',roof:'#a96a42',metal:'#9b784c'}
@@ -700,10 +710,142 @@ function indramPeakTower(g:Sculpt,p:Palette,k:number){
 }
 /** The colony appears as a compact gray cluster on its coastal peninsula. */
 function impColony(g:Sculpt,p:Palette,k:number){
- p={...p,wall:'#777b76',trim:'#a0a297',roof:'#454c51',wood:'#625544',shadow:'#474e4d'}
- house(g,p,0,-.10,.21,.24,.15,.12,.08,true,k);house(g,p,-.19,.07,.14,.18,.12,.09,.2,true,k+1);house(g,p,.19,.12,.16,.17,.11,.095,-.2,true,k+2)
- roundTower(g,p,.16,-.13,.048,.18,true,k+3);road(g,p,0,.12,.12,.29);wall(g,p,[-.27,-.18],[.27,-.18],.08,.032)
+ // The canon pirate city is compact on its peninsula: timber quays, colorful market cloth and tavern lanterns.
+ p={...p,wall:'#958e79',trim:'#c0aa87',roof:'#49565c',wood:'#65503b',shadow:'#4b4c46',cloth:'#873c3e'}
+ house(g,{...p,roof:'#504548'},0,-.20,.24,.28,.22,.135,.07,true,k);house(g,{...p,roof:'#8b573d'},-.20,-.03,.15,.20,.16,.10,.18,true,k+1);house(g,{...p,roof:'#52615b'},.20,-.045,.17,.21,.17,.10,-.17,true,k+2)
+ house(g,p,-.19,.19,.17,.17,.125,.08,.12,true,k+3);house(g,{...p,roof:'#754d49'},.19,.16,.17,.18,.14,.10,-.1,true,k+4);roundTower(g,p,.16,-.24,.055,.22,false,k+5)
+ road(g,p,0,.09,.13,.57);market(g,{...p,cloth:'#9b6944'},-.015,.13,k);wall(g,p,[-.29,-.30],[.29,-.30],.11,.035)
+ // Quay faces the nearest source coastline. Plank pier extends away from the buildings.
+ g.b('wood',p.wood,0,.033,.326,.55,.026,.095);for(let i=0;i<10;i++)g.b('wood',i%3?p.wood:'#85694f',-.25+i*.055,.05,.326,.052,.012,.096)
+ g.b('wood',p.wood,0,.037,.46,.125,.030,.22);for(let j=0;j<5;j++){g.b('wood',j%2?'#8b7156':p.wood,0,.055,.375+j*.04,.134,.012,.037);for(const side of [-1,1])g.c('wood',p.shadow,side*.055,.006,.375+j*.04,.009,.11)}
+ for(const side of [-1,1]){g.c('wood',p.wood,side*.18,.071,.331,.026,.06);g.c('metal',p.metal,side*.18,.073,.331,.027,.006);g.b('wood',p.wood,side*.10,.078,.32,.048,.044,.047);g.b('glass','#bb8744',side*.19,.125,.236,.014,.024,.012).userData.localLantern=true}
 }
+
+/** Small, named northern fishing village: warm houses, winter road and
+ * fish-drying racks and smokehouse. No assumption about an unseen shrine. */
+function coldHearthVillage(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:true,wall:'#968f80',trim:'#c2bda8',shadow:'#5d655f',roof:'#4b575a',wood:'#6b533b',plaster:'#c4b897',floor:'#969b90'}
+ road(g,p,0,0,.125,.63,.08)
+ house(g,p,-.19,-.15,.20,.24,.16,.137,-.12,true,k)
+ house(g,{...p,roof:'#775342'},.18,-.145,.18,.22,.145,.127,.10,true,k+1)
+ house(g,p,.18,.15,.19,.22,.16,.135,-.09,true,k+2)
+ // Working smokehouse with stone hearth, broad soot chimney and snow roof.
+ const smoke=g.at(-.21,.003,.16,-.12),sp={...p,wall:'#877c68',shadow:'#50463e',wood:'#574637'}
+ foundation(smoke,sp,.16,.17)
+ smoke.b('wood',sp.wood,0,.094,0,.16,.12,.17);for(const side of [-1,1])for(let j=0;j<5;j++)smoke.b('wood','#79624b',side*.081,.046+j*.022,0,.008,.01,.171)
+ pitched(smoke,sp,.16,.17,.154,.102,true,.018);door(smoke,sp,0,.033,.087,.063,.103)
+ smoke.b('stone',sp.shadow,.049,.196,-.048,.042,.14,.039);smoke.b('stone',sp.trim,.049,.268,-.048,.051,.013,.048)
+ smoke.b('dark','#332c27',.049,.277,-.048,.028,.005,.028).userData.chimney=true
+ for(const side of [-1,1]){
+  smoke.b('glass','#e4a35f',side*.075,.105,.09,.013,.026,.009).userData.localLantern=true
+  smoke.b('wood',sp.wood,side*.076,.123,.092,.024,.006,.024)
+ }
+ // Real hanging fish silhouettes read as fisherman gear at close zoom.
+ const fishShape=new THREE.Shape();fishShape.moveTo(0,.013);fishShape.quadraticCurveTo(-.010,.013,-.009,-.006);fishShape.lineTo(-.004,-.017);fishShape.lineTo(-.011,-.023);fishShape.lineTo(.011,-.023);fishShape.lineTo(.004,-.017);fishShape.quadraticCurveTo(.012,-.006,.008,.008);fishShape.quadraticCurveTo(.004,.015,0,.013);fishShape.closePath()
+ const fish=new THREE.ExtrudeGeometry(fishShape,{depth:.003,bevelEnabled:false,curveSegments:5})
+ for(const x of [-.05,.065]){
+  const rack=g.at(x,0,.24,x>0?.2:-.1)
+  for(const side of [-1,1]){rack.b('wood',p.wood,side*.047,.063,0,.010,.126,.013);rack.rod('wood',p.shadow,V(side*.047,.06,0),V(side*.047,.005,.035),.004)}
+  rack.b('wood',p.wood,0,.115,0,.111,.010,.01)
+  for(let j=0;j<4;j++){const fx=-.035+j*.023;rack.rod('wood','#9b8f75',V(fx,.11,0),V(fx,.096,.001),.0015);rack.add(fish,'metal',j%2?'#7d9295':'#b0aca0',fx,.082,0,.73,.77,1,0,.09*(j-1))}
+ }
+ // Firewood and weathered snow banks, not an invented institutional building.
+ for(let j=0;j<3;j++)for(let i=0;i<4-j;i++){const x=-.29+i*.022,y=.012+j*.021;g.rod('wood','#8d775d',V(x,y,.04),V(x,y,.105),.010)}
+ for(const [x,z,w,d] of [[-.285,-.06,.12,.035],[.28,.24,.14,.045],[-.08,-.28,.13,.041]]){
+  g.add(new THREE.IcosahedronGeometry(1,2),'snow','#c8d8d9',x,.011,z,w*.5,.018,d)
+ }
+}
+/** Border sentinel: open gate, defensive masonry, barrack and observation
+ * platform. The unknown masked attackers have no visual or heraldic claim. */
+function lodaOutpost(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#8f8b79',trim:'#c1b49a',shadow:'#5e615b',roof:'#505b58',wood:'#65513c',metal:'#8d7959',floor:'#a39b85'}
+ road(g,p,0,.04,.115,.66)
+ const base=terrace(g,p,0,-.055,.52,.40,.021)
+ road(base,p,0,.05,.115,.37)
+ // One prominent, high watchtower flanks an accessible real gate tunnel.
+ squareTower(base,p,-.18,-.06,.155,.395,false,k)
+ const watch=base.at(-.18,0,-.06);watch.b('wood',p.wood,0,.422,0,.17,.015,.17)
+ for(const x of [-.072,.072])for(const z of [-.072,.072])watch.b('wood',p.wood,x,.473,z,.012,.104,.012)
+ pitched(watch,p,.184,.184,.528,.073,false,.013)
+ watch.b('glass','#d3a36b',0,.470,.073,.017,.027,.01).userData.localLantern=true
+ gate(base,p,0,.094,.24,.208,.115)
+ roundTower(base,p,.161,.094,.055,.225,false,k+1)
+ wall(base,p,[-.25,.095],[-.25,-.21],.145,.042);wall(base,p,[-.25,-.21],[.23,-.21],.145,.042);wall(base,p,[.23,-.21],[.23,.095],.145,.042)
+ wall(base,p,[-.25,.094],[-.12,.094],.145,.042);wall(base,p,[.12,.094],[.23,.094],.145,.042)
+ house(base,p,.10,-.075,.16,.18,.13,.087,Math.PI/2,false,k+2)
+ for(const x of [-.084,.084])base.b('glass','#c49e65',x,.112,.16,.014,.022,.010).userData.localLantern=true
+ // Boundary watch palisade wings: plain timber, not invented faction emblems.
+ for(const side of [-1,1])for(let i=0;i<5;i++){
+  const x=side*(.26+i*.034);g.b('wood',p.wood,x,.047,.10,.012,.10,.012);g.rod('wood',p.shadow,V(x,.071,.10),V(x+side*.026,.051,.10),.003)
+ }
+}
+/** Nafaret's known antiques market. Movable ceramics, metalware, boxes and
+ * mysterious trade rather than invented magical artifact or faction design. */
+function nafaretCurioTown(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#a7a18d',trim:'#cbbca0',shadow:'#6e6e60',roof:'#536359',wood:'#5f4c3c',cloth:'#8b7057',floor:'#a9a190'}
+ const plaza=terrace(g,p,0,-.04,.69,.63,.033)
+ road(plaza,p,0,.07,.47,.28);road(plaza,p,0,-.13,.12,.42)
+ house(plaza,{...p,roof:'#475957'},0,-.24,.255,.18,.24,.13,Math.PI/2,true,k)
+ house(plaza,p,-.26,-.11,.18,.22,.18,.12,.11,true,k+1)
+ house(plaza,{...p,roof:'#755d4e'},.25,-.13,.17,.20,.17,.11,-.10,true,k+2)
+ house(plaza,p,-.26,.19,.14,.17,.145,.10,.09,true,k+3)
+ house(plaza,p,.27,.185,.15,.17,.147,.10,-.08,true,k+4)
+ // Antiquarian stalls use individual cloth awnings, display tables and
+ // glazed vessels of different profiles, not duplicate empty market blocks.
+ const ware=new THREE.LatheGeometry([new THREE.Vector2(.0,0),new THREE.Vector2(.010,0),new THREE.Vector2(.019,.009),new THREE.Vector2(.018,.021),new THREE.Vector2(.008,.029),new THREE.Vector2(.009,.034),new THREE.Vector2(.012,.034),new THREE.Vector2(.012,.038),new THREE.Vector2(.006,.038),new THREE.Vector2(.006,.029)],12)
+ for(let i=0;i<4;i++){
+  const a=plaza.at((i%2?1:-1)*.105,0,i<2?-.055:.143,i%2?-.08:.08)
+  for(const side of [-1,1])for(const z of [-.043,.043])a.b('wood',p.wood,side*.043,.077,z,.008,.154,.008)
+  a.b('wood','#80684e',0,.057,0,.090,.015,.076)
+  const cloth=['#826d48','#647d70','#925a47','#a09161'][i]
+  a.mesh(quad(V(-.052,.151,-.052),V(.052,.151,-.052),V(.051,.127,.055),V(-.051,.127,.055),true),'cloth',cloth)
+  a.b('cloth',cloth,0,.119,.054,.103,.018,.004)
+  for(let j=0;j<3;j++){
+   const scales=[.54,.74,.63],s=scales[j],x=-.026+j*.026
+   a.add(ware,j===1?'metal':'plaster',['#80674d','#8d916e','#baa383'][j],x,.065,-.012,s,s,s)
+  }
+  a.b('wood',i%2?'#6f5942':'#988267',-.021,.075,.021,.031,.019,.022);a.b('metal','#b29c61',-.021,.085,.031,.006,.012,.003)
+  a.add(new THREE.TorusGeometry(.009,.0026,6,12),'metal','#a28f57',.024,.071,.020,1,1,1,Math.PI/2)
+ }
+ // Small lake-side timber landing faces water; no large maritime port.
+ g.b('wood',p.wood,.04,.041,.365,.105,.025,.24)
+ for(let i=0;i<6;i++){let z=.256+i*.037;g.b('wood',i%2?'#8b7459':p.wood,.04,.057,z,.112,.009,.031);for(const side of [-1,1])g.c('wood',p.shadow,.04+side*.046,.022,z,.007,.08)}
+ for(const x of [-.045,.045])plaza.b('glass','#caa568',x,.120,.282,.014,.026,.012).userData.localLantern=true
+}
+ /** Irbil is a resting place for passing sailors, not a cargo metropolis. */
+function irbilSailorsVillage(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:false,wall:'#b7ab92',trim:'#dbcbae',shadow:'#646761',roof:'#a0654f',wood:'#6a5943',plaster:'#c0b6a0',floor:'#a2a08f'}
+ road(g,p,0,.005,.12,.47)
+ house(g,{...p,roof:'#805c46'},-.14,-.12,.23,.22,.173,.125,.10,true,k)
+ house(g,p,.17,-.12,.17,.19,.15,.102,-.1,true,k+1)
+ house(g,p,.17,.12,.145,.17,.126,.091,.04,true,k+2)
+ // A modest seafarers' tavern with bright doorway lamps, entry bench and
+ // unpainted hanging sign; no invented tavern name.
+ for(const side of [-1,1]){
+  g.b('glass','#d5a361',-.14+side*.074,.104,.006,.018,.027,.011).userData.localLantern=true
+  g.b('wood',p.shadow,-.14+side*.074,.124,.008,.024,.006,.015)
+ }
+ g.b('wood',p.wood,-.23,.026,.033,.105,.018,.027);g.b('wood',p.shadow,-.275,.014,.033,.012,.028,.025);g.b('wood',p.shadow,-.185,.014,.033,.012,.028,.025)
+ g.rod('wood',p.wood,V(-.225,.147,-.004),V(-.225,.147,.052),.005);g.b('wood','#70563a',-.225,.115,.045,.043,.049,.006)
+ // Open shore workshop for repairing gear: covered bench, coils, nets,
+ // spare floats/crates. Only a short timber landing.
+ const work=g.at(-.15,.003,.155,.08)
+ for(const side of [-1,1])for(const z of [-.066,.066])work.b('wood',p.wood,side*.067,.067,z,.010,.134,.010)
+ pitched(work,p,.153,.148,.132,.071,p.snow,.016)
+ work.b('wood','#8b7153',0,.047,0,.125,.017,.058)
+ for(const x of [-.04,.04])work.b('wood',p.shadow,x,.024,0,.011,.049,.051)
+ for(let j=0;j<3;j++)work.add(new THREE.TorusGeometry(.019,.003,7,16),'cloth','#ae9575',-.035+j*.034,.058,0,1,1,1,Math.PI/2)
+ for(let i=0;i<5;i++)for(let j=0;j<4;j++){
+  const x=-.051+i*.026,y=.033+j*.021
+  if(i<4&&j<3){work.rod('cloth','#ac9270',V(x,y,.077),V(x+.025,y+.020,.077),.0016);work.rod('cloth','#ac9270',V(x+.025,y,.077),V(x,y+.020,.077),.0015)}
+ }
+ g.b('wood',p.wood,0,.032,.268,.40,.023,.075)
+ for(let i=0;i<7;i++)g.b('wood',i%2?'#8e7659':p.wood,-.174+i*.058,.048,.268,.052,.011,.078)
+ g.b('wood',p.wood,0,.038,.374,.113,.026,.18)
+ for(let i=0;i<5;i++){const z=.296+i*.036;g.b('wood',i%2?'#8b7459':p.wood,0,.055,z,.119,.011,.031);for(const side of [-1,1])g.c('wood',p.shadow,side*.047,.010,z,.007,.090)}
+ for(const x of [-.14,.14]){g.c('wood',p.wood,x,.063,.268,.021,.047);g.c('metal','#928371',x,.067,.268,.023,.006);g.b('wood','#8e7659',x*.59,.062,.26,.036,.040,.038)}
+}
+
 function riverTown(g:Sculpt,p:Palette,k:number){
  road(g,p,-.04,0,.14,.73);road(g,p,0,.17,.67,.13)
  house(g,p,-.25,-.08,.18,.25,.16,.13,-.10,true,k)
@@ -1316,8 +1458,9 @@ function woodlandHall(g:Sculpt,p:Palette,k:number){
 function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
  const parapet=(a:Sculpt,x:number,z:number,w:number,ry=0)=>{const q=a.at(x,.006,z,ry);q.b('stone',p.wall,0,.033,0,w,.066,.025);q.b('stone',p.trim,0,.071,0,w*1.015,.014,.035)}
  if(id==='psd-144'){
-  // Emaritt: broad, low stone enclosure on the plains; the upper civic precinct
-  // is terraced, with an open forecourt rather than four copies of one house.
+  // Wealthy Emaritt: fortified civic terrace and compact mining exchange.
+  // Mineral colour is illustrative; the exact deposits remain unspecified.
+  p={...p,wall:'#ada99c',trim:'#d5c7ac',shadow:'#77746b',roof:'#525c62',wood:'#70543b',metal:'#a98a5b',floor:'#a9a298'}
   const corners:[number,number][]=[[-.46,-.36],[.43,-.36],[.48,.28],[.32,.40],[-.32,.40],[-.48,.28]]
   for(let i=0;i<corners.length;i++)if(i!==3&&i!==5)wall(g,p,corners[i],corners[(i+1)%corners.length],.139+(i%2)*.024,.047)
   wall(g,p,[-.48,.28],[-.465,-.135],.156,.047);wall(g,p,[-.465,-.305],[-.46,-.36],.156,.047);gate(g.at(-.465,0,-.22,-Math.PI/2),p,0,0,.17,.168,.084)
@@ -1330,9 +1473,36 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
   squareTower(upper,p,.23,-.063,.125,.36,true,k+1)
   house(upper,p,-.255,-.025,.13,.19,.14,.09,0,true,k+3)
   stairway(g,p,-.055,-.006,.17,.13,.083,6)
-  for(const x of [-.24,.26]){
-   house(g,p,x,.215,.152,.169,.142,.101,.08*Math.sign(x),true,k+2+Math.round(x*10))
-   house(g,p,x,.039,.144,.133,.112,.085,.04*Math.sign(x),true,k+4)
+  for(const x of [-.24,.26])house(g,{...p,roof:x<0?'#696056':p.roof},x,.215,.152,.169,.142,.101,.08*Math.sign(x),true,k+2+Math.round(x*10))
+  // Broad-timber sorting shed and exposed ore yard, out of the main carriageway.
+  const shed=g.at(.265,.003,.020,.04)
+  for(const side of [-1,1])for(const z of [-.061,.061]){shed.b('wood',p.wood,side*.073,.063,z,.012,.126,.012);shed.rod('wood',p.wood,V(side*.073,.108,z),V(side*.044,.13,z),.004)}
+  pitched(shed,{...p,roof:'#65594a'},.165,.15,.132,.070,false,.017);shed.b('wood',p.wood,0,.042,0,.143,.014,.067)
+  for(const x of [-.052,.052])shed.b('wood',p.shadow,x,.022,0,.013,.044,.061)
+  const oreRock=new THREE.IcosahedronGeometry(1,1),oreColors=['#8d8c87','#b0a792','#8e6951','#a29d73','#627d77']
+  const oreRng=rng(881+k)
+  for(let j=0;j<3;j++){
+   const x=-.31+j*.064,z=.020+(j%2)*.018
+   g.b('wood',p.wood,x,.012,z,.061,.021,.075)
+   for(const side of [-1,1])g.b('wood',p.shadow,x+side*.029,.028,z,.007,.035,.078)
+   for(let i=0;i<10;i++){
+    const r=.008+oreRng()*.008;g.add(oreRock,'stone',oreColors[(j+i)%oreColors.length],x+(oreRng()-.5)*.042,.027+oreRng()*.016,z+(oreRng()-.5)*.055,r,r*.8,r*.9,oreRng()*2,oreRng()*4,oreRng())
+   }
+  }
+  // Two compact miner carts with real wooden spoked wheels and ore loads.
+  for(const [i,x,z] of [[0,-.11,.26],[1,.11,.185]]){
+   const cart=g.at(x,0,z,i===1?.47:-.28)
+   cart.b('wood',p.shadow,0,.035,0,.047,.014,.076)
+   for(const side of [-1,1]){
+    cart.b('wood',p.wood,side*.024,.052,0,.008,.031,.082)
+    const wheel=cart.at(side*.031,.022,0,Math.PI/2)
+    wheel.add(new THREE.TorusGeometry(.019,.0036,6,12),'wood',p.wood,0,0,0)
+    for(let j=0;j<6;j++){const a=j*TAU/6;wheel.rod('wood',p.wood,V(0,0,0),V(Math.cos(a)*.017,Math.sin(a)*.017,0),.0018)}
+    wheel.add(cyl8,'metal',p.metal,0,0,0,.005,.01,.005,Math.PI/2)
+   }
+   for(const zz of [-.037,.037])cart.b('wood',p.wood,0,.052,zz,.047,.031,.008)
+   for(let j=0;j<6;j++)cart.add(oreRock,'stone',oreColors[(i+j)%oreColors.length],(oreRng()-.5)*.030,.053+oreRng()*.014,(oreRng()-.5)*.059,.012,.010,.010,.6*j,j*.2)
+   cart.rod('wood',p.wood,V(0,.037,.038),V(0,.028,.093),.0045)
   }
   // Retaining wall piers and corner buttresses, made of real masonry.
   for(const x of [-.32,-.19,.15,.29]){g.b('stone',p.shadow,x,.041,-.05,.036,.082,.049,0,true);g.b('stone',p.trim,x,.087,-.05,.043,.015,.053)}
@@ -1387,8 +1557,9 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
   hall.rod('wood','#a88d64',V(s*.135,top+.045,gz+.012),V(0,top+.195,gz+.012),.005)
   hall.rod('wood',p.wood,V(s*.105,top+.046,gz+.013),V(s*.048,top+.121,gz+.013),.006)
   hall.rod('wood',p.wood,V(s*.16,top+.026,gz+.014),V(s*.16,top+.076,gz+.014),.005)
-  hall.rod('wood',p.wood,V(s*.027,top+.204,-gz-.015),V(-s*.027,top+.255,-gz-.015),.009)
-  hall.rod('wood',p.wood,V(s*.027,top+.204,gz+.024),V(-s*.027,top+.255,gz+.024),.009)
+  // Carved gable tips, not intersecting cross-shaped finials.
+  hall.rod('wood',p.wood,V(s*.029,top+.205,-gz-.015),V(s*.023,top+.254,-gz-.015),.008)
+  hall.rod('wood',p.wood,V(s*.029,top+.205,gz+.024),V(s*.023,top+.254,gz+.024),.008)
  }
  hall.b('wood',p.shadow,0,.045,.227,.273,.045,.139)
  for(const s of [-1,1]){hall.b('stone',p.trim,s*.115,.021,.265,.048,.042,.046,0,true);hall.b('wood',p.wood,s*.113,.152,.265,.025,.238,.025)
@@ -1401,7 +1572,22 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
  house(g,p,-.29,.047,.18,.22,.146,.141,-.21,true,k+2)
  // Eastern approach is an open lane, not obstructed by a copy of a lodge.
  house(g,p,-.29,.29,.18,.16,.113,.12,.19,true,k+4)
- house(g,p,.28,.28,.20,.18,.134,.131,-.15,true,k+5)
+ // Winter Bears training courtyard: open hard-packed exercise space,
+ // round wooden targets and warming shelter; no invented unit coat of arms.
+ road(g,{...p,floor:'#a6b3b2'},.275,.273,.24,.19)
+ for(const side of [-1,1]){
+  for(let j=0;j<5;j++)g.b('wood',p.wood,.275+side*.119,.031,.192+j*.035,.011,.062,.011)
+  g.rod('wood',p.wood,V(.275+side*.119,.041,.192),V(.275+side*.119,.041,.349),.005)
+ }
+ for(let j=0;j<3;j++){
+  const x=.20+j*.067,zz=.337;g.b('wood',p.wood,x,.062,zz,.011,.122,.014)
+  g.add(cyl,'wood','#806a50',x,.095,zz-.012,.026,.010,.026,Math.PI/2)
+  g.add(cyl8,'metal','#a99574',x,.095,zz-.020,.008,.006,.008,Math.PI/2)
+ }
+ const shelter=g.at(.351,0,.232,0)
+ for(const x of [-.040,.040])for(const z of [-.025,.025])shelter.b('wood',p.wood,x,.05,z,.009,.10,.009)
+ pitched(shelter,p,.095,.068,.10,.058,true,.012)
+ shelter.b('glass','#d6a265',0,.070,.030,.013,.025,.009).userData.localLantern=true
  road(g,p,0,.23,.15,.39);road(g,p,.24,.09,.11,.48,Math.PI/2);stairway(g,p,-.025,.058,.16,.12,.094,7)
  for(const s of [-1,1]){
   wall(g,p,[s*.43,-.32],[s*.46,s>0?-.01:.11],.105,.039)
@@ -1413,6 +1599,48 @@ function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
  }
  const gateRoof=g.at(0,0,.40);pitched(gateRoof,p,.31,.095,.217,.083,true,.011);
  const sideGate=g.at(.45,0,.09,Math.PI/2);for(const side of [-1,1]){sideGate.b('stone',p.shadow,side*.067,.041,0,.061,.082,.061,0,true);sideGate.b('wood',p.wood,side*.067,.112,0,.038,.137,.038)}pitched(sideGate,p,.19,.075,.181,.069,true,.009)
+}
+/** Urnas: renowned hunters' lodges and small carved animal-spirit effigies.
+ * These decorative natural forms do not imply an invented deity's name. */
+function urnasHuntingVillage(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:true,wall:'#8c8b7e',trim:'#c0bdae',shadow:'#5a635d',roof:'#46595b',wood:'#69523c',plaster:'#b3a78d',floor:'#949e97'}
+ road(g,p,0,.01,.11,.56,.07)
+ const lodge=house(g,{...p,roof:'#735741'},-.13,-.14,.255,.25,.174,.159,.03,true,k)
+ house(g,p,.18,-.13,.174,.191,.135,.124,.12,true,k+1)
+ house(g,p,.18,.155,.15,.179,.129,.11,-.12,true,k+2)
+ // Heavy hunting lodge porch, bench and wooden racks for skins.
+ for(const side of [-1,1]){
+  lodge.b('wood',p.wood,side*.095,.082,.159,.015,.164,.016)
+  lodge.rod('wood',p.wood,V(side*.095,.134,.159),V(side*.061,.163,.159),.006)
+  lodge.b('glass','#d1a268',side*.084,.102,.132,.016,.026,.010).userData.localLantern=true
+ }
+ const porch=lodge.at(0,0,.155);pitched(porch,p,.217,.082,.164,.075,true,.012);lodge.b('wood',p.shadow,0,.016,.158,.20,.027,.083)
+ const rack=g.at(-.20,0,.13,-.08)
+ for(const side of [-1,1]){rack.b('wood',p.wood,side*.085,.067,0,.012,.134,.012);rack.rod('wood',p.shadow,V(side*.085,.074,0),V(side*.085,.006,.044),.004)}
+ rack.b('wood',p.wood,0,.127,0,.19,.010,.013)
+ for(let i=0;i<3;i++){
+  const x=-.054+i*.054,skin=new THREE.Shape();skin.moveTo(x-.022,.114);skin.lineTo(x-.029,.088);skin.lineTo(x-.014,.072);skin.lineTo(x-.028,.041);skin.lineTo(x-.012,.033);skin.lineTo(x,.048);skin.lineTo(x+.013,.033);skin.lineTo(x+.026,.044);skin.lineTo(x+.014,.071);skin.lineTo(x+.027,.088);skin.lineTo(x+.018,.114);skin.closePath()
+  rack.mesh(new THREE.ShapeGeometry(skin),'cloth',['#94795c','#b4a38a','#817263'][i],0,0,.009)
+  rack.mesh(new THREE.ShapeGeometry(skin),'cloth',['#94795c','#b4a38a','#817263'][i],0,0,-.009,Math.PI)
+ }
+ // Carved timber wolf/deer/bear shapes in a small communal clearing. Real
+ // volumes, shaped ears, antlers and legs, not religious iconography.
+ const ico=new THREE.IcosahedronGeometry(1,1)
+ for(let i=0;i<3;i++){
+  const a=g.at(-.047+i*.052,.003,.229,.18*(i-1)),wood=['#987653','#ac8c62','#81654b'][i]
+  a.c('stone',p.shadow,0,.010,0,.024,.020);a.c('wood',p.wood,0,.036,0,.016,.044)
+  const tall=i===1?.083:.076
+  a.add(ico,'wood',wood,0,tall,0,i===2?.025:.019,i===2?.026:.018,.034,0,.04*i)
+  a.add(ico,'wood',wood,0,tall+.019,.022,i===2?.017:.013,.016,.015)
+  a.add(ico,'wood',wood,0,tall+.014,.035,.009,.009,.014)
+  for(const side of [-1,1]){
+   a.add(ico,'wood',wood,side*.011,tall+.032,.023,.005,i===2?.007:.012,.006)
+   for(const zz of [-.016,.016])a.rod('wood',wood,V(side*.012,tall-.006,zz),V(side*.013,.054,zz),.005)
+   if(i===1){a.rod('wood',wood,V(side*.010,tall+.028,.020),V(side*.020,tall+.056,.012),.003);a.rod('wood',wood,V(side*.018,tall+.048,.015),V(side*.028,tall+.053,.024),.002)}
+  }
+  if(i===0)a.rod('wood',wood,V(0,tall,-.025),V(0,tall+.016,-.052),.005)
+ }
+ for(let i=0;i<4;i++){const x=-.28+i*.027;g.rod('wood','#957a5c',V(x,.017,.25),V(x,.017,.31),.011)}
 }
 function indramPort(g:Sculpt,p:Palette,k:number){
  const upper=terrace(g,p,0,-.26,.76,.38,.075)
@@ -1430,9 +1658,9 @@ function indramPort(g:Sculpt,p:Palette,k:number){
  }
 }
 
-const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
+const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'lakeside-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-177':'mountain-town','psd-179':'honar-town','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-town','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -1464,6 +1692,11 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='hamlet')hamlet(g,p,k)
   else if(arch==='hidden-ponds-village')hiddenPondsVillage(g,p,k)
   else if(arch==='arnill-ponds-village')arnillPondsVillage(g,p,k)
+  else if(arch==='cold-hearth-village')coldHearthVillage(g,p,k)
+  else if(arch==='loda-border-outpost')lodaOutpost(g,p,k)
+  else if(arch==='nafaret-curio-town')nafaretCurioTown(g,p,k)
+  else if(arch==='irbil-sailors-village')irbilSailorsVillage(g,p,k)
+  else if(arch==='urnas-hunting-village')urnasHuntingVillage(g,p,k)
   else if(arch==='irvainen-city'||arch==='irvainen-village')irvainenVillage(g,p,k,arch==='irvainen-city')
   else if(arch==='indram-peak-tower')indramPeakTower(g,p,k)
   else if(arch==='imp-colony')impColony(g,p,k)
@@ -1478,7 +1711,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port'].includes(arch);templates.set(key,baked)
+  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port','imp-colony','nafaret-curio-town','irbil-sailors-village'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

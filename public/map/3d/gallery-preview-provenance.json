@@ -350,35 +350,35 @@
     },
     "psd-142": {
       "file": "landmarks/psd-142.webp",
-      "sha256": "0b52322f506a1d3c04a4ef07e353a90df00af5604599aa29b87bdb017804e47d",
+      "sha256": "cbd6c3046ed2b5cbc403deef1cd97456b951aac4df18036d04c51507a2d641c4",
       "sourceCapture": "psd-142-studio.png",
       "captureSize": [
-        1314,
-        781
+        1051,
+        625
       ],
       "crop": [
         0,
         0,
-        1314,
-        781
+        1051,
+        625
       ],
-      "revision": "0.118.0"
+      "revision": "0.119.0"
     },
     "psd-152": {
       "file": "landmarks/psd-152.webp",
-      "sha256": "059861b31043375aafe856da99f109425e40886207454f3d6b99f67bf33efade",
+      "sha256": "0b27825aa5c0348970be261d9029fdbbd0f43b75746ec5396d039d958392facb",
       "sourceCapture": "psd-152-studio.png",
       "captureSize": [
-        1314,
-        781
+        1051,
+        625
       ],
       "crop": [
         0,
         0,
-        1314,
-        781
+        1051,
+        625
       ],
-      "revision": "0.118.0"
+      "revision": "0.119.0"
     },
     "psd-156": {
       "file": "landmarks/psd-156.webp",
@@ -398,19 +398,19 @@
     },
     "psd-166": {
       "file": "landmarks/psd-166.webp",
-      "sha256": "ae001fff33b6216fb4ffaeeac4fcef198a99737c9bf7e411279c85ddf38cbb1a",
+      "sha256": "738af6abcd4b4b53318ac876411e1c5807bf599edaa063b8de572c1649017ebd",
       "sourceCapture": "psd-166-studio.png",
       "captureSize": [
-        1314,
-        781
+        1051,
+        625
       ],
       "crop": [
         0,
         0,
-        1314,
-        781
+        1051,
+        625
       ],
-      "revision": "0.118.0"
+      "revision": "0.119.0"
     },
     "supp-irvainen-north-city": {
       "file": "landmarks/supp-irvainen-north-city.webp",
@@ -491,6 +491,118 @@
         781
       ],
       "revision": "0.118.0"
+    },
+    "psd-143": {
+      "file": "landmarks/psd-143.webp",
+      "sha256": "81474adc893f1f7a2e3f68fcba2bfa753cdcfba1bf01acbf3d4a23a1f7cce318",
+      "sourceCapture": "psd-143-studio.png",
+      "captureSize": [
+        1051,
+        625
+      ],
+      "crop": [
+        0,
+        0,
+        1051,
+        625
+      ],
+      "revision": "0.119.0"
+    },
+    "psd-150": {
+      "file": "landmarks/psd-150.webp",
+      "sha256": "81c2e4f16e27d2be8341805523638ca4aa20e671817e8931d9cdb65333def0ef",
+      "sourceCapture": "psd-150-studio.png",
+      "captureSize": [
+        1051,
+        625
+      ],
+      "crop": [
+        0,
+        0,
+        1051,
+        625
+      ],
+      "revision": "0.119.0"
+    },
+    "psd-171": {
+      "file": "landmarks/psd-171.webp",
+      "sha256": "3d78118d0b197f01985ff0d0da27e1ddc004091d6ac15cce5790fde417b567b2",
+      "sourceCapture": "psd-171-studio.png",
+      "captureSize": [
+        1051,
+        625
+      ],
+      "crop": [
+        0,
+        0,
+        1051,
+        625
+      ],
+      "revision": "0.119.0"
+    },
+    "psd-176": {
+      "file": "landmarks/psd-176.webp",
+      "sha256": "c4bd151ce41eb2d7c0fa8fcf997207d10c64f7fb88acb31a7598aac13091c1f3",
+      "sourceCapture": "psd-176-studio.png",
+      "captureSize": [
+        1051,
+        625
+      ],
+      "crop": [
+        0,
+        0,
+        1051,
+        625
+      ],
+      "revision": "0.119.0"
+    },
+    "psd-144": {
+      "file": "landmarks/psd-144.webp",
+      "sha256": "80c18e77dbd4f6c5edf3808cefea73d0173bbfaa05310b832aecc8e31409a880",
+      "sourceCapture": "psd-144-studio.png",
+      "captureSize": [
+        1051,
+        625
+      ],
+      "crop": [
+        0,
+        0,
+        1051,
+        625
+      ],
+      "revision": "0.119.0"
+    },
+    "psd-177": {
+      "file": "landmarks/psd-177.webp",
+      "sha256": "b601796fce0e928feea47bbe122f3946c30917e13228d545e0fb99dd372bd6ba",
+      "sourceCapture": "psd-177-studio.png",
+      "captureSize": [
+        1051,
+        625
+      ],
+      "crop": [
+        0,
+        0,
+        1051,
+        625
+      ],
+      "revision": "0.119.0"
+    },
+    "psd-178": {
+      "file": "landmarks/psd-178.webp",
+      "sha256": "457539ce90cc9f317da3ab40e49608ae650628591f2606f70e5295181a2229f3",
+      "sourceCapture": "psd-178-studio.png",
+      "captureSize": [
+        1051,
+        625
+      ],
+      "crop": [
+        0,
+        0,
+        1051,
+        625
+      ],
+      "revision": "0.119.0"
     }
   }
 }

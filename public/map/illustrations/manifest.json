@@ -44,6 +44,12 @@
       "sha256": "3c555d378e6290717c4d63fb3342c1640b63eb2b45883d71457526c1cceddf90"
     },
     {
+      "file": "cold-hearth.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c0e047cd74b7d5b4ff73776ac072366304283ccff0f7fc24cea56d7688f8f26d"
+    },
+    {
       "file": "community-ebb.webp",
       "width": 1672,
       "height": 941,
@@ -128,6 +134,12 @@
       "sha256": "7d233e8ab65ff09712276d719f3e44d8fb5801961801f24a5b42422aa25c3333"
     },
     {
+      "file": "irbil.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "c2cf00e81b933b88988dc818a72f88eaf9955ea0bf7c7a618a06302915e6bf62"
+    },
+    {
       "file": "irvainen-east-village.webp",
       "width": 1536,
       "height": 1024,
@@ -194,6 +206,12 @@
       "sha256": "2eede6d7814cf253f33f0503bd2aad8321e60ec74138b11ae10edfb78a377b3d"
     },
     {
+      "file": "loda-outpost.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "7a52d0d5156cf8bb6202a66a7f37830a57e94c50c1c3e135ec660db038d4cbd0"
+    },
+    {
       "file": "lok-igan.webp",
       "width": 1672,
       "height": 940,
@@ -248,6 +266,24 @@
       "sha256": "5edb60b3470b0f15b5a6c196760a642d1dbb22f08393e15bce085c874f6fd185"
     },
     {
+      "file": "psd-139-art.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "e7e8276e8fe76f95435355410c4eca336d03a0817d1aacdc4e5eac0c017e28b7"
+    },
+    {
+      "file": "psd-165-art.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "407e1c4fe3ddbf2985e48d74de9934edb34a651c9eed072855e29d003b9b285e"
+    },
+    {
+      "file": "psd-175-art.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "b55a429e69a06653f2f16d1ee793b0100b24d94cf864a7b090e3af859cd8feaa"
+    },
+    {
       "file": "rata.webp",
       "width": 1672,
       "height": 941,
@@ -287,7 +323,7 @@
       "file": "seismit.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "a335e62992c4f855e03e1662d61b06037d92d5b7c03a1f902ba9c1062a9654c3"
+      "sha256": "71228a7619e8ec2018c118da87d8cb2830ee71b6c53676cd2b85d191d516992c"
     },
     {
       "file": "shtavern.webp",
@@ -347,7 +383,7 @@
       "file": "vigerval.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "68f634c282aa0269e547c8f1d43d7bd0b9059621f039033acc9389b350adb22d"
+      "sha256": "2512d96aeaa8a7c504577d5f0908324a80b7fae648190bc067d3cf025f875e86"
     },
     {
       "file": "virminyon.webp",

@@ -35,7 +35,14 @@ with sync_playwright() as p:
  for lang in ['uk','ru','en']:
   gallery.locator(f'[data-gallery-lang={lang}]').click()
   assert gallery.locator('.gallery-full-card').count()==expected_gallery_count()
- gallery.locator('#artIndexSearch').fill('Vigerval');gallery.locator('.gallery-full-card').click()
+  events=gallery.locator('[data-gallery-filter=events]')
+  assert events.is_visible()
+  events.click()
+  assert events.get_attribute('aria-pressed')=='true'
+  assert gallery.locator('.gallery-full-card').count() <= expected_gallery_count()
+  gallery.locator('[data-gallery-filter=all]').click()
+  assert gallery.locator('.gallery-full-card').count()==expected_gallery_count()
+ gallery.locator('#artIndexSearch').fill('Vigerval');gallery.locator('[data-gallery-open=psd-131]').click()
  art=page.locator('dialog.art-lightbox');art.wait_for(state='visible');art.locator('img').first.evaluate('e=>e.decode()')
  assert 'vigerval.webp' in art.locator('img').first.get_attribute('src')
  page.screenshot(path=str(out/'WEND-0.50-vigerval-lightbox.png'))

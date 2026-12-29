@@ -527,8 +527,12 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float d=(s.r>.5?0.:s.a)*255.,near=1.-smoothstep(1.,28.,d),shelf=1.-smoothstep(16.,84.,d);
     float lake=smoothstep(.72,.97,s.g)*(1.-smoothstep(.3,.55,s.r));
     float clouds=fbm(p*.095),small=fbm(p*1.8);
-    vec3 col=mix(vec3(.019,.060,.105),vec3(.047,.129,.177),shelf*.91);
-    col=mix(col,vec3(.088,.218,.228),near*.80);
+    // Continuous distance-derived bathymetric colour. The broad blue-green
+    // shelf and the narrow mineral-green shallows must remain distinguishable.
+    float deepShelf=(1.-smoothstep(42.,178.,d))*.62;
+    vec3 col=mix(vec3(.015,.045,.086),vec3(.039,.110,.159),deepShelf);
+    col=mix(col,vec3(.058,.162,.199),shelf*.83);
+    col=mix(col,vec3(.108,.251,.250),near*.73);
     // A shallow, geography-derived sea floor tint (not a claim about the
     // unknown underwater canon) and rippling refracted sun near the beach.
     float shallow=(1.-smoothstep(.3,7.2,d))*(1.-lake*.55);
@@ -541,15 +545,18 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     vec3 warmSea=mix(vec3(.025,.12,.21),vec3(.09,.37,.35),near*.78);
     warmSea=mix(warmSea,vec3(.35,.47,.34),shallow*.55);
     col=mix(col,warmSea,honarWater*.62);
-    col*=.86+.25*clouds;
+    col*=.82+.32*clouds;
     // Closed inland water bodies get a quiet, visible shallow shelf and
     // deeper blue-green water. This reads as a lake rather than ocean foam
     // or a flat colour cutout, without changing its registered shore.
-    float lakeShelf=1.-smoothstep(.45,5.9,d);
-    vec3 lakeDepth=mix(vec3(.029,.096,.133),vec3(.086,.202,.195),lakeShelf*.83);
-    vec3 lakeBed=mix(vec3(.18,.275,.211),vec3(.28,.38,.27),sandPatch);
-    lakeDepth=mix(lakeDepth,lakeBed,lakeShelf*lakeShelf*.30);
-    col=mix(col,lakeDepth*(.94+.12*clouds),lake*.94);
+    float lakeShelf=1.-smoothstep(1.,19.,d);
+    float lakeBank=1.-smoothstep(.36,5.8,d);
+    float lakeBasin=1.-smoothstep(16.,67.,d);
+    vec3 lakeDepth=mix(vec3(.019,.067,.106),vec3(.052,.150,.175),lakeBasin*.91);
+    lakeDepth=mix(lakeDepth,vec3(.082,.203,.198),lakeShelf*.80);
+    vec3 lakeBed=mix(vec3(.15,.245,.196),vec3(.29,.39,.27),sandPatch);
+    lakeDepth=mix(lakeDepth,lakeBed,lakeBank*lakeBank*.35);
+    col=mix(col,lakeDepth*(.82+.32*clouds),lake*.96);
     // Wind-driven reflection normals, not broad ornamental sine lines.
     // Three crossing wavelength bands are independently warped and attenuated
     // by projected pixel footprint. Lakes retain only a fraction of wind slope;
@@ -573,20 +580,37 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     vec2 nUV=p*4.8+warp*.7+drift*.85;
     float baseWave=noise2(nUV);
     vec2 noiseSlope=(vec2(noise2(nUV+vec2(.065,0.)),noise2(nUV+vec2(0.,.065)))-baseWave)*.17*aaB;
-    vec2 gradient=dirA*cos(phaseA)*.032*aaA*(.45+.55*windPatches)*(1.-lake*.94)
+    vec2 gradient=dirA*cos(phaseA)*.032*aaA*(.45+.55*windPatches)*(1.-lake*.66)
        +dirB*cos(phaseB)*.024*aaB*(.30+.70*finePatch)*(1.-lake*.64)
        +dirC*cos(phaseC)*.015*aaC*(.36+.64*windPatches)*(1.-lake*.46)
        +noiseSlope*(.45+.55*windPatches)*(1.-lake*.61);
-    gradient*=waves*(.30+.70*closeWater);
+    // Long gust lanes measured along and across the prevailing wind. Two
+    // independent stretched noise bands break up the regular short phases.
+    vec2 alongWind=normalize(vec2(.85,.53)),acrossWind=vec2(-alongWind.y,alongWind.x);
+    vec2 windUV=vec2(dot(p,alongWind),dot(p,acrossWind));
+    float windLane=noise2(windUV*vec2(.33,2.45)+vec2(-time*.037,time*.014)*waves+warp*.38);
+    float windVeil=noise2(windUV*vec2(.17,1.05)+vec2(-time*.014,time*.005)*waves);
+    float laneStrength=smoothstep(.26,.80,windLane)*(.42+.58*windVeil);
+    float laneAA=1.-smoothstep(.24,1.1,pixelWorld*2.45);
+    float microCurrent=dot(field,dirA)*13.9+noise2(p*.88+warp)*6.6-time*.72*waves;
+    float microAA=1.-smoothstep(.34,2.15,pixelWorld*13.9);
+    gradient+=dirA*cos(microCurrent)*microAA*laneStrength*mix(.015,.027,lake)
+        +acrossWind*((windLane-.5)*.042*laneAA)*mix(1.,.79,lake);
+    gradient*=waves*(.34+.66*closeWater);
     vec3 normal=normalize(vec3(-gradient.x,1.,-gradient.y));
     vec3 geometricNormal=normalize(cross(dFdx(pWorld),dFdy(pWorld)));
     geometricNormal*=geometricNormal.y<0.?-1.:1.;
     normal=normalize(mix(normal,geometricNormal,.065*closeWater*(1.-near*.92)*(1.-lake*.97)));
     vec3 eye=normalize(vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z)),sun=lightDirection;
     float fresnel=.035+.66*pow(1.-max(0.,dot(normal,eye)),4.);
-    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),36.);
-    float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),9.);
-    col=mix(col,mix(vec3(.34,.43,.49),vec3(.27,.37,.40),lake),fresnel*.88);
+    vec3 halfVector=normalize(sun+eye);
+    float glint=pow(max(0.,dot(normal,halfVector)),42.);
+    float softGlint=pow(max(0.,dot(normal,halfVector)),10.);
+    // Broader rough-water lobe under the same actual sun and surface normal.
+    // No fixed screen-space highlight or raster overlay is involved.
+    float satinGlint=pow(max(0.,dot(normal,halfVector)),mix(5.,7.,lake));
+    col=mix(col,mix(vec3(.36,.45,.53),vec3(.29,.42,.47),lake),fresnel*.94);
+    col+=reflectionTint*reflectionPower*satinGlint*(.012+.036*laneStrength)*waves*laneAA;
     // The same drifting cloud-bank coordinates shade land and reflect in
     // actual displaced water. Trace the reflection ray to the cloud layer.
     float reflectedCloud=0.;
@@ -602,7 +626,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         reflectedCloud=max(reflectedCloud,(1.-smoothstep(.14,1.06,dot(q,q)))*(.62+.38*fbm(projected*.38+bank.w)));
       }
     }
-    col=mix(col,mix(vec3(.25,.34,.37),reflectionTint,.34),reflectedCloud*(.065+fresnel*.29));
+    col=mix(col,mix(vec3(.25,.34,.37),reflectionTint,.34),reflectedCloud*(.085+fresnel*.35));
     // A bounded mirror ray through the very same 16-bit relief used for
     // geometry and terrain shadows. It catches the silhouette of nearby
     // coastline ridges and hills without a second whole-scene render pass.
@@ -664,14 +688,20 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float crestPatch=smoothstep(.36,.78,windPatchValue)*(.22+.78*finePatch);
     float oceanCrests=smoothstep(.46,.92,waveBody)*crestPatch*aaA;
     float crossRipple=smoothstep(.47,.93,waveB*.58+waveC*.42)*finePatch*aaB;
-    col*=1.+oceanWind*(waveBody*.065+(baseWave-.5)*.030*aaB)
-           +calmWind*(waveC*.009*aaC+(baseWave-.5)*.012*aaB);
-    col+=reflectionTint*oceanWind*(oceanCrests*(.018+.024*fresnel)+crossRipple*.022)*(.50+.50*windPatches);
-    col+=glint*reflectionTint*reflectionPower*(.014+.037*windPatches)*(.30+.70*closeWater)*(.34+.66*finePatch);
-    col+=softGlint*reflectionTint*.014*reflectionPower;
-    float fineLakePatch=smoothstep(.36,.81,noise2(p*4.8+warp-drift*.2));
-    float quietSilver=smoothstep(.68,.97,waveC*.74+waveB*.26)*aaC*fineLakePatch;
-    col+=reflectionTint*quietSilver*calmWind*(.015+.012*fresnel);
+    col*=1.+oceanWind*(waveBody*.085+(baseWave-.5)*.040*aaB)
+           +calmWind*(waveB*.030*aaB+waveC*.015*aaC+(baseWave-.5)*.024*aaB);
+    col+=reflectionTint*oceanWind*(oceanCrests*(.024+.038*fresnel)+crossRipple*.035)*(.48+.52*windPatches);
+    col+=glint*reflectionTint*reflectionPower*(.024+.061*windPatches)*(.32+.68*closeWater)*(.26+.74*finePatch);
+    col+=softGlint*reflectionTint*.021*reflectionPower;
+    // Gust lanes subtly disturb the reflected sky colour across measurable
+    // world distances; short broken highlights remain bound to wind shoulders.
+    float laneRipple=smoothstep(.28,.90,sin(microCurrent)*.65+waveB*.35)*microAA;
+    float streakShade=(windLane-.5)*(.10+.12*windVeil)*laneAA*waves;
+    col*=1.+streakShade;
+    col+=reflectionTint*reflectionPower*laneRipple*laneStrength*mix(.036,.032,lake)*(.40+.60*closeWater)*waves;
+    float fineLakePatch=smoothstep(.32,.81,noise2(p*4.8+warp-drift*.2));
+    float quietSilver=smoothstep(.56,.96,waveC*.63+waveB*.37)*max(aaC,.48*aaB)*fineLakePatch;
+    col+=reflectionTint*quietSilver*calmWind*(.026+.019*fresnel);
     float whitecap=smoothstep(.81,.99,waveBody)*smoothstep(.66,.86,noise2(p*3.1+warp+drift*.51))*smoothstep(.44,.83,windPatches)*(1.-near*.87);
     col=mix(col,vec3(.54,.68,.72),whitecap*oceanWind*.10);
 
@@ -686,8 +716,22 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float washDistance=.46+.38*sin(time*.83*waves+noise2(p*1.9+warp)*5.7);
     float thinWash=(1.-smoothstep(.05,.30,abs(waveShore-washDistance)))*(1.-smoothstep(.75,2.13,waveShore))*clusters;
     float warmWash=honarWater*(1.-smoothstep(.12,2.3,waveShore))*clusters;
-    float oceanFoam=(lip*.19+thinWash*.13*waves+warmWash*.12)*closeWater*(1.-lake);
-    col=mix(col,vec3(.68,.77,.74),clamp(oceanFoam,0.,.26));
+    // Estimate exposure from the registered shore-distance field: coastal
+    // normal points offshore, and a farther sample detects sheltered channels.
+    // Only exposed ocean-facing stretches can receive these brighter breakers.
+    float exposure=0.;
+    if(lake<.10&&d<5.&&outside<.003&&closeWater>.15){
+      vec2 stepUV=vec2(.075)/worldSize;
+      float dx=texture2D(guide,mapUV+vec2(stepUV.x,0.)).a-texture2D(guide,mapUV-vec2(stepUV.x,0.)).a;
+      float dz=texture2D(guide,mapUV+vec2(0.,stepUV.y)).a-texture2D(guide,mapUV-vec2(0.,stepUV.y)).a;
+      vec2 offshoreDir=normalize(vec2(dx,dz)+vec2(.000001));
+      vec4 fetchMap=texture2D(guide,clamp(mapUV+offshoreDir*.74/worldSize,0.,1.));
+      float fetch=(1.-smoothstep(.36,.62,fetchMap.r))*smoothstep(.017,.063,fetchMap.a);
+      exposure=fetch*(.22+.78*max(0.,dot(offshoreDir,alongWind)));
+    }
+    float breaker=(1.-smoothstep(.10,.48,abs(waveShore-(.75+.26*waveB))))*clusters*exposure*aaA;
+    float oceanFoam=(lip*(.14+.30*exposure)+thinWash*(.10+.21*exposure)*waves+warmWash*.12+breaker*.16*waves)*closeWater*(1.-lake);
+    col=mix(col,vec3(.69,.78,.75),clamp(oceanFoam,0.,.39));
     float lakeLip=lake*(1.-smoothstep(.05,1.0,d))*(.3+.7*shoreGrain)*closeWater;
     col=mix(col,vec3(.19,.29,.25),lakeLip*.055);
     // Glowing real window/lantern fixtures reflected by the moving water.
