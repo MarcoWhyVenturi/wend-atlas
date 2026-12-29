@@ -45,6 +45,8 @@ function winterTwigs(){
  for(let i=0;i<5;i++){const a=i*2.4,tip=V(Math.cos(a)*.15,.42+i*.04,Math.sin(a)*.15),start=V(0,0,0),d=tip.clone().sub(start),g=new THREE.CylinderGeometry(.004,.012,d.length(),5);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));g.translate(tip.x/2,tip.y/2,tip.z/2);p.push(pigment(g,'#746d52'));g.dispose()}
  return combine(p)
 }
+/** The same true plant shapes are also used as sparse close-map flora. */
+export function createRegionalUnderstoryModels(){return [flower('#e2d9b0'),flower('#b3a0c9'),fern(),winterTwigs()]}
 /** Close habitat microflora: true instanced plant shapes; no card textures,
  * no named species introduced into canon. Central hoof space stays clear. */
 export function createHabitatUnderstory(radius:number,biome:Biome,height:(x:number,z:number)=>number){

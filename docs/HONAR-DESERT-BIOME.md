@@ -27,3 +27,7 @@ The day preset uses a cooler sky, warmer directional light and deeper shadows, w
 ## v0.79 — Fer geological shoulder
 
 The existing Fer citadel's low entrance was partly hidden by the local ridge. A restrained, smoothly blended shoulder beneath the existing anchor exposes the gate and follows the surrounding geology. Derived v8 relief changes 3,375 pixels with maximum local delta 0.221 terrain units; protected regions unchanged. Same-camera Fer and Asaliy GPU checks: 10/10 measurements 60 FPS, no errors. No location or original 2D layer changed.
+
+## v0.80 — living regional microflora
+
+Close-map meadows now have small flower clusters, forests have native ferns and colder terrain dry twigs, all actual instanced geometry derived from the habitat assets. Independent random seeds preserve previous grass placement; scale was corrected after inspecting real screenshots. Desert and ash areas excluded. RTX 3070, 1440×900 high: five region medians 60 FPS, minimum 59 FPS, 24–489 regional microflora instances depending on scene, 1.28–2.39 million median triangles, no browser errors in final sequential pass.

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {createRegionalUnderstoryModels} from './scene-habitat-understory'
 import {isHonarArid} from './scene-honar'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 type Climate={dry:number;ash:number;cold:number}
@@ -43,13 +44,14 @@ export function createGroundcover(o:Options){
  float phase=instanceMatrix[3].x*1.12+instanceMatrix[3].z*.71;
  transformed.x+=sin(windTime*1.45+phase)*position.y*.12;transformed.z+=cos(windTime*1.13+phase)*position.y*.06;
  #endif`)}
+ const microGeos=createRegionalUnderstoryModels(),white=new THREE.Color('#ffffff');
  const shrubMat=new THREE.MeshStandardMaterial({vertexColors:true,color:'#e3e6d5',roughness:1})
- type Plant={x:number;y:number;s:number;a:number;c:THREE.Color};type Tile={id:string;cx:number;cy:number;group:THREE.Group;count:number;stamp:number;shrubs?:THREE.InstancedMesh;detailed:boolean}
+ type Plant={x:number;y:number;s:number;a:number;c:THREE.Color};type Tile={id:string;cx:number;cy:number;group:THREE.Group;count:number;stamp:number;shrubs?:THREE.InstancedMesh;micro:THREE.InstancedMesh[];detailed:boolean}
  const tiles=new Map<string,Tile>(),NX=24,NY=13,dummy=new THREE.Object3D(),pals=['#66764a','#83875c','#758052','#948f61','#596c4b']
  const sx=800,sy=Math.round(sx*o.height/o.width)
  function surface(x:number,y:number){const gx=x*sx,gz=y*sy,i=Math.min(sx-1,Math.floor(gx)),j=Math.min(sy-1,Math.floor(gz)),u=gx-i,v=gz-j,a=o.elevation(i/sx,j/sy),b=o.elevation(i/sx,(j+1)/sy),c=o.elevation((i+1)/sx,(j+1)/sy),e=o.elevation((i+1)/sx,j/sy);return u+v<1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)}
  function populate(tx:number,ty:number,stamp:number){
-  const r=rng(9817+tx*7193+ty*4177),plants:Plant[]=[],shrubs:Plant[]=[],step=44
+  const r=rng(9817+tx*7193+ty*4177),plants:Plant[]=[],shrubs:Plant[]=[],micro:Plant[][]=[[],[],[],[]],microRng=rng(88171+tx*7823+ty*3677),step=44
   const excluded=o.excluded.filter(([x,y])=>Math.abs(x-(tx+.5)/NX)<1/NX&&Math.abs(y-(ty+.5)/NY)<1/NY)
   for(let j=0;j<step;j++)for(let i=0;i<step;i++){
    const x=(tx+(i+r())/step)/NX,y=(ty+(j+r())/step)/NY,reg=o.region(x,y);if(reg==='sea'||o.clearSurface?.(x,y)||o.urbanGround?.(x,y))continue
@@ -62,22 +64,24 @@ export function createGroundcover(o:Options){
    if(r()>density)continue
    const color=new THREE.Color(pals[Math.floor(r()*pals.length)]).lerp(new THREE.Color('#a28b59'),c.dry*.75).lerp(new THREE.Color('#85917c'),c.cold*.4)
    const p={x,y,s:.39+r()*.55,a:r()*Math.PI*2,c:color};plants.push(p)
+   // Sparse native leaf and flower forms in compatible damp climates, not identical meadow scatter everywhere. Independent seed preserves legacy grass positions.
+   const m=microRng(),patch=.5+.25*Math.sin(x*691+y*487)+.25*Math.sin(x*267-y*981);if(m<.038+.06*Math.max(0,patch)&&c.dry<.62&&c.ash<.15&&slope<.38){const kind=c.cold>.44?3:reg==='forest'?2:reg==='plains'?(microRng()<.67?0:1):-1;if(kind>=0){const n=kind<2?4:1;for(let z=0;z<n;z++){const theta=microRng()*Math.PI*2,rad=z===0?0:.026+microRng()*.032,xx=x+Math.cos(theta)*rad/o.width,yy=y+Math.sin(theta)*rad/o.height;if(o.region(xx,yy)==='sea'||o.clearSurface?.(xx,yy)||o.urbanGround?.(xx,yy))continue;micro[kind].push({x:xx,y:yy,s:(kind===2?.072:kind===3?.047:.029)+microRng()*(kind===2?.045:.025),a:microRng()*Math.PI*2,c:white})}}}
    if(reg!=='mountain'&&r()<.09&&slope<.4)shrubs.push({...p,s:.63+r()*.45,c:new THREE.Color('#4f7446').lerp(color,.45)})
   }
   const tileGroup=new THREE.Group()
   const make=(list:Plant[],geo:THREE.BufferGeometry,material:THREE.Material)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,material,list.length);list.forEach((a,i)=>{dummy.position.set((a.x-.5)*o.width,surface(a.x,a.y)+.005,(a.y-.5)*o.height);dummy.rotation.set(0,a.a,0);dummy.scale.setScalar(a.s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,a.c)});m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();tileGroup.add(m);return m}
-  make(plants,grass,mat);const shrubMesh=make(shrubs,shrub,shrubMat);group.add(tileGroup)
-  return {id:tx+','+ty,cx:(tx+.5)/NX,cy:(ty+.5)/NY,group:tileGroup,count:plants.length+shrubs.length,stamp,shrubs:shrubMesh,detailed:false}
+  make(plants,grass,mat);const shrubMesh=make(shrubs,shrub,shrubMat);const microMeshes=micro.map((list,i)=>make(list,microGeos[i],mat)).filter(m=>m!==undefined);for(const m of microMeshes)m.visible=false;group.add(tileGroup)
+  return {id:tx+','+ty,cx:(tx+.5)/NX,cy:(ty+.5)/NY,group:tileGroup,count:plants.length+shrubs.length,stamp,shrubs:shrubMesh,micro:microMeshes,detailed:false}
  }
- let counter=0,visibleDetailed=0
+ let counter=0,visibleDetailed=0,visibleMicro=0
  function disposeTile(tile:Tile){for(const m of tile.group.children)if(m instanceof THREE.InstancedMesh)m.dispose();tile.group.removeFromParent();tiles.delete(tile.id)}
- function update(t:number,view:{x:number;y:number;zoom:number},enabled:boolean,quality:number){group.visible=enabled&&view.zoom>=12.4&&quality>=.75;wind.value=t;visibleDetailed=0;if(!group.visible)return 0;counter++;const dx=.46/view.zoom+.013,dy=.63/view.zoom+.014
+ function update(t:number,view:{x:number;y:number;zoom:number},enabled:boolean,quality:number){group.visible=enabled&&view.zoom>=12.4&&quality>=.75;wind.value=t;visibleDetailed=0;visibleMicro=0;if(!group.visible)return 0;counter++;const dx=.46/view.zoom+.013,dy=.63/view.zoom+.014
   let count=0,budget=1;const active:{x:number;y:number;d:number}[]=[]
   for(let ty=0;ty<NY;ty++)for(let tx=0;tx<NX;tx++){const x=(tx+.5)/NX,y=(ty+.5)/NY;if(Math.abs(x-view.x)<dx+.5/NX&&Math.abs(y-view.y)<dy+.5/NY)active.push({x:tx,y:ty,d:Math.hypot(x-view.x,y-view.y)})}
   active.sort((a,b)=>a.d-b.d);for(const tile of tiles.values())tile.group.visible=false
-  for(const a of active){const id=a.x+','+a.y;let tile=tiles.get(id);if(!tile&&budget>0){budget--;tile=populate(a.x,a.y,counter);tiles.set(id,tile)}if(tile){tile.group.visible=true;tile.stamp=counter;count+=tile.count;const detailed=view.zoom>=22&&quality>=.99;if(tile.shrubs&&detailed!==tile.detailed){tile.shrubs.geometry=detailed?detailedShrub:shrub;tile.shrubs.material=detailed?mat:shrubMat;tile.detailed=detailed}if(detailed&&tile.shrubs)visibleDetailed+=tile.shrubs.count}}
+  for(const a of active){const id=a.x+','+a.y;let tile=tiles.get(id);if(!tile&&budget>0){budget--;tile=populate(a.x,a.y,counter);tiles.set(id,tile)}if(tile){tile.group.visible=true;tile.stamp=counter;count+=tile.count;const detailed=view.zoom>=22&&quality>=.99;if(tile.shrubs&&detailed!==tile.detailed){tile.shrubs.geometry=detailed?detailedShrub:shrub;tile.shrubs.material=detailed?mat:shrubMat;tile.detailed=detailed}if(detailed&&tile.shrubs)visibleDetailed+=tile.shrubs.count;for(const mesh of tile.micro){mesh.visible=detailed;if(detailed)visibleMicro+=mesh.count}}}
   if(tiles.size>24){const oldest=[...tiles.values()].filter(v=>!v.group.visible).sort((a,b)=>a.stamp-b.stamp);while(tiles.size>24&&oldest.length)disposeTile(oldest.shift()!)}
   return count
  }
- return {group,update,detailCount:()=>visibleDetailed,dispose(){for(const tile of [...tiles.values()])disposeTile(tile);grass.dispose();shrub.dispose();detailedShrub.dispose();mat.dispose();shrubMat.dispose();group.removeFromParent()}}
+ return {group,update,detailCount:()=>visibleDetailed,microCount:()=>visibleMicro,dispose(){for(const tile of [...tiles.values()])disposeTile(tile);grass.dispose();shrub.dispose();detailedShrub.dispose();microGeos.forEach(g=>g.dispose());mat.dispose();shrubMat.dispose();group.removeFromParent()}}
 }
