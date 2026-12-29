@@ -238,7 +238,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  geometry.setIndex(activeIndices)
 
  const neutralMaterial=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1,THREE.RGBAFormat);neutralMaterial.needsUpdate=true
- const uniforms={atmosphereColor:{value:new THREE.Vector3(.5,.56,.58)},atmosphereNear:{value:125},atmosphereFar:{value:145},atmosphereOn:{value:0},structureMap:{value:neutralMaterial as THREE.Texture},structureMatrix:{value:new THREE.Matrix4()},structureShadow:{value:0},boundaryMap:{value:neutralMaterial as THREE.Texture},boundaryOpacity:{value:0},materialMeadow:{value:materials?.meadow??neutralMaterial},materialGranite:{value:materials?.granite??neutralMaterial},materialEarth:{value:materials?.earth??neutralMaterial},materialForest:{value:materials?.forest??materials?.meadow??neutralMaterial},materialShore:{value:materials?.shore??materials?.earth??neutralMaterial},materialSnow:{value:materials?.snow??neutralMaterial},ecosystemDetail:{value:materials?.forest&&materials?.shore&&materials?.snow?1:0},microDetail:{value:materials?1:0},reliefMap:{value:reliefTex},reliefMax:{value:reliefMax},shadowSteps:{value:8},lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},visualShore:{value:visualShoreTex},visualShoreSize:{value:new THREE.Vector2(visualShore.width,visualShore.height)},visualShoreAA:{value:shoreMSAA?1:0},freshwaterMap:{value:freshwaterTex},roadMask:{value:roadTexture},roadProfile:{value:profileTexture},roadProfileOn:{value:roadProfile?1:0},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},harborLightCount:{value:0},harborLight:{value:Array.from({length:4},()=>new THREE.Vector4())},cloudCount:{value:0},cloudBanks:{value:Array.from({length:12},()=>new THREE.Vector4())}}
+ const uniforms={atmosphereColor:{value:new THREE.Vector3(.5,.56,.58)},atmosphereNear:{value:125},atmosphereFar:{value:145},atmosphereOn:{value:0},structureMap:{value:neutralMaterial as THREE.Texture},structureMatrix:{value:new THREE.Matrix4()},structureShadow:{value:0},boundaryMap:{value:neutralMaterial as THREE.Texture},boundaryOpacity:{value:0},materialMeadow:{value:materials?.meadow??neutralMaterial},materialGranite:{value:materials?.granite??neutralMaterial},materialEarth:{value:materials?.earth??neutralMaterial},materialForest:{value:materials?.forest??materials?.meadow??neutralMaterial},materialShore:{value:materials?.shore??materials?.earth??neutralMaterial},materialSnow:{value:materials?.snow??neutralMaterial},ecosystemDetail:{value:materials?.forest&&materials?.shore&&materials?.snow?1:0},microDetail:{value:materials?1:0},reliefMap:{value:reliefTex},reliefMax:{value:reliefMax},shadowSteps:{value:8},lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},visualShore:{value:visualShoreTex},visualShoreSize:{value:new THREE.Vector2(visualShore.width,visualShore.height)},visualShoreAA:{value:shoreMSAA?1:0},freshwaterMap:{value:freshwaterTex},roadMask:{value:roadTexture},roadProfile:{value:profileTexture},roadProfileOn:{value:roadProfile?1:0},roadProjectionOn:{value:roadImage?1:0},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},harborLightCount:{value:0},harborLight:{value:Array.from({length:4},()=>new THREE.Vector4())},cloudCount:{value:0},cloudBanks:{value:Array.from({length:12},()=>new THREE.Vector4())}}
  const material=new THREE.ShaderMaterial({
    uniforms,side:THREE.FrontSide,alphaToCoverage:shoreMSAA,
    vertexShader:`
@@ -247,7 +247,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    `,
    fragmentShader:`
     uniform vec2 visualShoreSize;uniform float visualShoreAA;
-    uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;uniform sampler2D guide,visualShore,geoMap,paletteMap,freshwaterMap,materialMeadow,materialGranite,materialEarth,materialForest,materialShore,materialSnow; uniform vec2 worldSize; uniform float time,cloudsOn,microDetail,ecosystemDetail; uniform int cloudCount; uniform vec4 cloudBanks[12]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
+    uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect;uniform sampler2D guide,visualShore,geoMap,paletteMap,freshwaterMap,materialMeadow,materialGranite,materialEarth,materialForest,materialShore,materialSnow,roadMask,roadProfile; uniform float roadProfileOn,roadProjectionOn; uniform vec2 worldSize; uniform float time,cloudsOn,microDetail,ecosystemDetail; uniform int cloudCount; uniform vec4 cloudBanks[12]; varying vec2 mapUV; varying vec3 pWorld,nWorld;
     ${glslNoise}
     ${glslReliefLight}
     ${glslAtmosphere}
@@ -451,6 +451,49 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
       base*=mix(.91+.18*grain+.17*(fine-.5)*fineFade,.985+.035*grain,sandMask);
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry)*(1.-sandMask*.88));
+      // Roads are part of the actual terrain material, never a second mesh
+      // suspended above its slopes. Source mask and profile are still exact.
+      // Every road receives the same local slope, shadow, clouds and light.
+      float roadBlend=0.,roadBump=0.;
+      if(roadProjectionOn>.5){
+        float roadAlpha=texture2D(roadMask,mapUV).r;
+        if(roadAlpha>.10&&features.r<.56){
+          float roadClose=1.-smoothstep(.045,.20,pixelWorld);
+          float profile=texture2D(roadProfile,mapUV).r;
+          float wear=roadClose*roadProfileOn;
+          float roadDirtNoise=mix(coarse,grain,.38);
+          vec3 dirt=mix(vec3(.42,.34,.26),vec3(.53,.47,.37),roadDirtNoise);
+          dirt=mix(dirt,vec3(.42,.39,.33),biome.g*.78);
+          dirt=mix(dirt,vec3(.58,.49,.36),biome.r*.56);
+          float wheel=exp(-pow((profile-.55)/.22,2.))*(.78+.22*grain);
+          float middle=smoothstep(.75,.98,profile)*smoothstep(.31,.75,grain);
+          float soil=luma(texture2D(materialEarth,p*1.42+warp*.12).rgb)/.5833;
+          dirt*=mix(1.,clamp(soil,.65,1.28),roadClose*microDetail*.38);
+          dirt*=1.-wheel*(.14+.11*biome.r)*wear;
+          dirt=mix(dirt,mix(dirt,base,.61),middle*wear*.30*(1.-biome.r*.72));
+          float frostPatch=smoothstep(.22,.76,grain);
+          float coldTrack=smoothstep(.24,.76,max(biome.b*.87,features.g*.88)+.14*smoothstep(1.05,1.9,alt))*(1.-biome.r*.75);
+          float dryTrack=smoothstep(.28,.78,biome.r)*(1.-coldTrack);
+          vec3 compactSand=mix(vec3(.48,.38,.27),vec3(.66,.54,.37),roadDirtNoise)*(1.-wheel*.12*wear);
+          dirt=mix(dirt,compactSand,dryTrack*.76);
+          vec3 slush=mix(vec3(.36,.37,.35),vec3(.49,.50,.47),roadDirtNoise)*(1.-wheel*.09*wear);
+          dirt=mix(dirt,slush,coldTrack*.74);
+          float snowShoulder=(1.-smoothstep(.15,.52,profile))*(.65+.35*frostPatch);
+          float snowMiddle=smoothstep(.78,.98,profile)*(.48+.52*frostPatch);
+          float snowCover=clamp((snowShoulder*.72+snowMiddle*.55)*(1.-wheel*.65)*coldTrack*roadProfileOn,0.,.74);
+          vec3 packedSnow=mix(vec3(.57,.62,.61),vec3(.79,.83,.79),.25+.65*roadDirtNoise);
+          dirt=mix(dirt,packedSnow,snowCover);
+          // Fine gravel and worn twin tracks only where the original alpha
+          // exists, softer at its edge and at strategic distance.
+          float gravel=smoothstep(.77,.93,noise2(p*44.));
+          dirt+=vec3(.048,.039,.030)*gravel*wear*(1.-snowCover);
+          float shoulder=smoothstep(.20,.72,roadAlpha);
+          dirt=mix(base,dirt,.72+.28*shoulder);
+          roadBlend=smoothstep(.16,.77,roadAlpha)*(1.-smoothstep(.23,.56,features.r));
+          base=mix(base,dirt,roadBlend*.94);
+          roadBump=((soil-1.)*.002+middle*.0025-wheel*.0042+gravel*.002)*wear*(1.-snowCover*.58);
+        }
+      }
       // Screen-space bump derivative: geometry supplies the main slope.
       // Albedo tiles remain untouched; the finest diffuse contrast is not
       // necessarily physical height. Dampen only the soft, flat ground
@@ -458,6 +501,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float softGround=(1.-rock)*(1.-smoothstep(.08,.45,slope))*(1.-snow*.65);
       float fineNormalFade=mix(1.,1.-smoothstep(.22,.90,pixelWorld*26.),softGround);
       float bump=((grain-.5)*.015*microFade*mix(1.,.65,softGround)+(fine-.5)*.003*fineFade*mix(1.,.25,softGround)*fineNormalFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump*mix(1.,.30,softGround)-fault*.011)*(1.-sandMask*.78)*(1.-snow*.56)+sandMask*sandRipple*.00065;
+      bump=mix(bump,roadBump,roadBlend);
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);
@@ -994,80 +1038,6 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    `
  })
  const rivers=new THREE.Mesh(riverGeometry,riverMaterial);rivers.name='Animated freshwater channels traced from the original chart';rivers.renderOrder=2
- const roadGeometry=sparseSurface(roadIndices,.031)
- const roadMaterial=new THREE.ShaderMaterial({
-   uniforms,side:THREE.FrontSide,transparent:true,depthWrite:false,
-   vertexShader:`
-    varying vec2 mapUV;varying vec3 pWorld,nWorld;
-    void main(){mapUV=vec2(uv.x,1.-uv.y);pWorld=position;nWorld=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
-   `,
-   fragmentShader:`
-    uniform sampler2D roadMask,roadProfile,geoMap,guide,paletteMap,materialEarth;uniform vec3 lightDirection,landTint;uniform float lightAmbient,lightDirect,roadProfileOn,microDetail;uniform vec2 worldSize;
-    varying vec2 mapUV;varying vec3 pWorld,nWorld;
-    ${glslNoise}
-    ${glslReliefLight}
-    ${glslAtmosphere}
-    void main(){
-      float a=texture2D(roadMask,mapUV).r,water=texture2D(geoMap,mapUV).r;
-      if(a<.11||texture2D(guide,mapUV).r<.5||water>.56)discard;
-      vec2 p=pWorld.xz;
-      float px=max(length(dFdx(p)),length(dFdy(p)));
-      float close=1.-smoothstep(.05,.20,px);
-      float coarse=fbm(p*4.2),fine=noise2(p*36.),stones=noise2(p*58.);
-      vec3 biome=texture2D(paletteMap,mapUV).rgb;
-      vec3 dirt=mix(vec3(.36,.29,.21),vec3(.53,.45,.32),coarse);
-      dirt=mix(dirt,vec3(.39,.34,.27),biome.g*.75);
-      dirt=mix(dirt,vec3(.60,.49,.35),biome.r*.65);
-      float shoulder=1.-smoothstep(.32,.84,a);
-      dirt=mix(dirt,dirt*.76,shoulder*.65);
-      dirt*=1.+.17*(fine-.5)*close;
-      dirt+=vec3(.088,.076,.06)*smoothstep(.78,.91,stones)*close;
-      // A registered internal distance field creates two worn wheel bands on
-      // the original ground trace without redrawing any part of its route.
-      float profile=texture2D(roadProfile,mapUV).r;
-      float wheel=exp(-pow((profile-.55)/.19,2.))*(.68+.32*noise2(p*13.));
-      float middle=smoothstep(.73,.94,profile)*smoothstep(.27,.69,fbm(p*4.7));
-      float wear=close*roadProfileOn;
-      float soil=dot(texture2D(materialEarth,p*1.42+vec2(coarse*.08,fine*.04)).rgb,vec3(.2126,.7152,.0722))/.5833;
-      dirt*=mix(1.,clamp(soil,.54,1.43),close*microDetail*.56);
-      dirt=mix(dirt,dirt*.56,wheel*.69*wear);
-      dirt=mix(dirt,vec3(.27,.31,.19)*(.86+.28*coarse),middle*.48*wear*(1.-biome.r*.72)*(1.-biome.g*.82));
-      dirt+=vec3(.041,.033,.021)*smoothstep(.80,.99,profile)*wear*(1.-middle*.6);
-
-      // The same registered road becomes packed sand in Honar, damp/slushy
-      // tracks with snowy shoulders in the cold north, and ordinary rutted
-      // soil elsewhere. No pixels of the source road alpha are changed.
-      float localSnow=texture2D(geoMap,mapUV).g;
-      float coldTrack=smoothstep(.21,.72,max(biome.b*.87,localSnow*.88)+.14*smoothstep(1.05,1.9,pWorld.y))*(1.-biome.r*.75);
-      float dryTrack=smoothstep(.28,.78,biome.r)*(1.-coldTrack);
-      vec3 compactSand=mix(vec3(.41,.31,.21),vec3(.63,.49,.33),coarse*.76+fine*.24);
-      compactSand*=1.-wheel*.23*wear;
-      dirt=mix(dirt,compactSand,dryTrack*.88);
-      float frostPatch=smoothstep(.22,.76,fbm(p*6.7+vec2(7.,1.)));
-      vec3 slush=mix(vec3(.25,.27,.265),vec3(.43,.44,.39),coarse);
-      slush*=1.-wheel*.26*wear;
-      dirt=mix(dirt,slush,coldTrack*.81);
-      float snowShoulder=(1.-smoothstep(.17,.46,profile))*(.60+.40*frostPatch);
-      float snowMiddle=smoothstep(.76,.97,profile)*(.45+.55*frostPatch);
-      float snowCover=clamp((snowShoulder*.89+snowMiddle*.78)*(1.-wheel*.92)*coldTrack*roadProfileOn,0.,.92);
-      vec3 packedSnow=mix(vec3(.50,.58,.59),vec3(.79,.83,.79),.24+.68*coarse)*(.91+.14*fine);
-      dirt=mix(dirt,packedSnow,snowCover);
-      // Close gravel and twin compressed wheel grooves perturb lighting
-      // on the existing actual terrain triangles, never add fake roads.
-      float bump=(soil-1.)*.004*wear+(middle*.004-wheel*.007)*wear;
-      bump+=smoothstep(.78,.95,stones)*.0035*close*(1.-snowCover*.8);
-      vec3 n=normalize(nWorld),q0=dFdx(pWorld),q1=dFdy(pWorld);
-      vec3 r0=cross(q1,n),r1=cross(n,q0);float det=dot(q0,r0);
-      if(abs(det)>1.e-7){vec3 grad=(r0*dFdx(bump)+r1*dFdy(bump))/det;n=normalize(n-grad*min(1.,.23/max(.001,length(grad))));}
-
-      float shadow=terrainShadow(mapUV,pWorld.y,lightDirection,worldSize);
-      float shade=lightAmbient+lightDirect*max(0.,dot(n,lightDirection))*(1.-shadow*.82);
-      float alpha=smoothstep(.14,.81,a)*(1.-smoothstep(.23,.56,water));
-      gl_FragColor=vec4(atmosphericColor(dirt*shade*landTint,pWorld),alpha*.96);
-    }
-   `
- })
- const roads=new THREE.Mesh(roadGeometry,roadMaterial);roads.name='Weathered terrain-following roads traced from reconstructed linework';roads.renderOrder=2
  const clearSurface=(x:number,y:number)=>{const k=idx(x,y);return (roadDistance?.[k]??1e6)<2.8||(riverDistance?.[k]??1e6)<2.8}
  const waveHash=(x:number,z:number)=>{const a=Math.sin(x*127.1+z*311.7)*43758.5453;return a-Math.floor(a)}
  const waveNoise=(x:number,z:number)=>{const ix=Math.floor(x),iz=Math.floor(z);let u=x-ix,v=z-iz;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(waveHash(ix,iz),waveHash(ix+1,iz),u),mix(waveHash(ix,iz+1),waveHash(ix+1,iz+1),u),v)}
@@ -1087,9 +1057,10 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
  const setAtmosphere=(color:THREE.Vector3,near:number,far:number,active:boolean)=>{uniforms.atmosphereColor.value.copy(color);uniforms.atmosphereNear.value=near;uniforms.atmosphereFar.value=far;uniforms.atmosphereOn.value=active?1:0}
  const setLighting=(l:LightingState)=>{uniforms.lightDirection.value.copy(l.sun);uniforms.landTint.value.copy(l.tint);uniforms.waterTint.value.copy(l.water);uniforms.reflectionTint.value.copy(l.reflection);uniforms.lightAmbient.value=l.ambient;uniforms.lightDirect.value=l.direct;uniforms.reflectionPower.value=l.glow}
+ const setRoadProjection=(enabled:boolean)=>{uniforms.roadProjectionOn.value=enabled&&roadImage?1:0}
  const setBoundaryProjection=(map:THREE.Texture|null,opacity:number)=>{uniforms.boundaryMap.value=map??neutralMaterial;uniforms.boundaryOpacity.value=opacity}
  const setStructureShadow=(map:THREE.Texture|null,matrix:THREE.Matrix4,active:boolean)=>{uniforms.structureMap.value=map??neutralMaterial;uniforms.structureMatrix.value=matrix;uniforms.structureShadow.value=active&&map?1:0}
  const setQuality=(q:'low'|'balanced'|'high')=>{uniforms.shadowSteps.value=q==='low'?4:q==='balanced'?6:8;uniforms.microDetail.value=materials?(q==='low'?0:q==='balanced'?.72:1):0;return uniforms.shadowSteps.value}
- const dispose=()=>{neutralMaterial.dispose();if(materials)Object.values(materials).forEach(t=>t?.dispose());geometry.dispose();reliefTex.dispose();material.dispose();waterTiles.dispose();waterMaterial.dispose();tex.dispose();visualShoreTex.dispose();freshwaterTex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();profileTexture.dispose();roads.removeFromParent()}
- return {geometry,material,water,waterTiles,riverGapRepairs,riverBank:(x:number,y:number)=>(riverDistance?.[idx(x,y)]??1e6)*width/w,shoreBank:(x:number,y:number)=>land[idx(x,y)]?inland[idx(x,y)]*width/w:0,freshwaterBank:(x:number,y:number)=>freshDistance[idx(x,y)]*width/w,roadDistance:(x:number,y:number)=>(roadDistance?.[idx(x,y)]??1e6)*width/w,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setAtmosphere,setLighting,setQuality,setCloudBanks,setHarborLights,setStructureShadow,setBoundaryProjection,waterSurface,dispose}
+ const dispose=()=>{neutralMaterial.dispose();if(materials)Object.values(materials).forEach(t=>t?.dispose());geometry.dispose();reliefTex.dispose();material.dispose();waterTiles.dispose();waterMaterial.dispose();tex.dispose();visualShoreTex.dispose();freshwaterTex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadTexture.dispose();profileTexture.dispose()}
+ return {geometry,material,water,waterTiles,riverGapRepairs,riverBank:(x:number,y:number)=>(riverDistance?.[idx(x,y)]??1e6)*width/w,shoreBank:(x:number,y:number)=>land[idx(x,y)]?inland[idx(x,y)]*width/w:0,freshwaterBank:(x:number,y:number)=>freshDistance[idx(x,y)]*width/w,roadDistance:(x:number,y:number)=>(roadDistance?.[idx(x,y)]??1e6)*width/w,rivers,riverTriangleCount:riverIndices.length/3,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setAtmosphere,setLighting,setQuality,setCloudBanks,setHarborLights,setStructureShadow,setBoundaryProjection,setRoadProjection,waterSurface,dispose}
 }
