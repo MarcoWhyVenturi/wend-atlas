@@ -74,7 +74,7 @@ function mat(s:Surface){
  let m=mats.get(s);if(m)return m
  const textured=['stone','slate','wood','paving','plaster'].includes(s),t=textured?surfaceTexture(s):null
  m=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,map:t?.map,bumpMap:t?.bumpMap,bumpScale:s==='stone'?.0046:s==='slate'?.0032:.0021,roughness:s==='metal'?.65:s==='glass'?.5:.91,metalness:s==='metal'?.22:.015,emissive:s==='glass'?'#f9af50':'#000',emissiveIntensity:s==='glass'?.15:0,side:s==='banner'?THREE.DoubleSide:THREE.FrontSide})
- if(textured){
+ if(textured||s==='snow'){
   m.customProgramCacheKey=()=> 'wend-weathered-'+s
   m.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 wendArchitecturePos;\n'+shader.vertexShader
@@ -85,7 +85,7 @@ function mat(s:Surface){
     float wendMaterialNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     return mix(mix(mix(wendMaterialHash(i),wendMaterialHash(i+vec3(1,0,0)),f.x),mix(wendMaterialHash(i+vec3(0,1,0)),wendMaterialHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(wendMaterialHash(i+vec3(0,0,1)),wendMaterialHash(i+vec3(1,0,1)),f.x),mix(wendMaterialHash(i+vec3(0,1,1)),wendMaterialHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
    `+shader.fragmentShader
-   const kind=s==='stone'||s==='paving'?0:s==='slate'?1:s==='wood'?2:3
+   const kind=s==='stone'||s==='paving'?0:s==='slate'?1:s==='wood'?2:s==='snow'?4:3
    const stain=kind===0?`float moss=(1.-smoothstep(.04,.48,ap.y))*smoothstep(.56,.82,wendMaterialNoise(ap*vec3(24.,14.,24.)))*grainFade;
        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.45,.70,.43),moss*.37);
        float runoff=wendMaterialNoise(ap*vec3(91.,7.,91.));
@@ -93,6 +93,7 @@ function mat(s:Surface){
     kind===1?`float slateBand=wendMaterialNoise(ap*vec3(36.,24.,36.));
        diffuseColor.rgb *= .88+.19*slateBand;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.70,.83,.93),smoothstep(.62,.86,slateBand)*.20);`:
     kind===2?`diffuseColor.rgb*=.87+.21*wendMaterialNoise(ap*vec3(60.,8.,60.));`:
+    kind===4?`float frost=wendMaterialNoise(ap*vec3(49.,23.,57.));diffuseColor.rgb*=.95+.095*frost;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.81,.91,1.025),smoothstep(.42,.82,wendMaterialNoise(ap*17.))*grainFade*.19);`:
      `float patina=wendMaterialNoise(ap*vec3(36.,10.,36.));diffuseColor.rgb*=.90+.20*patina;`
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
        vec3 ap=wendArchitecturePos;
@@ -296,7 +297,7 @@ function bake(root:THREE.Group){
   for(let i=0;i<(ix?ix.count:p.count);i++){const j=ix?ix.getX(i):i;l.fromBufferAttribute(p,j);a.copy(l).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(norm,j).applyMatrix3(tm).normalize()
     q.pos.push(a.x,a.y,a.z);q.nor.push(n.x,n.y,n.z)
     if(scale&&uv)q.uv.push(uv.getX(j)*scale[0],uv.getY(j)*scale[1]);else if(Math.abs(n.y)>.65)q.uv.push(a.x/t,a.z/t);else if(Math.abs(n.x)>Math.abs(n.z))q.uv.push(a.z/t,a.y/t);else q.uv.push(a.x/t,a.y/t)
-    const f=THREE.MathUtils.clamp((l.y-bounds.min.y)/dy,0,1),ao=s==='stone'?(.78+f*.22)*(.92+.08*THREE.MathUtils.smoothstep(a.y,.02,.22)):s==='glass'||s==='snow'?1:.91+f*.09
+    const f=THREE.MathUtils.clamp((l.y-bounds.min.y)/dy,0,1),ao=s==='stone'?(.78+f*.22)*(.92+.08*THREE.MathUtils.smoothstep(a.y,.02,.22)):s==='glass'?1:s==='snow'?(.95+.038*Math.sin(a.z*53+a.x*37)+.012*Math.cos(a.x*79+a.y*41)):.91+f*.09
     color.copy(pig).multiplyScalar(ao);q.col.push(color.r,color.g,color.b);if(s==='banner')q.bend.push(1-f)
   }
  })
@@ -343,6 +344,48 @@ function windowArch(g:Sculpt,p:Palette,x:number,y:number,z:number,w:number,h:num
  a.b('stone',p.trim,0,-.005,.016,w*1.13,.015,.027)
 }
 function door(g:Sculpt,p:Palette,x:number,y:number,z:number,w:number,h:number,ry=0){windowArch(g,p,x,y,z,w,h,ry,false,true)}
+/** A physical, closed-edge snow mantle, not alternating flat white decals.
+ * Coverage responds to roof pitch/width and an asymmetrical prevailing wind.
+ * The deterministic surface changes with roof proportions, never with frame time. */
+function roofSnow(g:Sculpt,ww:number,dd:number,base:number,h:number,s:number){
+ const nz=30,nr=9,seed=(ww*17.3+dd*27.7+h*41.2),positions:number[]=[],indices:number[]=[];
+ const z0=-dd*.94,z1=dd*.93,maxDepth=Math.min(.019,.008+h*.038);
+ const extent=(v:number)=>{
+  const wind=s===1?.08:-.07,baseCover=.64+wind-h*.31;
+  return THREE.MathUtils.clamp(baseCover+.12*Math.sin(v*TAU*1.4+seed)+.071*Math.sin(v*TAU*3.8+seed*.71+s*.4)+.035*Math.sin(v*TAU*7.7+seed*.39),.27,.87)
+ };
+ for(let j=0;j<=nz;j++){
+  const v=j/nz,z=THREE.MathUtils.lerp(z0,z1,v),cover=extent(v),endFade=.77+.23*Math.sin(Math.PI*v);
+  for(let i=0;i<=nr;i++){
+   const u=i/nr,edge=i===nr,rad=cover*(edge?1:Math.pow(u,.94));
+   // Rounded compressed snow volume, thinning to a narrow rim at the slate.
+   const ridge=maxDepth*(.76+.09*Math.sin(v*TAU*2+seed));
+   const drift=maxDepth*(.24*Math.sin(Math.PI*u)+.14*Math.sin(v*TAU*3.2+u*3+seed)*Math.sin(Math.PI*u));
+   const depth=edge?.0018:Math.max(.0025,(ridge+drift)*Math.pow(1-u,.36)*endFade);
+   positions.push(s*ww*rad,base+h*(1-rad)+depth,z);
+  }
+ }
+ for(let j=0;j<nz;j++)for(let i=0;i<nr;i++){
+  const a=j*(nr+1)+i,b=a+1,c=a+nr+1,d=c+1;
+  // Winding is reversed on the positive slope to keep all faces upward.
+  if(s===1)indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c)
+ }
+ // Cap the exposed drift rim and both short ends down to the real slate;
+ // the underside is hidden by the roof. Duplicated rim verts preserve normals.
+ const cap=(first:number,second:number,normal:THREE.Vector3)=>{
+  const a=V(...positions.slice(first*3,first*3+3) as [number,number,number]),b=V(...positions.slice(second*3,second*3+3) as [number,number,number]);
+  const low=(p:THREE.Vector3)=>V(p.x,base+h*(1-Math.abs(p.x)/ww)+.0006,p.z);
+  const c=low(b),d=low(a),n=V(0,0,0).crossVectors(b.clone().sub(a),c.clone().sub(a)),k=positions.length/3;
+  positions.push(...a.toArray(),...b.toArray(),...c.toArray(),...d.toArray());
+  if(n.dot(normal)>0)indices.push(k,k+1,k+2,k,k+2,k+3);else indices.push(k,k+2,k+1,k,k+3,k+2)
+ };
+ for(let j=0;j<nz;j++)cap(j*(nr+1)+nr,(j+1)*(nr+1)+nr,V(s,.3,0));
+ for(let i=0;i<nr;i++){cap(i,i+1,V(0,0,-1));cap(nz*(nr+1)+i,nz*(nr+1)+i+1,V(0,0,1))}
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();
+ g.mesh(geometry,'snow','#aebfc6');
+ // Snow hugs rather than floats above the ridge, and the rounded edges meet
+ // the existing roof at the last two millimetres of the modeled layer.
+}
 function pitched(g:Sculpt,p:Palette,w:number,d:number,base:number,h:number,snow=p.snow,over=.022){
  const ww=w/2+over,dd=d/2+over,len=Math.hypot(ww,h)
  for(const s of [-1,1]){
@@ -350,15 +393,7 @@ function pitched(g:Sculpt,p:Palette,w:number,d:number,base:number,h:number,snow=
   g.mesh(quad(a,b,c,e,s===1),'slate',p.roof,0,0,0,0,[dd*2/.22,len/.22])
   g.rod('wood',p.wood,a,b,.009)
   for(const z of [-dd,dd])g.rod('wood',p.shadow,V(s*ww,base,z),V(0,base+h,z),.009)
-  if(snow){
-    const z0=-dd*.87,z1=dd*.84
-    for(let j=0;j<22;j++){
-     const fraction=(i:number)=>THREE.MathUtils.clamp(.48+.13*Math.sin(i*.47+s)+.065*Math.sin(i*.93+s*.6),.23,.78)
-     const f0=fraction(j),f1=fraction(j+1),zz0=THREE.MathUtils.lerp(z0,z1,j/22),zz1=THREE.MathUtils.lerp(z0,z1,(j+1)/22)
-     const a=V(s*ww*f0,base+h*(1-f0)+.0032,zz0),b=V(s*ww*f1,base+h*(1-f1)+.0032,zz1),c=V(0,base+h+.0035,zz1),e=V(0,base+h+.0035,zz0)
-     g.mesh(quad(a,b,c,e,s===1),'snow','#bccbd0')
-    }
-  }
+  if(snow)roofSnow(g,ww,dd,base,h,s)
  }
  g.rod('slate',p.roof,V(0,base+h,-dd-.004),V(0,base+h,dd+.004),.011)
  const a=[-w/2,base,0,w/2,base,0,0,base+h,0]
