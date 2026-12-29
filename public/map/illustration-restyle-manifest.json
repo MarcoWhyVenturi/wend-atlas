@@ -1,5 +1,5 @@
 {
-  "version": "0.123.0",
+  "version": "0.124.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -2119,6 +2119,246 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/author-export-95.webp",
       "sourceMapSha256": "ecc50b28449638733777b87a4cfe77e007e4a034366e197e5f96c32051f369fe"
+    },
+    {
+      "id": "yanden-occupation-bassena",
+      "category": "environment",
+      "path": "illustrations/yanden-occupation-bassena.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "14031035fa411792c370abef69e2985cfe133f3fe9d7044eff99c47a4d2e1b82",
+      "bytes": 217742,
+      "thumbnail": {
+        "path": "illustrations/thumbs/yanden-occupation-bassena.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "f11527b8d75ce78a8a2bb9533fcf01d1236b61fc30ca09686056c2f37935d767",
+        "bytes": 32022
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-108.webp",
+      "sourceMapSha256": "d8bfd44ffe28319073da0f6adb9cea266c36b150c73ab761fb364c80b11d3538"
+    },
+    {
+      "id": "kotenton-occupation",
+      "category": "environment",
+      "path": "illustrations/kotenton-occupation.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "fa4924a3a2e2199fd2025ac696840160aa63ccacd8e7eda275f6a19545439098",
+      "bytes": 344430,
+      "thumbnail": {
+        "path": "illustrations/thumbs/kotenton-occupation.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "a5fcefeae4bc2f9a17748d2eb966e19888e053c5f93d739681a7fcdc93d9ecd9",
+        "bytes": 49080
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-129.webp",
+      "sourceMapSha256": "211071453e0304b855c5978a2831fc3d414dd17a3a555a14e47d3b3caac3f651"
+    },
+    {
+      "id": "shtirn-carvers",
+      "category": "environment",
+      "path": "illustrations/shtirn-carvers.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "be0564707cf08efbfe5dde81e2b25d4cd3e5f21d60b31bc80f4b359aa749de06",
+      "bytes": 297698,
+      "thumbnail": {
+        "path": "illustrations/thumbs/shtirn-carvers.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "0d524347d980eb12e53ffa146b32c67ecfeea591869214a5ae17cd1fa58a0d71",
+        "bytes": 29204
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/shtirn-carvers.jpg",
+      "sourceMapSha256": "df5b2223a0a7fbe6ba0355a8a4138a2ba3d420d17bcdec5fd53724c3e31324ac"
+    },
+    {
+      "id": "wall-of-tears-b",
+      "category": "environment",
+      "path": "illustrations/wall-of-tears-b.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "46aa36e8b5d841288f47ab04b874f18307d839f941d844313be587a8ff853908",
+      "bytes": 454804,
+      "thumbnail": {
+        "path": "illustrations/thumbs/wall-of-tears-b.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "5035a1994f46303c945085ddd344634b265b926444832e3baea5dd5badfff269",
+        "bytes": 32550
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/wall-of-tears-b.jpg",
+      "sourceMapSha256": "504835a2dbc38fe8ce5794d547652adcb21a79bc7baa65a7803b54194c2f192a"
+    },
+    {
+      "id": "lesser-emarites",
+      "category": "environment",
+      "path": "illustrations/lesser-emarites.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "02e14e1badf527315dedb6bfbe302cdd19b2cbeb0500bf74fec38542932f3a74",
+      "bytes": 515498,
+      "thumbnail": {
+        "path": "illustrations/thumbs/lesser-emarites.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "1b7f3ba4af70fcaeab9b658d2abcf4236621030bfb19c4a0046870f73114a0fa",
+        "bytes": 75896
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-45.webp",
+      "sourceMapSha256": "e580d954d3ea192e924882239b85f902aae2f31eb8ebffaec088c77d955c961e"
+    },
+    {
+      "id": "nirim-mountains",
+      "category": "environment",
+      "path": "illustrations/nirim-mountains.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "f138792f18c23e04994e5c9f3cc29f720b02ffd57c79cb344df672cd61348b36",
+      "bytes": 551826,
+      "thumbnail": {
+        "path": "illustrations/thumbs/nirim-mountains.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "ef6dbd6a5df4321f460b26ba5a17e56083f9b6b16f12c38cc44a41b3be1ba314",
+        "bytes": 66618
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-67.webp",
+      "sourceMapSha256": "825aadaa4fe13afdaef25e46915385e4a5205d8dd212de37ecad779f8b668a43"
+    },
+    {
+      "id": "ether-war-b",
+      "category": "environment",
+      "path": "illustrations/ether-war-b.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "d5d81ab86fffa85629ccf84bf8dff1beeb84b0fe52938ac524a3ffca9c3e213e",
+      "bytes": 264372,
+      "thumbnail": {
+        "path": "illustrations/thumbs/ether-war-b.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "b55bea5b7f1e7c78e27c7c45459548730a28bf14db8ec74101d7517cee8f2284",
+        "bytes": 33258
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/ether-war-b.jpg",
+      "sourceMapSha256": "424997f6c577d0ab85fd38e0a3baa8c25b2b3a4195b3619beeebcc099a1458b8"
+    },
+    {
+      "id": "author-export-92",
+      "category": "environment",
+      "path": "illustrations/author-export-92.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "6721b379149ddd6d4d5264725c49ae0b0e285bdef61eee3a07788a0cef52ab82",
+      "bytes": 352042,
+      "thumbnail": {
+        "path": "illustrations/thumbs/author-export-92.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "23325094c60fa06d10aa1ba637ba84c6671e93f117c2b6302d6f28657aa017ee",
+        "bytes": 24958
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-92.webp",
+      "sourceMapSha256": "c797bb34448423de05f9a298b26a4e42e60f3afd45c2317dc569150668229a03"
+    },
+    {
+      "id": "mount-charon-catastrophe",
+      "category": "environment",
+      "path": "illustrations/mount-charon-catastrophe.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "23c3ae1314798e6c479f366969b5e3d911e5bc2c5373e4aa2e1a0842e618fa46",
+      "bytes": 299632,
+      "thumbnail": {
+        "path": "illustrations/thumbs/mount-charon-catastrophe.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "b3a76acfa5da63a92a345777eaf52af398267ec57b78b8f7e08ea56b07d14043",
+        "bytes": 22536
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/mount-charon-catastrophe.jpg",
+      "sourceMapSha256": "c326d280d728503531064be34a7bd7c8fc42305d15a0e80f736c643d1737acd1"
+    },
+    {
+      "id": "khreigriar-trade",
+      "category": "environment",
+      "path": "illustrations/khreigriar-trade.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "f0b01de9ed5efc6cf884fb0558caf1d9ee364f68ec29d34aa5888242d1ab4d57",
+      "bytes": 363166,
+      "thumbnail": {
+        "path": "illustrations/thumbs/khreigriar-trade.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "637c87050367f7aa9da9cd50c9176be5a9112aa947d4e6ef9f4e3e2948faad28",
+        "bytes": 58742
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/khreigriar-trade.jpg",
+      "sourceMapSha256": "a7619032fa0e084a9c7519ed44e9a42a80462c844c96a03df0e0265b7e9f06d8"
+    },
+    {
+      "id": "great-shira",
+      "category": "environment",
+      "path": "illustrations/great-shira.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "4327c605a658b1e73b54095d9258124615026d1ebb47d4716036eb72bfc690da",
+      "bytes": 444764,
+      "thumbnail": {
+        "path": "illustrations/thumbs/great-shira.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "5373d6eeb3376d2606d2639bbd666ab38914a5f5e7ba9a97318c9ec1125ea1a2",
+        "bytes": 69048
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-82.webp",
+      "sourceMapSha256": "405c57b32758be2440c645d7f35e00eaba9630312486d6fcdbde1467c8f00757"
+    },
+    {
+      "id": "lake-unan",
+      "category": "environment",
+      "path": "illustrations/lake-unan.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "540fa70a2788ab6778bc2488f46a57a17c6007344679158b0063868c8905d94f",
+      "bytes": 553236,
+      "thumbnail": {
+        "path": "illustrations/thumbs/lake-unan.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "018fe6edb16d2de37fbc8089d28ef012ab6ddf105fbc593ca91f2718c4c1c7ae",
+        "bytes": 67184
+      },
+      "revision": "0.124.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-128.webp",
+      "sourceMapSha256": "810e45d920fafa2da0b6d89de3f16d65e9e824d2a2a3f44d90eb1dd730fb17cc"
     }
   ]
 }

@@ -38,6 +38,12 @@
       "sha256": "ea3eaa5f56a54e06bdf4e8226ec3b81224f0355c17c92575162696608c38adc6"
     },
     {
+      "file": "author-export-92.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "6721b379149ddd6d4d5264725c49ae0b0e285bdef61eee3a07788a0cef52ab82"
+    },
+    {
       "file": "azur-pass.webp",
       "width": 1536,
       "height": 1024,
@@ -104,6 +110,12 @@
       "sha256": "a1df678a785df2fdcc28dc035048ee0adfdebf00d9b2431e5488d0a721148d47"
     },
     {
+      "file": "ether-war-b.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "d5d81ab86fffa85629ccf84bf8dff1beeb84b0fe52938ac524a3ffca9c3e213e"
+    },
+    {
       "file": "fer.webp",
       "width": 1672,
       "height": 941,
@@ -114,6 +126,12 @@
       "width": 1672,
       "height": 941,
       "sha256": "d71a423efe097e1f638e149a62f19b64da2181e321018139def73993cb2299e8"
+    },
+    {
+      "file": "great-shira.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "4327c605a658b1e73b54095d9258124615026d1ebb47d4716036eb72bfc690da"
     },
     {
       "file": "helziver.webp",
@@ -224,6 +242,12 @@
       "sha256": "b8d38c85ae24828da4a361893a07c04a6770043f66a0685fa48f25851757f0bf"
     },
     {
+      "file": "khreigriar-trade.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "f0b01de9ed5efc6cf884fb0558caf1d9ee364f68ec29d34aa5888242d1ab4d57"
+    },
+    {
       "file": "khreigriar.webp",
       "width": 1672,
       "height": 940,
@@ -234,6 +258,12 @@
       "width": 1672,
       "height": 941,
       "sha256": "9ad1e094422caf8f9f8b6ed67b7e4d6e272aa6446d6a9bb2e45fd93b0e88f9e3"
+    },
+    {
+      "file": "kotenton-occupation.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "fa4924a3a2e2199fd2025ac696840160aa63ccacd8e7eda275f6a19545439098"
     },
     {
       "file": "kotenton.webp",
@@ -264,6 +294,18 @@
       "width": 1672,
       "height": 941,
       "sha256": "e91865d465c1b699c9b60fff6b0ff0e5cd271581233a72ae25617f25f9036d9b"
+    },
+    {
+      "file": "lake-unan.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "540fa70a2788ab6778bc2488f46a57a17c6007344679158b0063868c8905d94f"
+    },
+    {
+      "file": "lesser-emarites.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "02e14e1badf527315dedb6bfbe302cdd19b2cbeb0500bf74fec38542932f3a74"
     },
     {
       "file": "liton.webp",
@@ -302,6 +344,12 @@
       "sha256": "7a1285c8db8a8659b4c28bd0da0038d239755f64665d2f3266d365b83c8ceb95"
     },
     {
+      "file": "mount-charon-catastrophe.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "23c3ae1314798e6c479f366969b5e3d911e5bc2c5373e4aa2e1a0842e618fa46"
+    },
+    {
       "file": "nafaret.webp",
       "width": 1672,
       "height": 941,
@@ -312,6 +360,12 @@
       "width": 1671,
       "height": 941,
       "sha256": "255f66be347cd6b54a4cc597943182c1666316148642e264311b124043deccd0"
+    },
+    {
+      "file": "nirim-mountains.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "f138792f18c23e04994e5c9f3cc29f720b02ffd57c79cb344df672cd61348b36"
     },
     {
       "file": "okaime.webp",
@@ -416,6 +470,12 @@
       "sha256": "228a404ba7e8c21957440307ceba19e41cfd0197c863ff6705b9b1a5332ff622"
     },
     {
+      "file": "shtirn-carvers.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "be0564707cf08efbfe5dde81e2b25d4cd3e5f21d60b31bc80f4b359aa749de06"
+    },
+    {
       "file": "shtirn.webp",
       "width": 1672,
       "height": 941,
@@ -500,6 +560,12 @@
       "sha256": "2a456eb6dcab71408dfc1ea562d676405c462a6a0676962cebfda8612912066e"
     },
     {
+      "file": "wall-of-tears-b.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "46aa36e8b5d841288f47ab04b874f18307d839f941d844313be587a8ff853908"
+    },
+    {
       "file": "warm-wind-ocean.webp",
       "width": 1536,
       "height": 1024,
@@ -510,6 +576,12 @@
       "width": 1672,
       "height": 940,
       "sha256": "1c212b3c619c3abad3e828f9cf096e2efc47a78c30f170f88a681cd9bbe4e002"
+    },
+    {
+      "file": "yanden-occupation-bassena.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "14031035fa411792c370abef69e2985cfe133f3fe9d7044eff99c47a4d2e1b82"
     },
     {
       "file": "yanden.webp",

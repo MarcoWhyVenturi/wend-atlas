@@ -21,7 +21,7 @@ for(const e of entries){
 }
 // Same geographic feature may have several source-map text anchors. Only
 // explicitly documented exact-feature aliases are exempt from uniqueness.
-const intentionalAliases=new Map([['map/illustrations/emarit-mountains.webp',new Set(['author-export-33','author-export-34'])],['map/illustrations/laiti-frontier.webp',new Set(['psd-149','laiti-frontier'])],['map/illustrations/bassena-tragedy.webp',new Set(['author-export-109','battlefield-bassena'])],['map/illustrations/kollos-azur-gate.webp',new Set(['psd-167','kollos-azur-gate'])]]);
+const intentionalAliases=new Map([['map/illustrations/nirim-mountains.webp',new Set(['author-export-67','author-export-68'])],['map/illustrations/emarit-mountains.webp',new Set(['author-export-33','author-export-34'])],['map/illustrations/laiti-frontier.webp',new Set(['psd-149','laiti-frontier'])],['map/illustrations/bassena-tragedy.webp',new Set(['author-export-109','battlefield-bassena'])],['map/illustrations/kollos-azur-gate.webp',new Set(['psd-167','kollos-azur-gate'])]]);
 const shared=[...refs.entries()].filter(([,rows])=>rows.length>1).map(([image,records])=>({image,records,intentionalExactFeatureAlias:records.length===(intentionalAliases.get(image)?.size??0)&&records.every(r=>intentionalAliases.get(image)?.has(r.id))}));
 const unresolvedShared=shared.filter(g=>!g.intentionalExactFeatureAlias);
 

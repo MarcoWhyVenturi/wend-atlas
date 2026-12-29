@@ -1,0 +1,9 @@
+# v0.124 local checkpoint - 29 December 2026
+
+Local only: the approved public release remains v0.118.
+
+- Twelve individually reviewed new paintings: Yanden occupation near Bassena, Kotenton occupation, Shtirn Carvers, Wall of Tears map variant, Lesser Emarites, Nirim Mountains, Ether War map variant, Charon Barren Lands, Mount Charon catastrophe, Khreigriar trade, Great Shira, and Lake Unan. Nirim's two map anchors are explicitly the same geographic range; other separate events have their own imagery. Charon's geographical terrain and unknown historical catastrophe are conveyed separately, without inventing a cause.
+- Coverage: 111/122 map records have assigned artwork; 99 unique paintings, 11 missing, 12 extra links to shared art including five intentional same-feature aliases. All 122 descriptions are trilingual; 12 are geographic-context records pending richer canon. Original source map, titles and heraldic assets remain unchanged.
+- Native broadleaf canopies replace smooth round lumps with asymmetric irregular lobes and folded silhouette edges within the prior 300-triangle budget. Actual identical warmed hardware views before/after: temperate native high 8.8x, 60 FPS all three samples, 2,241,163 triangles / 569 calls; Hidden Ponds native low 36x, 30 FPS cap all three samples, 834,297 triangles / 153 calls. Both have identical 7,491 tree population and culling counts, zero near/scanned trees at the native-only test settings, no errors. This is modest visual polish, not a claim of a high-detail new LOD.
+- Data validation, TypeScript and production build passed. Actual browser decoded 245 images with exact recorded dimensions; gallery in three languages, historical event filtering and spoiler guard, lightbox, pantheon and narrative passed.
+- The next render-only shoreline experiment is not part of this checkpoint; original water and grounding remain unchanged.

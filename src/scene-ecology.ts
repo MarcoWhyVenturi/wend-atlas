@@ -31,30 +31,63 @@ function pineGeometry(alpine=false){
  return g
 }
 function deciduousGeometry(willow=false){
- // Real asymmetric crowns with more lobes, shade in the interior and exposed
- // leaves above. An open oval river tree complements the broad, dense oak.
+ // Same 300 triangle budget as the preceding crown: twelve irregular
+ // twenty-triangle foliage volumes (240), plus fifteen folded outline
+ // packets (60). A less spherical silhouette without another material,
+ // instance, shadow draw, texture or model placement.
  const lobes:Array<[number,number,number,number,number,number]>=[
-  [0,.43,0,.16,.24,.16],[-.12,.39,.006,.12,.14,.13],[.12,.47,.03,.14,.15,.12],
-  [.015,.43,-.14,.135,.14,.12],[-.01,.39,.13,.135,.125,.14],
-  [-.056,.60,-.032,.12,.15,.12],[.08,.58,.06,.11,.13,.12],
-  [-.17,.49,-.03,.095,.11,.09],[.16,.40,-.05,.09,.082,.10],[.04,.57,-.12,.085,.095,.08],[-.055,.50,.17,.083,.09,.085],[.025,.71,.012,.072,.095,.073]
+  [0,.43,0,.153,.210,.152],[-.121,.392,.006,.135,.107,.114],[.119,.473,.029,.139,.123,.112],
+  [.018,.436,-.142,.122,.113,.134],[-.028,.388,.124,.139,.094,.123],
+  [-.078,.574,-.034,.127,.136,.110],[.082,.609,.058,.105,.114,.129],
+  [-.169,.495,-.048,.099,.092,.086],[.174,.421,-.054,.085,.068,.101],
+  [.052,.558,-.126,.098,.084,.077],[-.059,.489,.173,.088,.074,.083],[.022,.707,.012,.071,.083,.069]
  ]
- const parts=lobes.map(([cx,cy,cz,sx,sy,sz],j)=>{
-   if(willow){cx*=1.20;cz*=1.13;cy=.12+cy*.82;sy*=1.10;sx*=.90;sz*=.93}
-   const g=new THREE.IcosahedronGeometry(1,j===0?1:0),p=g.attributes.position,colors:number[]=[],normals:number[]=[]
+ const shaped=lobes.map(([cx,cy,cz,sx,sy,sz])=>(willow?[cx*1.20,.12+cy*.82,cz*1.13,sx*.90,sy*1.10,sz*.93]:[cx,cy,cz,sx,sy,sz]) as [number,number,number,number,number,number])
+ const parts:THREE.BufferGeometry[]=shaped.map(([cx,cy,cz,sx,sy,sz],j)=>{
+   // Organic folded branch shoulders and asymmetrical leaf masses. Slightly
+   // flattened lower lobes support a loose, layered canopy, not round balls.
+   const g=new THREE.IcosahedronGeometry(1,0),p=g.attributes.position,colors:number[]=[],normals:number[]=[]
+   const twist=.21*Math.sin(j*2.17+.46),ca=Math.cos(twist),sa=Math.sin(twist)
    for(let i=0;i<p.count;i++){
-     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.13*Math.sin(x*11+z*18+y*6+j*2.33)
-     p.setXYZ(i,cx+x*sx*n,cy+y*sy*n,cz+z*sz*n)
-     // Analytic ellipsoid normals preserve softly rounded foliage at distance,
-     // without adding triangles or the faceted appearance of flat-shaded lumps.
-     const nx=x/sx,ny=y/sy,nz=z/sz,nn=Math.hypot(nx,ny,nz)||1;normals.push(nx/nn,ny/nn,nz/nn);
-     const c=.49+.24*(cy/.75)+.18*y+.09*Math.sin(x*9+y*5+z*10+j)
-     colors.push(c*.97,c*1.045,c*.84)
+     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.15*Math.sin(x*11+z*18+y*6+j*2.33)+.08*Math.sin(x*23-z*13+j*.91);
+     const u=(x*sx*n)+.021*y*j/11,v=z*sz*n;
+     p.setXYZ(i,cx+u*ca-v*sa,cy+y*sy*n+.010*Math.sin(x*12+z*10+j),cz+u*sa+v*ca)
+     // Retain soft foliage shading with a small normal perturbation to give
+     // the internal pocket / exposed shoulder contrast visible at zoom.
+     const vx=x/sx+.58*Math.sin(y*4+z*7+j),vy=y/sy+.72*Math.sin(x*8+z*5+j),vz=z/sz+.58*Math.sin(x*5-y*6+j)
+     const nx=vx*ca-vz*sa,nz=vx*sa+vz*ca,nn=Math.hypot(nx,vy,nz)||1;normals.push(nx/nn,vy/nn,nz/nn)
+     const pocket=j===0?.86:.92+.08*Math.sin(j*2.43),l=(.50+.24*(cy/.75)+.17*y+.10*Math.sin(x*9+y*5+z*10+j))*pocket
+     colors.push(l*.97,l*1.045,l*.84)
    }
    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));return g
  })
+ // Folded leaf packets occupy the same branch envelope as the previous
+ // rounded lobes. Each packet has an imperfect contour and a raised fold;
+ // packets break silhouette with short leaf-edge shapes, not billboards.
+ const r=mulberry(willow?10483:72921)
+ for(let i=0;i<15;i++){
+   const j=1+i%11,[cx,cy,cz,sx,sy,sz]=shaped[j],a=Math.atan2(cz,cx)+(r()-.5)*1.28
+   const radial=new THREE.Vector3(Math.cos(a),.18+(r()-.5)*.65,Math.sin(a)).normalize()
+   const centre=new THREE.Vector3(cx+radial.x*sx*.79,cy+radial.y*sy*.68,cz+radial.z*sz*.79)
+   const sideways=new THREE.Vector3(-Math.sin(a),.06,Math.cos(a)).normalize(),vertical=new THREE.Vector3().crossVectors(sideways,radial).normalize()
+   const ww=.028+r()*.023,hh=(willow?.043:.032)+r()*.025
+   const corners=[
+    centre.clone().addScaledVector(sideways,-ww).addScaledVector(vertical,-hh*.41),
+    centre.clone().addScaledVector(sideways,-ww*.16).addScaledVector(vertical,hh),
+    centre.clone().addScaledVector(sideways,ww*.86).addScaledVector(vertical,hh*.28),
+    centre.clone().addScaledVector(sideways,ww*.23).addScaledVector(vertical,-hh*.78),
+    centre.clone().addScaledVector(radial,.013)
+   ]
+   const vertices:number[]=[],color:number[]=[],uv:number[]=[],uvp=[[0,.24],[.39,1],[1,.57],[.61,0],[.5,.5]],light=.60+cy*.20+r()*.17
+   for(const k of [0,1,4,1,2,4,2,3,4,3,0,4]){
+     const v=corners[k];vertices.push(THREE.MathUtils.clamp(v.x,-.303,.303),THREE.MathUtils.clamp(v.y,.20,.815),THREE.MathUtils.clamp(v.z,-.303,.303))
+     const c=light*(k===4?1.075:k===1?1.025:.91);color.push(c*.95,c*1.06,c*.81);uv.push(...uvp[k])
+   }
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setAttribute('color',new THREE.Float32BufferAttribute(color,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();parts.push(g)
+ }
  const combined=mergeGeometries(parts)!;parts.forEach(g=>g.dispose());return combined
 }
+
 // High-detail crowns are real individual branch/foliage volumes rather than
 // another large cone. The instanced near LOD shares matrices with the far
 // crown, so switching resolution never changes where trees grow.
