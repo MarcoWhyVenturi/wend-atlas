@@ -96,6 +96,43 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const geoW=geography?.width??1,geoH=geography?.height??1
  const geographyAt=(i:number,j:number,channel:number)=>geography?geography.data[(Math.round(j/(h-1)*(geoH-1))*geoW+Math.round(i/(w-1)*(geoW-1)))*4+channel]/255:0
  const geoData=geography?new Uint8Array(geography.data):new Uint8Array([0,0,0,255])
+ // The authored river raster contains a few one-texel necks where
+ // bilinear sampling can reveal a gap. A render-only opposed-neighbor closure reconnects
+ // those thin channels without dilating a one-sided bank or modifying the
+ // source mask, land/water geography, canonical crossings or the 2D map.
+ let riverGapRepairs=0;
+ if(geography){
+   const input=geography.data,row=geoW*4,repaired:number[]=[];
+   const pair=(a:number,b:number)=>{const lo=Math.min(a,b),hi=Math.max(a,b);return lo>=64&&hi>=150?Math.min(210,Math.round(Math.sqrt(lo*hi)*1.12)):0};
+   for(let j=1;j<geoH-1;j++)for(let i=1;i<geoW-1;i++){
+     const k=(j*geoW+i)*4,original=input[k];
+     if(original>=100)continue;
+     // Bridge only one texel, and only when the two opposed samples contain
+     // an anti-aliased river edge AND a strongly registered water core.
+
+     const value=Math.max(pair(input[k-4],input[k+4]),pair(input[k-row],input[k+row]),pair(input[k-row-4],input[k+row+4]),pair(input[k-row+4],input[k+row-4]));
+     if(value>original){geoData[k]=value;riverGapRepairs++;repaired.push(k)}
+   }
+   // A second pass closes two-texel necks only when both endpoints are
+   // strongly registered water, and both middle samples are existing
+   // anti-aliased source river. This never adds a new channel.
+   for(let j=2;j<geoH-2;j++)for(let i=2;i<geoW-2;i++){
+     const k=(j*geoW+i)*4,original=input[k];if(original<2||original>=150)continue;
+     let value=0;
+     for(const d of [4,row,row+4,row-4])for(const sign of [-1,1]){
+       const q=d*sign,a=input[k-q],b=input[k+q*2],mid=input[k+q];
+       if(a>=150&&b>=150&&mid>=2&&mid<150)value=Math.max(value,Math.min(238,Math.round(Math.sqrt(a*b)*.91)));
+     }
+     if(value>geoData[k]){if(geoData[k]===original)riverGapRepairs++;geoData[k]=value;repaired.push(k)}
+   }
+   // Feather only existing anti-aliased river pixels next to a short
+   // repaired neck; zero-valued source land never widens in this pass.
+   for(const k of repaired)for(const d of [-4,4,-row,row]){
+     const q=k+d,original=input[q];if(original<12||original>=110)continue;
+     const value=Math.min(148,Math.round(geoData[k]*.78));
+     if(value>geoData[q]){if(geoData[q]===original)riverGapRepairs++;geoData[q]=value}
+   }
+ }
  const paletteW=palette?.width??1,paletteH=palette?.height??1
  const paletteData=palette?new Uint8Array(palette.data):new Uint8Array([0,0,0,255])
  const paletteTex=new THREE.DataTexture(paletteData,paletteW,paletteH,THREE.RGBAFormat)
@@ -779,6 +816,14 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       color+=vec3(.10,.16,.12)*flowGlints*(.19+.81*bank);
       float rippleBank=pow(max(0.,sin(mask*17.+fbm(flow)*4.-time*1.2*waves)),10.)*bank*detail*waves;
       color+=vec3(.12,.17,.15)*rippleBank*.32;
+      // Smooth, broken wind ripples use a continuous world-space phase.
+      // Do not rotate the phase per-pixel at the bank: that caused moire
+      // when the source mask normal changed across adjacent texels.
+      float currentPhase=dot(p,vec2(7.2,18.2))+fbm(p*2.1)*5.8-time*.81*waves;
+      float flowAA=1.-smoothstep(.58,2.6,px*21.);
+      float surfaceGlint=smoothstep(.65,.98,sin(currentPhase))*smoothstep(.28,.82,fbm(p*4.2-drift*phase))*flowAA*detail*waves;
+      color+=mix(vec3(.040,.074,.077),reflectionTint,.16)*surfaceGlint*(.48+.27*(1.-bank));
+      color*=1.+sin(currentPhase)*flowAA*detail*waves*.012;
       color=mix(color,vec3(.38,.48,.45),sky*.32);
       color+=reflectionTint*glint*reflectionPower*.24;
       float rapids=smoothstep(.20,.66,length(fall))*smoothstep(.72,.95,fine)*detail*waves;
@@ -886,5 +931,5 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const setStructureShadow=(map:THREE.Texture|null,matrix:THREE.Matrix4,active:boolean)=>{uniforms.structureMap.value=map??neutralMaterial;uniforms.structureMatrix.value=matrix;uniforms.structureShadow.value=active&&map?1:0}
  const setQuality=(q:'low'|'balanced'|'high')=>{uniforms.shadowSteps.value=q==='low'?4:q==='balanced'?6:8;uniforms.microDetail.value=materials?(q==='low'?0:q==='balanced'?.72:1):0;return uniforms.shadowSteps.value}
  const dispose=()=>{neutralMaterial.dispose();if(materials)Object.values(materials).forEach(t=>t?.dispose());geometry.dispose();reliefTex.dispose();material.dispose();waterTiles.dispose();waterMaterial.dispose();tex.dispose();freshwaterTex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();profileTexture.dispose();roads.removeFromParent()}
- return {geometry,material,water,waterTiles,riverBank:(x:number,y:number)=>(riverDistance?.[idx(x,y)]??1e6)*width/w,shoreBank:(x:number,y:number)=>land[idx(x,y)]?inland[idx(x,y)]*width/w:0,freshwaterBank:(x:number,y:number)=>freshDistance[idx(x,y)]*width/w,roadDistance:(x:number,y:number)=>(roadDistance?.[idx(x,y)]??1e6)*width/w,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setAtmosphere,setLighting,setQuality,setCloudBanks,setHarborLights,setStructureShadow,setBoundaryProjection,waterSurface,dispose}
+ return {geometry,material,water,waterTiles,riverGapRepairs,riverBank:(x:number,y:number)=>(riverDistance?.[idx(x,y)]??1e6)*width/w,shoreBank:(x:number,y:number)=>land[idx(x,y)]?inland[idx(x,y)]*width/w:0,freshwaterBank:(x:number,y:number)=>freshDistance[idx(x,y)]*width/w,roadDistance:(x:number,y:number)=>(roadDistance?.[idx(x,y)]??1e6)*width/w,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setAtmosphere,setLighting,setQuality,setCloudBanks,setHarborLights,setStructureShadow,setBoundaryProjection,waterSurface,dispose}
 }
