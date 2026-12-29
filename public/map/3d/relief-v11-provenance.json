@@ -1,0 +1,41 @@
+{
+  "source": "eroded-relief-v10.png",
+  "sourceSha256": "b050fee8157b1872828083f2a7f3239084e25a273109660297a6fa3f67d7f4cf",
+  "detailSha256": "4be1934be71c4f33ee5ba7f3d7e86441b2c808b572a96aa5c8c93d9715f28158",
+  "roadSha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "changedPixels": 15178,
+  "protectedPixels": 2998978,
+  "eligiblePixels": 15422,
+  "protectedMaxDelta": 0,
+  "maxDelta": 0.3980544747081712,
+  "maxFill": 0.3980544747081712,
+  "maxCut": 0.023002975509269857,
+  "representative": [
+    {
+      "x": 0.19633180491871613,
+      "y": 0.7721115537848605,
+      "delta": 0.3980544747081712
+    },
+    {
+      "x": 0.212588578574406,
+      "y": 0.7816733067729084,
+      "delta": 0.39496452277409017
+    },
+    {
+      "x": 0.19508128386827844,
+      "y": 0.8007968127490039,
+      "delta": 0.3714808880750744
+    },
+    {
+      "x": 0.17965819091288038,
+      "y": 0.7864541832669323,
+      "delta": 0.3699015793087663
+    },
+    {
+      "x": 0.21008753647353065,
+      "y": 0.8103585657370518,
+      "delta": 0.33172350652323185
+    }
+  ],
+  "method": "asymmetric windward and lee-side dune ridges on existing arid land; exact protected water, road, city and source map masks"
+}
