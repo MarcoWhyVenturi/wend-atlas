@@ -717,3 +717,18 @@ input[type=range]{width:100%;accent-color:#b78f52}
 #atlasScene .wend-map-marker[data-chrome-hidden="true"]:not(:hover):not(:focus-visible) .wend-map-marker-name{display:none!important}
 .scenic-control{border-color:#b19a6b9c;color:#e9d5a8;background:linear-gradient(135deg,#2c423b,#15282a);font-size:10px}.scenic-control[aria-pressed=true]{border-color:#e1bb76;background:linear-gradient(135deg,#68502d,#332e28);color:#fae1ae}.scenic-control[hidden]{display:none}
 .camera-row{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}.camera-row .camera-control[hidden]{display:none}
+/* Selected real models retain clear silhouettes: an unobtrusive engraved
+   cartographer's plaque floats above the actual landmark and its badge.
+   Ordinary geographic labels and the original illustrated chart stay plain. */
+.map-window[data-mode="3d"] .scene-root .wend-map-marker[data-model="true"][data-selected="true"]:not([data-tour="true"]):not([data-kind="country-heraldry"]) .wend-map-marker-name{
+ top:auto!important;bottom:calc(100% + 6px)!important;
+ padding:3px 9px!important;width:max-content!important;max-width:220px;white-space:normal;text-align:center;
+ color:#fff0c9!important;border:1px solid #cfad72!important;border-radius:2px!important;
+ background:linear-gradient(140deg,#263940f4,#152329f8)!important;
+ box-shadow:0 2px 6px #0009,inset 0 0 0 1px #17222a!important;
+ font:700 13px/1.15 var(--wend-display),Georgia,serif!important;
+ letter-spacing:.025em!important;text-shadow:0 1px 2px #000!important;
+}
+@media(max-width:800px){
+ .map-window[data-mode="3d"] .scene-root .wend-map-marker[data-model="true"][data-selected="true"]:not([data-tour="true"]):not([data-kind="country-heraldry"]) .wend-map-marker-name{font-size:12px!important;max-width:168px;padding:3px 7px!important}
+}

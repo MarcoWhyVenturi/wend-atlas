@@ -198,11 +198,19 @@ function hideOverlappingLabels(items:{e:MarkerElement;x:number;y:number}[],w:num
    if(button.dataset.tour==='true')continue
    const selected=button.dataset.selected==='true',country=e.data.kind==='country-heraldry',natural=e.data.kind==='ocean'||e.data.kind?.includes('water')
    if(button.dataset.showname!=='1'&&!selected)continue
-   const tw=Math.max(32,Math.min(340,e.data.label.length*(country?10.4:natural?10:7.8)+16)),top=y+13
-   const opts=country?[[0,0],[0,14],[-17,0],[17,0],[-20,13],[20,13],[0,28],[-32,22],[32,22],[-36,0],[36,0]]:natural?[[0,0],[0,12],[-18,0],[18,0]]:selected?[[0,0],[0,18],[0,-36],[-25,0],[25,0]]:[[0,0]]
+   // A selected real 3D landmark gets its name above the model, not over
+   // the roof or tower. Measure just this one label instead of forcing a
+   // layout read for every ordinary cartographic name on every frame.
+   const plaque=selected&&!country&&!natural&&root.dataset.sceneMode==='3d'&&button.dataset.model==='true';
+   const label=plaque?button.querySelector<HTMLElement>('.wend-map-marker-name'):null;
+   const nominal=Math.max(32,Math.min(340,e.data.label.length*(country?10.4:natural?10:7.8)+16));
+   const tw=plaque?Math.min(250,Math.max(32,(label?.offsetWidth||nominal)+5)):nominal;
+   const labelHeight=plaque?Math.max(21,label?.offsetHeight||23):23;
+   const top=plaque?y-button.clientHeight*.5-6-labelHeight:y+13;
+   const opts=country?[[0,0],[0,14],[-17,0],[17,0],[-20,13],[20,13],[0,28],[-32,22],[32,22],[-36,0],[36,0]]:natural?[[0,0],[0,12],[-18,0],[18,0]]:plaque?[[0,0],[0,-16],[-30,0],[30,0],[0,labelHeight+32]]:selected?[[0,0],[0,18],[0,-36],[-25,0],[25,0]]:[[0,0]]
    let found=false,chromeConflict=false
    for(const [dx,dy] of opts){
-     const box={l:x+dx-tw/2,r:x+dx+tw/2,t:top+dy,b:top+dy+23}
+     const box={l:x+dx-tw/2,r:x+dx+tw/2,t:top+dy,b:top+dy+labelHeight}
      const blocked=chrome.some(p=>intersects(box,p))||box.l<4||box.r>w-4||box.t<4||box.b>h-4
      if(blocked){chromeConflict=true;continue}
      const hits=placed.some(p=>intersects(box,p))||available.some(v=>v.e!==e&&intersects(box,{l:v.x-12,r:v.x+12,t:v.y-12,b:v.y+12}))

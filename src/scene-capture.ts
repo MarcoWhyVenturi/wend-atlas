@@ -42,7 +42,16 @@ export function paintMarkers(root:HTMLElement,s:CaptureSurface,enabled:boolean){
       const r=label.getBoundingClientRect(),css=getComputedStyle(label),x=r.left-ref.left+r.width/2,y=r.top-ref.top+r.height/2
       const size=parseFloat(css.fontSize)||12,text=(css.textTransform==='uppercase'?label.textContent?.toLocaleUpperCase():label.textContent)??''
       ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(css.fontStyle==='italic'?'italic ':'')+(css.fontWeight||'600')+' '+size+'px Georgia, serif'
-      ctx.shadowColor='#050807';ctx.shadowBlur=3;ctx.shadowOffsetY=1;ctx.strokeStyle='#101512';ctx.lineWidth=1.9;ctx.strokeText(text,x,y);ctx.fillStyle=css.color||'#f2e7c8';ctx.fillText(text,x,y);ctx.restore()
+      const plaque=root.dataset.sceneMode==='3d'&&el.dataset.model==='true'&&el.dataset.selected==='true'&&el.dataset.kind!=='country-heraldry'&&el.dataset.tour!=='true';
+      if(plaque){ctx.fillStyle='#18292ef5';ctx.strokeStyle='#cfad72';ctx.lineWidth=1;ctx.fillRect(r.left-ref.left,r.top-ref.top,r.width,r.height);ctx.strokeRect(r.left-ref.left+.5,r.top-ref.top+.5,r.width-1,r.height-1)}
+      ctx.shadowColor='#050807';ctx.shadowBlur=3;ctx.shadowOffsetY=1;ctx.strokeStyle='#101512';ctx.lineWidth=1.9;ctx.fillStyle=css.color||'#f2e7c8'
+      if(plaque){
+        const lines:string[]=[];let line='';const maxWidth=Math.max(12,r.width-12);
+        for(const word of text.split(/\s+/)){const candidate=line?line+' '+word:word;if(line&&ctx.measureText(candidate).width>maxWidth){lines.push(line);line=word}else line=candidate}
+        if(line)lines.push(line);const spacing=size*1.14;
+        lines.forEach((v,i)=>{const yy=y+(i-(lines.length-1)/2)*spacing;ctx.strokeText(v,x,yy,maxWidth);ctx.fillText(v,x,yy,maxWidth)})
+      }else{ctx.strokeText(text,x,y);ctx.fillText(text,x,y)}
+      ctx.restore()
     }
   }
 }
