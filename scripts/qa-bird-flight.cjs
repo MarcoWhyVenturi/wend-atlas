@@ -1,0 +1,19 @@
+const path=require('path'),fs=require('fs'),http=require('http'),{chromium}=require(process.env.WEND_PLAYWRIGHT||'playwright');
+const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);fs.mkdirSync(out,{recursive:true});
+const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.glb':'model/gltf-binary','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{const n=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/+/,'')||'index.html';const p=path.resolve(root,n);if(!p.startsWith(root+path.sep)||!fs.existsSync(p)){res.writeHead(404);res.end();return}res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res)});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;const results=[],errors=[],seenDirections=new Set(),seenSpecies=new Set(),seenClips=new Set();
+try{browser=await chromium.launch({headless:true,executablePath:process.env.WEND_CHROMIUM,args:['--no-sandbox','--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist','--mute-audio']});
+const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(String(e)));page.on('console',e=>{if(e.type()==='error'&&!e.text().includes('favicon'))errors.push(e.text())});
+for(const [name,x,y] of [['coastal-flock',.70,.32],['highland-raptor',.54,.38],['eastern-ravens',.86,.61]]){
+ await page.goto('http://127.0.0.1:'+server.address().port+'/?mode=3d&lang=en&view='+x+','+y+',9&angle=.92,-.42&light=day',{waitUntil:'domcontentloaded'});await page.locator('#sceneLoading').waitFor({state:'hidden'});await page.waitForFunction(()=>Number(document.querySelector('.wend-world-render').dataset.riggedBirds)>0);
+ const first={},samples=[];let moving=false;
+ for(let k=0;k<7;k++){await page.waitForTimeout(550);const d=await page.locator('.wend-world-render').evaluate(e=>({fps:Number(e.dataset.renderFps),birds:Number(e.dataset.riggedBirds),left:Number(e.dataset.birdBankLeft),right:Number(e.dataset.birdBankRight),clearance:Number(e.dataset.birdClearanceMin),samples:JSON.parse(e.dataset.birdFlightSamples||'[]')}));
+  for(const b of d.samples){if(b.clearance<.4599||Math.abs(b.pitch)>.1801||Math.abs(b.bank)>.4001)throw Error('Invalid flight envelope '+JSON.stringify(b));if(Math.abs(b.bank)>.05){if(b.bank*b.turn>=0)throw Error('Bird leans outside turn '+JSON.stringify(b));seenDirections.add(b.direction)}seenSpecies.add(b.species);seenClips.add(b.clip);if(first[b.id]&&Math.hypot(b.x-first[b.id].x,b.y-first[b.id].y)>.0002)moving=true;else if(!first[b.id])first[b.id]=b;}samples.push(d);
+ }
+ if(!moving)throw Error('No actual moving rigged bird in '+name);
+ results.push({name,moving,samples});await page.screenshot({path:path.join(out,name+'.png')});console.log(name+' moving, '+seenDirections.size+' bank directions, '+seenSpecies.size+' species');
+}
+if(seenDirections.size!==2||seenSpecies.size<2||seenClips.size!==2||errors.length)throw Error('Incomplete banking / flight coverage or browser errors '+JSON.stringify({directions:[...seenDirections],species:[...seenSpecies],clips:[...seenClips],errors}));
+console.log('ALL REGIONAL BIRD FLIGHT CHECKS PASSED');
+}finally{if(browser)await browser.close();server.close();fs.writeFileSync(path.join(out,'flight-checks.json'),JSON.stringify({results,errors,directions:[...seenDirections],species:[...seenSpecies],clips:[...seenClips]},null,2))}})().catch(e=>{console.error(e);process.exitCode=1});
