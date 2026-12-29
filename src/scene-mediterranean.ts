@@ -8,28 +8,28 @@ const TAU=Math.PI*2
 const rng=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z)
 function foliageLobe(x:number,y:number,z:number,sx:number,sy:number,sz:number,tint:number,seed:number,detail=0){
- const g=new THREE.IcosahedronGeometry(1,detail),p=g.getAttribute('position'),colors:number[]=[]
+ const g=new THREE.IcosahedronGeometry(1,detail),p=g.getAttribute('position'),normals=g.getAttribute('normal'),colors:number[]=[]
  for(let i=0;i<p.count;i++){
   const a=p.getX(i),b=p.getY(i),c=p.getZ(i),rough=1+.11*Math.sin(a*9+b*13+c*14+seed)
-  p.setXYZ(i,x+a*sx*rough,y+b*sy*rough,z+c*sz*rough)
+  p.setXYZ(i,x+a*sx*rough,y+b*sy*rough,z+c*sz*rough);const n=V(a/sx,b/sy,c/sz).normalize();normals.setXYZ(i,n.x,n.y,n.z)
   const f=tint*(.78+.22*(b*.5+.5))*(.92+.15*Math.sin(a*14+b*17+c*9+seed))
-  colors.push(f*.96,f*1.055,f*.87)
+  colors.push(f*.96,f*1.025,f*.90)
  }
- g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.deleteAttribute('uv');g.computeVertexNormals();return g
+ g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.deleteAttribute('uv');return g
 }
 function leafPatch(clusters:{o:THREE.Vector3;s:THREE.Vector3}[],seed:number,olive:boolean){
  const r=rng(seed),p:number[]=[],col:number[]=[],idx:number[]=[]
  function leaf(o:THREE.Vector3,a:number,b:number,len:number,w:number,tint:number){
   const along=V(Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)),side=V(-Math.sin(a),0,Math.cos(a)),normal=along.clone().cross(side).normalize(),n=p.length/3
   const v=[o.clone().addScaledVector(along,-len*.5),o.clone().addScaledVector(side,w*.52),o.clone().addScaledVector(along,len*.5),o.clone().addScaledVector(side,-w*.52),o.clone().addScaledVector(normal,w*.20)]
-  for(let i=0;i<v.length;i++){p.push(...v[i].toArray());const f=tint*(i===4?1.11:.93);col.push(f*(olive?1.05:.90),f*1.06,f*(olive?.90:.75))}
+  for(let i=0;i<v.length;i++){p.push(...v[i].toArray());const f=tint*(i===4?1.11:.93);col.push(f*(olive?.99:.90),f*1.035,f*(olive?.94:.78))}
   idx.push(n,n+1,n+4,n+1,n+2,n+4,n+2,n+3,n+4,n+3,n,n+4)
  }
- for(const clu of clusters)for(let k=0;k<(olive?20:12);k++){
+ for(const clu of clusters)for(let k=0;k<(olive?43:22);k++){
   const a=r()*TAU,h=r()*2-1,d=Math.sqrt(1-h*h),radius=.66+r()*.45
   const o=clu.o.clone().add(V(Math.cos(a)*clu.s.x*d*radius,h*clu.s.y*radius,Math.sin(a)*clu.s.z*d*radius))
-  const len=(olive?.048:.027)+r()*(olive?.026:.020)
-  leaf(o,a+r(),(r()-.5)*1.6,len,len*(olive?.28:.18),.55+r()*.47)
+  const len=(olive?.036:.024)+r()*(olive?.024:.017)
+  leaf(o,a+r(),(r()-.5)*1.6,len,len*(olive?.21:.16),.58+r()*.43)
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();const unfolded=g.toNonIndexed();g.dispose();return unfolded
 }
@@ -63,12 +63,26 @@ function crown(olive:boolean,near:boolean){
   parts.push(foliageLobe(x,y,z,sx,sy,sz,tint,seed,details));clusters.push({o:V(x,y,z),s:V(sx,sy,sz)})
  }
  if(olive){
-  add(0,.46,0,.14,.125,.14,1,.57,1)
-  for(let j=0;j<6;j++){const a=j*TAU/6+.2,x=Math.cos(a)*(.14+r()*.03),z=Math.sin(a)*(.14+r()*.03)
-   add(x,.48+r()*.07,z,.115+r()*.025,.075+r()*.024,.105+r()*.023,j,.63+r()*.11,1)
-   if(near)for(let k=0;k<2;k++){const q=a+(k-.5)*.8;add(x+Math.cos(q)*.064,.52+r()*.045,z+Math.sin(q)*.064,.057,.050,.059,j*3+k,.72+r()*.10)}
+  // Low multi-stem silver-green canopy with small irregular leaf clouds
+  // and open gaps between the gnarled branches. Near trees are no longer
+  // a handful of opaque spherical clumps.
+  if(!near){
+   add(0,.48,0,.105,.10,.115,1,.60,1)
+   for(let j=0;j<6;j++){const a=j*TAU/6+.2,x=Math.cos(a)*(.155+r()*.045),z=Math.sin(a)*(.155+r()*.045);add(x,.49+r()*.075,z,.097+r()*.03,.068+r()*.03,.105+r()*.024,j,.63+r()*.11,1)}
+   add(.026,.59,-.024,.095,.061,.10,12,.78,1)
+  }else{
+   add(.015,.48,-.012,.075,.072,.084,1,.60,1);
+   for(let j=0;j<6;j++){
+    const a=j*TAU/6+.2+(r()-.5)*.19,rad=.145+r()*.065,x=Math.cos(a)*rad,z=Math.sin(a)*rad,y=.471+r()*.105;
+    add(x,y,z,.067+r()*.021,.050+r()*.021,.071+r()*.017,j,.62+r()*.11,1);
+    for(let k=0;k<3;k++){
+     const q=a+(k-1)*.94+(r()-.5)*.4,reach=.041+r()*.041;
+     add(x+Math.cos(q)*reach,y+(r()-.44)*.093,z+Math.sin(q)*reach,.043+r()*.025,.034+r()*.022,.048+r()*.021,j*7+k,.68+r()*.13,0)
+    }
+   }
+   add(.026,.591,-.024,.071,.041,.079,12,.78,1);
+   add(-.04,.554,.044,.064,.038,.064,13,.70,1)
   }
-  add(.012,.615,-.016,.12,.070,.10,12,.81,1)
  }else{
   for(let j=0;j<11;j++){
    const t=(j+.5)/11,y=.24+t*.76,rad=.095*Math.pow(Math.sin(Math.PI*(.1+t*.90)),.68)+.013
