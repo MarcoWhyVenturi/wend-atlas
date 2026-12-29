@@ -1,0 +1,19 @@
+{
+  "source": "eroded-relief-v11.png",
+  "sourceSha256": "4be1934be71c4f33ee5ba7f3d7e86441b2c808b572a96aa5c8c93d9715f28158",
+  "detailSha256": "3bab3301f2742803960ca9efef33b0247ccb7f59cc0a1fa9adc577390a9baba0",
+  "roadSha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "anchor": [
+    0.1740395809080326,
+    0.7208008898776418
+  ],
+  "radiusWorld": 1.48,
+  "changedPixels": 1936,
+  "protectedMaxDelta": 0,
+  "maxDelta": 0.2620965896086061,
+  "maxFill": 0.2620965896086061,
+  "maxCut": 0,
+  "centerBefore": 0.2903868162050813,
+  "centerAfter": 0.4855344472419318,
+  "method": "art-referenced local shoulder at existing Idis marker; exact shoreline and roads held; no new geographical features"
+}
