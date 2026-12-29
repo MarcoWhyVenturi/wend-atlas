@@ -63,9 +63,9 @@
     },
     {
       "file": "bassena.webp",
-      "width": 1673,
-      "height": 940,
-      "sha256": "3c555d378e6290717c4d63fb3342c1640b63eb2b45883d71457526c1cceddf90"
+      "width": 1672,
+      "height": 941,
+      "sha256": "653cd934174047f514435cbeb02c64cc1fbee9e713d4fc666b854d8cc1c1a62c"
     },
     {
       "file": "cold-hearth.webp",
@@ -113,7 +113,7 @@
       "file": "eskop.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "a1df678a785df2fdcc28dc035048ee0adfdebf00d9b2431e5488d0a721148d47"
+      "sha256": "5067a0d8f81c9690e44d7bd3523a89257df24b16f637f6af0ee56523a378c72e"
     },
     {
       "file": "ether-war-b.webp",
@@ -369,9 +369,9 @@
     },
     {
       "file": "metronus.webp",
-      "width": 1671,
+      "width": 1672,
       "height": 941,
-      "sha256": "b45146a61def5c513d1a3e3034f031eb1c1c7bf64178d432c3d2c586abb4fcb5"
+      "sha256": "51f7250688c481eb9e307ea64ceaa21c14fd5658bbe41c698b90e3547bf42030"
     },
     {
       "file": "mirr.webp",
@@ -423,9 +423,9 @@
     },
     {
       "file": "okfurt.webp",
-      "width": 1671,
+      "width": 1672,
       "height": 941,
-      "sha256": "2894ce44926ce0be65501b8de59b24e8242eecd53abfdabee58173eb064ba40c"
+      "sha256": "2c4be92a98d6dcf5ac978355d7f4b4d33a7dcba1bded3def8d67dcaa64c4a92b"
     },
     {
       "file": "peak-indram.webp",
