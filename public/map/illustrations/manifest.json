@@ -17,7 +17,7 @@
       "file": "arnill-ponds.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "803304f7e9812a6945f6f46e8d7ce95fa7f835aedd9791970b6bdd78f9d35722"
+      "sha256": "d3ba1b22fd3866afbeff2de61691e8f6802625920ecb4b75297ef9d1dc991462"
     },
     {
       "file": "asaliy.webp",
@@ -36,6 +36,12 @@
       "width": 1672,
       "height": 941,
       "sha256": "ea3eaa5f56a54e06bdf4e8226ec3b81224f0355c17c92575162696608c38adc6"
+    },
+    {
+      "file": "azur-pass.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "b9c200fb17da6d55eb59d9b416d3803568dd90b188465a3018c7c6740993fe04"
     },
     {
       "file": "bassena.webp",
@@ -60,6 +66,12 @@
       "width": 1671,
       "height": 941,
       "sha256": "064a8ab51701d6a0d1a28d5a0b3efb01ac296d3045a8573a7518e837d5200a0d"
+    },
+    {
+      "file": "dense-idle-forest.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "af2db78747333087186ea26fcdaa40968d01beb399e53d62a47c3b92d78c5ec5"
     },
     {
       "file": "ebb.webp",
@@ -131,7 +143,7 @@
       "file": "imp-colony.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "6649ae1231f31fbc0830bd253898d64267cb7e854adad178195d5028eef669d0"
+      "sha256": "e5894b86abedd3c9e549f144c00c04bb05da7290f5ef3a1c85b52eca064159eb"
     },
     {
       "file": "indram.webp",
@@ -204,6 +216,18 @@
       "width": 1673,
       "height": 940,
       "sha256": "e8cb4810ed9d46a7ab60898e7f43de5603bbaa444e8fec1a02642caccbc56a3e"
+    },
+    {
+      "file": "laiti-frontier.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "90f3bf5073272014f41eb043e8d9aa3095fb252c74f2ea0f517194a5a8cbb355"
+    },
+    {
+      "file": "lake-arnill.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "bb2e66f84519e06905d126db61b086b6aa8e4c459704f13e22f3ac8e116d8817"
     },
     {
       "file": "liton.webp",

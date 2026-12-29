@@ -1,5 +1,5 @@
 {
-  "version": "0.120.0",
+  "version": "0.121.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -1478,16 +1478,18 @@
       "path": "illustrations/imp-colony.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "6649ae1231f31fbc0830bd253898d64267cb7e854adad178195d5028eef669d0",
-      "bytes": 313588,
+      "sha256": "e5894b86abedd3c9e549f144c00c04bb05da7290f5ef3a1c85b52eca064159eb",
+      "bytes": 433542,
       "thumbnail": {
         "path": "illustrations/thumbs/imp-colony.webp",
         "width": 440,
         "height": 248,
-        "sha256": "bcaedc0dc8ed6e27b01d60267fc6bdecd455ede02e209f88abf5cb48a00fc90a",
-        "bytes": 28992
+        "sha256": "8110fe8d93cddb0396e4bed36d27d9a4fedae5637d8d135212c1d181ce5e71b1",
+        "bytes": 37074
       },
-      "revision": "0.118.0",
+      "revision": "0.121.0",
+      "previousSha256": "6649ae1231f31fbc0830bd253898d64267cb7e854adad178195d5028eef669d0",
+      "previousColorRevisions": [],
       "origin": "source-map-study",
       "sourceMapPath": "places/psd-166.webp",
       "sourceMapSha256": "8342f42f38fd06acd6b8d23749a9d5723d118094cfa3b16dcdd60707e808b5a0"
@@ -1498,16 +1500,18 @@
       "path": "illustrations/arnill-ponds.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "803304f7e9812a6945f6f46e8d7ce95fa7f835aedd9791970b6bdd78f9d35722",
-      "bytes": 453526,
+      "sha256": "d3ba1b22fd3866afbeff2de61691e8f6802625920ecb4b75297ef9d1dc991462",
+      "bytes": 478802,
       "thumbnail": {
         "path": "illustrations/thumbs/arnill-ponds.webp",
         "width": 440,
         "height": 248,
-        "sha256": "ec4b9b6e8517d848a62f241e7814d000cb306d831d67c6ff8eb42fd54ef7f5e5",
-        "bytes": 33596
+        "sha256": "3589921d99e24bccb4d13d138c888f8d68256a4ce4fe58ce62bda8f969051f4b",
+        "bytes": 39348
       },
-      "revision": "0.118.0",
+      "revision": "0.121.0",
+      "previousSha256": "803304f7e9812a6945f6f46e8d7ce95fa7f835aedd9791970b6bdd78f9d35722",
+      "previousColorRevisions": [],
       "origin": "source-map-study",
       "sourceMapPath": "places/psd-152.webp",
       "sourceMapSha256": "cd8c82c39540104a9f0edb2e2250415f165b58e615638a3e3cb0b90f1af21ec3"
@@ -1811,6 +1815,86 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/author-export-33.webp",
       "sourceMapSha256": "5b3296868e176a8021817141bc4582a90ff787549102a9bdb510d7feeac0d7ed"
+    },
+    {
+      "id": "laiti-frontier",
+      "category": "environment",
+      "path": "illustrations/laiti-frontier.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "90f3bf5073272014f41eb043e8d9aa3095fb252c74f2ea0f517194a5a8cbb355",
+      "bytes": 381276,
+      "thumbnail": {
+        "path": "illustrations/thumbs/laiti-frontier.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "21a9a6252c342b0a8b62fa95be2e9e3005d8c09b8db5b2f901d144eec8751b57",
+        "bytes": 53384
+      },
+      "revision": "0.121.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-149.webp",
+      "sourceMapSha256": "20e1f4ef03952bc5c4709e98d3dfd6d979e513dd31442e9e8f196da07015e92e"
+    },
+    {
+      "id": "azur-pass",
+      "category": "environment",
+      "path": "illustrations/azur-pass.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "b9c200fb17da6d55eb59d9b416d3803568dd90b188465a3018c7c6740993fe04",
+      "bytes": 278418,
+      "thumbnail": {
+        "path": "illustrations/thumbs/azur-pass.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "8f1e91efd2a6c9c6c857c295543c0c8d72e4fcf709681ec624aae9216eceffb7",
+        "bytes": 41068
+      },
+      "revision": "0.121.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-119.webp",
+      "sourceMapSha256": "5b70095cca845a6d1f889f30b4345c306603998642d7ef2115b85906dcc81bc0"
+    },
+    {
+      "id": "lake-arnill",
+      "category": "environment",
+      "path": "illustrations/lake-arnill.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "bb2e66f84519e06905d126db61b086b6aa8e4c459704f13e22f3ac8e116d8817",
+      "bytes": 485930,
+      "thumbnail": {
+        "path": "illustrations/thumbs/lake-arnill.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "0ddcb36d82b65e07c4b5e25bfc73ec8cc71d5b590f6ef5eb5a7b49bc5cb82bca",
+        "bytes": 81792
+      },
+      "revision": "0.121.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-111.webp",
+      "sourceMapSha256": "c39234890541d4bae604917039322faf91c793d33848e49baca104ca41eff995"
+    },
+    {
+      "id": "dense-idle-forest",
+      "category": "environment",
+      "path": "illustrations/dense-idle-forest.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "af2db78747333087186ea26fcdaa40968d01beb399e53d62a47c3b92d78c5ec5",
+      "bytes": 420290,
+      "thumbnail": {
+        "path": "illustrations/thumbs/dense-idle-forest.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "487176973bd1138ce9ee2404cdccb77aeb73543df3a0cff4e9168555fd68d55f",
+        "bytes": 69924
+      },
+      "revision": "0.121.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-97.webp",
+      "sourceMapSha256": "8f05b5ed0285b6583bfe377246fb3ab7b0bb44b9b599f353ea5d6e53fb457f5e"
     }
   ]
 }

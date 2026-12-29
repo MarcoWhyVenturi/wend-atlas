@@ -1,62 +1,62 @@
 {
   "psd-180": {
-    "en": "Hvella stands in the inland region of Honar, near its chain of settlements and contrasting green and arid landscapes. Historical spellings vary slightly across the source maps.",
-    "ru": "Хвела стоит во внутренних землях Хонара, в ряду поселений среди зеленых и засушливых ландшафтов. Написание названия немного различается на исторических картах.",
-    "uk": "Хвела стоїть у внутрішніх землях Хонару, у ряду поселень серед зелених і посушливих ландшафтів. Написання назви дещо відрізняється на історичних мапах."
+    "en": "Hvella stands in the inland reaches of Honar, among the settlements where green and arid landscapes meet.",
+    "ru": "Хвела стоит во внутренних землях Хонара, среди поселений, где зеленые земли сменяются засушливыми ландшафтами.",
+    "uk": "Хвела стоїть у внутрішніх землях Хонару, серед поселень, де зелені землі змінюються посушливими ландшафтами."
   },
   "psd-182": {
-    "en": "Ulgenton is marked on the western side of Honar. An alternative name is visible at the same approximate place in another authorial map; the selected atlas spelling and position are retained.",
-    "ru": "Ульгентон отмечен в западной части Хонара. В другой авторской карте примерно у того же места видно другое название; атлас сохраняет выбранную форму и положение.",
-    "uk": "Ульгентон позначений у західній частині Хонару. На іншій авторській мапі приблизно біля того самого місця видно іншу назву; атлас зберігає обрану форму й розташування."
+    "en": "Ulgenton lies in the western reaches of Honar.",
+    "ru": "Ульгентон расположен в западной части Хонара.",
+    "uk": "Ульгентон розташований у західній частині Хонару."
   },
   "author-export-0": {
-    "en": "The Rizeri Ocean lies to the north-east of the main continent. Its open waters are shown beyond Staver and the eastern coast, with navigational lines on the original map.",
-    "ru": "Океан Ризери лежит северо-восточнее основного материка. Его открытые воды показаны за Ставером и восточным побережьем, с навигационными линиями авторской карты.",
-    "uk": "Океан Різері лежить північно-східніше основного материка. Його відкриті води показані за Ставером і східним узбережжям, із навігаційними лініями авторської мапи."
+    "en": "Beyond Staver and the eastern shores stretches the Rizeri Ocean, a vast expanse of open water to the northeast of the continent.",
+    "ru": "За Ставером и восточными берегами простирается океан Ризери, огромная открытая водная гладь к северо-востоку от материка.",
+    "uk": "За Ставером і східними берегами простягається океан Різері, величезний простір відкритих вод на північний схід від материка."
   },
   "author-export-3": {
-    "en": "The uncharted lands of Vargen are scattered islands in the north-western sea. Snowy and green shores appear together in the original map; the sea routes and reefs are pictorial, not measured navigation data.",
-    "ru": "Неизвестные земли Варгена — россыпь островов в северо-западном море. На карте соседствуют снежные и зеленые берега; морские линии и рифы показаны художественно, без навигационных измерений.",
-    "uk": "Невідомі землі Варгену — розсип островів у північно-західному морі. На мапі сусідять засніжені й зелені береги; морські лінії та рифи зображено художньо, без навігаційних вимірів."
+    "en": "The uncharted lands of Vargen are a scatter of islands in the northwestern sea. Snow-covered and green shores rise among these waters and reefs.",
+    "ru": "Неизвестные земли Варгена — россыпь островов в северо-западном море. Среди этих вод и рифов поднимаются заснеженные и зеленые берега.",
+    "uk": "Невідомі землі Варгену — розсип островів у північно-західному морі. Серед цих вод і рифів височіють засніжені та зелені береги."
   },
   "author-export-24": {
-    "en": "The Eye of Latgun is a lake in the snowy northern interior of Staver. The authorial map preserves its distinctive name and position among the island's cold mountains.",
-    "ru": "Глаз Латгуна — озеро в заснеженной северной части Ставера. Авторская карта сохраняет его особое имя и положение среди холодных гор острова.",
-    "uk": "Око Латгуна — озеро в засніженій північній частині Ставеру. Авторська мапа зберігає його особливу назву й розташування серед холодних гір острова."
+    "en": "Among the cold, snow-covered mountains in the north of Staver lies the lake called the Eye of Latgun.",
+    "ru": "Среди холодных заснеженных гор на севере Ставера лежит озеро, известное как Глаз Латгуна.",
+    "uk": "Серед холодних засніжених гір на півночі Ставеру лежить озеро, відоме як Око Латгуна."
   },
   "author-export-25": {
-    "en": "The ice-covered Stavernautu region is named in a source map of northern Staver. The exact transcription of the historical place-name remains a cartographic uncertainty.",
-    "ru": "Покрытая льдом область Ставернауту названа на карте северного Ставера. Точное прочтение исторического топонима остается картографической неопределенностью.",
-    "uk": "Вкрита льодом область Ставернауту названа на мапі північного Ставеру. Точне прочитання історичного топоніма залишається картографічною невизначеністю."
+    "en": "The ice-covered lands of Stavernautu stretch across northern Staver, where the island's frozen terrain meets the northern waters.",
+    "ru": "Покрытые льдом земли Ставернауту простираются на севере Ставера, где замерзшая местность острова обращена к северным водам.",
+    "uk": "Вкриті льодом землі Ставернауту простягаються на півночі Ставеру, де замерзла місцевість острова звернена до північних вод."
   },
   "author-export-32": {
-    "en": "This battlefield marker lies near the northern approaches to Staver. The cartographic symbol identifies a historical zone, not a precisely surveyed battlefield or a new dated event.",
-    "ru": "Эта отметка сражений расположена у северных подступов к Ставеру. Символ карты указывает историческую область, а не измеренное место боя или новое датированное событие.",
-    "uk": "Ця позначка битв розташована біля північних підступів до Ставеру. Символ мапи позначає історичну область, а не виміряне місце битви чи нову датовану подію."
+    "en": "The northern approaches to Staver bear the traces of old battles. The specific names and dates of those encounters remain unknown.",
+    "ru": "Северные подступы к Ставеру хранят следы давних сражений. Названия и даты этих битв остаются неизвестными.",
+    "uk": "Північні підступи до Ставеру зберігають сліди давніх битв. Назви й дати цих зіткнень залишаються невідомими."
   },
   "author-export-36": {
-    "en": "The Great Yanden Crossing is a marked route landmark on the northern plains, south of the western Emarit Mountains. Accounts of Yanden mention this geographical association; its exact historical moments remain separately recorded.",
-    "ru": "Великий переход Яндена — отмеченный на карте ориентир северных равнин, южнее западных гор Эмарита. Свидетельства о Яндене упоминают эту географическую связь; точные исторические события изложены отдельно.",
-    "uk": "Великий перехід Яндену — позначений на мапі орієнтир північних рівнин, південніше західних гір Емаріту. Свідчення про Янден згадують цей географічний зв’язок; точні історичні події викладено окремо."
+    "en": "South of the western Emarit Mountains, the Great Yanden Crossing marks an important passage across the northern plains.",
+    "ru": "Южнее западных гор Эмарита Великий переход Яндена служит важным ориентиром на пути через северные равнины.",
+    "uk": "Південніше західних гір Емаріту Великий перехід Яндену слугує важливим орієнтиром на шляху через північні рівнини."
   },
   "author-export-49": {
-    "en": "The authorial map records a battlefield area with mass graves near the western frontier. The marker remains associated with that geography; the atlas does not assign a specific battle or precise date without a source.",
-    "ru": "Авторская карта отмечает область сражений с большими могилами у западного рубежа. Отметка связана с этой географией; без источника атлас не назначает ей конкретную битву или дату.",
-    "uk": "Авторська мапа позначає область битв із великими могилами біля західного рубежу. Позначка пов’язана з цією географією; без джерела атлас не приписує їй конкретної битви чи дати."
+    "en": "Near the western frontier lie the battlefields and mass graves, silent witnesses to a conflict whose exact date and name remain unknown.",
+    "ru": "У западного рубежа лежат места сражений и большие могилы — безмолвные свидетели конфликта, точная дата и название которого неизвестны.",
+    "uk": "Біля західного рубежу лежать місця битв і великі могили — мовчазні свідки конфлікту, точна дата й назва якого невідомі."
   },
   "author-export-84": {
-    "en": "The Harmaront Mountains occupy a part of the central continent west of the Great Shira. The cities of Vigerval, Kerrot and Eskop stand in the wider river-and-mountain landscape.",
-    "ru": "Горы Хармаронта занимают часть центрального материка западнее Великой Ширы. В более широкой речной и горной области находятся Вигерваль, Керрот и Эскоп.",
-    "uk": "Гори Хармаронту займають частину центрального материка західніше Великої Шири. У ширшій річковій та гірській області розташовані Вігерваль, Керрот і Ескоп."
+    "en": "West of the Great Shira, the Harmaront Mountains rise over the continental interior. In the wider landscape of rivers and mountains lie Vigerval, Kerrot and Eskop.",
+    "ru": "К западу от Великой Ширы возвышаются горы Хармаронта. Среди рек и гор этой части материка расположены Вигерваль, Керрот и Эскоп.",
+    "uk": "На захід від Великої Шири височіють гори Хармаронту. Серед річок і гір цієї частини материка розташовані Вігерваль, Керрот та Ескоп."
   },
   "author-export-92": {
-    "en": "The barren lands of Mount Charon are drawn as ash-covered hills and lifeless terrain around Okaime's volcano. Chronicles record a catastrophe, but its cause is not certain.",
-    "ru": "Пустые земли вулкана Харон показаны как покрытые пеплом холмы и безжизненная местность вокруг вулкана Окаймэ. Хроники свидетельствуют о катастрофе, но ее причина неизвестна.",
-    "uk": "Пустельні землі вулкана Харон зображені як вкриті попелом пагорби й безжиттєва місцевість навколо вулкана Окайме. Хроніки свідчать про катастрофу, але її причина невідома."
+    "en": "Ash-covered hills and lifeless ground surround Mount Charon in Okaime, bearing the scars of the catastrophe remembered in the chronicles. Its cause remains uncertain.",
+    "ru": "Пепельные холмы и безжизненная земля окружают вулкан Харон в Окаймэ, храня следы катастрофы, о которой повествуют хроники. Ее причина остается неизвестной.",
+    "uk": "Вкриті попелом пагорби та безжиттєва земля оточують вулкан Харон в Окайме, зберігаючи сліди катастрофи, про яку оповідають хроніки. Її причина залишається невідомою."
   },
   "author-export-94": {
-    "en": "The Terrible Lands of the Void are marked on the south-western coast of Okaime, near the dark sea and reefs. The map's name is retained without asserting physical or supernatural causes that are not established.",
-    "ru": "Ужасные земли пустоты отмечены на юго-западном берегу Окаймэ, близ темного моря и рифов. Название карты сохранено без утверждений о неподтвержденных физических или сверхъестественных причинах.",
-    "uk": "Жахливі землі порожнечі позначені на південно-західному березі Окайме, поблизу темного моря й рифів. Назву мапи збережено без тверджень про непідтверджені фізичні чи надприродні причини."
+    "en": "The Terrible Lands of the Void stretch along Okaime's southwestern coast, close to dark waters and reefs. The nature of what lies behind their ominous name remains unknown.",
+    "ru": "Ужасные земли пустоты простираются вдоль юго-западного берега Окаймэ, близ темных вод и рифов. Что скрывается за их зловещим названием, остается неизвестным.",
+    "uk": "Жахливі землі порожнечі простягаються вздовж південно-західного узбережжя Окайме, поблизу темних вод і рифів. Що приховано за їхньою зловісною назвою, залишається невідомим."
   }
 }
