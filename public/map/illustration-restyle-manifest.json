@@ -1,5 +1,5 @@
 {
-  "version": "0.119.0",
+  "version": "0.120.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -169,19 +169,23 @@
       "id": "emaritt",
       "category": "environment",
       "path": "illustrations/emaritt.webp",
-      "width": 1672,
-      "height": 941,
-      "sha256": "326a7449fbd144e3e462ff4e4e9c28f6718b08a4f392836759d400e329be0c9b",
-      "bytes": 430012,
-      "originalColorSha256": "ffcd2a74a4c662e069da3bcdb9d54a87e49f3f12d5f1bab56de1a637d1160b34",
-      "previousSha256": "4f35606b91acdf35aad3f8551cbbe7b5132e6c2a13ee0444f92e70aafc445421",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "df1cde24bfc296af22bad4a64b2d39a0c491d5fe6e30102f300d9852de0c3e66",
+      "bytes": 463614,
       "thumbnail": {
         "path": "illustrations/thumbs/emaritt.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "04b33a45b57768524ead33bb831f8390dbf8e95ecc3397e8a3d1684b137c6886",
-        "bytes": 53256
-      }
+        "width": 560,
+        "height": 373,
+        "sha256": "e6ac4f9c3686a8ce411c87a5a45021bbb32de04af95cf7c6adac6cbac44e0dbe",
+        "bytes": 68440
+      },
+      "revision": "0.120.0",
+      "previousSha256": "326a7449fbd144e3e462ff4e4e9c28f6718b08a4f392836759d400e329be0c9b",
+      "previousColorRevisions": [
+        "4f35606b91acdf35aad3f8551cbbe7b5132e6c2a13ee0444f92e70aafc445421"
+      ],
+      "originalColorSha256": "ffcd2a74a4c662e069da3bcdb9d54a87e49f3f12d5f1bab56de1a637d1160b34"
     },
     {
       "id": "eskop",
@@ -241,19 +245,23 @@
       "id": "helziver",
       "category": "environment",
       "path": "illustrations/helziver.webp",
-      "width": 1672,
-      "height": 940,
-      "sha256": "048334fe42d0a20c1c86fa75b2c902b2649beae605bc7875382a7026b5c0c4c3",
-      "bytes": 474736,
-      "originalColorSha256": "c3ec2ea27f5e39b0e5ea618283d130d9363bec307d01b75fe12ef14f868ed8c9",
-      "previousSha256": "756ad5b482ed56a20cedf7f94f6edfd9bf99ddca53ba77bf1ef784f774509eca",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "e0ff704299e7bba38abc2834dfaffb7ea62976a1361d135e36a38329bd0bea91",
+      "bytes": 304360,
       "thumbnail": {
         "path": "illustrations/thumbs/helziver.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "7992f60c39f6a0f793c52860952888e078b0438d0978929b5e960bfa4fcf0087",
-        "bytes": 62190
-      }
+        "width": 560,
+        "height": 373,
+        "sha256": "b8ff70b6ef59ef1e00d4ba13f6ed8da585409c39641c9f1beeb36e30a66610a9",
+        "bytes": 51742
+      },
+      "revision": "0.120.0",
+      "previousSha256": "048334fe42d0a20c1c86fa75b2c902b2649beae605bc7875382a7026b5c0c4c3",
+      "previousColorRevisions": [
+        "756ad5b482ed56a20cedf7f94f6edfd9bf99ddca53ba77bf1ef784f774509eca"
+      ],
+      "originalColorSha256": "c3ec2ea27f5e39b0e5ea618283d130d9363bec307d01b75fe12ef14f868ed8c9"
     },
     {
       "id": "honar",
@@ -655,19 +663,23 @@
       "id": "rizerial",
       "category": "environment",
       "path": "illustrations/rizerial.webp",
-      "width": 1671,
-      "height": 941,
-      "sha256": "a5634565a56127523063757da2b252255040899fa01b55d133fc9da65bcf1b1c",
-      "bytes": 536854,
-      "originalColorSha256": "adbba046a62bd2a7d9a060603bc09affa5f63fd1db6b37ab175070b949e87a17",
-      "previousSha256": "abe52875ae444270900b7354518df85b3af6430e4074cbe242b5c6779fbb9506",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "d059978e3885303ff28dda90a9f8d52d58f84e409e4cd36574464aa8e1ad64ef",
+      "bytes": 366844,
       "thumbnail": {
         "path": "illustrations/thumbs/rizerial.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "e912f81498844ee86fc52c28d257f0a8c31995daecc650c5d93770f07c9b3c94",
-        "bytes": 64818
-      }
+        "width": 560,
+        "height": 373,
+        "sha256": "3acea78bdb11470bfe15c2f550d67d3bec2bc1c1e4d4d50ea9a91ba0ad781011",
+        "bytes": 57206
+      },
+      "revision": "0.120.0",
+      "previousSha256": "a5634565a56127523063757da2b252255040899fa01b55d133fc9da65bcf1b1c",
+      "previousColorRevisions": [
+        "abe52875ae444270900b7354518df85b3af6430e4074cbe242b5c6779fbb9506"
+      ],
+      "originalColorSha256": "adbba046a62bd2a7d9a060603bc09affa5f63fd1db6b37ab175070b949e87a17"
     },
     {
       "id": "samora",
@@ -1420,18 +1432,20 @@
       "path": "illustrations/hidden-ponds.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "fb2ada2d5946de14865b295fab8a11257fa5433bb26ab90cf5a03df952abaa73",
-      "bytes": 346046,
+      "sha256": "ea71f6789f957364ddb6fd378a7ffb503f1e4c54de63a4a28df6464fc43f0607",
+      "bytes": 364696,
       "thumbnail": {
         "path": "illustrations/thumbs/hidden-ponds.webp",
         "width": 440,
         "height": 248,
-        "sha256": "2eb642f6712d61c79220885e94e58a2b7b9e91ad569bfe6ab18a9f0f6c30e02d",
-        "bytes": 24984
+        "sha256": "fbe9ef8b5d414ef937d15f8783b7bbdb42ecba4ae6edb5b265582b673681d32e",
+        "bytes": 28542
       },
-      "revision": "0.118.0",
-      "previousSha256": "1be06f16f6838bbaa523503e7ad5358a3e3d8f7f5402af072b7e46bf00381efe",
-      "previousColorRevisions": [],
+      "revision": "0.120.0",
+      "previousSha256": "fb2ada2d5946de14865b295fab8a11257fa5433bb26ab90cf5a03df952abaa73",
+      "previousColorRevisions": [
+        "1be06f16f6838bbaa523503e7ad5358a3e3d8f7f5402af072b7e46bf00381efe"
+      ],
       "origin": "source-map-study",
       "sourceMapPath": "places/psd-142.webp",
       "sourceMapSha256": "bbe6cc423339cd489f686facaa358b6f1416cbc95cae97efe247a710989f80b8"
@@ -1717,6 +1731,86 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/psd-176.webp",
       "sourceMapSha256": "69895b265557632b7805cf4acca8235035a0b8ecc6fb4dfb4e4579ada65787b2"
+    },
+    {
+      "id": "urnas",
+      "category": "environment",
+      "path": "illustrations/urnas.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "5fdef91441a9cef72bf57a55c49f53aecacbfe97a95c96901dee563f0112f94d",
+      "bytes": 339916,
+      "thumbnail": {
+        "path": "illustrations/thumbs/urnas.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "8878b4fee538519be22f6ec0896fea158f8f488adb3fe2924a6c55b57497ae23",
+        "bytes": 52794
+      },
+      "revision": "0.120.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-178.webp",
+      "sourceMapSha256": "a23d4ff07f86ded4261e2c2f52c95956dc888b0a5975e57ccf2471b76c205b7b"
+    },
+    {
+      "id": "warm-wind-ocean",
+      "category": "environment",
+      "path": "illustrations/warm-wind-ocean.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "8bb5cc9d5ec46682521784a37aaab8a93e215603566e8f0868a0c182312b31a2",
+      "bytes": 251340,
+      "thumbnail": {
+        "path": "illustrations/thumbs/warm-wind-ocean.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "9a1d88b639ebfe5202b9723e96fa0ae9f90ad6167f57b98a21ba7593bb506136",
+        "bytes": 48952
+      },
+      "revision": "0.120.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-1.webp",
+      "sourceMapSha256": "1c79083a07348df878da869bf10fe8339be3295b962054bcc8d8a18508502549"
+    },
+    {
+      "id": "ville-ocean",
+      "category": "environment",
+      "path": "illustrations/ville-ocean.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "6a7298cc89733f7256249fadffbcd4d18ff7a2af3ddf290e862ce47391cbad7a",
+      "bytes": 230006,
+      "thumbnail": {
+        "path": "illustrations/thumbs/ville-ocean.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "ed3fea312d1c946258ee1409ddb8e21ab3b67e343a06407abccddef3dfa11ea6",
+        "bytes": 40608
+      },
+      "revision": "0.120.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-2.webp",
+      "sourceMapSha256": "aa45aff8693b0ad4169fbd8ce946804f5dce9939f37fcf92e1cff5a6c2c36e66"
+    },
+    {
+      "id": "emarit-mountains",
+      "category": "environment",
+      "path": "illustrations/emarit-mountains.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d6103ee6ce5bceffb303fe327346a4c6c1e57164fad62914d7ce67641b278b48",
+      "bytes": 412104,
+      "thumbnail": {
+        "path": "illustrations/thumbs/emarit-mountains.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "3ecb50117aaf8aa32acc06ab520d915d65bfc625e6838e5a0c120abb3e59b043",
+        "bytes": 63234
+      },
+      "revision": "0.120.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-33.webp",
+      "sourceMapSha256": "5b3296868e176a8021817141bc4582a90ff787549102a9bdb510d7feeac0d7ed"
     }
   ]
 }

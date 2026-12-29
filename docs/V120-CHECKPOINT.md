@@ -1,0 +1,9 @@
+# v0.120 local checkpoint — 29 December 2026
+
+This is a local iteration; the independently approved v0.118 is live on GitHub Pages, and v0.119/0.120 remain unpublished.
+
+- Five anonymous Irvainen settlements now use distinct ID-specific building arrangements, massing, roof palettes and materials, while preserving exact source points, unnamed inhabitants and unknown history. Rizerial is a shaded sandstone scholarly academy with palms and cacti, without invented magical abilities.
+- All six changed models were checked in the true hardware WebGL renderer on RTX 3070, live grounded at their exact source points with land-mask green 254–255; camera fitting and unique studio hashes verified, no clipping or browser/resource errors. Six gallery previews are actual WebGL captures, with 40 entries now independently hash-tracked.
+- Eight environmental paintings added or revised: Urnas, Hidden Ponds, Emaritt, Ocean of the Warm Wind, Helziver, Rizerial, Ville Ocean, Emarit Mountains. The mountains have two source-map text anchors for the same range; both records intentionally point to its distinct painting. No new history or gods implied.
+- Coverage audit: 89/122 map records assigned art, 72 unique environmental paintings, 33 unillustrated; 16 unresolved additional shared links (plus one explicit exact-feature alias). All 122 records have trilingual descriptions; 12 geographical-context descriptions remain to enrich from canon. Run `npm run audit:coverage` or `node scripts/audit-atlas-coverage.mjs --json` for exact current coverage. The `--complete` gate remains intentionally failing until the work is actually complete.
+- Validations: data checks, TypeScript and production build, 191 actual HTTP image decodes with exact dimensions; gallery, historical filter, lightbox, pantheon and narrative tested in all three languages.

@@ -68,10 +68,16 @@
       "sha256": "cebd2d376fa60a14d9dd69d8d6bed56347d0de9bafb9b0366e4b712325cf7cc6"
     },
     {
-      "file": "emaritt.webp",
+      "file": "emarit-mountains.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "326a7449fbd144e3e462ff4e4e9c28f6718b08a4f392836759d400e329be0c9b"
+      "sha256": "d6103ee6ce5bceffb303fe327346a4c6c1e57164fad62914d7ce67641b278b48"
+    },
+    {
+      "file": "emaritt.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "df1cde24bfc296af22bad4a64b2d39a0c491d5fe6e30102f300d9852de0c3e66"
     },
     {
       "file": "eskop.webp",
@@ -93,15 +99,15 @@
     },
     {
       "file": "helziver.webp",
-      "width": 1672,
-      "height": 940,
-      "sha256": "048334fe42d0a20c1c86fa75b2c902b2649beae605bc7875382a7026b5c0c4c3"
+      "width": 1536,
+      "height": 1024,
+      "sha256": "e0ff704299e7bba38abc2834dfaffb7ea62976a1361d135e36a38329bd0bea91"
     },
     {
       "file": "hidden-ponds.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "fb2ada2d5946de14865b295fab8a11257fa5433bb26ab90cf5a03df952abaa73"
+      "sha256": "ea71f6789f957364ddb6fd378a7ffb503f1e4c54de63a4a28df6464fc43f0607"
     },
     {
       "file": "honar.webp",
@@ -309,9 +315,9 @@
     },
     {
       "file": "rizerial.webp",
-      "width": 1671,
-      "height": 941,
-      "sha256": "a5634565a56127523063757da2b252255040899fa01b55d133fc9da65bcf1b1c"
+      "width": 1536,
+      "height": 1024,
+      "sha256": "d059978e3885303ff28dda90a9f8d52d58f84e409e4cd36574464aa8e1ad64ef"
     },
     {
       "file": "samora.webp",
@@ -362,6 +368,12 @@
       "sha256": "7cc73fd59f3a44c289a0005a030e97223d403bbef3aca23a030ba22c454a0845"
     },
     {
+      "file": "urnas.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "5fdef91441a9cef72bf57a55c49f53aecacbfe97a95c96901dee563f0112f94d"
+    },
+    {
       "file": "vargen.webp",
       "width": 1672,
       "height": 941,
@@ -386,10 +398,22 @@
       "sha256": "2512d96aeaa8a7c504577d5f0908324a80b7fae648190bc067d3cf025f875e86"
     },
     {
+      "file": "ville-ocean.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "6a7298cc89733f7256249fadffbcd4d18ff7a2af3ddf290e862ce47391cbad7a"
+    },
+    {
       "file": "virminyon.webp",
       "width": 1672,
       "height": 941,
       "sha256": "2a456eb6dcab71408dfc1ea562d676405c462a6a0676962cebfda8612912066e"
+    },
+    {
+      "file": "warm-wind-ocean.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "8bb5cc9d5ec46682521784a37aaab8a93e215603566e8f0868a0c182312b31a2"
     },
     {
       "file": "yanden-crossing.webp",
