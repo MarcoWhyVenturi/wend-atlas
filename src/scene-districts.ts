@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {createSettlementGround} from './scene-settlement-ground'
 import {getArchitecturalSurface} from './scene-architecture'
 import {preloadDistrictModules,districtModulesReady,preloadWarmDistrictModules,warmDistrictModulesReady,preloadCivicDistrictModules,civicDistrictModulesReady,createDistrictModuleBatches,type DistrictModulePlace} from './scene-district-modules'
 
@@ -47,7 +48,7 @@ function batches(pieces:Piece[]){const group=new THREE.Group(),mats:THREE.MeshSt
  * territorial claims or changes to the 2D chart. Shared material batches per
  * visible district, built only at close zoom. */
 export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],terrain:Terrain){
- const g=new THREE.Group();g.name='Terrain-aware illustrated city outskirts';const eligible=entries.filter(e=>['city','capital'].includes(e.kind));const warmIds=new Set(['psd-179','psd-180','psd-181','psd-182']);const squads=eligible.map(e=>({id:e.id,kind:e.kind,warm:warmIds.has(e.id),civic:e.id==='psd-145',xy:terrain.anchor(e.xy[0],e.xy[1]),model:null as DistrictModel|null,houses:0,lanes:0,stalls:0,links:0}));
+ const g=new THREE.Group();g.name='Terrain-aware illustrated city outskirts';const eligible=entries.filter(e=>['city','capital'].includes(e.kind));const warmIds=new Set(['psd-179','psd-180','psd-181','psd-182']);const squads=eligible.map(e=>({id:e.id,kind:e.kind,warm:warmIds.has(e.id),civic:e.id==='psd-145',xy:terrain.anchor(e.xy[0],e.xy[1]),model:null as DistrictModel|null,houses:0,lanes:0,stalls:0,links:0,groundPatches:0,groundTriangles:0}));
  function build(c:(typeof squads)[number]){const rng=random(hash(c.id)),pieces:Piece[]=[],housePieces:Piece[]=[],placements:DistrictModulePlace[]=[],capital=c.kind==='capital',warm=c.warm,civic=c.civic,climate=terrain.climate(c.xy.x,c.xy.y),cold=climate.cold>.25,dry=climate.dry>.35,ash=climate.ash>.35,center=new THREE.Vector3((c.xy.x-.5)*terrain.width,0,(c.xy.y-.5)*terrain.height);const radius=capital?1.11:.99,centerLevel=terrain.elevation(c.xy.x,c.xy.y);const stone=(warm?new THREE.Color('#b9a785'):civic?new THREE.Color('#b5a27e'):palette.stone.clone()).lerp(new THREE.Color('#b6b9b6'),climate.cold*.7).lerp(new THREE.Color('#a79072'),climate.dry*.6).lerp(new THREE.Color('#6f6863'),climate.ash*.55),roof=(warm?new THREE.Color('#945c36'):civic?new THREE.Color('#526472'):palette.roof.clone()).lerp(new THREE.Color('#7e543a'),dry?.83:.05).lerp(new THREE.Color('#554e48'),ash?.67:.02);
   const used:THREE.Vector2[]=[];let count=0;const sector=rng()*Math.PI*2;const groupCounts=[0,0,0];const groups:Piece[][]=[[],[],[]],supports:Piece[][]=[[],[],[]],positions:DistrictModulePlace[][]=[[],[],[]],locations:THREE.Vector2[][]=[[],[],[]];
   for(let attempt=0;attempt<126&&count<(capital?32:19);attempt++){
@@ -76,7 +77,7 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
 
    if(cold&&rng()<.7)add(0,hh+rr*.38,0,ww*1.14,rr*.10,dd*1.08,new THREE.Color('#a4aba9'),true);
   }
-  c.houses=0;c.lanes=0;c.stalls=0;c.links=0;const laneP:number[]=[],laneUV:number[]=[];
+  c.houses=0;c.lanes=0;c.stalls=0;c.links=0;const laneP:number[]=[],laneUV:number[]=[];const landLots:{homes:THREE.Vector2[];paths:[THREE.Vector2,THREE.Vector2][]}[]=[];let activePaths:[THREE.Vector2,THREE.Vector2][]=[];
   const at=(wx:number,wz:number)=>{const x=wx/terrain.width+.5,y=wz/terrain.height+.5;return [wx,terrain.elevation(x,y)+.024,wz]}
   const viable=(p:THREE.Vector2)=>{const x=p.x/terrain.width+.5,y=p.y/terrain.height+.5;return terrain.land(x,y)&&!terrain.clearSurface(x,y)}
   // A tiny connected network of illustrative courtyard paths, never new atlas
@@ -86,7 +87,7 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
    const side=new THREE.Vector2(-d.y,d.x).normalize().multiplyScalar(.016),steps=Math.ceil(len/.043);
    for(let k=0;k<=steps;k++)if(!viable(a.clone().lerp(b,k/steps)))return
    for(let k=0;k<steps;k++){const s=a.clone().lerp(b,k/steps),t=a.clone().lerp(b,(k+1)/steps);const p=at(s.x+side.x,s.y+side.y),q=at(s.x-side.x,s.y-side.y),r=at(t.x+side.x,t.y+side.y),u=at(t.x-side.x,t.y-side.y);laneP.push(...p,...q,...r,...q,...u,...r);laneUV.push(0,0,1,0,0,1,1,0,1,1,0,1)}
-   c.lanes++
+   activePaths.push([a.clone(),b.clone()]);c.lanes++
   }
   // Local pedestrian lanes gently meet the existing road network. The
   // source routes stay untouched: stop before the registered road shoulder,
@@ -112,7 +113,7 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
    }
    if(best){const before=c.lanes;lane(best.a,best.b);if(c.lanes>before)c.links++}
   }
-  for(let j=0;j<3;j++)if(groupCounts[j]>=3){c.houses+=groupCounts[j];housePieces.push(...groups[j]);pieces.push(...supports[j]);placements.push(...positions[j]);const cluster=locations[j],done=new Set<number>([0])
+  for(let j=0;j<3;j++)if(groupCounts[j]>=3){c.houses+=groupCounts[j];housePieces.push(...groups[j]);pieces.push(...supports[j]);placements.push(...positions[j]);const cluster=locations[j],done=new Set<number>([0]);activePaths=[];landLots.push({homes:cluster,paths:activePaths})
    // Minimum-distance links maintain the existing irregular clusters.
    while(done.size<cluster.length){let best=Infinity,a=-1,b=-1;for(const i of done)for(let k=0;k<cluster.length;k++)if(!done.has(k)){const d=cluster[i].distanceTo(cluster[k]);if(d<best){best=d;a=i;b=k}}
     if(a<0||b<0)break;lane(cluster[a],cluster[b]);done.add(b)
@@ -134,9 +135,9 @@ export function createDistricts(entries:{id:string;kind:string;xy:number[]}[],te
    const paving=getArchitecturalSurface('paving'),material=new THREE.MeshStandardMaterial({color:'#7b6a51',map:paving?.map??null,bumpMap:paving?.bumpMap??null,bumpScale:.0018,roughness:1,side:THREE.DoubleSide});const mesh=new THREE.Mesh(geo,material);mesh.name='Illustrative settlement lane';model.group.add(mesh)
    const originalDispose=model.dispose;model.dispose=()=>{geo.dispose();material.dispose();originalDispose()}
   }
-  g.add(model.group);return model
+  const worn=createSettlementGround(landLots,terrain,climate,warm,civic);c.groundPatches=worn?.patches??0;c.groundTriangles=worn?.triangles??0;if(worn){model.group.add(worn.mesh);const oldDispose=model.dispose;model.dispose=()=>{worn.dispose();oldDispose()}};g.add(model.group);return model
  }
- function update(v:{x:number;y:number;zoom:number},show:boolean,sky=0){g.visible=show&&v.zoom>=4.1;let total=0,active=0,lit=0,lanes=0,stalls=0,modules=0,moduleTriangles=0,warmModules=0,civicModules=0,links=0;if(!g.visible)return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,civicModules,links};const hd=v.zoom>=12.4;const rangeX=.45/v.zoom+.045,rangeY=.55/v.zoom+.067;let budget=1;const ordered=[...squads].sort((a,b)=>Math.hypot(a.xy.x-v.x,a.xy.y-v.y)-Math.hypot(b.xy.x-v.x,b.xy.y-v.y));for(const c of ordered){const visible=Math.abs(c.xy.x-v.x)<rangeX&&Math.abs(c.xy.y-v.y)<rangeY;if(visible&&!c.model&&budget){budget--;c.model=build(c)}if(c.model){c.model.group.visible=visible;if(visible){if(hd){if(c.civic)void preloadCivicDistrictModules();else if(c.warm)void preloadWarmDistrictModules();else void preloadDistrictModules()}const d=c.model.setDetail(hd&&modules+c.houses<=56);c.model.setLight(sky);if(sky>.3)lit+=d.lights||c.model.lightCount;modules+=d.count;if(c.warm)warmModules+=d.count;if(c.civic)civicModules+=d.count;moduleTriangles+=d.triangles;total+=c.houses;lanes+=c.lanes;stalls+=c.stalls;links+=c.links;active++}}}return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,civicModules,links}}
+ function update(v:{x:number;y:number;zoom:number},show:boolean,sky=0){g.visible=show&&v.zoom>=4.1;let total=0,active=0,lit=0,lanes=0,stalls=0,modules=0,moduleTriangles=0,warmModules=0,civicModules=0,links=0,groundPatches=0,groundTriangles=0;if(!g.visible)return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,civicModules,links,groundPatches,groundTriangles};const hd=v.zoom>=12.4;const rangeX=.45/v.zoom+.045,rangeY=.55/v.zoom+.067;let budget=1;const ordered=[...squads].sort((a,b)=>Math.hypot(a.xy.x-v.x,a.xy.y-v.y)-Math.hypot(b.xy.x-v.x,b.xy.y-v.y));for(const c of ordered){const visible=Math.abs(c.xy.x-v.x)<rangeX&&Math.abs(c.xy.y-v.y)<rangeY;if(visible&&!c.model&&budget){budget--;c.model=build(c)}if(c.model){c.model.group.visible=visible;if(visible){if(hd){if(c.civic)void preloadCivicDistrictModules();else if(c.warm)void preloadWarmDistrictModules();else void preloadDistrictModules()}const d=c.model.setDetail(hd&&modules+c.houses<=56);c.model.setLight(sky);if(sky>.3)lit+=d.lights||c.model.lightCount;modules+=d.count;if(c.warm)warmModules+=d.count;if(c.civic)civicModules+=d.count;moduleTriangles+=d.triangles;total+=c.houses;lanes+=c.lanes;stalls+=c.stalls;links+=c.links;groundPatches+=c.groundPatches;groundTriangles+=c.groundTriangles;active++}}}return {total,active,lit,lanes,stalls,modules,moduleTriangles,warmModules,civicModules,links,groundPatches,groundTriangles}}
  const reserve=squads.map(c=>({x:c.xy.x,y:c.xy.y,capital:c.kind==='capital',sector:random(hash(c.id))()*Math.PI*2}))
  function isClearance(x:number,y:number){for(const c of reserve){const dx=(x-c.x)*terrain.width,dz=(y-c.y)*terrain.height,d=Math.hypot(dx,dz),core=c.capital?.89:.76;if(d<core)return true;if(d>(c.capital?2.10:1.79))continue;const a=Math.atan2(dz,dx);for(let j=0;j<3;j++){const off=a-(c.sector+j*2.1);if(Math.abs(Math.atan2(Math.sin(off),Math.cos(off)))<.52)return true}}return false}
  return {group:g,update,isClearance,roofNormalsOutward,dispose:()=>{squads.forEach(c=>c.model?.dispose());g.removeFromParent()}}
