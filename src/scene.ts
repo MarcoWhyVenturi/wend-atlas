@@ -366,7 +366,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  // A distant strategic glow remains separate, since the terrain shader doesn't
  // use Three's point-light uniforms. Local lights do not cast expensive shadows.
  const localTownLights=[new THREE.PointLight('#ffc17c',0,.52,2),new THREE.PointLight('#ffd095',0,.48,2)]
- localTownLights.forEach(l=>{l.visible=false;scene.add(l)})
+ // Keep the two zero-intensity fixture lights registered during day so the
+ // renderer does not compile every material again on the first dusk click.
+ localTownLights.forEach(l=>{l.visible=true;scene.add(l)})
  const lampWorld=new THREE.Vector3()
  function updateTownLanterns(t:number,sky:number){
    const active=mode==='3d'&&layerStates.terrain!==false&&layerStates.labels!==false&&sky>.34&&camera.zoom>=14&&quality!=='low'
@@ -376,7 +378,23 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(chosen?.model){chosen.model.updateWorldMatrix(true,false);const anchors=chosen.model.userData.lanternAnchors as {position:number[];priority:number}[];for(const a of anchors){const p=new THREE.Vector3().fromArray(a.position).applyMatrix4(chosen.model.matrixWorld);candidates.push({p,priority:a.priority,rank:p.distanceToSquared(camera.position)})}
     candidates.sort((a,b)=>b.priority-a.priority||a.rank-b.rank)}
    const picked:typeof candidates=[];for(const c of candidates){if(picked.every(a=>a.p.distanceToSquared(c.p)>.023)){picked.push(c);if(picked.length>=localTownLights.length)break}}
-   for(let i=0;i<localTownLights.length;i++){const l=localTownLights[i],p=picked[i];l.visible=!!p;l.intensity=p?(.052+.011*Math.sin(t*2.5+i*1.7))*THREE.MathUtils.smoothstep(sky,.34,1.75):0;if(p){lampWorld.copy(p.p);l.position.copy(lampWorld)}}
+   for(let i=0;i<localTownLights.length;i++){const l=localTownLights[i],p=picked[i];l.visible=true;l.intensity=p?(.052+.011*Math.sin(t*2.5+i*1.7))*THREE.MathUtils.smoothstep(sky,.34,1.75):0;if(p){lampWorld.copy(p.p);l.position.copy(lampWorld)}}
+   // Project the actual visible model's emissive glazing onto wet terrain.
+   // Do not invent lights on the shore; only genuine source anchors that
+   // reflect onto the canonical sea/lake can join the bounded list.
+   const lightRefs:THREE.Vector4[]=[];
+   if(strategy&&active&&chosen?.model){
+     const eye=camera.position.clone().sub(controls.target).normalize();
+     if(eye.y>.12)for(const c of candidates){
+       const p=c.p,h=Math.max(.035,p.y+.09),mx=p.x+eye.x/eye.y*h,mz=p.z+eye.z/eye.y*h;
+       const wet=(x:number,z:number)=>strategy!.region(x/W+.5,z/H+.5)==='sea';
+       if(!wet(mx,mz)&&!wet(mx+.09,mz)&&!wet(mx-.09,mz)&&!wet(mx,mz+.09)&&!wet(mx,mz-.09))continue;
+       if(lightRefs.some(a=>Math.hypot(a.x-p.x,a.z-p.z)<.095))continue;
+       lightRefs.push(new THREE.Vector4(p.x,p.y,p.z,THREE.MathUtils.smoothstep(sky,.34,1.45)*.92));
+       if(lightRefs.length>=4)break;
+     }
+   }
+   strategy?.setHarborLights(lightRefs);root.dataset.waterLightReflections=String(lightRefs.length);
    root.dataset.localLanterns=String(picked.length);root.dataset.localLanternTown=chosen?.data.id??'';root.dataset.localLanternSource=picked.length?picked.every(x=>x.priority===2)?'actual-fixtures':'actual-glazing':'none'
  }
  function makeSettlementLights(){

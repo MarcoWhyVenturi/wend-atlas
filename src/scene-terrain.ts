@@ -192,7 +192,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  geometry.setIndex(activeIndices)
 
  const neutralMaterial=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1,THREE.RGBAFormat);neutralMaterial.needsUpdate=true
- const uniforms={atmosphereColor:{value:new THREE.Vector3(.5,.56,.58)},atmosphereNear:{value:125},atmosphereFar:{value:145},atmosphereOn:{value:0},structureMap:{value:neutralMaterial as THREE.Texture},structureMatrix:{value:new THREE.Matrix4()},structureShadow:{value:0},boundaryMap:{value:neutralMaterial as THREE.Texture},boundaryOpacity:{value:0},materialMeadow:{value:materials?.meadow??neutralMaterial},materialGranite:{value:materials?.granite??neutralMaterial},materialEarth:{value:materials?.earth??neutralMaterial},materialForest:{value:materials?.forest??materials?.meadow??neutralMaterial},materialShore:{value:materials?.shore??materials?.earth??neutralMaterial},materialSnow:{value:materials?.snow??neutralMaterial},ecosystemDetail:{value:materials?.forest&&materials?.shore&&materials?.snow?1:0},microDetail:{value:materials?1:0},reliefMap:{value:reliefTex},reliefMax:{value:reliefMax},shadowSteps:{value:8},lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},roadMask:{value:roadTexture},roadProfile:{value:profileTexture},roadProfileOn:{value:roadProfile?1:0},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
+ const uniforms={atmosphereColor:{value:new THREE.Vector3(.5,.56,.58)},atmosphereNear:{value:125},atmosphereFar:{value:145},atmosphereOn:{value:0},structureMap:{value:neutralMaterial as THREE.Texture},structureMatrix:{value:new THREE.Matrix4()},structureShadow:{value:0},boundaryMap:{value:neutralMaterial as THREE.Texture},boundaryOpacity:{value:0},materialMeadow:{value:materials?.meadow??neutralMaterial},materialGranite:{value:materials?.granite??neutralMaterial},materialEarth:{value:materials?.earth??neutralMaterial},materialForest:{value:materials?.forest??materials?.meadow??neutralMaterial},materialShore:{value:materials?.shore??materials?.earth??neutralMaterial},materialSnow:{value:materials?.snow??neutralMaterial},ecosystemDetail:{value:materials?.forest&&materials?.shore&&materials?.snow?1:0},microDetail:{value:materials?1:0},reliefMap:{value:reliefTex},reliefMax:{value:reliefMax},shadowSteps:{value:8},lightDirection:{value:new THREE.Vector3(-.64,.85,-.52).normalize()},landTint:{value:new THREE.Vector3(1,1,1)},waterTint:{value:new THREE.Vector3(1,1,1)},reflectionTint:{value:new THREE.Vector3(.55,.55,.48)},lightAmbient:{value:.54},lightDirect:{value:.60},reflectionPower:{value:1},guide:{value:tex},roadMask:{value:roadTexture},roadProfile:{value:profileTexture},roadProfileOn:{value:roadProfile?1:0},geoMap:{value:geoTex},paletteMap:{value:paletteTex},worldSize:{value:new THREE.Vector2(width,height)},time:{value:0},waves:{value:1},cloudsOn:{value:1},harborLightCount:{value:0},harborLight:{value:Array.from({length:4},()=>new THREE.Vector4())},cloudCount:{value:0},cloudBanks:{value:Array.from({length:8},()=>new THREE.Vector4())}}
  const material=new THREE.ShaderMaterial({
    uniforms,side:THREE.FrontSide,
    vertexShader:`
@@ -442,7 +442,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    }
   `,
   fragmentShader:`
-   uniform vec3 lightDirection,waterTint,reflectionTint,landTint;uniform float reflectionPower;uniform sampler2D guide,paletteMap,geoMap;uniform vec2 worldSize;uniform float time,waves,cloudsOn;uniform int cloudCount;uniform vec4 cloudBanks[8];varying vec2 mapUV; varying vec3 pWorld;
+   uniform vec3 lightDirection,waterTint,reflectionTint,landTint;uniform float reflectionPower;uniform int harborLightCount;uniform vec4 harborLight[4];uniform sampler2D guide,paletteMap,geoMap;uniform vec2 worldSize;uniform float time,waves,cloudsOn;uniform int cloudCount;uniform vec4 cloudBanks[8];varying vec2 mapUV; varying vec3 pWorld;
    ${glslNoise}
    ${glslReliefLight}
     ${glslAtmosphere}
@@ -621,6 +621,35 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float honarFoam=honarWater*closeWater*(1.-smoothstep(.65,4.7,waveShore))*smoothstep(.35,.80,shoreBreak);
     float wash=honarFoam*(.24+.50*breakLine)*(.6+.4*waves);
     col=mix(col,vec3(.72,.83,.81),clamp(foam*.29+rollingFoam*.16+advancing*gaps*.24+wash*.33,0.,.65));
+    // Glowing real window/lantern fixtures reflected by the moving water.
+    // Each source is an actual world-space anchor on a visible city model;
+    // camera-relative mirror position is recalculated from its true height.
+    if(harborLightCount>0&&closeWater>.15&&s.r<.5&&near>.02){
+      vec2 eyeDir=eye.xz/max(.12,eye.y),axis=normalize(eye.xz+vec2(.00001)),side=vec2(-axis.y,axis.x);
+      for(int i=0;i<4;i++){
+        if(i>=harborLightCount)break;
+        vec4 lamp=harborLight[i];
+        float sourceHeight=max(.035,lamp.y-(pWorld.y-.09));
+        vec2 mirror=lamp.xz+eyeDir*sourceHeight;
+        vec2 q=p-mirror+normal.xz*sourceHeight*.73;
+        float dist=length(q);
+        if(dist<1.1){
+          float longitudinal=dot(q,axis),across=dot(q,side);
+          float width=.043+sourceHeight*.074,lengthwise=.17+sourceHeight*.28;
+          float core=exp(-pow(across/width,2.)-pow(longitudinal/lengthwise,2.));
+          float envelope=exp(-pow(across/(width*2.2),2.)-pow(longitudinal/(lengthwise*1.7),2.));
+          float flicker=.40+.60*smoothstep(.23,.82,noise2(vec2(dot(p,axis)*23.+time*.47*waves,dot(p,side)*36.-time*.58*waves)));
+          // Narrow elongated mirror ribbons break into cross-wave lines
+          // rather than a diffuse orange decal. Fade the finest crests
+          // below the raster Nyquist limit so zoomed-out water remains calm.
+          float phase=longitudinal*84.+2.7*noise2(vec2(across*27.,longitudinal*7.))+time*2.1*waves;
+          float band=pow(.5+.5*sin(phase),3.3),bandFade=1.-smoothstep(.009,.033,pixelWorld);
+          float ribbons=mix(.37,.11+.89*band,bandFade);
+          float strength=lamp.w*closeWater*(core*ribbons*flicker+envelope*.038);
+          col+=vec3(.81,.43,.105)*strength;
+        }
+      }
+    }
     float marginX=max(0.,abs(mapUV.x-.5)-.5)/.14,marginY=max(0.,abs(mapUV.y-.5)-.5)/.20;
     float edgeFade=1.-smoothstep(0.,1.,length(vec2(marginX,marginY)));
     // Seamless falloff beyond the canonical extent; no land or coastline changes.
@@ -770,6 +799,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
   const wet=1-smooth(.28,.66,r),off=alpha*255*wet,shoreAmplitude=mix(.035,1,smooth(.25,9.5,off))*wet
   return -.09+(swell+small+.052*(waveFbm(px*.73+time*.13,pz*.73-time*.08)-.5))*(1-lake*.82)*shoreAmplitude
  }
+ const setHarborLights=(lights:THREE.Vector4[])=>{uniforms.harborLightCount.value=Math.min(4,lights.length);for(let i=0;i<uniforms.harborLightCount.value;i++)uniforms.harborLight.value[i].copy(lights[i])}
  const setCloudBanks=(banks:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(8,banks.length);for(let i=0;i<uniforms.cloudCount.value;i++)uniforms.cloudBanks.value[i].copy(banks[i])}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}
  const setAtmosphere=(color:THREE.Vector3,near:number,far:number,active:boolean)=>{uniforms.atmosphereColor.value.copy(color);uniforms.atmosphereNear.value=near;uniforms.atmosphereFar.value=far;uniforms.atmosphereOn.value=active?1:0}
@@ -778,5 +808,5 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  const setStructureShadow=(map:THREE.Texture|null,matrix:THREE.Matrix4,active:boolean)=>{uniforms.structureMap.value=map??neutralMaterial;uniforms.structureMatrix.value=matrix;uniforms.structureShadow.value=active&&map?1:0}
  const setQuality=(q:'low'|'balanced'|'high')=>{uniforms.shadowSteps.value=q==='low'?4:q==='balanced'?6:8;uniforms.microDetail.value=materials?(q==='low'?0:q==='balanced'?.72:1):0;return uniforms.shadowSteps.value}
  const dispose=()=>{neutralMaterial.dispose();if(materials)Object.values(materials).forEach(t=>t?.dispose());geometry.dispose();reliefTex.dispose();material.dispose();waterTiles.dispose();waterMaterial.dispose();tex.dispose();geoTex.dispose();paletteTex.dispose();water.removeFromParent();riverGeometry.dispose();riverMaterial.dispose();rivers.removeFromParent();roadGeometry.dispose();roadMaterial.dispose();roadTexture.dispose();profileTexture.dispose();roads.removeFromParent()}
- return {geometry,material,water,waterTiles,riverBank:(x:number,y:number)=>(riverDistance?.[idx(x,y)]??1e6)*width/w,shoreBank:(x:number,y:number)=>land[idx(x,y)]?inland[idx(x,y)]*width/w:0,roadDistance:(x:number,y:number)=>(roadDistance?.[idx(x,y)]??1e6)*width/w,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setAtmosphere,setLighting,setQuality,setCloudBanks,setStructureShadow,setBoundaryProjection,waterSurface,dispose}
+ return {geometry,material,water,waterTiles,riverBank:(x:number,y:number)=>(riverDistance?.[idx(x,y)]??1e6)*width/w,shoreBank:(x:number,y:number)=>land[idx(x,y)]?inland[idx(x,y)]*width/w:0,roadDistance:(x:number,y:number)=>(roadDistance?.[idx(x,y)]??1e6)*width/w,rivers,riverTriangleCount:riverIndices.length/3,roads,roadTriangleCount:roadIndices.length/3,clearSurface,elevation,region,climate,update,setAtmosphere,setLighting,setQuality,setCloudBanks,setHarborLights,setStructureShadow,setBoundaryProjection,waterSurface,dispose}
 }
