@@ -442,7 +442,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
    }
   `,
   fragmentShader:`
-   uniform vec3 lightDirection,waterTint,reflectionTint;uniform float reflectionPower;uniform sampler2D guide;uniform vec2 worldSize;uniform float time,waves,cloudsOn;uniform int cloudCount;uniform vec4 cloudBanks[8];varying vec2 mapUV; varying vec3 pWorld;
+   uniform vec3 lightDirection,waterTint,reflectionTint,landTint;uniform float reflectionPower;uniform sampler2D guide,paletteMap,geoMap;uniform vec2 worldSize;uniform float time,waves,cloudsOn;uniform int cloudCount;uniform vec4 cloudBanks[8];varying vec2 mapUV; varying vec3 pWorld;
    ${glslNoise}
    ${glslReliefLight}
     ${glslAtmosphere}
@@ -510,6 +510,52 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       }
     }
     col=mix(col,mix(vec3(.25,.34,.37),reflectionTint,.34),reflectedCloud*(.12+fresnel*.48));
+    // A bounded mirror ray through the very same 16-bit relief used for
+    // geometry and terrain shadows. It catches the silhouette of nearby
+    // coastline ridges and hills without a second whole-scene render pass.
+    // This is a terrain reflection (not a reflection of buildings or ships).
+    if(shadowSteps>=6&&closeWater>.13&&outside<.015&&(near>.035||lake>.60)){
+      vec3 ray=reflect(-eye,normal);
+      float span=length(ray.xz);
+      if(ray.y>.035&&span>.08){
+        vec2 direction=ray.xz/span/worldSize;
+        float rise=ray.y/span,origin=pWorld.y-.09,previous=0.,hit=-1.;
+        for(int i=0;i<8;i++){
+          if(i>=shadowSteps)break;
+          float lengthWorld=.16*pow(1.65,float(i));
+          vec2 uv=mapUV+direction*lengthWorld;
+          float h=terrainH(uv);
+          if(h>origin+rise*lengthWorld+.019&&texture2D(guide,clamp(uv,0.,1.)).r>.56){hit=lengthWorld;break;}
+          previous=lengthWorld;
+        }
+        if(hit>0.){
+          float lo=previous,hi=hit;
+          for(int j=0;j<3;j++){
+            float mid=(lo+hi)*.5;vec2 uv=mapUV+direction*mid;
+            if(terrainH(uv)>origin+rise*mid+.019&&texture2D(guide,clamp(uv,0.,1.)).r>.54)hi=mid;else lo=mid;
+          }
+          vec2 hitUV=mapUV+direction*hi,delta=vec2(.092)/worldSize;
+          float altHit=terrainH(hitUV);vec3 hitBiome=texture2D(paletteMap,hitUV).rgb;
+          vec4 hitMap=texture2D(guide,hitUV);
+          float dx=(terrainH(hitUV+vec2(delta.x,0.))-terrainH(hitUV-vec2(delta.x,0.)))/.184;
+          float dz=(terrainH(hitUV+vec2(0.,delta.y))-terrainH(hitUV-vec2(0.,delta.y)))/.184;
+          vec3 nHit=normalize(vec3(-dx,1.,-dz));
+          float stone=smoothstep(.21,.95,length(vec2(dx,dz)))*.86;
+          vec3 ground=mix(vec3(.23,.32,.18),vec3(.12,.20,.15),smoothstep(.15,.60,hitMap.b));
+          ground=mix(ground,vec3(.48,.36,.22),hitBiome.r*.8);
+          ground=mix(ground,vec3(.24,.23,.20),hitBiome.g*.75);
+          ground=mix(ground,vec3(.31,.34,.35),stone);
+          float snow=smoothstep(1.65-hitBiome.b*.95,2.35-hitBiome.b*.96,altHit)*(1.-smoothstep(.40,2.3,length(vec2(dx,dz))));
+          snow=max(snow,texture2D(geoMap,hitUV).g*.67);
+          ground=mix(ground,vec3(.66,.75,.77),clamp(snow,0.,.86));
+          ground*=.48+.40*max(0.,dot(nHit,sun));
+          ground=mix(ground*landTint,vec3(.14,.22,.27),.22+smoothstep(.7,4.6,hi)*.42);
+          float strength=(.13+.49*pow(1.-max(0.,dot(normal,eye)),1.5))*closeWater*(1.-smoothstep(3.7,5.5,hi));
+          strength*=mix(.80,1.23,lake);
+          col=mix(col,ground,clamp(strength,0.,.46));
+        }
+      }
+    }
     vec2 causticWarp=vec2(fbm(p*.93+7.2),fbm(p*1.21-3.1))*3.6;
     vec2 causticUV=p*5.2+causticWarp+vec2(time*.16,-time*.12)*waves;
     float causticField=smoothstep(.65,.87,fbm(causticUV))*smoothstep(.23,.77,noise2(p*2.8+causticWarp));
@@ -533,7 +579,18 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float wave2=sin(dot(p,vec2(-1.1,2.4))-waveWarp*.71+time*.44*waves);
     float comb=smoothstep(.77,.98,wave1*.73+wave2*.27);
     float openWave=comb*smoothstep(.37,.78,fbm(p*.39+drift*.15))*(1.-lake)*closeWater;
-    col+=reflectionTint*openWave*.065*waves;
+    // Alternating lit swell shoulders and dark troughs give the real
+    // displaced sea a readable volume even when sunlight is not at specular
+    // angle. Only ocean receives intermittent wind-torn whitecap edges.
+    float swellTrain=wave1*.61+wave2*.39;
+    float swellBody=(.5+.5*swellTrain);
+    float waterVolume=closeWater*waves*(1.-lake*.82);
+    col*=1.+(swellTrain*.115+(.5-swellBody)*.035*windPatches)*waterVolume;
+    float crestLight=pow(clamp(swellBody,0.,1.),5.0)*smoothstep(.26,.79,fbm(p*.53+drift*.13));
+    col+=mix(vec3(.09,.17,.20),reflectionTint,.33)*crestLight*waterVolume*.105;
+    float spindrift=smoothstep(.91,.997,swellBody)*smoothstep(.63,.86,fbm(p*3.3+drift*.7))*smoothstep(.38,.75,windPatches)*(1.-near*.78)*(1.-lake);
+    col=mix(col,vec3(.64,.77,.80),spindrift*closeWater*waves*.22);
+    col+=reflectionTint*openWave*.095*waves;
     // Elongated ripples follow the local wind rather than circular noise spots.
     // Two oblique swell trains break up under irregular lower-frequency gusts.
     vec2 windAxis=vec2(.88,.475),crossWind=vec2(-windAxis.y,windAxis.x);
