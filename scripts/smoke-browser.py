@@ -435,11 +435,11 @@ try:
         with flow.expect_download() as draft_download:
             flow.locator("#downloadDraft").click()
         import json
-        draft_file=json.loads(draft_download.value.path().read_text())
+        draft_file=json.loads(draft_download.value.path().read_text(encoding="utf-8"))
         check(draft_file["format"]=="WEND-local-dialogue-draft" and any(x["ending"]=="draft-ending-1" for x in draft_file["qa"]["cases"]), "Draft JSON includes the real authored structure and derived QA path")
         with flow.expect_download() as original_download:
             flow.locator("#downloadGraph").click()
-        original_file=json.loads(original_download.value.path().read_text())
+        original_file=json.loads(original_download.value.path().read_text(encoding="utf-8"))
         check(original_file["conversations"][0]["nodes"][0]["body"]["en"]==original, "Canonical export remains unmodified after drafting")
         flow.locator("#discardDraft").click()
         check(original in flow.locator("#simulation").inner_text(), "Discard restores the exact original dialogue")
@@ -471,7 +471,7 @@ try:
             flow.wait_for_function("document.querySelector('#status').textContent.includes('Not a valid')")
             assert not draft.is_visible() and "Not a valid" in flow.locator("#status").inner_text()
         check(True, "Import rejects cycles and malformed flag structures")
-        published=json.loads((DIST/"flow/graph.json").read_text())
+        published=json.loads((DIST/"flow/graph.json").read_text(encoding="utf-8"))
         blocked=copy.deepcopy(draft_file)
         blocked["conversation"]=copy.deepcopy(next(s for s in published["conversations"] if s["spoiler"]))
         blocked["conversation"]["spoiler"]=False
@@ -485,7 +485,7 @@ try:
         draft.wait_for(state="visible");draft.locator("#applyDraft").click()
         with flow.expect_download() as repaired:
             flow.locator("#downloadDraft").click()
-        cleaned=json.loads(repaired.value.path().read_text())
+        cleaned=json.loads(repaired.value.path().read_text(encoding="utf-8"))
         check(cleaned["conversation"]["relatedEntryIds"]==draft_file["conversation"]["relatedEntryIds"] and cleaned["conversation"]["nodes"][0].get("discoveries")==draft_file["conversation"]["nodes"][0].get("discoveries"), "Imported source and discovery metadata is normalized to the published records")
         flow.locator("#discardDraft").click()
         flow.locator("[data-lang=uk]").click()
@@ -495,7 +495,7 @@ try:
         flow.locator("[data-lang=en]").click()
         with flow.expect_download() as sample:
             flow.locator(".sample-draft-link").click()
-        sample_data=json.loads(sample.value.path().read_text())
+        sample_data=json.loads(sample.value.path().read_text(encoding="utf-8"))
         import_file(sample_data)
         draft.wait_for(state="visible");draft.locator("#applyDraft").click()
         flow.locator("[data-choice=draft-choice-1]").click()
