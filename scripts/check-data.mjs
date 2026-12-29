@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './check-2d-zoom.mjs';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
@@ -24,9 +25,13 @@ const placeGeo = json('src/places-geo.json');
 const art = json('src/places-art.json');
 const labels = data.labels, points = data.points;
 const ids = new Set([...labels, ...points].map(x=>x.id));
-assert.equal(labels.length,97);
+assert.equal(labels.length,102); // 97 named + five source-mapped unnamed island settlements
 assert.equal(points.length,20);
-assert.equal(ids.size,117,'All IDs must be unique.');
+assert.equal(ids.size,122,'All IDs must be unique.');
+const nativeGlyphs=json('src/settlement-glyphs.json');
+assert.equal(Object.keys(nativeGlyphs).length,58,'All 53 named and 5 unnamed author-map architectural glyphs are registered');
+for(const [id,rect] of Object.entries(nativeGlyphs)){assert.ok(ids.has(id)&&rect.length===4&&rect.every(Number.isFinite),id);assert.ok(rect[0]>=0&&rect[1]>=0&&rect[2]>0&&rect[3]>0&&rect[0]+rect[2]<=1&&rect[1]+rect[3]<=1,id+' source glyph rectangle');}
+for(const id of ['psd-142','psd-152','psd-156','psd-166','supp-irvainen-north-city','supp-irvainen-east-village','supp-irvainen-innereast-village','supp-irvainen-west-village','supp-irvainen-south-village']){assert.ok(nativeGlyphs[id]?.length===4,id+' registered original icon');assert.ok(labels.some(e=>e.id===id&&['city','settlement','landmark'].includes(e.kind)),id+' physical marker');}
 const path = p => 'public/'+p;
 const hasAsset=p=>assert.ok(existsSync(path(p)) && statSync(path(p)).size>0, p);
 for (const e of [...labels,...points]){
@@ -71,26 +76,31 @@ hasAsset('map/navigator.webp');
 hasAsset('map/3d/geography.png');hasAsset('map/3d/celestial-sky.webp');
 for(const name of ['meadow','granite','dry-earth'])hasAsset('map/3d/materials/'+name+'.webp');
 const conceptArt=readdirSync('public/map/illustrations').filter(f=>f.endsWith('.webp'));
-assert.equal(conceptArt.length,53);
+assert.ok(conceptArt.length>=53, "Existing environment paintings are preserved");
 const artworkManifest=json('public/map/illustrations/manifest.json').artworks;
-assert.equal(artworkManifest.length,53);
+assert.equal(artworkManifest.length,conceptArt.length);
 assert.deepEqual(artworkManifest.map(x=>x.file).sort(),conceptArt.slice().sort());
 for(const x of artworkManifest){assert.ok(x.width>=1250&&x.height>=700,x.file);assert.equal(createHash('sha256').update(readFileSync('public/map/illustrations/'+x.file)).digest('hex'),x.sha256,x.file)}
 
 // A coherent art release: all 82 paintings plus their existing thumbnail derivatives.
 const restyle=json('public/map/illustration-restyle-manifest.json');
-assert.equal(restyle.version,'0.50.0');
-assert.equal(restyle.artworks.length,82);
+assert.match(restyle.version,/^0\.\d+\.0$/);
+assert.equal(restyle.artworks.length,conceptArt.length+18+11);
 const restyledPaths=new Set(restyle.artworks.map(x=>x.path));
-assert.equal(restyledPaths.size,82);
-for(const [category,count] of [['environment',53],['pantheon',18],['narrative',11]]){
+assert.equal(restyledPaths.size,restyle.artworks.length);
+for(const [category,count] of [['environment',conceptArt.length],['pantheon',18],['narrative',11]]){
   assert.equal(restyle.artworks.filter(x=>x.category===category).length,count);
 }
 for(const x of restyle.artworks){
   assert.ok(x.width>=1122&&x.height>=940,x.path);
-  assert.notEqual(x.sha256,x.previousSha256,x.path);
-  assert.match(x.originalColorSha256,/^[a-f0-9]{64}$/,x.path);
-  assert.notEqual(x.sha256,x.originalColorSha256,x.path);
+  if(x.origin==='source-map-study'){
+    assert.ok(x.sourceMapPath&&x.sourceMapSha256,x.path);
+    assert.equal(createHash('sha256').update(readFileSync('public/map/'+x.sourceMapPath)).digest('hex'),x.sourceMapSha256,x.path);
+  }else{
+    assert.notEqual(x.sha256,x.previousSha256,x.path);
+    assert.match(x.originalColorSha256,/^[a-f0-9]{64}$/,x.path);
+    assert.notEqual(x.sha256,x.originalColorSha256,x.path);
+  }
   const verify=e=>{
     const asset='public/map/'+e.path;
     assert.equal(statSync(asset).size,e.bytes,e.path);
@@ -138,7 +148,7 @@ const honarModel=JSON.parse(honarBytes.subarray(20,20+honarBytes.readUInt32LE(12
 const asaliyManifest=json('public/map/3d/landmarks/wend-asaliy-district-modules-manifest.json');
 const asaliyBytes=readFileSync('public/map/3d/landmarks/'+asaliyManifest.file);assert.equal(asaliyBytes.length,asaliyManifest.bytes);assert.equal(createHash('sha256').update(asaliyBytes).digest('hex'),asaliyManifest.sha256);assert.equal(createHash('sha256').update(readFileSync('public/'+asaliyManifest.sourceArtwork)).digest('hex'),asaliyManifest.sourceArtworkSha256);
 const asaliyModel=JSON.parse(asaliyBytes.subarray(20,20+asaliyBytes.readUInt32LE(12)).toString());assert.equal(asaliyModel.meshes.length,asaliyManifest.surfaces);assert.equal(asaliyModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+asaliyModel.accessors[p.indices].count/3,0),0),asaliyManifest.triangles);assert.ok(asaliyManifest.triangles<12500&&asaliyModel.asset.copyright.includes('WEND'));
-const galleryProvenance=json('public/map/3d/gallery-preview-provenance.json');assert.equal(Object.keys(galleryProvenance.entries).length,23);
+const galleryProvenance=json('public/map/3d/gallery-preview-provenance.json');assert.equal(Object.keys(galleryProvenance.entries).length,32);
 for(const item of Object.values(galleryProvenance.entries)){const content=readFileSync('public/map/3d/'+item.file);assert.equal(createHash('sha256').update(content).digest('hex'),item.sha256)}
 for(const id of ['asaliy-council-hall','karve-winter-hall']){
  const manifest=json('public/map/3d/landmarks/'+id+'-manifest.json'),buf=readFileSync('public/map/3d/landmarks/'+manifest.file);assert.equal(buf.length,manifest.bytes);assert.equal(createHash('sha256').update(buf).digest('hex'),manifest.sha256);
@@ -146,7 +156,7 @@ for(const id of ['asaliy-council-hall','karve-winter-hall']){
  const model=JSON.parse(buf.subarray(20,20+buf.readUInt32LE(12)).toString());assert.equal(model.meshes.length,manifest.surfaces);assert.equal(model.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+model.accessors[p.indices].count/3,0),0),manifest.triangles);assert.ok(model.asset.copyright.includes('WEND')&&model.materials.some(m=>m.name==='glass-amber'));
 }
 const cities=labels.filter(e=>e.kind==='city'||e.kind==='capital');
-assert.equal(cities.length,34);
+assert.equal(cities.length,35);
 assert.ok(cities.every(e=>art[e.id]),'Every city and capital has a dedicated painting');
 assert.equal(new Set(cities.map(e=>art[e.id])).size,cities.length,'City paintings must not be shared');
 for(const file of conceptArt)hasAsset("map/illustrations/thumbs/"+file);
@@ -339,4 +349,4 @@ assert.equal(districtKit.length,1424356);assert.equal(createHash('sha256').updat
 assert.equal(districtKit.subarray(0,4).toString(),'glTF');assert.equal(districtKit.readUInt32LE(8),districtKit.length);
 const districtGLB=JSON.parse(districtKit.subarray(20,20+districtKit.readUInt32LE(12)).toString());const districtTriangles=districtGLB.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+districtGLB.accessors[p.indices].count/3,0);
 assert.equal(districtTriangles,10930);assert.ok(districtGLB.asset.copyright.includes('WEND Living Atlas original'));
-console.log('Atlas data verified: 117 unique points, 97 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');
+console.log('Atlas data verified: 122 unique points, 102 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');

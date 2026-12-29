@@ -470,7 +470,7 @@
       "id": "psd-142",
       "name": "Hidden Ponds",
       "sourceName": "Скрытые пруды",
-      "kind": "minor-water",
+      "kind": "settlement",
       "zoom": 2,
       "priority": 60,
       "xy": [
@@ -600,7 +600,7 @@
       "id": "psd-152",
       "name": "Arnill Ponds",
       "sourceName": "Арнильские пруды",
-      "kind": "minor-water",
+      "kind": "settlement",
       "zoom": 2,
       "priority": 60,
       "xy": [
@@ -1427,6 +1427,71 @@
         0.826329254727475
       ],
       "capitalStatus": null
+    },
+    {
+      "id": "supp-irvainen-north-city",
+      "name": "Irvainen: northern city",
+      "sourceName": "",
+      "kind": "city",
+      "zoom": 2,
+      "priority": 70,
+      "xy": [
+        0.946940104,
+        0.73973455
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "supp-irvainen-east-village",
+      "name": "Irvainen: eastern village",
+      "sourceName": "",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.965603299,
+        0.73973455
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "supp-irvainen-innereast-village",
+      "name": "Irvainen: northeastern village",
+      "sourceName": "",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.951063368,
+        0.779137287
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "supp-irvainen-west-village",
+      "name": "Irvainen: western village",
+      "sourceName": "",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.933051215,
+        0.791165491
+      ],
+      "capitalStatus": null
+    },
+    {
+      "id": "supp-irvainen-south-village",
+      "name": "Irvainen: southern village",
+      "sourceName": "",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.937825521,
+        0.817295728
+      ],
+      "capitalStatus": null
     }
   ],
   "points": [
@@ -1532,9 +1597,9 @@
         "uk": "Північний фронт біля Прихистку Штаден"
       },
       "description": {
-        "en": "Staden Refuge is associated with the Staver–Yanden confrontation. The marker shows the known refuge, not an exact camp or troop position.",
-        "ru": "Приют Штаден связан с противостоянием Ставера и Яндена. Отметка показывает известный приют, а не точное положение лагеря или войск.",
-        "uk": "Прихисток Штаден пов’язаний із протистоянням Ставера та Яндена. Позначка показує відомий прихисток, а не точне розташування табору чи військ."
+        "en": "Staden Refuge is the recorded frontier of the conflict between Staver and Yanden. The historical accounts describe Yanden failing to advance beyond the pass and the people of Zerut Emarit defending Staden in the cold northern mountains. The marker is associated with the known refuge, not a precise troop position.",
+        "ru": "Приют Штаден - известный рубеж противостояния Ставера и Яндена. Исторические описания сообщают, что Янден не смог продвинуться за перевал, а жители Зерут Эмарита защищали Штаден в холодных северных горах. Маркер связан с известным приютом, а не с точной позицией войск.",
+        "uk": "Притулок Штаден - відомий рубіж протистояння Ставера й Яндена. Історичні описи повідомляють, що Янден не зміг просунутися далі перевалу, а жителі Зерут Емаріту захищали Штаден у холодних північних горах. Позначка пов’язана з відомим притулком, а не з точною позицією військ."
       },
       "aliases": [],
       "era": "historical conflict; precise date unknown",
@@ -1594,9 +1659,9 @@
         "uk": "Форпост генерала Лайті"
       },
       "description": {
-        "en": "General Laiti’s outpost stands on Yanden’s frontier with Niiz. Vilas Nik’s encyclopaedia records the location, not the present garrison.",
-        "ru": "Форпост генерала Лайти находится на янденийском рубеже с Ниизом. Энциклопедия Виласа Ника подтверждает его существование, но не текущий состав гарнизона.",
-        "uk": "Форпост генерала Лайті розташований на рубежі Яндена з Ніїзом. Енциклопедія Віласа Ніка підтверджує його існування, але не поточний склад гарнізону."
+        "en": "The encyclopaedia describes a large Yanden garrison near General Laiti's outpost on the frontier with Niiz. Later political agreements curtailed Yanden's expansion toward Niiz. The original marker therefore records the fortification and its historical importance, not the composition of a current garrison.",
+        "ru": "Энциклопедия описывает большой янденийский гарнизон у форпоста генерала Лайти на границе с Ниизом. Позднейшие политические договоренности свернули экспансию Яндена в сторону Нииза. Маркер обозначает укрепление и его историческое значение, а не состав нынешнего гарнизона.",
+        "uk": "Енциклопедія описує великий янденьський гарнізон біля форпосту генерала Лайті на кордоні з Ніїзом. Пізніші політичні домовленості згорнули експансію Яндена у бік Ніїзу. Позначка вказує на укріплення та його історичне значення, а не на склад нинішньої залоги."
       },
       "aliases": [],
       "era": "historical frontier / source map",
@@ -1959,9 +2024,9 @@
         "uk": "Школа Різьбярів Штірн"
       },
       "description": {
-        "en": "The Shtirn school in Kotenton trains Thread Carvers who oppose uncontrolled magic. The marker corresponds to the school shown on the original map.",
-        "ru": "Школа Штирна в Котентоне готовит Резчиков нитей, противостоящих неподконтрольной магии. Отметка соответствует обозначенной на исходной карте школе.",
-        "uk": "Школа Штірна в Котентоні готує Різьбярів ниток, які протистоять неконтрольованій магії. Позначка відповідає школі на вихідній мапі."
+        "en": "The School of Shtirn trains Kotenton's Thread Carvers to control the use of ether. Its emergence is reflected in Kotenton's heraldry by a sword cutting a thread. Under Vilgerd Ostvin, the Order became a major political force, shaping the conflict with Indram.",
+        "ru": "Школа Штирна готовит котентонских резчиков, стремящихся контролировать использование эфира. Ее появление отразилось в гербе Котентона: меч перерезает нить. При Вильгерде Оствине орден стал крупной политической силой, повлиявшей на противостояние с Индрамом.",
+        "uk": "Школа Штірна готує котентонських різьбярів, які прагнуть контролювати використання ефіру. Її поява відобразилася в гербі Котентону: меч перерізає нитку. За Вільгерда Оствина орден став значною політичною силою, що вплинула на протистояння з Індрамом."
       },
       "aliases": [],
       "era": "geographical / institutional lore",
@@ -1991,9 +2056,9 @@
         "uk": "Стіна сліз (варіант мапи)"
       },
       "description": {
-        "en": "Map B shows the Wall of Tears as a double yellow dotted line. The bestiary associates it with the Dead Lands; its precise date and extent are not established.",
-        "ru": "На карте B Стена слез выделена двойным желтым пунктиром. Бестиарий связывает ее с Мертвыми землями; точное время и протяженность отдельно не подтверждены.",
-        "uk": "На мапі B Стіну сліз виділено подвійним жовтим пунктиром. Бестіарій пов’язує її з Мертвими землями; точний час і протяжність окремо не підтверджено."
+        "en": "The Wall of Tears was built by people of the Union to protect the lands cleansed of the infection of the Turmoil. The Dead Lands are the part of the Union beyond the wall. The later chart shows its course schematically; neither the exact date nor all of its physical details have been established.",
+        "ru": "Стена слез была построена жителями Объединения для защиты земли, очищенной от заразы смуты. Мертвыми землями называют часть Объединения, оказавшуюся за стеной. Поздняя карта схематично показывает ее путь; точная дата и все особенности сооружения не установлены.",
+        "uk": "Стіну сліз збудували мешканці Об’єднання для захисту земель, очищених від зарази смути. Мертвими землями називають частину Об’єднання за стіною. Пізніша карта схематично показує її шлях; точну дату й усі особливості споруди не встановлено."
       },
       "aliases": [],
       "era": "later historical map; exact date unresolved",
@@ -2055,9 +2120,9 @@
         "uk": "Територія війни ефіру (варіант мапи)"
       },
       "description": {
-        "en": "Map B marks a distinct Ether War territory associated with Kotenton and Indram. Its limits and exact period are not merged with other occupied territories on the current map.",
-        "ru": "Карта B обозначает отдельную территорию войны эфира Котентона и Индрама. Граница этой зоны и ее точное время не объединены с другими захваченными землями на текущей карте.",
-        "uk": "Мапа B позначає окрему територію війни ефіру Котентона й Індрама. Межі цієї зони та її точний час не об’єднано з іншими захопленими землями на поточній мапі."
+        "en": "The Ether War began when Vilgerd Ostvin, leader of the Thread Carvers, outlawed mages and ordered them held under guard. Indram openly resisted, and the Union was drawn into the conflict after Queen Evil's edict against magic. Later accounts report that Indram reclaimed Virminyon. The alternate chart marks the conflict area schematically.",
+        "ru": "Война эфира началась после указа Вильгерда Оствина, главы резчиков, объявившего магов вне закона и приказавшего держать их под стражей. Индрам вступил в открытое противостояние, а Объединение оказалось вовлечено в конфликт после указа королевы Эвиль о запрете магии. По позднейшим свидетельствам, Индрам отбил Вирминьон. Альтернативная карта показывает область войны схематично.",
+        "uk": "Війна ефіру розпочалася після указу Вільгерда Оствина, очільника різьбярів, який оголосив магів поза законом і наказав тримати їх під вартою. Індрам вступив у відкрите протистояння, а Об’єднання було втягнуте в конфлікт після указу королеви Евіль про заборону магії. За пізнішими свідченнями, Індрам відбив Вірміньйон. Альтернативна карта показує область війни схематично."
       },
       "aliases": [],
       "era": "later historical map; exact date unresolved",

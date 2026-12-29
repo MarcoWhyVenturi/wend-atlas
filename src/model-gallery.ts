@@ -2,7 +2,7 @@ import {collectionEntries,collectionWords,type CollectionEntry} from './model-co
 import {type Entry,type Lang,titleFor,kindTitle,src} from './data'
 import {icon} from './ui-icons'
 import './model-gallery.css'
-export const signatureLandmarkIds=['psd-131','psd-137','psd-141','psd-145','psd-146','psd-147','psd-162','psd-168','psd-173','psd-181','psd-183','psd-144','psd-151','psd-177','psd-179','psd-180','psd-182'] as const
+export const signatureLandmarkIds=['psd-131','psd-137','psd-141','psd-145','psd-146','psd-147','psd-162','psd-168','psd-173','psd-181','psd-183','psd-144','psd-151','psd-177','psd-179','psd-180','psd-182','psd-142','psd-152','psd-156','psd-166','supp-irvainen-north-city','supp-irvainen-east-village','supp-irvainen-innereast-village','supp-irvainen-west-village','supp-irvainen-south-village'] as const
 type Category='all'|'life'|'landmarks'|'heraldry'
 type Exhibit={id:string;group:Exclude<Category,'all'>;image:string;entry?:Entry;life?:CollectionEntry;name:string;kind:string}
 const words={
@@ -36,7 +36,7 @@ export function createModelGallery(o:{getLang:()=>Lang;setLang:(lang:Lang)=>void
    q('#modelIndexTitle').textContent=w.title;q('#modelIndexSub').textContent=w.sub;q('.model-index-head small').textContent=({en:'WEND · THE LIVING ATLAS',ru:'ВЭНД · ЖИВОЙ АТЛАС',uk:'ВЕНД · ЖИВИЙ АТЛАС'})[l]
    q('.model-index-close').setAttribute('aria-label',w.close);d.querySelectorAll<HTMLButtonElement>('[data-model-index-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modelIndexLang===l)))
    const search=q<HTMLInputElement>('#modelIndexSearch');search.placeholder=w.search;search.setAttribute('aria-label',w.search)
-   q('.model-index-footer').textContent=w.note
+   q('.model-index-footer').hidden=true
    q('.model-index-hero').innerHTML=v?'<button type="button" data-model-index-id="psd-131"><img src="'+esc(src('map/3d/landmarks/psd-131-hero.webp'))+'" alt="'+esc(titleFor(v,l))+'"></button><div><small>'+esc(w.hero)+'</small><h3>'+esc(titleFor(v,l))+'</h3><p>'+esc(w.caption)+'</p><button class="model-hero-open" type="button" data-model-index-id="psd-131">'+icon('shape')+esc(w.inspect)+'</button></div>':''
    renderGrid()
  }

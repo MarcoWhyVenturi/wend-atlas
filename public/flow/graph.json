@@ -2933,9 +2933,9 @@
           "id": "opening",
           "speaker": "cartographer",
           "body": {
-            "en": "People are seldom satisfied with an empty place on a chart. They want a city, a ruler, a monster, anything to fill it. Here is Irvainen. What do you trust first: the marks that are drawn, or the accounts that reached our shore?",
-            "ru": "Людей редко удовлетворяет пустое место на карте. Им хочется города, правителя, чудовища, чего угодно, чтобы его заполнить. Вот Ирвайнен. Чему доверимся сначала: нанесенным знакам или рассказам, достигшим нашего берега?",
-            "uk": "Людей рідко задовольняє порожнє місце на мапі. Їм хочеться міста, правителя, чудовиська, будь-чого, щоб заповнити його. Ось Ірвайнен. Чому довіримося спочатку: нанесеним знакам чи розповідям, що досягли нашого берега?"
+            "en": "You can see the roofs of Irvainen from a ship. No one who landed has returned to explain what is there. Which would you trust first, the shield or the travellers’ accounts?",
+            "ru": "С корабля видны крыши Ирвайнена. Никто из высадившихся не вернулся, чтобы рассказать, что там. Чему ты доверишься сначала: гербу или рассказам путешественников?",
+            "uk": "З корабля видно дахи Ірвайнена. Ніхто з тих, хто висадився, не повернувся, щоб розповісти, що там. Чому ти довіришся спершу: гербу чи розповідям мандрівників?"
           },
           "choices": [
             {

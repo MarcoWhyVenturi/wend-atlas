@@ -12,6 +12,18 @@ const trackList: AudioTrack[] = ['music', ...regions]
 const clamp = (n: number): number => Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0
 const BYTES_URL = import.meta.env.BASE_URL + 'audio/soundscape.bin'
 
+// A denied autoplay request or a stalled network must never leave the mixer
+// permanently disabled. Retry is possible on the next explicit gesture.
+function within<T>(promise: Promise<T>, millis: number, message: string): Promise<T> {
+  let timer = 0
+  return Promise.race([promise, new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error(message)), millis) })])
+    .finally(() => window.clearTimeout(timer))
+}
+async function resumeContext(ac: AudioContext) {
+  if (ac.state !== 'running') await within(ac.resume(), 7000, 'Audio playback needs a fresh user gesture')
+  if (ac.state !== 'running') throw new Error('Audio context did not enter the running state')
+}
+
 export function createAtlasAudio(onError?: (error: unknown) => void) {
   let ctx: AudioContext | undefined
   let master: GainNode | undefined
@@ -25,9 +37,15 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
   let suspending: number | undefined
 
   const loadPack = () => packet ??= (async () => {
-    const res = await fetch(BYTES_URL, { cache: 'force-cache' })
-    if (!res.ok) throw new Error('Atlas audio asset is not available: ' + res.status)
-    const bytes = await res.arrayBuffer(), dv = new DataView(bytes)
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), 30000)
+    let bytes: ArrayBuffer
+    try {
+      const res = await fetch(BYTES_URL, { cache: 'force-cache', signal: controller.signal })
+      if (!res.ok) throw new Error('Atlas audio asset is not available: ' + res.status)
+      bytes = await res.arrayBuffer()
+    } finally { window.clearTimeout(timer) }
+    const dv = new DataView(bytes)
     if (bytes.byteLength < 16 || new TextDecoder().decode(bytes.slice(0, 4)) !== 'WAT1')
       throw new Error('Invalid atlas audio asset')
     const headerLength = dv.getUint32(4, true), push = 8 + headerLength
@@ -64,7 +82,7 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
       if (!decoding) {
         decoding = loadPack().then(pack => {
           const row = pack.tracks[id]
-          return ac.decodeAudioData(pack.bytes.slice(pack.push + row.offset, pack.push + row.offset + row.length))
+          return within(ac.decodeAudioData(pack.bytes.slice(pack.push + row.offset, pack.push + row.offset + row.length)), 15000, 'Audio decoding timed out')
         })
         buffers.set(id, decoding)
       }
@@ -109,7 +127,7 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
       limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-2;limiter.knee.value=5;limiter.ratio.value=6;limiter.attack.value=.004;limiter.release.value=.20;master.connect(limiter);limiter.connect(ctx.destination)
     }
     try {
-      await ctx.resume()
+      await resumeContext(ctx)
       if (!alive || !enabled) { apply(); return }
       await Promise.all([
         music ? ensureTrack('music') : Promise.resolve(),
@@ -134,6 +152,9 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
   }
   return {
     setEnabled, setRegion,
+    // Mobile browsers may suspend running sound while the page is hidden.
+    // A later trusted interaction may resume it without changing user settings.
+    async resumeIfNeeded() { if (alive && enabled && ctx && ctx.state !== 'running') await resumeContext(ctx) },
     setVolume(value: number) { volume = clamp(value); apply() },
     setMusicVolume(value: number) { musicVolume = clamp(value); apply() },
     setNatureVolume(value: number) { natureVolume = clamp(value); apply() },

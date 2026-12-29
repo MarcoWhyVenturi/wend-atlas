@@ -30,7 +30,7 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
       <button type="button" data-model-action="motion" hidden><span></span></button><button type="button" data-model-action="reset">${icon('replay')}<span data-model-word="reset"></span></button>
     </div><div class="model-gesture" data-model-word="help"></div></div>
     <aside class="model-side"><p class="model-disclaimer" data-model-word="interpretation"></p>
-      <figure class="model-concept" hidden><img alt=""><figcaption data-model-word="reference"></figcaption></figure><button class="model-landmark-focus" type="button" data-model-action="landmark" hidden aria-pressed="false">${icon('shape')}<span></span></button>
+      <figure class="model-concept" hidden><img alt=""></figure><button class="model-landmark-focus" type="button" data-model-action="landmark" hidden aria-pressed="false">${icon('shape')}<span></span></button>
       <p class="model-life-description" hidden></p><div class="model-fauna-controls" hidden><label><span></span><select data-fauna-clip></select></label><button type="button" data-model-action="habitat" class="fauna-habitat-toggle" aria-pressed="false" hidden></button><a href="https://grab3d.com/" target="_blank" rel="noopener noreferrer">Grab3D · CC0</a></div><nav class="model-catalog" hidden></nav><div class="model-coordinates"><small data-model-word="coords"></small><strong></strong></div>
       <div class="model-export-box"><button type="button" data-model-action="export">${icon('download')}<span></span></button><p class="model-export-note" aria-live="polite"></p></div><button class="model-return" type="button" data-model-action="close">${icon('chevr')}<span data-model-word="close"></span></button>
     </aside>
@@ -190,7 +190,7 @@ export function createModelInspector(options:{getLang:()=>Lang;setLang:(lang:Lan
   entry=next;q<HTMLElement>('.model-side').scrollTop=0;if(!dialog.open)lastFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
   const isLife=!!next.collection,signatureCity=!isLife&&(['capital'].includes(next.kind)||['psd-131','psd-177','psd-179','psd-182'].includes(next.id));dialog.classList.toggle('signature-city',signatureCity);dialog.classList.toggle('living-collection',isLife);q<HTMLElement>('.model-catalog').hidden=!isLife;q<HTMLElement>('.model-life-description').hidden=!isLife;q<HTMLElement>('.model-coordinates').hidden=isLife;motionButton.hidden=!isLife;motion=isLife&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   q<HTMLElement>('#modelTitle').textContent=next.title
-  const fig=q<HTMLElement>('.model-concept');fig.hidden=!next.art
+  q<HTMLElement>('.model-disclaimer').hidden=!next.collection;const fig=q<HTMLElement>('.model-concept');fig.hidden=!next.art
   if(next.art){const img=fig.querySelector('img')!;img.src=asset(next.art);img.alt=next.title}
   q<HTMLElement>('.model-coordinates strong').textContent=next.xy.map(n=>(n*100).toFixed(2)).join(' · ')
   error.hidden=true;exportButton.hidden=false;q<HTMLElement>('.model-viewer-tools').hidden=false

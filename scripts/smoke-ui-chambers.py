@@ -1,5 +1,6 @@
 """Actual model, myth, archive, painting and narrative chambers on desktop and mobile."""
 from pathlib import Path
+from qa_art_coverage import expected_gallery_count
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from threading import Thread
 from functools import partial
@@ -46,11 +47,11 @@ with sync_playwright() as p:
  click_home(page,'model-gallery')
  gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible')
  gallery.locator('.model-index-hero img').evaluate('e=>e.decode()')
- check(gallery.locator('.model-index-card').count()==42,'Real model cabinet has all 42 exhibits')
+ check(gallery.locator('.model-index-card').count()==51,'Real model cabinet has all 51 exhibits')
  snap(page,'model-gallery')
  gallery.locator('[data-model-index-filter=landmarks]').click()
  gallery.locator('[data-model-index-lang=uk]').click()
- check(gallery.locator('#modelIndexTitle').inner_text()=='Галерея моделей картографа' and gallery.locator('.model-index-card').count()==17,'Model gallery language switch preserves active category')
+ check(gallery.locator('#modelIndexTitle').inner_text()=='Галерея моделей картографа' and gallery.locator('.model-index-card').count()==26,'Model gallery language switch preserves active category')
  gallery.locator('[data-model-index-lang=en]').click()
  idis=gallery.locator('.model-index-card [data-model-index-id=psd-183]')
  check(idis.count()==1 and idis.locator('img').evaluate('async e=>{await e.decode();return e.naturalWidth===610}'),'Idis exhibits its real native-render thumbnail')
@@ -100,7 +101,7 @@ with sync_playwright() as p:
  snap(page,'chronology');archive.locator('[data-archive-action=close]').click()
  click_home(page,'illustrated');page.locator('[data-action=art-index]').click()
  art=page.locator('dialog.art-index-dialog');art.wait_for(state='visible');art.locator('.art-index-feature-art img').evaluate('e=>e.decode()')
- check(art.locator('.gallery-full-card').count()==53,'Illustrated exhibition retains all fifty-three paintings')
+ check(art.locator('.gallery-full-card').count()==expected_gallery_count(),'Illustrated exhibition retains all mapped paintings')
  snap(page,'art-gallery');art.locator('.gallery-full-card').first.click();lightbox=page.locator('dialog.art-lightbox');lightbox.wait_for(state='visible');snap(page,'art-lightbox');page.keyboard.press('Escape');art.locator('[data-gallery-action=close]').click()
  find(page,'A lantern in the snow');nar=page.locator('#narrativeDialog');nar.wait_for(state='visible');snap(page,'dialogue')
  check(nar.locator('.nar-choice').count()>0,'Dialogue choices retain their functionality')

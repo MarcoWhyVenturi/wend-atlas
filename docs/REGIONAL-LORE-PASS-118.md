@@ -1,0 +1,50 @@
+# Verified source references
+
+- `psd-138`: WEND bestiary #23, Epilogue of the Second Turmoil, line 47.
+- `psd-139`: WEND bestiary #33; Epoxa author forum #3901; map alternative designation. 'Знаменитое селение' in both primary sources; avoid assigning specific industry or founding.
+- `psd-148`: WEND bestiary #60 (Temple of Amligelme), #54; Epoxa forum #3901.
+- `psd-149`: WEND bestiary #54 (Yanden), #24 Golden Coin Pact; Epoxa #3901.
+- `psd-151`: WEND bestiary #64/#66, Epoxa forum #3900 author response #62784.
+- `psd-156`: WEND bestiary #30, #40, #23; Epoxa forum #3901.
+- `psd-157`: WEND bestiary #30; Epoxa forum #3901.
+- `psd-158`: WEND bestiary #23 (epilogue, Ferenz supplies), #30 refugee context.
+- `psd-159`: WEND bestiary #30.
+- `psd-160`: WEND bestiary #30; map location.
+- `psd-161`: WEND bestiary #24, #30, #35. The map and later political account must remain distinct.
+- `psd-165`: WEND bestiary #78 and #24; authoritative spelling Osgrove, map variant Ostrov.
+- `psd-167`: WEND bestiary #35; Epoxa forum #3901.
+- `psd-170`: WEND bestiary #23; location on original map. Avoid revealing Rafal travel in default non-spoiler place.
+- `psd-172`: WEND bestiary #35 and #24; Epoxa forum #3901. Avoid detailed initiation exploit/child content.
+- `psd-174`: WEND bestiary #34, #54; Epoxa forum #3901.
+- `psd-175`: WEND bestiary #34; Epoxa forum #3901.
+- `psd-183`: Epoxa author forum #3901. Do not assert edict responsibility or chronological destruction.
+- `author-export-1`: WEND bestiary #78; current map geography.
+- `author-export-2`: WEND bestiary #78; map layout.
+- `author-export-45`: WEND bestiary #31; Epoxa forum #3901.
+- `author-export-52`: WEND bestiary #33, #23, #78; do not identify new settlement with Evr village without confirmation.
+- `author-export-60`: WEND bestiary #31 and Epoxa forum #3901.
+- `author-export-67`: WEND bestiary #78; Epoxa author forum #3901. Same range with two map anchors.
+- `author-export-68`: WEND bestiary #78; Epoxa author forum #3901. Same range with two map anchors.
+- `author-export-77`: Epoxa author forum #3901; WEND bestiary #78 for general piracy.
+- `author-export-82`: WEND bestiary #31; Epoxa author forum #3901.
+- `author-export-95`: Epoxa author forum #3901.
+- `author-export-97`: WEND bestiary #1 and #23; Marco public forum #3900 reply #63194.
+- `author-export-108`: WEND bestiary #32; Epoxa forum #3901.
+- `author-export-109`: WEND bestiary #32; Epoxa forum #3901; no casualty figures.
+- `author-export-111`: WEND bestiary #35; Epoxa forum #3901.
+- `author-export-119`: WEND bestiary #35; Epoxa forum #3901.
+- `author-export-128`: WEND bestiary #30; Epoxa #3901.
+- `author-export-129`: WEND bestiary #24, #30, #35.
+- `psd-145`: WEND bestiary #72 and #54, three named offices. Asaliy association inferred by elimination of the explicitly named Fer and Mirr, not chronology of earlier offices.
+- `psd-147`: WEND bestiary #72, #54; do not imply seat unchanged in all periods.
+- `author-export-22`: Epoxa author forum #3901; original map.
+- `psd-73`: Epoxa author forum #3901; Marco explicit desert/palms/cacti direction Dec 29. Avoid conflating earlier peace with later Vargen attack.
+- `psd-181`: Epoxa author forum #3901.
+- `psd-142`: Original PSD glyph `село`, marker_layer 119; no confirmed textual lore. Local history awaits author confirmation.
+- `psd-152`: Original PSD glyph `село`; WEND bestiary #35 geographically confirms Lake Arnill, not history of this village. Local history awaits author confirmation.
+- `psd-166`: Original PSD glyph `село`; do not infer a race or political founding from name. Local history awaits author confirmation.
+- `wall-of-tears-b`: WEND bestiary #24. Existing point remains map variant, do not create measured geometry.
+- `ether-war-b`: WEND bestiary #24, #30, #35. Verify transliteration of Queen name with existing project UI (Evil/Эвиль/Евіль).
+- `laiti-frontier`: WEND bestiary #54, #24; Epoxa #3901.
+- `army-staden-front`: WEND bestiary #34, #54; Epoxa #3901.
+- `shtirn-carvers`: WEND bestiary #35 and #24.

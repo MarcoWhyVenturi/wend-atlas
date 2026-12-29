@@ -21,6 +21,7 @@ import { createBoundaryLines } from './scene-boundaries'
 import { createFarmland } from './scene-farmland'
 import { createDistricts } from './scene-districts'
 import { pacedFrame } from './frame-pacing'
+import {FLAT_MAP_WIDTH,FLAT_MAP_HEIGHT,flatFitScale,flatZoomLimit,flatDetailZoom} from './map-pixel-limit'
 import { createCaravans } from './scene-caravans'
 import { createStrategyTerrain } from './scene-terrain'
 import {createTerrainTiles} from './scene-terrain-tiles'
@@ -35,7 +36,7 @@ export type AtlasGraphics=typeof graphicsModes[number]
 export type AtlasLocale='en'|'ru'|'uk'
 export type AtlasRegion='sea'|'forest'|'plains'|'mountain'
 export type AtlasRoutePoint={x:number;y:number}
-export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion}
+export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion;maxZoom?:number}
 export type AtlasLoadingPhase='source'|'relief'|'life'|'labels'|'ready'
 export type AtlasCallbacks={onSelect?:(id:string)=>void;onLifeSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void;onProgress?:(phase:AtlasLoadingPhase)=>void}
 export interface AtlasScene {
@@ -58,6 +59,7 @@ const nativeLabelClasses=new Set(['world-title','ocean','regional','occupation-l
 const occupationIds=new Set(['author-export-108','author-export-129'])
 const originalAngles:Record<string,number>={'author-export-0':7,'author-export-2':-6,'author-export-3':13,'author-export-25':48,'author-export-34':46,'author-export-67':-47,'author-export-68':35,'author-export-77':-20,'author-export-82':-65,'author-export-84':-18,'author-export-94':17,'author-export-95':-7,'author-export-97':-15,'supp-irvainen-lands':7}
 const glyphRects=settlementGlyphs as Record<string,number[]>
+const sourceRegisteredModels=new Set(['psd-142','psd-152','psd-156','psd-166'])
 const glyphAnchor=(m:AtlasMarker,zoom:number)=>{const r=glyphRects[m.id];return zoom>=1.45&&r?{x:r[0]+r[2]*.5,y:r[1]+r[3]*.32}:{x:m.x,y:m.y}}
 const nameLookup=localizedNames as Record<string,{ru:string;uk:string}>
 function labelVisible(id:string,level:number,mode:'2d'|'3d',layers:Record<string,boolean>){
@@ -147,7 +149,7 @@ function createRoot(container:HTMLElement){
  return {root,markerLayer}
 }
 function markerButton(marker:AtlasMarker,callbacks:AtlasCallbacks) {
- const b=document.createElement('button');b.type='button';b.className='wend-map-marker';b.dataset.id=marker.id;b.dataset.kind=marker.kind??'place';if(glyphRects[marker.id])b.dataset.printedLabel='true'
+ const b=document.createElement('button');b.type='button';b.className='wend-map-marker';b.dataset.id=marker.id;b.dataset.kind=marker.kind??'place';if(glyphRects[marker.id]&&!marker.id.startsWith('supp-irvainen-'))b.dataset.printedLabel='true'
  b.dataset.historical=isHistory(marker.kind??'')?'1':'0';b.title=marker.label;b.setAttribute('aria-label',marker.label)
  const icon=document.createElement('span');icon.textContent=symbol(marker.kind??'');icon.setAttribute('aria-hidden','true')
  const label=document.createElement('span');label.className='wend-map-marker-name';label.textContent=marker.label
@@ -244,10 +246,10 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
  let travelFrame=0
  const cancelTravel=()=>{if(travelFrame)cancelAnimationFrame(travelFrame);travelFrame=0}
  const note=document.createElement('span');note.className='wend-map-render-note';note.textContent='2D · WebGL unavailable';root.append(note)
- const elements=new Map<string,MarkerElement>(), images=new Map<string,HTMLImageElement>();const localCanvas=document.createElement('canvas');localCanvas.width=4096;localCanvas.height=Math.round(4096*2411/4608);setStyle(localCanvas,{position:'absolute',left:'0',top:'0',width:'4608px',height:'2411px',pointerEvents:'none',zIndex:'3'});stage.append(localCanvas);localCanvas.hidden=true
+ const elements=new Map<string,MarkerElement>(), images=new Map<string,HTMLImageElement>();const localCanvas=document.createElement('canvas');localCanvas.width=FLAT_MAP_WIDTH;localCanvas.height=FLAT_MAP_HEIGHT;setStyle(localCanvas,{position:'absolute',left:'0',top:'0',width:'4608px',height:'2411px',pointerEvents:'none',zIndex:'3'});stage.append(localCanvas);localCanvas.hidden=true
  let locale:AtlasLocale='en',lastLocalized='',width=1,height=1,view:AtlasView={x:.5,y:.5,zoom:1},lastReported:AtlasView|null=null,fit=1,dead=false,drag:{x:number;y:number;vx:number;vy:number}|null=null
  const apply=()=>{
-    width=root.clientWidth||1;height=root.clientHeight||1;fit=Math.min(width/4608,height/2411)*.96
+    width=root.clientWidth||1;height=root.clientHeight||1;fit=flatFitScale(width,height,'dom');view.maxZoom=flatZoomLimit(fit,window.devicePixelRatio||1);view.zoom=clamp(view.zoom,.8,view.maxZoom);root.dataset.maxZoom=view.maxZoom.toFixed(2);root.dataset.flatRasterResolution=FLAT_MAP_WIDTH+'x'+FLAT_MAP_HEIGHT;const detailZoom=flatDetailZoom(view.zoom,view.maxZoom)
     const scale=fit*view.zoom,left=width/2-view.x*4608*scale,top=height/2-view.y*2411*scale
     setStyle(stage,{width:'4608px',height:'2411px',left:left+'px',top:top+'px',transform:'scale('+scale+')',transformOrigin:'0 0'})
     for(const [id,im]of images){
@@ -256,20 +258,20 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
     }
     if(locale==='en')localCanvas.hidden=true
     else {
-      localCanvas.hidden=false;const level=view.zoom>=4.2?3:view.zoom>=2.35?2:view.zoom>=1.45?1:0
+      localCanvas.hidden=false;const level=detailZoom>=4.2?3:detailZoom>=2.35?2:detailZoom>=1.45?1:0
       const stamp=locale+'|'+level+'|'+JSON.stringify(layers)
       if(lastLocalized!==stamp){lastLocalized=stamp;const lc=localCanvas.getContext('2d')!;lc.clearRect(0,0,localCanvas.width,localCanvas.height);for(const id of nativeLabelClasses)drawLocalizedLayer(lc,id,locale,localCanvas.width,localCanvas.height,level,'2d',layers)}
     }
     const occupied:{x:number;y:number}[]=[]
     const sorted=[...elements.values()].sort((a,b)=>(markerPriority(b.data.kind??'')+(b.button.dataset.tour==='true'?100:0)+(b.button.dataset.selected==='true'?1000:0))-(markerPriority(a.data.kind??'')+(a.button.dataset.tour==='true'?100:0)+(a.button.dataset.selected==='true'?1000:0)))
     for(const e of sorted){
-      const m=e.data,b=e.button,anchor=glyphAnchor(m,view.zoom),px=left+anchor.x*4608*scale,py=top+anchor.y*2411*scale;xset(b,'left',px);xset(b,'top',py)
-      b.hidden=(!markerVisible(m,view.zoom,layers)&&b.dataset.tour!=='true'&&b.dataset.selected!=='true')||px<-20||px>width+20||py<-20||py>height+20||occupied.some(p=>Math.abs(p.x-px)<16&&Math.abs(p.y-py)<16)
+      const m=e.data,b=e.button,anchor=glyphAnchor(m,detailZoom),px=left+anchor.x*4608*scale,py=top+anchor.y*2411*scale;xset(b,'left',px);xset(b,'top',py)
+      b.hidden=(!markerVisible(m,detailZoom,layers)&&b.dataset.tour!=='true'&&b.dataset.selected!=='true')||px<-20||px>width+20||py<-20||py>height+20||occupied.some(p=>Math.abs(p.x-px)<16&&Math.abs(p.y-py)<16)
       if(!b.hidden)occupied.push({x:px,y:py})
-      b.dataset.labels=layers.labels?'on':'off';b.dataset.showname=view.zoom>2?'1':'0'
+      b.dataset.labels=layers.labels?'on':'off';b.dataset.showname=detailZoom>2?'1':'0'
     }
-    hideOverlappingLabels(sorted.map(e=>{const a=glyphAnchor(e.data,view.zoom);return {e,x:left+a.x*4608*scale,y:top+a.y*2411*scale}}),width,height,root)
-    if(!lastReported||lastReported.x!==view.x||lastReported.y!==view.y||lastReported.zoom!==view.zoom){lastReported={...view};callbacks.onView?.({...view,region:regionAt(view.x,view.y)})}
+    hideOverlappingLabels(sorted.map(e=>{const a=glyphAnchor(e.data,detailZoom);return {e,x:left+a.x*4608*scale,y:top+a.y*2411*scale}}),width,height,root)
+    if(!lastReported||lastReported.x!==view.x||lastReported.y!==view.y||lastReported.zoom!==view.zoom||lastReported.maxZoom!==view.maxZoom){lastReported={...view};callbacks.onView?.({...view,region:regionAt(view.x,view.y)})}
  }
  loadImg('map/3d/elevation.png').then(im=>{if(dead)return;const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const c=cv.getContext('2d')!;c.drawImage(im,0,0);mask=c.getImageData(0,0,cv.width,cv.height);lastReported=null;apply()}).catch(()=>{})
  loadLayerManifest().then(ls=>{
@@ -282,7 +284,7 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
  const px=(e:PointerEvent)=>{if(e.button!==0||e.target instanceof HTMLButtonElement)return;cancelTravel();drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};root.setPointerCapture(e.pointerId)}
  const pm=(e:PointerEvent)=>{if(!drag)return;view.x=clamp(drag.vx-(e.clientX-drag.x)/(4608*fit*view.zoom),0,1);view.y=clamp(drag.vy-(e.clientY-drag.y)/(2411*fit*view.zoom),0,1);apply()}
  const pu=()=>{drag=null}
- const wheel=(e:WheelEvent)=>{e.preventDefault();cancelTravel();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0012),.8,14);apply()}
+ const wheel=(e:WheelEvent)=>{e.preventDefault();cancelTravel();view.zoom=clamp(view.zoom*Math.exp(-e.deltaY*.0012),.8,view.maxZoom??14);apply()}
  root.addEventListener('pointerdown',px);root.addEventListener('pointermove',pm);root.addEventListener('pointerup',pu);root.addEventListener('pointercancel',pu);root.addEventListener('wheel',wheel,{passive:false})
  const ro=new ResizeObserver(apply);ro.observe(root)
  async function captureFrame(options:CaptureOptions){
@@ -298,11 +300,11 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
  setLocale(lang){locale=lang;root.dataset.locale=lang;note.textContent=lang==='ru'?'2D · WebGL недоступен':lang==='uk'?'2D · WebGL недоступний':'2D · WebGL unavailable';const h=images.get('heraldry');if(h)h.src=asset(lang==='en'?'map/heraldry.png':'map/3d/heraldry-'+lang+'.png');lastLocalized='';apply()},
  setMarkers(ms){const ids=new Set(ms.map(m=>m.id));for(const [id,e]of elements)if(!ids.has(id)){e.button.remove();elements.delete(id)}
  for(const m of ms){let e=elements.get(m.id);if(!e){const button=markerButton(m,callbacks);markerLayer.append(button);e={data:m,button};elements.set(m.id,e)}else{e.data=m;updateMarkerButton(e.button,m)}}apply()},
- focus(x,y,zoom,durationMs){cancelTravel();const dest:AtlasView={x:clamp(x,0,1),y:clamp(y,0,1),zoom:clamp(zoom??view.zoom,.8,14)}
+ focus(x,y,zoom,durationMs){cancelTravel();const dest:AtlasView={x:clamp(x,0,1),y:clamp(y,0,1),zoom:clamp(zoom??view.zoom,.8,view.maxZoom??14)}
  if(!durationMs||matchMedia('(prefers-reduced-motion: reduce)').matches){view=dest;apply();return}
  const from={...view},started=performance.now();const step=(now:number)=>{if(dead)return;const t=clamp((now-started)/durationMs,0,1),v=t*t*(3-2*t);view={x:from.x+(dest.x-from.x)*v,y:from.y+(dest.y-from.y)*v,zoom:from.zoom+(dest.zoom-from.zoom)*v};apply();travelFrame=t<1?requestAnimationFrame(step):0};travelFrame=requestAnimationFrame(step)
  },
- zoomBy(factor){cancelTravel();view.zoom=clamp(view.zoom*factor,.8,14);apply()},panBy(dx,dy){cancelTravel();view.x=clamp(view.x+dx,0,1);view.y=clamp(view.y+dy,0,1);apply()},
+ zoomBy(factor){cancelTravel();view.zoom=clamp(view.zoom*factor,.8,view.maxZoom??14);apply()},panBy(dx,dy){cancelTravel();view.x=clamp(view.x+dx,0,1);view.y=clamp(view.y+dy,0,1);apply()},
  setLayer(id,v){layers[id]=v;apply()},setLayers(patch){Object.assign(layers,patch);apply()},setMode(){apply()},reset(){cancelTravel();view={x:.5,y:.5,zoom:1};apply()},
  dispose(){if(dead)return;dead=true;cancelTravel();ro.disconnect();root.remove()}
  };apply();return api
@@ -407,7 +409,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  }
  function makeSettlementLights(){
   const towns=atlasSource.labels.filter(p=>cityKind(p.kind));const c=document.createElement('canvas');c.width=c.height=64;const cx=c.getContext('2d')!;const g=cx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,228,142,1)');g.addColorStop(.13,'rgba(255,206,111,.95)');g.addColorStop(.38,'rgba(239,146,53,.37)');g.addColorStop(1,'rgba(226,107,22,0)');cx.fillStyle=g;cx.fillRect(0,0,64,64);settlementLightTexture=new THREE.CanvasTexture(c);settlementLightTexture.colorSpace=THREE.SRGBColorSpace
-  const geom=new THREE.PlaneGeometry(1,1);geom.rotateX(-Math.PI/2);const mat=new THREE.MeshBasicMaterial({map:settlementLightTexture,toneMapped:false,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});settlementLights=new THREE.InstancedMesh(geom,mat,towns.length);settlementLights.frustumCulled=false;settlementLights.renderOrder=4;const dummy=new THREE.Object3D();towns.forEach((town,i)=>{const [sourceX,sourceY]=town.xy;const {x,y}=settlementAnchor(sourceX,sourceY);const size=town.kind==='capital'?.85:town.kind==='city'?.53:.36;dummy.position.set(worldX(x),elevation(x,y)+.155,worldZ(y));dummy.scale.set(size,1,size);dummy.updateMatrix();settlementLights!.setMatrixAt(i,dummy.matrix)});scene.add(settlementLights);settlementLights.visible=false
+  const geom=new THREE.PlaneGeometry(1,1);geom.rotateX(-Math.PI/2);const mat=new THREE.MeshBasicMaterial({map:settlementLightTexture,toneMapped:false,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});settlementLights=new THREE.InstancedMesh(geom,mat,towns.length);settlementLights.frustumCulled=false;settlementLights.renderOrder=4;const dummy=new THREE.Object3D();towns.forEach((town,i)=>{const [sourceX,sourceY]=town.xy;const {x,y}=settlementAnchor(sourceX,sourceY,town.id);const size=town.kind==='capital'?.85:town.kind==='city'?.53:.36;dummy.position.set(worldX(x),elevation(x,y)+.155,worldZ(y));dummy.scale.set(size,1,size);dummy.updateMatrix();settlementLights!.setMatrixAt(i,dummy.matrix)});scene.add(settlementLights);settlementLights.visible=false
  }
  const clearRouteGeometry=()=>{for(const child of [...routeGroup.children]){routeGroup.remove(child);const m=child as THREE.Mesh|THREE.Line;m.geometry?.dispose();if(m.material&&!Array.isArray(m.material))m.material.dispose()}}
  function setRoute(points:AtlasRoutePoint[],activeIndex=0){
@@ -449,7 +451,10 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  // elevation guide. Keep every authored coordinate and the 2D chart unchanged;
  // ground only the visual miniature and its light on the closest supported shore.
  const groundedAnchors=new Map<string,{x:number;y:number}>()
- function settlementAnchor(x:number,y:number){
+ function settlementAnchor(x:number,y:number,id=''){
+   // The native 3436 x 1798 PSD marker and its printed label occupy
+   // separate pixels. Ground the physical models on the graphic, not the text.
+   if(sourceRegisteredModels.has(id)){const r=glyphRects[id];if(r){x=r[0]+r[2]/2;y=r[1]+r[3]/2}}
    if(!mapData||land(x,y))return {x,y}
    const key=x+','+y,cached=groundedAnchors.get(key);if(cached)return cached
    const iw=mapDataWidth-1,ih=mapDataHeight-1,ix=Math.round(x*iw),iy=Math.round(y*ih)
@@ -475,18 +480,20 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    camera.left=-span*aspect/2;camera.right=span*aspect/2;camera.top=span/2;camera.bottom=-span/2;camera.updateProjectionMatrix()
    root.style.backgroundPosition=(50+Math.sin(yaw)*6).toFixed(2)+'% '+(50+pitch*5).toFixed(2)+'%'
  }
- const resize=()=>{renderer.setSize(width(),height(),false);fitStamp='';fitProjection()}
+ const flatRasterWidth=Math.min(FLAT_MAP_WIDTH,renderer.capabilities.maxTextureSize)
+ const maximumFlatZoom=()=>flatZoomLimit(flatFitScale(width(),height(),'webgl'),nativePixelRatio(),flatRasterWidth)
+ const resize=()=>{renderer.setSize(width(),height(),false);if(mode==='2d'){controls.maxZoom=maximumFlatZoom();camera.zoom=Math.min(camera.zoom,controls.maxZoom);camera.updateProjectionMatrix()}fitStamp='';fitProjection()}
  const syncGraphics=()=>{const ratio=mode==='2d'?nativePixelRatio():quality==='low'?Math.min(window.devicePixelRatio||1,.75):quality==='balanced'?Math.min(window.devicePixelRatio||1,1.15):nativePixelRatio();renderer.setPixelRatio(ratio);root.dataset.graphics=quality;if(strategy){root.dataset.terrainShadowSteps=String(strategy.setQuality(quality));root.dataset.terrainShadows='heightfield'};root.dataset.pixelRatio=ratio.toFixed(2);resize()}
  function setGraphics(next:AtlasGraphics){quality=next;if(!fallback)syncGraphics()}
   const ro=new ResizeObserver(resize);ro.observe(root);resize()
  const textureLoader=new THREE.TextureLoader()
  const configureMap=(t:THREE.Texture,colors=true)=>{t.colorSpace=colors?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
- const overlayCanvas=document.createElement('canvas');overlayCanvas.width=4096;overlayCanvas.height=Math.round(4096*2411/4608)
+ const overlayCanvas=document.createElement('canvas');overlayCanvas.width=flatRasterWidth;overlayCanvas.height=Math.round(flatRasterWidth*FLAT_MAP_HEIGHT/FLAT_MAP_WIDTH);root.dataset.flatRasterResolution=overlayCanvas.width+'x'+overlayCanvas.height
  const overlayTexture=configureMap(new THREE.CanvasTexture(overlayCanvas))
  const ctx=overlayCanvas.getContext('2d')!
  function composite(){
     if(!overlayImages.size)return
-    const level=camera.zoom>=4.2?3:camera.zoom>=2.35?2:camera.zoom>=1.45?1:0
+    const detailZoom=mode==='2d'?flatDetailZoom(camera.zoom,controls.maxZoom):camera.zoom;const level=detailZoom>=4.2?3:detailZoom>=2.35?2:detailZoom>=1.45?1:0
     const key=mode+'|'+locale+'|'+level+'|'+JSON.stringify(layerStates)+'|'+overlayImages.size
     if(key===lastDrawState)return;lastDrawState=key
     ctx.clearRect(0,0,overlayCanvas.width,overlayCanvas.height)
@@ -552,26 +559,26 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(mapData[at+2]>=105)return 'forest'
    return 'plains'
  }
- function currentView():AtlasView{const x=clamp(controls.target.x/W+.5,0,1),y=clamp(controls.target.z/H+.5,0,1);return {x,y,zoom:camera.zoom,region:getRegionAt(x,y)}}
+ function currentView():AtlasView{const x=clamp(controls.target.x/W+.5,0,1),y=clamp(controls.target.z/H+.5,0,1);return {x,y,zoom:camera.zoom,maxZoom:controls.maxZoom,region:getRegionAt(x,y)}}
  function footprint():AtlasRoutePoint[]{if(fallback)return fallback.getFootprint?.()??[];camera.updateMatrixWorld();const ndc=[[-1,1],[1,1],[1,-1],[-1,-1]];return ndc.map(([x,y])=>{const near=new THREE.Vector3(x,y,-1).unproject(camera),far=new THREE.Vector3(x,y,1).unproject(camera),d=far.sub(near),t=Math.abs(d.y)>1e-6?-near.y/d.y:0;const pt=near.addScaledVector(d,t);return {x:pt.x/W+.5,y:pt.z/H+.5}})}
  function notify(force=false){
    const now=performance.now(),v=currentView()
-   if(!force&&lastView&&Math.abs(lastView.x-v.x)<.0005&&Math.abs(lastView.y-v.y)<.0005&&Math.abs(lastView.zoom-v.zoom)<.008&&lastView.region===v.region)return
+   if(!force&&lastView&&Math.abs(lastView.x-v.x)<.0005&&Math.abs(lastView.y-v.y)<.0005&&Math.abs(lastView.zoom-v.zoom)<.008&&lastView.maxZoom===v.maxZoom&&lastView.region===v.region)return
    if(!force&&now-lastViewStamp<135)return
-   lastView=v;lastViewStamp=now;root.dataset.cameraPhi=controls.getPolarAngle().toFixed(4);root.dataset.cameraTheta=controls.getAzimuthalAngle().toFixed(4);root.dataset.region=v.region??'plains';callbacks.onView?.({...v})
+   lastView=v;lastViewStamp=now;root.dataset.cameraPhi=controls.getPolarAngle().toFixed(4);root.dataset.cameraTheta=controls.getAzimuthalAngle().toFixed(4);root.dataset.region=v.region??'plains';root.dataset.maxZoom=controls.maxZoom.toFixed(2);callbacks.onView?.({...v})
  }
  type Transition={start:number;duration:number;from:THREE.Vector3;to:THREE.Vector3;fromZoom:number;toZoom:number;viaZoom?:number}
  let transition:Transition|null=null;let angleTransition:{start:number;duration:number;fromPhi:number;fromTheta:number;phi:number;theta:number}|null=null
  function focus(x:number,y:number,z?:number,durationMs=550){
    if(fallback){fallback.focus(x,y,z,durationMs);return}
-   const to=new THREE.Vector3(worldX(clamp(x,0,1)),mode==='3d'?elevation(x,y)*THREE.MathUtils.smoothstep(z??camera.zoom,7,13):0,worldZ(clamp(y,0,1))),endZoom=clamp(z??camera.zoom,.72,mode==='3d'?MAX_3D_ZOOM:14),longFlight=mode==='3d'&&durationMs>=1900&&to.distanceTo(controls.target)>W*.12;transition={start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp(durationMs,1,4500),from:controls.target.clone(),to,fromZoom:camera.zoom,toZoom:endZoom,viaZoom:longFlight?Math.min(2.7,camera.zoom,endZoom):undefined}
+   const to=new THREE.Vector3(worldX(clamp(x,0,1)),mode==='3d'?elevation(x,y)*THREE.MathUtils.smoothstep(z??camera.zoom,7,13):0,worldZ(clamp(y,0,1))),endZoom=clamp(z??camera.zoom,.72,controls.maxZoom),longFlight=mode==='3d'&&durationMs>=1900&&to.distanceTo(controls.target)>W*.12;transition={start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp(durationMs,1,4500),from:controls.target.clone(),to,fromZoom:camera.zoom,toZoom:endZoom,viaZoom:longFlight?Math.min(2.7,camera.zoom,endZoom):undefined}
  }
  function updateTransition(now:number){
    if(!transition)return
    const t=clamp((now-transition.start)/transition.duration,0,1),smooth=t*t*(3-2*t)
    const at=transition.from.clone().lerp(transition.to,smooth),delta=at.clone().sub(controls.target)
    controls.target.copy(at);camera.position.add(delta)
-   if(transition.viaZoom!==undefined){const u=t<.46?t/.46:(t-.46)/.54,v=u*u*(3-2*u);camera.zoom=t<.46?THREE.MathUtils.lerp(transition.fromZoom,transition.viaZoom,v):THREE.MathUtils.lerp(transition.viaZoom,transition.toZoom,v)}else camera.zoom=THREE.MathUtils.lerp(transition.fromZoom,transition.toZoom,smooth);camera.updateProjectionMatrix()
+   if(transition.viaZoom!==undefined){const u=t<.46?t/.46:(t-.46)/.54,v=u*u*(3-2*u);camera.zoom=t<.46?THREE.MathUtils.lerp(transition.fromZoom,transition.viaZoom,v):THREE.MathUtils.lerp(transition.viaZoom,transition.toZoom,v)}else camera.zoom=THREE.MathUtils.lerp(transition.fromZoom,transition.toZoom,smooth);camera.zoom=Math.min(camera.zoom,controls.maxZoom);camera.updateProjectionMatrix()
    if(t>=1){transition=null;notify(true)}
  }
  function applyCameraAngle(phi:number,theta:number){const r=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(r,phi,theta)));controls.update();fitStamp='';fitProjection()}
@@ -581,15 +588,15 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  function setMode(m:'2d'|'3d'){
    if(fallback){fallback.setMode(m);return}
    if(m===mode)return
-   angleTransition=null;
-   if(m==='2d'){savedCloseZoom=camera.zoom>14?camera.zoom:0;savedAngle={phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()};applyOrbitLimits(true)
+   angleTransition=null;transition=null;
+   if(m==='2d'){savedCloseZoom=camera.zoom>maximumFlatZoom()?camera.zoom:0;savedAngle={phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()};applyOrbitLimits(true)
      const d=camera.position.distanceTo(controls.target)
      camera.position.copy(controls.target).add(new THREE.Vector3(0,d,0.0001))
    }else{applyOrbitLimits(false)
      const d=Math.max(90,camera.position.distanceTo(controls.target));const v=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,savedAngle.phi,savedAngle.theta));camera.position.copy(controls.target).add(v)
    }
-   if(m==='3d'&&savedCloseZoom>14&&Math.abs(camera.zoom-14)<.08){camera.zoom=savedCloseZoom;camera.updateProjectionMatrix()}
-   if(m==='3d')savedCloseZoom=0;mode=m;clearLifeHover();if(m==='2d'){modelShadowActive=false;sun.castShadow=false;strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off'}controls.maxZoom=m==='3d'?MAX_3D_ZOOM:14;if(camera.zoom>controls.maxZoom){camera.zoom=controls.maxZoom;camera.updateProjectionMatrix()}syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
+   if(m==='3d'&&savedCloseZoom>controls.maxZoom&&Math.abs(camera.zoom-controls.maxZoom)<.08){camera.zoom=savedCloseZoom;camera.updateProjectionMatrix()}
+   if(m==='3d')savedCloseZoom=0;mode=m;clearLifeHover();if(m==='2d'){modelShadowActive=false;sun.castShadow=false;strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off'}controls.maxZoom=m==='3d'?MAX_3D_ZOOM:maximumFlatZoom();if(camera.zoom>controls.maxZoom){camera.zoom=controls.maxZoom;camera.updateProjectionMatrix()}syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
  }
  type LODEntry<M extends {root:THREE.Group}>={model:M;far:M;detail?:M;index:number;size:number}
  type ShipModel=ReturnType<typeof shipModel>|ReturnType<typeof farShipModel>
@@ -765,12 +772,12 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  }
  function layoutMarkers(){
    camera.updateMatrixWorld();
-   const w=width(),h=height(),zoom=camera.zoom
+   const w=width(),h=height(),zoom=camera.zoom,detailZoom=mode==='2d'?flatDetailZoom(zoom,controls.maxZoom):zoom
    const candidates:{e:MarkerElement;x:number;y:number;priority:number}[]=[]
    let groundedCorrections=0,waterAnchored=0,activeCathedral=0,activeArkheit=0,activeSeismit=0,activeMetronus=0,activeFer=0,activeAsaliy=0,activeKarve=0
    for(const e of markerRecords.values()){
-     const m=e.data,k=m.kind??'',visual=cityKind(k)?settlementAnchor(m.x,m.y):{x:m.x,y:m.y};let y=mode==='3d'?elevation(visual.x,visual.y):0
-     const show=markerVisible(m,zoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
+     const m=e.data,k=m.kind??'',visual=(cityKind(k)||sourceRegisteredModels.has(m.id))?settlementAnchor(m.x,m.y,m.id):{x:m.x,y:m.y};let y=mode==='3d'?elevation(visual.x,visual.y):0
+     const show=markerVisible(m,detailZoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
      if(m.id==='psd-131'&&e.model){
        if(strategy&&!vigervalPlatform){vigervalPlatformXY=visual;vigervalPlatform=createVigervalPlatform(visual.x,visual.y,W,H,elevation,land,e.model.scale.x);worldObjects.add(vigervalPlatform.group)}
        if(vigervalPlatform){vigervalPlatform.group.visible=mode==='3d'&&show&&zoom>=1.38;y=mode==='3d'?vigervalPlatform.top:0;root.dataset.vigervalPlatformHeight=vigervalPlatform.top.toFixed(3);root.dataset.vigervalPlatformTriangles=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.triangles:0);root.dataset.vigervalMasonryDepth=String(vigervalPlatform.masonryDepth);root.dataset.vigervalCausewayButtresses=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.causewayButtresses:0)}
@@ -847,7 +854,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
-       if(mapData&&cityKind(k)){
+       if(mapData&&(cityKind(k)||sourceRegisteredModels.has(m.id))){
          const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
          if(!grounded)waterAnchored++;else if(!land(m.x,m.y))groundedCorrections++
          e.button.dataset.modelGrounded=grounded?'true':'false'
@@ -858,7 +865,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
      if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&(o.geometry.getAttribute('bannerBend')||o.geometry.getAttribute('nativeClothBend')))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
      const lift=mode==='3d'&&e.model?.visible?(typeof e.model.userData.atlasLift==='number'?e.model.userData.atlasLift:((k==='capital'||k==='fortress')?.91:.49)):.09
-     const anchor=mode==='2d'?glyphAnchor(m,zoom):visual;viewV.set(worldX(anchor.x),(mode==='3d'?(m.id==='psd-131'?y:elevation(anchor.x,anchor.y)):0)+lift,worldZ(anchor.y)).project(camera)
+     const anchor=mode==='2d'?glyphAnchor(m,detailZoom):visual;viewV.set(worldX(anchor.x),(mode==='3d'?(m.id==='psd-131'?y:elevation(anchor.x,anchor.y)):0)+lift,worldZ(anchor.y)).project(camera)
      const x=(viewV.x+1)*w*.5,sy=(-viewV.y+1)*h*.5
      if(viewV.z<-1||viewV.z>1||x<-20||x>w+20||sy<-20||sy>h+20){e.button.hidden=true;if(e.model)e.model.visible=false;if(e.contact)e.contact.visible=false;if(m.id==='psd-131'&&vigervalPlatform)vigervalPlatform.group.visible=false;continue}
      candidates.push({e,x,y:sy,priority:markerPriority(k)+(k==='country-heraldry'&&mode==='3d'?20:0)+(e.button.dataset.tour==='true'?100:0)+(e.button.dataset.selected==='true'?1000:0)})
@@ -870,7 +877,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const b=e.button;b.hidden=collides
       if(collides)continue
       occupied.push({x,y});xset(b,'left',x);xset(b,'top',y)
-      b.dataset.labels=layerStates.labels===false?'off':'on';b.dataset.showname=mode==='3d'?(layerStates.labels===false?'0':'1'):((zoom>=2.3&&markerPriority(e.data.kind??'')>=7)||(zoom<1.6&&markerPriority(e.data.kind??'')===10)?'1':'0')
+      b.dataset.labels=layerStates.labels===false?'off':'on';b.dataset.showname=mode==='3d'?(layerStates.labels===false?'0':'1'):((detailZoom>=2.3&&markerPriority(e.data.kind??'')>=7)||(detailZoom<1.6&&markerPriority(e.data.kind??'')===10)?'1':'0')
       b.style.zIndex=String(2+priority)
    }
    root.dataset.settlementContacts=String(settlementContacts.group.children.filter(m=>m.visible).length);root.dataset.animatedBanners=String([...markerRecords.values()].reduce((n,e)=>n+(e.model?.visible?(e.model.userData.bannerCount??0):0),0))
@@ -878,7 +885,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
      root.dataset.activeCorrectedSettlements=String(groundedCorrections);root.dataset.waterAnchoredSettlements=String(waterAnchored)
      root.dataset.signatureCathedral=String(activeCathedral);root.dataset.signatureArkheitGate=String(activeArkheit);root.dataset.signatureSeismitHall=String(activeSeismit);root.dataset.signatureMetronusPalace=String(activeMetronus);root.dataset.signatureFerKeep=String(activeFer);root.dataset.signatureAsaliyHall=String(activeAsaliy);root.dataset.signatureKarveHall=String(activeKarve);if(root.dataset.groundedSettlementCorrections===undefined){
        const towns=atlasSource.labels.filter(p=>cityKind(p.kind))
-       root.dataset.groundedSettlementCorrections=String(towns.filter(p=>{const a=settlementAnchor(p.xy[0],p.xy[1]);return !land(p.xy[0],p.xy[1])&&land(a.x,a.y)}).length)
+       root.dataset.groundedSettlementCorrections=String(towns.filter(p=>{const a=settlementAnchor(p.xy[0],p.xy[1],p.id);return !land(p.xy[0],p.xy[1])&&land(a.x,a.y)}).length)
      }
    }
    hideOverlappingLabels(candidates,w,h,root)
@@ -1014,7 +1021,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       syncWorldMode()
       phase('life');await yieldPaint();if(disposed)return
       makeLife()
-      ecology=createEcology({width:W,height:H,bark:treeBark??undefined,barkHeight:treeBarkHeight??undefined,granite:materialMaps?.granite,riverBank:strategy.riverBank,shoreBank:strategy.shoreBank,freshwaterBank:strategy.freshwaterBank,roadDistance:strategy.roadDistance,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,urbanGround:districts?.isClearance,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>{const a=cityKind(p.kind)?settlementAnchor(p.xy[0],p.xy[1]):{x:p.xy[0],y:p.xy[1]};return [a.x,a.y] as [number,number]})})
+      ecology=createEcology({width:W,height:H,bark:treeBark??undefined,barkHeight:treeBarkHeight??undefined,granite:materialMaps?.granite,riverBank:strategy.riverBank,shoreBank:strategy.shoreBank,freshwaterBank:strategy.freshwaterBank,roadDistance:strategy.roadDistance,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,urbanGround:districts?.isClearance,excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>{const a=(cityKind(p.kind)||sourceRegisteredModels.has(p.id))?settlementAnchor(p.xy[0],p.xy[1],p.id):{x:p.xy[0],y:p.xy[1]};return [a.x,a.y] as [number,number]})})
       scene.add(ecology.vegetation,ecology.mist,ecology.outcrops);root.dataset.rockOutcrops=String(ecology.rockCount);root.dataset.cragOutcrops=String(ecology.cragCount);root.dataset.riparianClumps=String(ecology.bankClumps);strategy.setCloudBanks(ecology.cloudBanks);root.dataset.trees=String(ecology.treeCount);root.dataset.mediterraneanTrees=String(ecology.mediterraneanTotal);root.dataset.winterFirTotal=String(ecology.winterFirTotal);root.dataset.alpineFirTotal=String(ecology.alpineFirTotal);root.dataset.alpineExcluded=String(ecology.alpineExcluded);root.dataset.helziverFirTotal=String(ecology.helziverFirTotal);root.dataset.helziverMaxTreeSlope=String(ecology.maxHelzSlope.toFixed(3));root.dataset.strataTotal=String(ecology.strataTotal);root.dataset.deadTreeCount=String(ecology.deadTreeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
       if(routePoints.length)setRoute(routePoints,routeActive)
       phase('labels');await yieldPaint();if(disposed)return

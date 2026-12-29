@@ -1,7 +1,7 @@
 {
-  "version": "0.50.0",
+  "version": "0.118.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
-  "method": "Individually AI-assisted full-color painterly redraws, visually reviewed against the original color compositions and the author’s expressive layered, angular brushwork. Existing palettes and identities preserved.",
+  "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
     {
       "id": "amligelme",
@@ -855,17 +855,21 @@
       "path": "illustrations/verd.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "641a03dd40d48189f66b0f1c1bc5748eeb18cf736e36f02f5e0fd24e6d44865e",
-      "bytes": 342810,
-      "originalColorSha256": "e4c19dc7f06d6c3fbda0bd0665d4519ff1fee0e9d65af9ee8932cd5088bf9652",
-      "previousSha256": "ae081aafd20590d47c63a26964af7abe26cd52b37fc0d43f912faacfec6edf37",
+      "sha256": "17c89f7e78a65cf02e16eb584d0001e0ef55a273be3c972861706e8ed92b20cb",
+      "bytes": 387120,
       "thumbnail": {
         "path": "illustrations/thumbs/verd.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "f07ab9e83689adaf91991e58eb0676a4f37e8f4330b802e662772c58990ecaf1",
-        "bytes": 42970
-      }
+        "width": 440,
+        "height": 248,
+        "sha256": "2ab62ae52d092a9921a8e9d7946ea1d6a52bebe1fc6320e4db4da0149bb4bf35",
+        "bytes": 32074
+      },
+      "revision": "0.118.0",
+      "previousSha256": "641a03dd40d48189f66b0f1c1bc5748eeb18cf736e36f02f5e0fd24e6d44865e",
+      "previousColorRevisions": [
+        "ae081aafd20590d47c63a26964af7abe26cd52b37fc0d43f912faacfec6edf37"
+      ],
+      "originalColorSha256": "e4c19dc7f06d6c3fbda0bd0665d4519ff1fee0e9d65af9ee8932cd5088bf9652"
     },
     {
       "id": "vigerval",
@@ -1401,6 +1405,190 @@
       "bytes": 321312,
       "originalColorSha256": "11c559cf2909fa0d05bf27b42a24fd4395e3a1f5115a3f5c3a37b55a0d1a0505",
       "previousSha256": "f39cb354da1fd860468b1853400fe2bdaecebf1fc3ee64b815e26742e7544795"
+    },
+    {
+      "id": "hidden-ponds",
+      "category": "environment",
+      "path": "illustrations/hidden-ponds.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "fb2ada2d5946de14865b295fab8a11257fa5433bb26ab90cf5a03df952abaa73",
+      "bytes": 346046,
+      "thumbnail": {
+        "path": "illustrations/thumbs/hidden-ponds.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "2eb642f6712d61c79220885e94e58a2b7b9e91ad569bfe6ab18a9f0f6c30e02d",
+        "bytes": 24984
+      },
+      "revision": "0.118.0",
+      "previousSha256": "1be06f16f6838bbaa523503e7ad5358a3e3d8f7f5402af072b7e46bf00381efe",
+      "previousColorRevisions": [],
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-142.webp",
+      "sourceMapSha256": "bbe6cc423339cd489f686facaa358b6f1416cbc95cae97efe247a710989f80b8"
+    },
+    {
+      "id": "irvainen-north-city",
+      "category": "environment",
+      "path": "illustrations/irvainen-north-city.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "235acf65a36516a366ad5081e0166ba543405fdc92f95437b75c21516dca0c4c",
+      "bytes": 147776,
+      "thumbnail": {
+        "path": "illustrations/thumbs/irvainen-north-city.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "f738ebd2dea8334640c08ab718098f9cfac39d055655be39f23a797978be9c2d",
+        "bytes": 22698
+      },
+      "revision": "0.118.0",
+      "previousSha256": "96529b7df73ff832fc6df0b16360504a3039825eca9f97b0aec155fb501c76fe",
+      "previousColorRevisions": [],
+      "origin": "source-map-study",
+      "sourceMapPath": "places/supp-irvainen-north-city.webp",
+      "sourceMapSha256": "59cc410bdb9f929d6ffee6668fe098bae67802f6133f79be3e1f2fa8d92202d4"
+    },
+    {
+      "id": "imp-colony",
+      "category": "environment",
+      "path": "illustrations/imp-colony.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "6649ae1231f31fbc0830bd253898d64267cb7e854adad178195d5028eef669d0",
+      "bytes": 313588,
+      "thumbnail": {
+        "path": "illustrations/thumbs/imp-colony.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "bcaedc0dc8ed6e27b01d60267fc6bdecd455ede02e209f88abf5cb48a00fc90a",
+        "bytes": 28992
+      },
+      "revision": "0.118.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-166.webp",
+      "sourceMapSha256": "8342f42f38fd06acd6b8d23749a9d5723d118094cfa3b16dcdd60707e808b5a0"
+    },
+    {
+      "id": "arnill-ponds",
+      "category": "environment",
+      "path": "illustrations/arnill-ponds.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "803304f7e9812a6945f6f46e8d7ce95fa7f835aedd9791970b6bdd78f9d35722",
+      "bytes": 453526,
+      "thumbnail": {
+        "path": "illustrations/thumbs/arnill-ponds.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "ec4b9b6e8517d848a62f241e7814d000cb306d831d67c6ff8eb42fd54ef7f5e5",
+        "bytes": 33596
+      },
+      "revision": "0.118.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-152.webp",
+      "sourceMapSha256": "cd8c82c39540104a9f0edb2e2250415f165b58e615638a3e3cb0b90f1af21ec3"
+    },
+    {
+      "id": "peak-indram",
+      "category": "environment",
+      "path": "illustrations/peak-indram.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "5edb60b3470b0f15b5a6c196760a642d1dbb22f08393e15bce085c874f6fd185",
+      "bytes": 263346,
+      "thumbnail": {
+        "path": "illustrations/thumbs/peak-indram.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "6ad7e8dd539ccc13e945072e4bdfc2e99df55772ce68eeeb85ab5fcf98cfc387",
+        "bytes": 17506
+      },
+      "revision": "0.118.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/psd-156.webp",
+      "sourceMapSha256": "b57390797e1c24f9d061fd351624a85a056f4eca2e50f2deee4b0a60adf00652"
+    },
+    {
+      "id": "irvainen-east-village",
+      "category": "environment",
+      "path": "illustrations/irvainen-east-village.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "f592a72ab49539c0a1530a5c36c78e7cdd65261b82e2729f079754f692db1316",
+      "bytes": 120556,
+      "thumbnail": {
+        "path": "illustrations/thumbs/irvainen-east-village.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "6b3fbde66b8954afbb022edd668a62508eac858c346260380018b11add5da2a2",
+        "bytes": 18606
+      },
+      "revision": "0.118.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/supp-irvainen-east-village.webp",
+      "sourceMapSha256": "1859789c2e188a1e0b37986813035fe60adf520a9dc916c575bc321a56dc1319"
+    },
+    {
+      "id": "irvainen-innereast-village",
+      "category": "environment",
+      "path": "illustrations/irvainen-innereast-village.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "aa637a2178449042243d08166b3c38e63030050ebb97e04e6bc902840cadd6a5",
+      "bytes": 142144,
+      "thumbnail": {
+        "path": "illustrations/thumbs/irvainen-innereast-village.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "4303047bd588301bf6aa33a8eefda1c755d06cbfc40833b177f7cf0d3a67f5ae",
+        "bytes": 25828
+      },
+      "revision": "0.118.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/supp-irvainen-innereast-village.webp",
+      "sourceMapSha256": "094a75875abf6f072a7a4dd75b0176877b3125d112f8b41a9ae69c0741176e5d"
+    },
+    {
+      "id": "irvainen-west-village",
+      "category": "environment",
+      "path": "illustrations/irvainen-west-village.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "a9cb5fa5dfe7ebfcb64cf1f6e312e87d6ed5c4123c957a11d4102c7c18d14b9a",
+      "bytes": 144338,
+      "thumbnail": {
+        "path": "illustrations/thumbs/irvainen-west-village.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "1c3e53d0d0af6d30af4c4ecadb6178353a1f97a23127dcbf329e11f94de4a8bc",
+        "bytes": 25284
+      },
+      "revision": "0.118.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/supp-irvainen-west-village.webp",
+      "sourceMapSha256": "ee6a559e17e8c37395902b2bffcfe85a0c0a52c8f42cd8ca7cb0b2cc2507f201"
+    },
+    {
+      "id": "irvainen-south-village",
+      "category": "environment",
+      "path": "illustrations/irvainen-south-village.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "91cbe1c9cbd309270386a808692a90f7f0c7f87aa7ff2320d3c1f1abee3f04c9",
+      "bytes": 123114,
+      "thumbnail": {
+        "path": "illustrations/thumbs/irvainen-south-village.webp",
+        "width": 560,
+        "height": 373,
+        "sha256": "233c275385c18a02d3854c2d09a5e778ac3af85140ee6a11bd7ca38ba1f52ebc",
+        "bytes": 18900
+      },
+      "revision": "0.118.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/supp-irvainen-south-village.webp",
+      "sourceMapSha256": "01ff0abb43c04533269d95187670ed8562c6b275802ebb496ed056a45749190d"
     }
   ]
 }

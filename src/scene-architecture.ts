@@ -312,9 +312,10 @@ const P:Palette[]=[
  {wall:'#a0a7a3',trim:'#bec4b8',shadow:'#616964',roof:'#404e5a',wood:'#64523e',plaster:'#b9b7a5',metal:'#787c6d',cloth:'#766777',floor:'#8e9384',snow:false},
  {wall:'#b7b19b',trim:'#cfcab0',shadow:'#797e71',roof:'#4a615a',wood:'#70523c',plaster:'#d7cbb1',metal:'#7c826b',cloth:'#a17a4b',floor:'#9d9580',snow:false}
 ]
-function palette(id:string,arch:string){const n=Number(id.split('-').at(-1));if([179,180,182].includes(n))return {...P[2],wall:n===179?'#cbb084':n===180?'#c9b58d':'#c6ac83',trim:'#e0ca9a',shadow:'#8c795c',roof:n===179?'#9a644b':'#935f45',floor:'#b6a389'};
+function palette(id:string,arch:string){if(id.startsWith('supp-irvainen-'))return {...P[2],wall:'#d0b98c',trim:'#e5cd9f',shadow:'#90724d',roof:'#a46137',wood:'#674a31',plaster:'#d9c494'};const n=Number(id.split('-').at(-1));if([179,180,182].includes(n))return {...P[2],wall:n===179?'#cbb084':n===180?'#c9b58d':'#c6ac83',trim:'#e0ca9a',shadow:'#8c795c',roof:n===179?'#9a644b':'#935f45',floor:'#b6a389'};
 if([157,158,159,160,161].includes(n))return {...(n===161?P[3]:P[2]),wall:n===161?'#828b8c':n===157?'#ab9980':n===158?'#bdb6a2':n===159?'#a79b81':'#b0a38a',trim:n===161?'#a8a99f':'#d0c0a1',roof:n===161?'#3b4651':n===158?'#575d5b':'#665145',cloth:'#73584b'};
 if([162,163,164].includes(n))return {...P[2],wall:n===162?'#c3b392':n===163?'#b4aa97':'#b6aa91',roof:n===163?'#4e5e60':'#955e44',trim:'#d0bf9e',cloth:'#696b53'};
+if(n===142)return {...P[4],wall:'#8e958e',trim:'#c1bdb0',shadow:'#5b6461',roof:'#39484b',wood:'#665542',plaster:'#a5a391'};
 if(n===140||n===143)return {...P[4],wall:n===140?'#878e76':'#a2a08d',trim:'#b6b49b',roof:'#485447',wood:'#5f4f3c',plaster:'#a7a78d',cloth:'#64724e'};
 if(n===138)return {...P[4],wall:'#a19a84',roof:'#4e5b59',trim:'#c9c0a6'};
 if(n===144||n===151)return {...P[3],wall:n===144?'#a2a7a2':'#a8a18d',roof:'#46545d',trim:'#c1b7a0'};
@@ -663,6 +664,46 @@ function hamlet(g:Sculpt,p:Palette,k:number){
  for(let i=0;i<6;i++){g.b('wood',p.wood,-.25+i*.043,.039,.23,.008,.073,.008);if(i<5)g.rod('wood',p.wood,V(-.25+i*.043,.050,.23),V(-.25+(i+1)*.043,.050,.23),.004)}
  g.c('stone',p.shadow,-.17,.029,-.19,.034,.049);g.c('stone',p.trim,-.17,.058,-.19,.039,.014);g.c('dark','#4c5550',-.17,.066,-.19,.029,.003)
 }
+/** Hidden Ponds: compact stone-roof village silhouette on the documented island. */
+function hiddenPondsVillage(g:Sculpt,p:Palette,k:number){
+ const terraceBase=terrace(g,p,0,0,.70,.58,.043)
+ const center=terraceBase.at(0,0,0);road(center,p,0,.08,.12,.46);road(center,p,0,.05,.56,.085,Math.PI/2)
+ squareTower(center,p,-.06,-.14,.13,.31,true,k);house(center,p,.14,-.13,.20,.20,.16,.11,.08,true,k+1)
+ house(center,p,-.23,.04,.15,.19,.13,.105,-.12,true,k+2);house(center,p,.23,.13,.14,.17,.12,.09,.15,true,k+3)
+ house(center,p,-.16,.19,.15,.15,.115,.085,-.06,true,k+4);house(center,p,.02,.19,.12,.15,.11,.075,.18,true,k+5)
+ for(const side of [-1,1]){wall(center,p,[side*.34,-.26],[side*.34,.25],.073,.032);wall(center,p,[side*.34,-.26],[0,-.26],.073,.032)}
+ step(g,p,0,.30,.14)
+}
+/** Match the small red roof cluster of Arnill, without inventing civic lore. */
+function irvainenVillage(g:Sculpt,p:Palette,k:number,city=false){
+ road(g,p,0,.04,.13,city?.62:.37);house(g,p,-.12,-.07,city?.22:.17,.20,.15,.11,.08*(k%3-1),true,k);house(g,p,.13,-.09,.17,.19,.14,.10,.17,true,k+1)
+ house(g,p,.12,.13,.15,.16,.12,.085,-.18,true,k+2);house(g,p,-.15,.14,.13,.16,.11,.08,.16,true,k+3)
+ if(city){house(g,p,0,-.27,.24,.22,.19,.133,0,true,k+4);house(g,p,.28,.03,.17,.20,.14,.10,-.12,true,k+5);house(g,p,-.28,.03,.17,.20,.14,.10,.11,true,k+6);road(g,p,0,.04,.58,.09,Math.PI/2)}
+}
+function arnillPondsVillage(g:Sculpt,p:Palette,k:number){
+ p={...p,roof:'#8a5037',wall:'#ad9d78',trim:'#d2c29a',wood:'#69513b'};road(g,p,0,0,.14,.47)
+ house(g,p,-.17,-.10,.20,.21,.18,.125,-.1,true,k);house(g,p,.16,-.13,.15,.19,.14,.10,.16,true,k+1)
+ house(g,p,.13,.14,.20,.16,.13,.10,-.18,true,k+2);house(g,p,-.20,.16,.15,.15,.11,.09,.07,true,k+3)
+ g.c('stone',p.shadow,0,.028,.17,.044,.056);g.c('stone',p.trim,0,.06,.17,.049,.013);g.c('dark','#384845',0,.068,.17,.033,.004)
+}
+/** Source glyph is a tower standing on a pointed rock; the council's history is described separately. */
+function indramPeakTower(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#c4b49a',trim:'#dcccb4',shadow:'#867c70',roof:'#a96a42',metal:'#9b784c'}
+ // An irregular rock peak, tall round shaft and open belvedere match the source tower silhouette.
+ const rock=new THREE.IcosahedronGeometry(1,1);for(let i=0;i<9;i++){const a=i*TAU/9;g.add(rock,'stone',i%3===0?p.shadow:p.wall,Math.cos(a)*.13,.075+Math.sin(a*3)*.025,Math.sin(a)*.13,.13,.14,.14,.13,a,.22)}
+ const a=g.at(0,.145,0),r=.066,h=.31; a.c('stone',p.shadow,0,.018,0,r*1.45,.036);a.c('stone',p.trim,0,.043,0,r*1.28,.014);a.c('stone',p.wall,0,.175,0,r,.26)
+ for(const y of [.082,.19,.282])a.c('stone',p.trim,0,y,0,r*1.025,.010);for(let i=0;i<6;i++){const q=i*TAU/6;windowArch(a,p,Math.sin(q)*r*.97,.16+(i%2)*.065,Math.cos(q)*r*.97,.022,.045,q,i===k%6)}
+ a.c('stone',p.shadow,0,h+.006,0,r*1.27,.030);a.c('stone',p.trim,0,h+.025,0,r*1.40,.016);const galleryR=r*1.14;
+ for(let i=0;i<10;i++){const q=i*TAU/10,x=Math.sin(q)*galleryR,z=Math.cos(q)*galleryR; a.c('stone',p.trim,x,h+.063,z,.0085,.071);a.c('stone',p.shadow,x,h+.030,z,.012,.010);a.c('stone',p.trim,x,h+.101,z,.013,.015);const next=(i+1)*TAU/10;for(let j=0;j<5;j++){const t=j/5,u=(j+1)/5;const pt=(v:number)=>V(galleryR*Math.sin(q+(next-q)*v),h+.084+.023*Math.sin(Math.PI*v),galleryR*Math.cos(q+(next-q)*v));a.rod('stone',p.trim,pt(t),pt(u),.005)}}
+ a.c('stone',p.shadow,0,h+.116,0,r*1.41,.022);a.c('stone',p.trim,0,h+.131,0,r*1.46,.013); const roof=new THREE.LatheGeometry([new THREE.Vector2(r*1.60,0),new THREE.Vector2(r*1.54,.013),new THREE.Vector2(r*.86,.058),new THREE.Vector2(r*.22,.119),new THREE.Vector2(.003,.145)],20);a.mesh(roof,'slate',p.roof,0,h+.137,0,0,[.9,1.2]);a.rod('metal',p.metal,V(0,h+.279,0),V(0,h+.316,0),.003)
+ step(g,p,0,.22,.12)
+}
+/** The colony appears as a compact gray cluster on its coastal peninsula. */
+function impColony(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#777b76',trim:'#a0a297',roof:'#454c51',wood:'#625544',shadow:'#474e4d'}
+ house(g,p,0,-.10,.21,.24,.15,.12,.08,true,k);house(g,p,-.19,.07,.14,.18,.12,.09,.2,true,k+1);house(g,p,.19,.12,.16,.17,.11,.095,-.2,true,k+2)
+ roundTower(g,p,.16,-.13,.048,.18,true,k+3);road(g,p,0,.12,.12,.29);wall(g,p,[-.27,-.18],[.27,-.18],.08,.032)
+}
 function riverTown(g:Sculpt,p:Palette,k:number){
  road(g,p,-.04,0,.14,.73);road(g,p,0,.17,.67,.13)
  house(g,p,-.25,-.08,.18,.25,.16,.13,-.10,true,k)
@@ -844,7 +885,10 @@ function gothicPinnacle(g:Sculpt,p:Palette,x:number,z:number,r:number,h:number,k
  for(const y of [h*.22,h*.53,h*.78,h*.86]){a.c('stone',p.trim,0,y,0,r*1.08,.013);a.c('stone',p.shadow,0,y-.008,0,r*1.02,.008)}
  for(let j=0;j<8;j++){const t=j*TAU/8,xx=Math.sin(t)*r*.89,zz=Math.cos(t)*r*.89;a.rod('stone',p.trim,V(xx,.035,zz),V(xx,h*.82,zz),r*.13);if(j%2===0)windowArch(a,p,Math.sin(t)*r*.975,h*.39,Math.cos(t)*r*.975,r*.42,h*.28,t,(j+k)%3===0)}
  a.c('stone',p.shadow,0,h*.87,0,r*1.20,.045);a.c('stone',p.trim,0,h*.90,0,r*1.18,.015);
- const rh=r*3.9,geo=new THREE.LatheGeometry([new THREE.Vector2(r*1.14,0),new THREE.Vector2(r*.96,.022),new THREE.Vector2(r*.55,rh*.48),new THREE.Vector2(r*.25,rh*.78),new THREE.Vector2(.004,rh)],8);a.mesh(geo,'slate',p.roof,0,h*.9+.012,0,0,[r*TAU/.12,rh/.12]);a.rod('metal',p.metal,V(0,h*.9+rh,0),V(0,h*.9+rh+.085,0),.0038);a.b('metal',p.metal,0,h*.9+rh+.060,0,.045,.004,.005)
+ const rh=r*3.9,geo=new THREE.LatheGeometry([new THREE.Vector2(r*1.14,0),new THREE.Vector2(r*.96,.022),new THREE.Vector2(r*.55,rh*.48),new THREE.Vector2(r*.25,rh*.78),new THREE.Vector2(.004,rh)],8);a.mesh(geo,'slate',p.roof,0,h*.9+.012,0,0,[r*TAU/.12,rh/.12]);
+ // WEND has no real-world religious crosses: a turned bronze spear finial,
+ // with a narrow collar and taper, completes every Gothic pinnacle instead.
+ const tip=h*.9+rh+.008,finial=new THREE.LatheGeometry([new THREE.Vector2(0,0),new THREE.Vector2(.004,0),new THREE.Vector2(.004,.021),new THREE.Vector2(.009,.026),new THREE.Vector2(.010,.032),new THREE.Vector2(.006,.039),new THREE.Vector2(.007,.049),new THREE.Vector2(.0035,.066),new THREE.Vector2(0,.077)],12);a.mesh(finial,'metal',p.metal,0,tip,0)
 }
 function tallGothicCity(g:Sculpt,p:Palette,k:number,authored=false){
  // Vigerval's authored identity is a cathedral city rather than a solitary
@@ -1386,15 +1430,15 @@ function indramPort(g:Sculpt,p:Palette,k:number){
  }
 }
 
-const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'outpost','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
+const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'outpost','psd-150':'outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-143':'lakeside-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-177':'mountain-town','psd-179':'honar-town','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'lakeside-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-177':'mountain-town','psd-179':'honar-town','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id='',enhanced=false){
  const authored=enhanced&&id==='psd-131'&&!!signatureCathedral,authoredGate=enhanced&&id==='psd-137'&&!!arkheitGate,authoredHall=enhanced&&id==='psd-141'&&!!seismitHall,authoredPalace=enhanced&&id==='psd-181'&&!!metronusPalace,authoredKeep=enhanced&&id==='psd-146'&&!!ferKeep,authoredCouncil=enhanced&&id==='psd-145'&&!!councilSignature.group,authoredWinter=enhanced&&id==='psd-173'&&!!winterSignature.group;
- const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+((arch.startsWith('honar-')||arch==='mountain-town')?id+':':'')+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':authoredKeep?':authored-fer-keep':authoredCouncil?':authored-asaliy-hall':authoredWinter?':authored-karve-hall':'')
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(id.startsWith('supp-irvainen-')?(kind==='city'?'irvainen-city':'irvainen-village'):(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet')),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+((arch.startsWith('honar-')||arch==='mountain-town')?id+':':'')+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':authoredKeep?':authored-fer-keep':authoredCouncil?':authored-asaliy-hall':authoredWinter?':authored-karve-hall':'')
  if(!templates.has(key)){
   const g=new Sculpt()
   if(arch==='asaliy-council')civicCapital(g,p,k,authoredCouncil)
@@ -1418,6 +1462,11 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='walled-market')walledMarket(g,p,k)
   else if(arch==='market-capital'||arch==='district')district(g,p,k,arch==='market-capital')
   else if(arch==='hamlet')hamlet(g,p,k)
+  else if(arch==='hidden-ponds-village')hiddenPondsVillage(g,p,k)
+  else if(arch==='arnill-ponds-village')arnillPondsVillage(g,p,k)
+  else if(arch==='irvainen-city'||arch==='irvainen-village')irvainenVillage(g,p,k,arch==='irvainen-city')
+  else if(arch==='indram-peak-tower')indramPeakTower(g,p,k)
+  else if(arch==='imp-colony')impColony(g,p,k)
   else if(arch==='river-town')riverTown(g,p,k)
   else if(arch==='harbor'||arch==='harbor-capital')harbor(g,p,k,arch==='harbor-capital')
   else if(arch==='temple')cathedral(g,p,0,0,k)

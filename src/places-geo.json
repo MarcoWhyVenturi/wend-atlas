@@ -1,18 +1,8 @@
 {
-  "psd-138": {
-    "en": "Astravar is marked among the western settlements of Niiz, inland from its coastal harbours. Its location belongs to the same broad river country as Arkheit; a separate city history has yet to be established.",
-    "ru": "Астравар отмечен среди западных поселений Нииза, в глубине земли от прибрежных гаваней. Он находится в той же обширной речной области, что и Архейт; самостоятельная история города пока не установлена.",
-    "uk": "Астравар позначений серед західних поселень Ніїзу, у глибині суходолу від прибережних гаваней. Він розташований у тій самій широкій річковій області, що й Архейт; окрему історію міста ще не встановлено."
-  },
-  "psd-139": {
-    "en": "The map shows a settlement on the River Evr, west of Lake Rin. An older map calls it a camp rather than a settlement; the date and meaning of this change remain unknown.",
-    "ru": "На карте показано селение на реке Эвр, западнее озера Рин. В старом варианте карты оно названо лагерем; дата и смысл различия неизвестны.",
-    "uk": "На мапі показано поселення на річці Евр, західніше озера Рін. У давнішому варіанті мапи воно назване табором; дата й значення цієї відмінності невідомі."
-  },
   "psd-142": {
-    "en": "The Hidden Ponds are drawn within the sheltered waters of central Ebb, near the great lake. Their name and position are cartographic facts; no separate legend about the ponds is asserted.",
-    "ru": "Скрытые пруды отмечены в тихих водах центрального Эбба, рядом с большим озером. Их название и положение подтверждает карта; отдельную легенду о прудах источники не устанавливают.",
-    "uk": "Приховані ставки позначені в тихих водах центрального Еббу, поруч із великим озером. Їхню назву й розташування підтверджує мапа; окрему легенду про ставки джерела не встановлюють."
+    "en": "Hidden Ponds is the small island settlement of Ebb on Lake Natanlialel, north of the Community of Ebb and southwest of Nafaret.",
+    "ru": "Скрытые пруды - небольшое островное поселение Эбба на озере Натанлиалель, к северу от Общины Эбба и к юго-западу от Нафарета.",
+    "uk": "Приховані ставки - невелике острівне поселення Еббу на озері Натанліалель, на північ від Громади Еббу та на південний захід від Нафарета."
   },
   "psd-143": {
     "en": "Nafaret lies on the eastern side of the lake system in Ebb. The authorial cartographic editions preserve differing names for this position; the atlas retains the selected map's form without resolving its chronology.",
@@ -24,30 +14,15 @@
     "ru": "Эмаритт стоит на северных равнинах рядом с горной областью Эмарита. В сохранившихся редакциях карты встречаются разные формы названия; положение сохранено без неподтвержденной истории.",
     "uk": "Емарітт стоїть на північних рівнинах поблизу гірської області Емаріту. У збережених редакціях мапи трапляються різні форми назви; розташування збережено без непідтвердженої історії."
   },
-  "psd-151": {
-    "en": "Lok Igan is a city in the mountain-bordered eastern approaches of Kotenton. It is marked on the route between the central continent and the eastern lands, west of the Azur gate area.",
-    "ru": "Лок Иган, город у горных подступов к Котентону. На карте он отмечен на пути из центральной части материка к восточным землям, западнее области врат Азур.",
-    "uk": "Лок Іган, місто біля гірських підступів до Котентону. На мапі воно позначене на шляху з центральної частини материка до східних земель, західніше області брами Азур."
-  },
   "psd-152": {
-    "en": "The Arnill Ponds lie in the eastern country near Lake Arnill. The map distinguishes the ponds from the larger lake; the two named features are kept separate in this atlas.",
-    "ru": "Арнильские пруды находятся в восточных землях рядом с озером Арниль. Карта отличает пруды от большого озера; эти два ориентира сохранены отдельно.",
-    "uk": "Арнільські ставки лежать у східних землях поруч з озером Арніль. Мапа відрізняє ставки від великого озера; ці два орієнтири збережено окремо."
-  },
-  "psd-158": {
-    "en": "Ferenz is shown on the south-eastern shore of Indram, overlooking the water that borders the realm. Details beyond this original geographic record remain unconfirmed.",
-    "ru": "Ференз отмечен на юго-восточном берегу Индрама, у водной границы державы. Сведения помимо этого географического свидетельства пока не подтверждены.",
-    "uk": "Ференз позначений на південно-східному березі Індраму, біля водної межі держави. Відомості поза цим географічним свідченням ще не підтверджені."
+    "en": "Arnill Ponds is a small settlement west of Lake Arnill, in the forest country of Kotenton.",
+    "ru": "Арнильские пруды - небольшое селение к западу от озера Арниль, в лесных землях Котентона.",
+    "uk": "Арнільські ставки - невелике поселення на захід від озера Арніль, у лісових землях Котентону."
   },
   "psd-166": {
-    "en": "Imp Colony is shown near the western coast below the Nirim Mountains. Its colonial designation is part of the original map; its origin, inhabitants and history are not inferred from its name alone.",
-    "ru": "Колония Имп отмечена у западного побережья южнее гор Ниримы. Ее обозначение взято с авторской карты; происхождение, население и история не выводятся из одного названия.",
-    "uk": "Колонію Імп позначено поблизу західного узбережжя південніше гір Ніріми. Її позначення взято з авторської мапи; походження, населення й історія не виводяться з однієї назви."
-  },
-  "psd-170": {
-    "en": "Shtavern stands near the eastern lake-and-forest region of Kotenton. The city is marked on the original map north of Vegeliad and near the waters of Arnill.",
-    "ru": "Штаверн расположен в восточной озерно-лесной области Котентона. На исходной карте город стоит севернее Вегелиада, рядом с водами Арниля.",
-    "uk": "Штаверн розташований у східній озерно-лісовій області Котентону. На вихідній мапі місто стоїть північніше Вегеліада, поруч із водами Арніля."
+    "en": "Imp Colony is a settlement on the western coastal projection of the continental lands near the Cream Islands, south of the Nirim Mountains.",
+    "ru": "Колония Имп - селение на западном побережье материковых земель вблизи Сливочных островов, к югу от гор Ниримы.",
+    "uk": "Колонія Імп - поселення на західному узбережжі материкових земель поблизу Вершкових островів, на південь від гір Ніріми."
   },
   "psd-171": {
     "en": "Irbil is a small island settlement off the northern coast of Kotenton. Its position is marked separately from the mainland cities and the nearby mountain route.",
@@ -89,25 +64,10 @@
     "ru": "Океан Ризери лежит северо-восточнее основного материка. Его открытые воды показаны за Ставером и восточным побережьем, с навигационными линиями авторской карты.",
     "uk": "Океан Різері лежить північно-східніше основного материка. Його відкриті води показані за Ставером і східним узбережжям, із навігаційними лініями авторської мапи."
   },
-  "author-export-1": {
-    "en": "The Ocean of the Warm Wind surrounds the southern and south-western approaches to the continent and Honar. Its recorded name is a geographic designation, not a claim about weather on a particular day.",
-    "ru": "Океан Теплого Ветра окружает южные и юго-западные подступы к материку и Хонару. Его название является географическим обозначением, а не сведением о погоде в конкретный день.",
-    "uk": "Океан Теплого Вітру оточує південні та південно-західні підступи до материка й Хонару. Його назва є географічним позначенням, а не відомістю про погоду конкретного дня."
-  },
-  "author-export-2": {
-    "en": "The Ville Ocean lies beyond the southern and eastern lands, towards the remote archipelago of Irvainen. The atlas follows the spelling confirmed by the world records.",
-    "ru": "Океан Вилль лежит за южными и восточными землями, по направлению к далекому архипелагу Ирвайнен. Форма названия следует подтвержденным текстовым свидетельствам.",
-    "uk": "Океан Вілль лежить за південними та східними землями, у напрямку до далекого архіпелагу Ірвайнен. Форма назви відповідає підтвердженим текстовим свідченням."
-  },
   "author-export-3": {
     "en": "The uncharted lands of Vargen are scattered islands in the north-western sea. Snowy and green shores appear together in the original map; the sea routes and reefs are pictorial, not measured navigation data.",
     "ru": "Неизвестные земли Варгена — россыпь островов в северо-западном море. На карте соседствуют снежные и зеленые берега; морские линии и рифы показаны художественно, без навигационных измерений.",
     "uk": "Невідомі землі Варгену — розсип островів у північно-західному морі. На мапі сусідять засніжені й зелені береги; морські лінії та рифи зображено художньо, без навігаційних вимірів."
-  },
-  "author-export-22": {
-    "en": "Lake Vatuno is the inland lake of western Honar. The nearby Peak of Idis is associated with the island's magical traditions; their exact historic relationship is preserved without new speculation.",
-    "ru": "Озеро Ватуно — внутренний водоем западного Хонара. Близлежащий Пик Идиса связан с магическими традициями острова; точные подробности этой истории не дополняются домыслами.",
-    "uk": "Озеро Ватуно — внутрішня водойма західного Хонару. Сусідній Пік Ідіса пов’язаний із магічними традиціями острова; точні подробиці цієї історії не доповнюються припущеннями."
   },
   "author-export-24": {
     "en": "The Eye of Latgun is a lake in the snowy northern interior of Staver. The authorial map preserves its distinctive name and position among the island's cold mountains.",
@@ -134,21 +94,6 @@
     "ru": "Авторская карта отмечает область сражений с большими могилами у западного рубежа. Отметка связана с этой географией; без источника атлас не назначает ей конкретную битву или дату.",
     "uk": "Авторська мапа позначає область битв із великими могилами біля західного рубежу. Позначка пов’язана з цією географією; без джерела атлас не приписує їй конкретної битви чи дати."
   },
-  "author-export-52": {
-    "en": "Lake Rin is a body of water in the western lands of Niiz, connected in the cartographic setting to the River Evr and nearby settlements.",
-    "ru": "Озеро Рин расположено в западных землях Нииза и на карте связано с рекой Эвр и близлежащими поселениями.",
-    "uk": "Озеро Рін розташоване в західних землях Ніїзу й на мапі пов’язане з річкою Евр та сусідніми поселеннями."
-  },
-  "author-export-67": {
-    "en": "The Nirim Mountains stretch across the southern mainland, forming a mountainous barrier near the coastal lands associated with the Cream Islands. Repeated labels identify the same broader range.",
-    "ru": "Горы Ниримы тянутся по южной части материка, образуя горный барьер близ прибрежных земель, связанных со Сливочными островами. Повторяющиеся подписи обозначают одну большую цепь.",
-    "uk": "Гори Ніріми простягаються південною частиною материка, утворюючи гірський бар’єр поблизу прибережних земель, пов’язаних із Вершковими островами. Повторювані підписи позначають один великий хребет."
-  },
-  "author-export-77": {
-    "en": "The Sea of Selirium is shown off the southern mainland near the Cream Islands. The cartographic name is preserved without inferring that similarly named magical substances share its origin.",
-    "ru": "Море Селириума отмечено у южных берегов материка близ Сливочных островов. Картографическое название сохранено без предположения об общем происхождении с похожим названием магического вещества.",
-    "uk": "Море Селіріуму позначене біля південних берегів материка поблизу Вершкових островів. Картографічну назву збережено без припущення про спільне походження зі схожою назвою магічної речовини."
-  },
   "author-export-84": {
     "en": "The Harmaront Mountains occupy a part of the central continent west of the Great Shira. The cities of Vigerval, Kerrot and Eskop stand in the wider river-and-mountain landscape.",
     "ru": "Горы Хармаронта занимают часть центрального материка западнее Великой Ширы. В более широкой речной и горной области находятся Вигерваль, Керрот и Эскоп.",
@@ -163,40 +108,5 @@
     "en": "The Terrible Lands of the Void are marked on the south-western coast of Okaime, near the dark sea and reefs. The map's name is retained without asserting physical or supernatural causes that are not established.",
     "ru": "Ужасные земли пустоты отмечены на юго-западном берегу Окаймэ, близ темного моря и рифов. Название карты сохранено без утверждений о неподтвержденных физических или сверхъестественных причинах.",
     "uk": "Жахливі землі порожнечі позначені на південно-західному березі Окайме, поблизу темного моря й рифів. Назву мапи збережено без тверджень про непідтверджені фізичні чи надприродні причини."
-  },
-  "author-export-108": {
-    "en": "The historical map marks part of Bassena as territory held by Yanden. The hatching denotes this cartographic state, rather than a permanent assertion of political control for every era.",
-    "ru": "Историческая карта отмечает часть Бассены как территорию, захваченную Янденом. Штриховка обозначает это состояние карты, а не неизменный политический контроль во все эпохи.",
-    "uk": "Історична мапа позначає частину Бассени як територію, захоплену Янденом. Штрихування позначає цей стан мапи, а не незмінний політичний контроль в усі епохи."
-  },
-  "author-export-109": {
-    "en": "The battlefield symbol connected with the Bassena tragedy lies south of Liton. It provides a geographic anchor for the historical account, not a measured site of every event in the chronicle.",
-    "ru": "Место сражений, связанное с трагедией Бассены, отмечено южнее Литона. Это географическая привязка к историческому рассказу, а не измеренное место каждого события хроники.",
-    "uk": "Місце битв, пов’язане з трагедією Бассени, позначене південніше Літона. Це географічна прив’язка до історичної розповіді, а не виміряне місце кожної події хроніки."
-  },
-  "author-export-111": {
-    "en": "Lake Arnill lies among the eastern forests of Kotenton, near the separately named Arnill Ponds. Its location and the distinction between these two features follow the source map.",
-    "ru": "Озеро Арниль находится среди восточных лесов Котентона, близ отдельно названных Арнильских прудов. Положение и различие этих двух ориентиров соответствуют авторской карте.",
-    "uk": "Озеро Арніль розташоване серед східних лісів Котентону, поблизу окремо названих Арнільських ставків. Розташування й відмінність цих двох орієнтирів відповідають авторській мапі."
-  },
-  "author-export-119": {
-    "en": "The Azur Pass is the narrow route through the mountain barrier towards Kotenton. The great Kollos Azur gate is related to this passage, but remains its own named point.",
-    "ru": "Перевал Азур — узкий путь через горный барьер в направлении Котентона. Большие врата Коллос Азур связаны с этим проходом, но сохранены как отдельный именованный объект.",
-    "uk": "Перевал Азур — вузький шлях крізь гірський бар’єр у напрямку Котентону. Велика брама Коллос Азур пов’язана з цим проходом, але збережена як окремий іменований об’єкт."
-  },
-  "author-export-129": {
-    "en": "The hatched historical territory near Virminyon is marked as held by Kotenton. This is distinct from the separate zone called the Ether War; the atlas does not combine them into one unverified event.",
-    "ru": "Заштрихованная историческая область близ Вирминьона обозначена как захваченная Котентоном. Она отличается от отдельной территории Войны Эфира; атлас не объединяет их в одно неподтвержденное событие.",
-    "uk": "Заштрихована історична область поблизу Вірміньйона позначена як захоплена Котентоном. Вона відрізняється від окремої території Війни Ефіру; атлас не об’єднує їх в одну непідтверджену подію."
-  },
-  "supp-irvainen-lands": {
-    "en": "The uncharted lands of Irvainen are shown as a remote archipelago at the far south-eastern edge of the selected authorial map. Their outlines are preserved, without inventing names for the islands or the unnamed settlements.",
-    "ru": "Неизвестные земли Ирвайнена показаны как дальний архипелаг у юго-восточной кромки авторской карты. Их очертания сохранены без вымышленных названий островов и безымянных поселений.",
-    "uk": "Невідомі землі Ірвайнену зображені як далекий архіпелаг біля південно-східного краю авторської мапи. Їхні обриси збережено без вигаданих назв островів і безіменних поселень."
-  },
-  "author-export-68": {
-    "en": "The Nirim Mountains stretch across the southern mainland, forming a mountainous barrier near the coastal lands associated with the Cream Islands. Repeated labels identify the same broader range.",
-    "ru": "Горы Ниримы тянутся по южной части материка, образуя горный барьер близ прибрежных земель, связанных со Сливочными островами. Повторяющиеся подписи обозначают одну большую цепь.",
-    "uk": "Гори Ніріми простягаються південною частиною материка, утворюючи гірський бар’єр поблизу прибережних земель, пов’язаних із Вершковими островами. Повторювані підписи позначають один великий хребет."
   }
 }

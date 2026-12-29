@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Decode every illustration and thumbnail and exercise the live gallery, pantheon and dialogue."""
 from pathlib import Path
+from qa_art_coverage import expected_gallery_count
 import os
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
@@ -28,12 +29,12 @@ with sync_playwright() as p:
  print('Decoded all',len(files),'images, dimensions exact',flush=True)
  page.locator('[data-action=illustrated]').click();page.locator('[data-action=art-index]').click()
  gallery=page.locator('dialog.art-index-dialog');gallery.wait_for(state='visible')
- assert gallery.locator('.gallery-full-card').count()==53
+ assert gallery.locator('.gallery-full-card').count()==expected_gallery_count()
  page.evaluate("Promise.all([...document.querySelectorAll('.art-index-dialog img')].filter(e=>e.getBoundingClientRect().top<innerHeight).map(e=>e.decode()))")
  page.screenshot(path=str(out/'WEND-0.50-art-gallery.png'))
  for lang in ['uk','ru','en']:
   gallery.locator(f'[data-gallery-lang={lang}]').click()
-  assert gallery.locator('.gallery-full-card').count()==53
+  assert gallery.locator('.gallery-full-card').count()==expected_gallery_count()
  gallery.locator('#artIndexSearch').fill('Vigerval');gallery.locator('.gallery-full-card').click()
  art=page.locator('dialog.art-lightbox');art.wait_for(state='visible');art.locator('img').first.evaluate('e=>e.decode()')
  assert 'vigerval.webp' in art.locator('img').first.get_attribute('src')

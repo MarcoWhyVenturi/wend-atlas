@@ -45,9 +45,9 @@
     "uk": "Західне море розбивається об розсип островів Варгену, від засніжених північних берегів до зеленого півдня. Хроніки розповідають про морські клани й набіги, але не підтверджують єдиного королівства. Поразка біля Карве Латтун змінила стосунки зі Ставером."
   },
   "psd-73": {
-    "en": "Honar is an island of green hills, woodland, dry southern lands and a mountain barrier. Its capital Metronus stands among a network of settlements; the old Peak of Idis near Lake Vatuno is associated with the magical traditions of the island.",
-    "ru": "Хонар соединяет зеленые холмы, леса, засушливые южные земли и горный барьер. Столица Метронус стоит среди других поселений, а древний Пик Идиса близ озера Ватуно связан с магическими традициями острова.",
-    "uk": "Хонар поєднує зелені пагорби, ліси, посушливі південні землі та гірський бар’єр. Столиця Метронус стоїть серед інших поселень, а давній Пік Ідіса поблизу озера Ватуно пов’язаний із магічними традиціями острова."
+    "en": "Honar is a land of sand and jungle, precious stones, spices and bright birds. The old encyclopaedia describes its fast, smaller horses, skilled sabre-wielders, and great domed palaces that display wealth and beauty. Its capital, Metronus, belongs to a maritime realm whose ships travelled to Niiz and even the Union. The Peak of Idis near Lake Vatuno is tied to the island's magical traditions.",
+    "ru": "Хонар - земля песка и джунглей, драгоценных камней, пряностей и ярких птиц. Историческая энциклопедия описывает небольших, стремительных хонарских лошадей, умение владеть саблей и огромные купола дворцов, показывающие богатство и красоту. Столица Метронус принадлежит морской державе, чьи корабли заходили в Нииз и даже в Объединение. Пик Идиса у озера Ватуно связан с магическими традициями острова.",
+    "uk": "Хонар - земля піску й джунглів, дорогоцінного каміння, прянощів і яскравих птахів. Історична енциклопедія описує невеликих, стрімких хонарських коней, майстерність володіння шаблею й величезні куполи палаців, що показують багатство та красу. Столиця Метронус належить морській державі, кораблі якої заходили до Ніїзу і навіть до Об’єднання. Пік Ідіса біля озера Ватуно пов’язаний з магічними традиціями острова."
   },
   "psd-74": {
     "en": "The Cream Islands were centred on Asgin and Yanteym, and the chronicles also describe territory on the mainland beyond the Nirim Mountains. Revirrium was an earlier capital. Civil war later divided the political centres between Asgin and the Young Crown.",
@@ -60,9 +60,9 @@
     "uk": "Об’єднання займає центральні землі між горами, лісами, болотами та Великою Широю. Три давні поліси створили державу шляхом завоювань і угод. Виборна монархія, трибунал Вищих та Академія відображають складну рівновагу світської й релігійної влади."
   },
   "supp-irvainen-shield": {
-    "en": "Irvainen is a remote south-eastern archipelago, known from later authorial maps and accounts of expeditions and ancient raids. Its crossed axe and hammer are depicted on an orange shield. Much of the islands' geography and government remains uncharted.",
-    "ru": "Ирвайнен, дальний юго-восточный архипелаг, известен по поздним авторским картам, рассказам об экспедициях и старых набегах. На оранжевом гербе скрещены топор и молот. Многие особенности географии и устройства островов остаются неизвестными.",
-    "uk": "Ірвайнен, далекий південно-східний архіпелаг, відомий за пізніми авторськими мапами, розповідями про експедиції та давні набіги. На помаранчевому гербі схрещено сокиру й молот. Чимало особливостей географії та устрою островів залишаються невідомими."
+    "en": "Irvainen is a remote south-eastern archipelago, known from later authorial maps and accounts of expeditions and ancient raids. Its crossed axe and hammer are depicted on an orange shield. Much of the islands' geography and government remains uncharted. Sailors can distinguish the buildings from their ships, but no one who landed on Irvainen has returned to tell of what lies ashore. The names, inhabitants and history of the settlements remain unknown.",
+    "ru": "Ирвайнен, дальний юго-восточный архипелаг, известен по поздним авторским картам, рассказам об экспедициях и старых набегах. На оранжевом гербе скрещены топор и молот. Многие особенности географии и устройства островов остаются неизвестными. Моряки различают с кораблей строения, но никто из высадившихся на Ирвайнене не вернулся, чтобы рассказать о том, что находится на берегу. Названия, жители и история поселений остаются неизвестными.",
+    "uk": "Ірвайнен, далекий південно-східний архіпелаг, відомий за пізніми авторськими мапами, розповідями про експедиції та давні набіги. На помаранчевому гербі схрещено сокиру й молот. Чимало особливостей географії та устрою островів залишаються невідомими. Моряки розрізняють з кораблів споруди, але ніхто з тих, хто висадився на Ірвайнені, не повернувся, щоб розповісти про те, що є на березі. Назви, мешканці та історія поселень залишаються невідомими."
   },
   "psd-131": {
     "en": "Vigerval stands near the Great Shira and the Harmaront Mountains, a major city of the Union in the cartographic and historical records. Its name is also associated with the conflict recorded in the chronicle.",
@@ -110,9 +110,9 @@
     "uk": "Громада згадується в описах Еббу як сила, відмінна від столиці Сейсміта. Збережені свідчення відображають погляд хроніста, а не безперечний устрій країни в усі епохи."
   },
   "psd-145": {
-    "en": "Asaliy is one of the three capitals of the Great Triumvirate. The records distinguish its elective rule from the hereditary crown of Fer. It stands on the north-western plains.",
-    "ru": "Асалий — одна из трех столиц Великого триумвирата. Свидетельства отличают ее выборное правление от наследственной короны Фера. Город стоит на северо-западной равнине.",
-    "uk": "Асалій — одна з трьох столиць Великого тріумвірату. Свідчення відрізняють її виборне правління від спадкової корони Фера. Місто стоїть на північно-західній рівнині."
+    "en": "Asaliy is one of the three capitals of Yanden's Great Triumvirate. Alongside Fer's hereditary Emperor of War and Mirr's Emperor of Coin, Asaliy is associated with the Emperor of Treaties. Its ruler is chosen by a council, illustrating the realm's distinct traditions of shared political authority.",
+    "ru": "Асалий - одна из трех столиц Великого Триумвирата Яндена. Наряду с наследственной властью императора войны в Фере и императором монеты в Мирре, Асалий связан с императором договоров. Правителя здесь избирает совет, что отражает особую традицию разделенной власти триумвирата.",
+    "uk": "Асалій - одна з трьох столиць Великого Тріумвірату Яндена. Поряд зі спадковою владою імператора війни у Фері та імператором монети в Міррі, Асалій пов’язаний з імператором договорів. Правителя тут обирає рада, що відображає особливу традицію розподіленої влади тріумвірату."
   },
   "psd-146": {
     "en": "Fer is the hereditary capital of the Great Triumvirate and is associated with the King of War. Its royal tradition contrasts with the elective rule of the other capitals.",
@@ -120,19 +120,19 @@
     "uk": "Фер, спадкова столиця Великого тріумвірату, пов’язаний із Королем Війни. Його монархічна традиція відрізняється від виборного правління двох інших столиць."
   },
   "psd-147": {
-    "en": "Mirr is one of Yanden's three capitals. The old sources describe its evolution from a military centre into one of commerce, a change that distinguishes it from Fer.",
-    "ru": "Мирр — одна из трех столиц Яндена. Старые источники описывают его путь от военного центра к торговому, чем он отличается от Фера.",
-    "uk": "Мірр — одна з трьох столиць Яндену. Давні джерела описують його шлях від військового центру до торговельного, чим він відрізняється від Фера."
+    "en": "Mirr is one of the three capitals of Yanden. Formerly a military centre, it later became a city of commerce, and the ruler is known as the Emperor of Coin. Unlike Fer's hereditary crown, Mirr's throne is chosen by a council. The young Emperor of Coin, Vil Gerhard, represents a change in the triumvirate's political history.",
+    "ru": "Мирр - одна из трех столиц Яндена. Прежний военный центр со временем стал городом торговли, а его правитель носит титул императора монеты. В отличие от наследственной короны Фера, правителя Мирра избирает совет. Молодой император монеты Виль Гердхард отмечает особый поворот в истории триумвирата.",
+    "uk": "Мірр - одна з трьох столиць Яндена. Колишній військовий центр згодом став містом торгівлі, а його правитель має титул імператора монети. На відміну від спадкової корони Феру, правителя Мірра обирає рада. Молодий імператор монети Віль Гердхард знаменує особливий поворот в історії тріумвірату."
   },
   "psd-148": {
-    "en": "The Temple of Amligelme lies in the western Emarit Mountains. Its religious importance appears in accounts of Yanden's ambitions and disputes with neighbouring powers.",
-    "ru": "Храм Амлигельме находится в западной части гор Эмарита. Его религиозное значение отражено в рассказах о стремлениях Яндена и спорах с соседними державами.",
-    "uk": "Храм Амлігельме розташований у західній частині гір Емаріту. Його релігійне значення відображене в розповідях про прагнення Яндену й суперечки із сусідніми державами."
+    "en": "Amligelme is a secluded mountain order in the Emarit Mountains. Its temple is reached by rope bridges that can be cut in times of danger, and its pupils are renowned for martial arts. The order admits volunteers and is said to transform their lives. Yanden claims the temple, but its generals have not established control over it in the recorded account.",
+    "ru": "Храм Амлигельме - закрытый горный орден среди Эмаритов. Дорога к храму проходит по веревочным мостам, которые при опасности могут быть перерезаны; его ученики славятся боевыми искусствами. В орден приходят добровольно, и, по преданию, обучение меняет жизнь человека. Янден считает храм своей территорией, но в описанный период его генералы не установили там власть.",
+    "uk": "Храм Амлігельме - закритий гірський орден серед Емарітів. Шлях до храму проходить мотузковими мостами, які в разі небезпеки можуть перерізати; учні славляться бойовими мистецтвами. До ордену вступають добровільно, і, за переказами, навчання змінює життя людини. Янден вважає храм своєю територією, проте в описаний період його генерали не встановили там влади."
   },
   "psd-149": {
-    "en": "The outpost associated with General Laiti stands at the western frontier adjoining Niiz. The proximity of battlefield and burial markers on the authorial map is notable, but their precise historical chronology remains unresolved.",
-    "ru": "Форпост, связанный с генералом Лайти, стоит на западном рубеже у Нииза. На карте поблизости отмечены места сражений и больших могил, но их точная хронология не установлена.",
-    "uk": "Форпост, пов’язаний із генералом Лайті, стоїть на західному рубежі біля Ніїзу. На мапі поблизу позначено місця битв і великих могил, але їхню точну хронологію не встановлено."
+    "en": "The outpost of General Laiti stands at Yanden's frontier with Niiz. The historical encyclopaedia records a large Yanden garrison here as a sign of the triumvirate's ambitions. Later accounts describe a change in policy toward Niiz; the map alone does not establish the present garrison or the date of the nearby battlefield.",
+    "ru": "Форпост генерала Лайти стоит на границе Яндена с Ниизом. Историческая энциклопедия упоминает большой янденийский гарнизон в этом районе как свидетельство стремлений триумвирата. Позднейшие события изменили политику в отношении Нииза; по карте нельзя установить нынешний гарнизон или дату соседнего сражения.",
+    "uk": "Форпост генерала Лайті стоїть на кордоні Яндена з Ніїзом. Історична енциклопедія згадує великий янденьський гарнізон у цьому районі як свідчення прагнень тріумвірату. Пізніші події змінили політику щодо Ніїзу; карта сама по собі не визначає нинішню залогу або дату сусідньої битви."
   },
   "psd-150": {
     "en": "Loda Outpost is a cartographic landmark on the northern plains approaching the Harmaront Mountains. Its position is recorded, while additional details of its history remain to be established.",
@@ -155,29 +155,29 @@
     "uk": "Літон, одне з міст Бассени, згадується в хроніках про падіння держави. Свідчення пов’язують вторгнення зі святом, що відбувалося в місті; точний рік за календарем світу не встановлено."
   },
   "psd-156": {
-    "en": "The Peak of Indram is a landmark of the south-eastern realm, identified in its historical accounts. It lies near the southern reaches of the country.",
-    "ru": "Пик Индрама — достопримечательность юго-восточной державы, известная по историческим свидетельствам. Он расположен у южных пределов страны.",
-    "uk": "Пік Індраму — пам’ятка південно-східної держави, відома за історичними свідченнями. Він розташований біля південних меж країни."
+    "en": "The Peak of Indram is the realm's principal school of magic, where students learn to restrain and control their powers. Its grounds also host meetings of the ruling archons. Ektir Aran was once one of the archons and a renowned mage of the Peak. Its distinctive tower marks both scholarship and political authority in Indram.",
+    "ru": "Пик Индрама - главная школа магии государства, где учат сдерживать и контролировать свои способности. Здесь же проходят собрания правящих архонтов. Эктир Аран был одним из архонтов и прославленным магом Пика. Башня на карте напоминает одновременно об учености и политической власти Индрама.",
+    "uk": "Пік Індраму - головна школа магії держави, де навчають стримувати й контролювати власні здібності. Тут також відбуваються збори правлячих архонтів. Ектір Аран був одним з архонтів і відомим магом Піку. Вежа на карті нагадує водночас про знання та політичну владу Індраму."
   },
   "psd-157": {
-    "en": "Samora is one of the cities of Indram confirmed in its geographical records. It occupies the western reaches of the realm, near the southern lands.",
-    "ru": "Самора, один из городов Индрама, подтвержден его географическими описаниями. Город находится на западе державы, близ южных земель.",
-    "uk": "Самора, одне з міст Індраму, підтверджене його географічними описами. Місто розташоване на заході держави, поблизу південних земель."
+    "en": "Samora lies in the southern reaches of Indram. The realm's geographical account singles out the district around Samora for its particularly dry climate. It belongs to a land sustained by rivers flowing from Lake Unan despite the aridity of its southern plains.",
+    "ru": "Самора расположена на юге Индрама. Географическое описание государства особо отмечает засушливый климат местности вокруг города. Даже при сухости южных земель страну питают реки, берущие начало из озера Унан.",
+    "uk": "Самора розташована на півдні Індраму. Географічний опис держави окремо відзначає посушливий клімат місцевості навколо міста. Попри сухість південних земель, країну живлять річки, що беруть початок з озера Унан."
   },
   "psd-159": {
-    "en": "Ludvil is a city of Indram, recorded alongside Rata and Virminyon in accounts of the south-eastern realm. Its position is preserved on the authorial map.",
-    "ru": "Людвиль, город Индрама, упоминается рядом с Ратой и Вирминьоном в описаниях юго-восточной державы. Его положение сохранено на авторской карте.",
-    "uk": "Людвіль, місто Індраму, згадується разом із Ратою та Вірміньйоном в описах південно-східної держави. Його розташування збережено на авторській мапі."
+    "en": "Ludvil is a city in the lands of Indram. When worshippers of ether from the Union sought sanctuary following the prohibition of magic, most of them settled in Ludvil. The archons recognised these refugees as citizens under the protection of Indram's edicts.",
+    "ru": "Людвиль - город Индрама, в котором обосновалась основная часть беженцев из Объединения после запрета магии. Архонты признали прибывших заклинателей гражданами своей страны и предоставили им защиту эдиктов. Этот эпизод связывает город с историей войны эфира.",
+    "uk": "Людвіль - місто Індраму, де оселилася основна частина біженців з Об’єднання після заборони магії. Архонти визнали прибулих заклиначів громадянами своєї країни та надали їм захист едиктів. Цей епізод пов’язує місто з історією війни ефіру."
   },
   "psd-160": {
-    "en": "Rata stands in the lands of Indram, north of the heraldic centre on the map. The city is attested in the world sources along with Ludvil and Virminyon.",
-    "ru": "Рата находится в землях Индрама, севернее гербового знака страны на карте. Город подтвержден текстовыми свидетельствами наряду с Людвилем и Вирминьоном.",
-    "uk": "Рата розташована в землях Індраму, північніше гербового знака країни на мапі. Місто підтверджене текстовими свідченнями разом із Людвілем та Вірміньйоном."
+    "en": "Rata is a city of Indram near Lake Unan. After magic was prohibited in the Union, some of the refugees received shelter in Rata, while the larger group settled in Ludvil. The governing archons gave the newcomers citizenship and protection under their edicts.",
+    "ru": "Рата стоит в Индраме у озера Унан. После запрета магии в Объединении часть беженцев нашла приют здесь, тогда как большая группа поселилась в Людвиле. Правящие архонты предоставили прибывшим гражданство и защиту своих эдиктов.",
+    "uk": "Рата стоїть в Індрамі біля озера Унан. Після заборони магії в Об’єднанні частина біженців знайшла прихисток тут, тоді як більша група оселилася в Людвілі. Правлячі архонти надали прибулим громадянство й захист своїх едиктів."
   },
   "psd-161": {
-    "en": "Virminyon is the eastern city of Indram whose occupation by Kotenton features in historical accounts of the conflict between the two realms. The map preserves the historical territory marking.",
-    "ru": "Вирминьон — восточный город Индрама, захват которого Котентоном вошел в историю конфликта двух держав. На карте сохранена историческая отметка захваченной области.",
-    "uk": "Вірміньйон — східне місто Індраму, захоплення якого Котентоном увійшло в історію конфлікту двох держав. На мапі збережено історичну позначку захопленої області."
+    "en": "Virminyon is an eastern settlement of Indram. Its capture by the Thread Carvers of Kotenton became one of the causes of the Ether War. According to later accounts, Indram reclaimed the settlement with the help of the Dark Tribunal. The occupation shown on the map records a particular historical state, not a claim that Kotenton controls the town in every era.",
+    "ru": "Вирминьон - восточное поселение Индрама. Его захват резчиками Котентона стал одной из причин войны эфира. По позднейшим свидетельствам, Индрам отбил поселение при помощи Темного Трибунала. Оккупация на карте отражает историческое состояние, а не неизменную власть Котентона над городом.",
+    "uk": "Вірміньйон - східне поселення Індраму. Його захоплення різьбярами Котентону стало однією з причин війни ефіру. За пізнішими свідченнями, Індрам відбив поселення за допомогою Темного Трибуналу. Окупація на карті відображає історичний стан, а не незмінну владу Котентону над містом."
   },
   "psd-162": {
     "en": "Asgin, one of the original Cream Islands, became one of the political centres after the outbreak of civil war. The accounts distinguish this later capital from the earlier centre at Revirrium.",
@@ -195,14 +195,14 @@
     "uk": "Ревірріум був колишньою столицею Вершкових островів і розташований на узбережжі материка. Подальша громадянська війна призвела до формування окремих центрів влади в Асгіні та Молодій Короні."
   },
   "psd-165": {
-    "en": "Osgrove is a settlement on the southern coastal projection. Its name is independently confirmed in the records of the Cream Islands, although older cartographic forms differ.",
-    "ru": "Осгров, поселение на выступе южного побережья. Его имя подтверждено свидетельствами о Сливочных островах, хотя старые картографические варианты различаются.",
-    "uk": "Осгров, поселення на виступі південного узбережжя. Його назва підтверджена свідченнями про Вершкові острови, хоча давні картографічні варіанти різняться."
+    "en": "Osgrove is a coastal settlement of the Cream Islands. In the history of the Young Crown's civil war, King Otavio Bolsemana summoned his illegitimate son from Osgrove and named him heir to the throne of kelp. This ties the otherwise small settlement to a dispute over the realm's succession.",
+    "ru": "Осгров - прибрежное селение Сливочных островов. В истории гражданской войны Молодой Короны король Отавио Больсеман призвал из Осгрова своего внебрачного сына и объявил его наследником трона водорослей. Так небольшое селение оказалось связано с борьбой за наследование власти.",
+    "uk": "Осгров - прибережне село Вершкових островів. В історії громадянської війни Молодої Корони король Отавіо Больсеман покликав з Осгрова свого позашлюбного сина й оголосив його спадкоємцем трону водоростей. Так невеличке поселення виявилося пов’язаним із боротьбою за спадкування влади."
   },
   "psd-167": {
-    "en": "Kollos Azur is the great mountain gate marking the passage through the Azur barrier into Kotenton. The historical accounts describe the fortified approach and guarded entry.",
-    "ru": "Коллос Азур — великие горные врата, отмечающие путь через хребет Азур в Котентон. Исторические свидетельства описывают укрепленные подступы и охраняемый проход.",
-    "uk": "Коллос Азур — велика гірська брама, що позначає шлях через хребет Азур до Котентону. Історичні свідчення описують укріплені підступи й охоронюваний прохід."
+    "en": "Kollos Azur stands at the defended mountain passage into Kotenton. The bestiary describes it as the formal entrance to the country, guarded by Thread Carvers from the School of Shtirn. Watchtowers and permanent guards along the border make unnoticed passage difficult, in keeping with Kotenton's reputation for magnificent military architecture.",
+    "ru": "Коллос Азур - огромные врата на горном пути в Котентон. Бестиарий называет эту браму официальным входом в страну, который охраняют резчики из школы Штирна. Дозорные башни и постоянная стража вдоль границы затрудняют незаметный переход; архитектура врат соответствует славе котентонских зодчих.",
+    "uk": "Коллос Азур - величезна брама на гірському шляху до Котентону. Бестіарій називає її офіційним входом до країни, який охороняють різьбярі зі школи Штірна. Дозорні вежі та постійна варта вздовж кордону ускладнюють непомітний перехід; архітектура брами відповідає славі котентонських зодчих."
   },
   "psd-168": {
     "en": "Vegeliad is the capital of Kotenton. Its court and the Aliseym Palace are associated with accounts of King Ivrilyan and his mentor Vilgerd Ostvin, illustrating the distinction between official and practical authority.",
@@ -215,9 +215,9 @@
     "uk": "Палац Алісейм пов’язаний із Вегеліадом, столицею Котентону. Збережені описи розміщують палац у центрі політичного життя двору."
   },
   "psd-172": {
-    "en": "The School of Shtirn is an institution associated with the carvers of Kotenton. Its name and placement are preserved in the authorial map and the world's descriptions.",
-    "ru": "Школа Штирна, учреждение, связанное с резчиками Котентона. Ее название и положение сохранены на авторской карте и в описаниях мира.",
-    "uk": "Школа Штірна, установа, пов’язана з різьбярами Котентону. Її назва й розташування збережені на авторській мапі та в описах світу."
+    "en": "The School of Shtirn trains the Thread Carvers of Kotenton, whose mission is to control the use of ether. The school's emergence altered the realm's heraldic emblem: its sword cuts a thread. The order came to wield great political power under Vilgerd Ostvin. Its influence is intertwined with the conflict between Kotenton and the mages of Indram.",
+    "ru": "Школа Штирна обучает резчиков Котентона, стремящихся контролировать использование эфира. Ее появление изменило герб государства: на нем возник меч, перерезающий нить. При Вильгерде Оствине орден приобрел значительную политическую власть. Влияние школы тесно связано с противостоянием Котентона и магов Индрама.",
+    "uk": "Школа Штірна навчає різьбярів Котентону, які прагнуть контролювати використання ефіру. Її поява змінила герб держави: на ньому з’явився меч, що перерізає нитку. За Вільгерда Оствина орден здобув значну політичну владу. Вплив школи тісно пов’язаний з протистоянням Котентону й магів Індраму."
   },
   "psd-173": {
     "en": "Karve Lattun is the capital of Staver, associated in the chronicles with King Torhen Sigrid and the defeat of the Vargen fleet. The island's cold mountains and its maritime history frame the capital's identity.",
@@ -225,44 +225,44 @@
     "uk": "Карве Латтун — столиця Ставеру, пов’язана у хроніках із королем Торхеном Сігрідом та поразкою флоту Варгену. Холодні гори острова й морська історія визначають вигляд столиці."
   },
   "psd-174": {
-    "en": "Staden Refuge is positioned near the southern approach to Staver. The protected frontier and its connection to Yanden's conflict are recorded, but the atlas avoids claiming an exact battle site where the sources do not provide one.",
-    "ru": "Приют Штаден расположен у южных подступов к Ставеру. Защищенный рубеж и его связь с конфликтом Яндена подтверждены; точное место боя источники не устанавливают.",
-    "uk": "Притулок Штаден розташований біля південних підступів до Ставеру. Захищений рубіж і його зв’язок із конфліктом Яндену підтверджені; точне місце битви джерела не встановлюють."
+    "en": "Staden Refuge guards the southern approach to the snowy lands of Staver. The people of nearby Zerut Emarit are known for their resistance to cold and for defending Staden. The written accounts describe Yanden's armies failing to advance beyond this frontier during the recorded war, without establishing the exact battlefield.",
+    "ru": "Приют Штаден прикрывает южный путь в заснеженные земли Ставера. Жители соседнего Зерут Эмарита славятся стойкостью к холоду и защищают Штаден. В исторических описаниях армии Яндена не смогли продвинуться за этот рубеж в ходе войны, однако точное место боев не указано.",
+    "uk": "Притулок Штаден прикриває південний шлях до засніжених земель Ставера. Жителі сусіднього Зерут Емаріту відомі витривалістю до холоду й захищають Штаден. В історичних описах війська Яндена не змогли просунутися далі цього рубежу під час війни, проте точне місце боїв не вказано."
   },
   "psd-175": {
-    "en": "Zerut Emarit is a mountain settlement on Staver. The map places it within the cold highlands of the island, near the northern mountain landscape.",
-    "ru": "Зерут Эмарит — горное поселение Ставера. На карте оно расположено среди холодных высокогорий острова, рядом с северными горными землями.",
-    "uk": "Зерут Емаріт — гірське поселення Ставеру. На мапі воно розташоване серед холодних високогір’їв острова, поруч із північними гірськими землями."
+    "en": "Zerut Emarit is a developed settlement in Staver's severe Emarit Mountains. Its people are famed for enduring the cold and are said to defend Staden Refuge. The settlement is a notable example of life and community surviving in the northern highlands.",
+    "ru": "Зерут Эмарит - развитое селение в суровых горах Эмарита на Ставере. Его жители известны своей стойкостью к холоду и защищают приют Штаден. Поселение показывает, как ставерские сообщества приспособились к жизни в северных высокогорьях.",
+    "uk": "Зерут Емаріт - розвинене село в суворих горах Емаріту на Ставері. Його мешканці відомі витривалістю до холоду й захищають притулок Штаден. Поселення є прикладом того, як ставерські громади пристосувалися до життя в північних високогір’ях."
   },
   "psd-181": {
-    "en": "Metronus is the capital of Honar, recorded in the historical account of the island. Its geography belongs to a realm divided between wooded country, mountain barriers and the arid south.",
-    "ru": "Метронус — столица Хонара, подтвержденная историческими описаниями острова. Ее география принадлежит державе, где соседствуют лесные земли, горные барьеры и засушливый юг.",
-    "uk": "Метронус — столиця Хонару, підтверджена історичними описами острова. Її географія належить державі, де сусідять лісові землі, гірські бар’єри й посушливий південь."
+    "en": "Metronus is Honar's celebrated capital. The historical encyclopaedia portrays Honar as a land of desert and jungle whose rulers use vast domed palaces to display wealth, status and beauty rather than defence. Its merchants sail beyond the island toward Niiz and the Union.",
+    "ru": "Метронус - знаменитая столица Хонара. Историческая энциклопедия описывает Хонар как страну пустынь и джунглей, где огромные купольные дворцы правителей служат выражением богатства, статуса и красоты, а не обороне. Хонарские торговцы плавают за пределы острова, в Нииз и Объединение.",
+    "uk": "Метронус - відома столиця Хонару. Історична енциклопедія описує Хонар як країну пустель і джунглів, де величезні купольні палаци правителів є втіленням багатства, статусу й краси, а не оборони. Хонарські торговці плавають за межі острова, до Ніїзу та Об’єднання."
   },
   "psd-183": {
-    "en": "The Peak of Idis near Lake Vatuno is associated with Honar's magical traditions. Some map editions show it as ruined; the chronology and cause of that state are not established.",
-    "ru": "Пик Идиса близ озера Ватуно связан с магическими традициями Хонара. Некоторые варианты карты показывают его разрушенным; хронология и причина этого состояния не установлены.",
-    "uk": "Пік Ідіса поблизу озера Ватуно пов’язаний із магічними традиціями Хонару. Деякі варіанти мапи показують його зруйнованим; хронологію й причину цього стану не встановлено."
+    "en": "The Peak of Idis stands near Lake Vatuno in Honar. The encyclopaedia attributes its construction to Idis, the realm's renowned mage, and describes the tower and surrounding settlement as a home for people learning to understand and master ether. Legends associate the Peak with a mysterious form of communication, though its object is unknown. Its ruined state is marked on the source map; the cause and date of destruction remain unconfirmed.",
+    "ru": "Пик Идиса расположен у озера Ватуно в Хонаре. Энциклопедия связывает его создание с прославленным магом Идисом и описывает башню с окружающим селением как дом людей, стремившихся понять и обуздать эфир. Легенды связывают Пик с таинственной связью, но с кем или чем, неизвестно. На карте башня отмечена разрушенной; причина и дата ее гибели не установлены.",
+    "uk": "Пік Ідіса розташований біля озера Ватуно в Хонарі. Енциклопедія пов’язує його створення з відомим магом Ідісом і описує вежу з навколишнім поселенням як дім людей, які прагнули зрозуміти й приборкати ефір. Легенди пов’язують Пік із таємничим зв’язком, але з ким або чим, невідомо. На карті вежа позначена зруйнованою; причину й дату руйнування не встановлено."
   },
   "author-export-60": {
-    "en": "Lake Natanlialel is a great body of water within Ebb. The name follows the attested textual form; some historical map labels use a different spelling.",
-    "ru": "Озеро Натанлиалель, крупный водоем в пределах Эбба. Здесь используется подтвержденное текстовое название; некоторые исторические карты содержат иной вариант написания.",
-    "uk": "Озеро Натанліалель, велика водойма в межах Еббу. Тут використано підтверджену текстову назву; деякі історичні мапи містять інший варіант написання."
+    "en": "Lake Natanlialel lies in the heart of Ebb. The accounts say it was named for a goddess or a heroine dear to the people, without settling which. The River Villa flows from the lake into the Great Shira, a waterway that once linked Ebb and the Union and helped shape the realm's wealth.",
+    "ru": "Озеро Натанлиалель лежит в сердце Эбба. По свидетельствам, оно названо в честь богини или героини, дорогой жителям страны; точная личность не установлена. Из озера вытекает река Вилла, впадающая в Великую Ширу. Этот водный путь прежде связывал Эбб и Объединение и способствовал богатству страны.",
+    "uk": "Озеро Натанліалель лежить у серці Еббу. За свідченнями, його названо на честь богині або героїні, дорогої мешканцям країни; точну особу не встановлено. З озера витікає річка Вілла, що впадає у Велику Ширу. Цей водний шлях раніше поєднував Ебб та Об’єднання й сприяв багатству країни."
   },
   "author-export-82": {
-    "en": "The Great Shira is the river linking the central lands. The River Villa flows into it according to the geographical records. The river corridor is associated with trade between Ebb, Niiz, Honar and the Union.",
-    "ru": "Великая Шира связывает центральные земли материка. Согласно географическим свидетельствам, в нее впадает река Вилла. Речной путь связан с торговлей между Эббом, Ниизом, Хонаром и Объединением.",
-    "uk": "Велика Шира пов’язує центральні землі материка. За географічними свідченнями, у неї впадає річка Вілла. Річковий шлях пов’язаний із торгівлею між Еббом, Ніїзом, Хонаром та Об’єднанням."
+    "en": "The Great Shira is the foremost river of the central continent. The River Villa flows into it from Lake Natanlialel, and the two waterways once connected Ebb and the Union. The Union organised a small river port where vessels from Ebb, Niiz and Honar arrived, making the Shira a route of trade as well as part of the landscape.",
+    "ru": "Великая Шира - крупнейшая река центрального материка. В нее впадает Вилла, вытекающая из озера Натанлиалель; этот водный путь прежде связывал Эбб и Объединение. На Шире был организован небольшой порт Объединения, куда заходили корабли из Эбба, Нииза и Хонара. Река стала важной частью торговых связей этих земель.",
+    "uk": "Велика Шира - найбільша річка центрального материка. У неї впадає Вілла, що витікає з озера Натанліалель; цей водний шлях раніше поєднував Ебб та Об’єднання. На Ширі було облаштовано невеликий порт Об’єднання, куди заходили кораблі з Еббу, Ніїзу й Хонару. Річка стала важливою частиною торговельних зв’язків цих земель."
   },
   "author-export-95": {
-    "en": "The Sea of a Hundred Bodies was formerly called the Sea of Izlira. Its dark historical name is associated with the catastrophe of Okaime; no single cause of that calamity is established in the records.",
-    "ru": "Море сотни тел прежде называлось Морем Излира. Его мрачное историческое имя связано с катастрофой Окаймэ, причину которой свидетельства не устанавливают однозначно.",
-    "uk": "Море сотні тіл раніше називалося Морем Ізліра. Його похмура історична назва пов’язана з катастрофою Окайме, причину якої свідчення не встановлюють однозначно."
+    "en": "Once known as the Sea of Izlira, the Sea of a Hundred Bodies received its later name after the catastrophe of Okaime. The old chronicle describes its waters boiling during the calamity. Later sailors reported strange coastal settlements and terrifying inhabitants, but their stories are unverified. The cause of the catastrophe remains disputed.",
+    "ru": "Прежде это море называлось Излира, а после катастрофы Окаймэ получило имя Море сотни тел. Историческое свидетельство описывает, как его воды вскипели во время бедствия. Позднее моряки рассказывали о странных прибрежных селениях и пугающих обитателях, однако эти рассказы не подтверждены. Причина катастрофы остается спорной.",
+    "uk": "Раніше це море називалося Ізліра, а після катастрофи Окайме отримало назву Море сотні тіл. Історичне свідчення описує, як його води закипіли під час лиха. Згодом моряки розповідали про дивні прибережні поселення й моторошних мешканців, проте ці розповіді не підтверджені. Причина катастрофи залишається спірною."
   },
   "author-export-128": {
-    "en": "Lake Unan is a major water body of Indram. The textual sources confirm the name Unan, while some older map versions show a different spelling.",
-    "ru": "Озеро Унан — крупный водоем Индрама. Текстовые источники подтверждают название Унан, тогда как на некоторых старых картах используется иное написание.",
-    "uk": "Озеро Унан — велика водойма Індраму. Текстові джерела підтверджують назву Унан, тоді як на деяких давніх мапах використано інше написання."
+    "en": "Lake Unan sustains the lands of Indram. In a realm whose southern districts are particularly dry, rivers beginning at Unan feed the country. The textual sources confirm its name; older cartographic versions preserve a different spelling.",
+    "ru": "Озеро Унан питает земли Индрама. В государстве с особенно засушливыми южными районами реки, берущие начало в Унане, поддерживают жизнь страны. Текстовые источники подтверждают название озера, хотя в прежних картографических версиях встречается другое написание.",
+    "uk": "Озеро Унан живить землі Індраму. У державі з особливо посушливими південними районами річки, що беруть початок в Унані, підтримують життя країни. Текстові джерела підтверджують назву озера, хоча в попередніх картографічних версіях трапляється інше написання."
   },
   "author-export-33": {
     "en": "The Emarit Mountains rise along the northern edge of the continent, south of the strait to Staver. The western range contains the Temple of Amligelme; the Lesser Emarites are a separate chain farther south.",
@@ -270,18 +270,133 @@
     "uk": "Гори Емаріту височіють уздовж північного краю материка, південніше протоки до Ставеру. У західній частині міститься храм Амлігельме; Малі Емаріти утворюють окремий хребет південніше."
   },
   "author-export-45": {
-    "en": "The Lesser Emarites form a separate mountain range near the wooded central lands of Ebb, distinct from the great Emarit Mountains farther north.",
-    "ru": "Малые Эмариты образуют отдельную горную цепь в лесных центральных землях Эбба и отличаются от больших гор Эмарита к северу.",
-    "uk": "Малі Емаріти утворюють окремий гірський хребет у лісових центральних землях Еббу й відрізняються від великих гір Емаріту на півночі."
+    "en": "The Lesser Emarites are a distinct mountain chain near the interior of Ebb, separate from the great northern Emarit Mountains. The geographical accounts describe these mountains, together with the forests of Tolin's Web, as a natural shelter protecting the heart of Ebb.",
+    "ru": "Малые Эмариты - отдельная горная цепь у внутренних земель Эбба, отличная от больших северных гор Эмарита. Географические описания называют эти горы вместе с лесами Паутины Толина естественной защитой сердца Эбба.",
+    "uk": "Малі Емаріти - окремий гірський хребет біля внутрішніх земель Еббу, відмінний від великих північних гір Емаріту. Географічні описи називають ці гори разом з лісами Павутини Толіна природним захистом серця Еббу."
   },
   "author-export-97": {
-    "en": "The Dense Idle Forest lies in the central south-eastern lands near the Union. Woodlands, rivers and historical markers are shown together in later cartographic editions, but the date of every feature is not assumed to be identical.",
-    "ru": "Густой лес Идле занимает центрально-юго-восточные земли близ Объединения. Леса, реки и исторические отметки соседствуют на поздних картах, однако необязательно относятся к одной эпохе.",
-    "uk": "Густий ліс Ідле займає центрально-південно-східні землі поблизу Об’єднання. Ліси, річки й історичні позначки сусідять на пізніших мапах, проте не обов’язково належать до однієї епохи."
+    "en": "The Dense Idle Forest is recorded as the habitat of the Giant Wilds, humanoid creatures studied by the Bassena biologist Anni Erbir. He led an expedition there and documented their behaviour in a protected enclosure. The forest also appears in the later chronicle in connection with a smugglers' charter, though the accounts do not establish precise routes through the woodland.",
+    "ru": "Густой лес Идле известен как место обитания Гигантских Диких, человекоподобных существ, которых изучал бассенский биолог Анни Эрбир. Он организовал экспедицию в эти леса и позже исследовал поведение живых особей в специально устроенном заповеднике. В поздней хронике лес связан и с хартией контрабандистов, но точные лесные пути не установлены.",
+    "uk": "Густий ліс Ідле відомий як місце проживання Гігантських Диких, людиноподібних істот, яких вивчав бассенський біолог Анні Ербір. Він організував експедицію в ці ліси й згодом досліджував поведінку живих особин у спеціально облаштованому заповіднику. У пізній хроніці ліс пов’язаний також з хартією контрабандистів, проте точні лісові шляхи не встановлені."
   },
   "author-export-34": {
     "en": "The Emarit Mountains rise along the northern edge of the continent, south of the strait to Staver. The western range contains the Temple of Amligelme; the Lesser Emarites are a separate chain farther south.",
     "ru": "Горы Эмарита поднимаются вдоль северного края материка, южнее пролива к Ставеру. В западном участке находится храм Амлигельме; Малые Эмариты образуют отдельную цепь южнее.",
     "uk": "Гори Емаріту височіють уздовж північного краю материка, південніше протоки до Ставеру. У західній частині міститься храм Амлігельме; Малі Емаріти утворюють окремий хребет південніше."
+  },
+  "psd-138": {
+    "en": "Astravar is a city of Niiz in the inland river country. The epilogue describes a well-known tavern, caravans arriving with new goods, and a bustling market on the central square. These accounts offer a rare glimpse of everyday life in a Niiz trading city.",
+    "ru": "Астравар расположен в речных землях Нииза. В эпилоге второй смуты упомянуты известная городская таверна, прибывающие караваны и оживленный рынок на центральной площади. Эти свидетельства дают представление о повседневной жизни торгового города Нииза.",
+    "uk": "Астравар розташований у річкових землях Ніїзу. В епілозі другої смути згадані відома міська таверна, прибуття караванів і жвавий ринок на центральній площі. Ці свідчення дають уявлення про повсякденне життя торгового міста Ніїзу."
+  },
+  "psd-139": {
+    "en": "The settlement on the Evr is a renowned village in the western river country of Niiz, near Lake Rin. Both water features are mentioned in the geographical accounts of the maritime realm. Another map uses a camp designation; the date and meaning of the change are not known.",
+    "ru": "Селение на Эвре - знаменитое село в западных речных землях Нииза, близ озера Рин. Оба водных объекта упоминаются в географических описаниях морской державы. В другой картографической версии отмечен лагерь, но время и причины изменения его статуса неизвестны.",
+    "uk": "Поселення на Еврі є відомим селом у західних річкових землях Ніїзу, поблизу озера Рін. Обидві водойми згадані в географічних описах морської держави. На іншій карті позначений табір, проте час і причини зміни його статусу невідомі."
+  },
+  "psd-151": {
+    "en": "Lok Igan is set among the mountain approaches of the eastern continent. The War for Lavrinethal was decided in part by a defeat at Lok Igan, after which Yanden crushed Lavrinethal and members of the Saydriddon family sought refuge in the Union. The town thus preserves an important trace of a lost realm.",
+    "ru": "Лок Иган стоит у горных подходов к восточным землям. Поражение в битве при Лок Игане стало частью разгрома Лавринетали войсками Яндена, после которого представители семьи Сайдриддон нашли приют в Объединении. Поэтому название города связано с историей исчезнувшей державы.",
+    "uk": "Лок Іган стоїть біля гірських шляхів до східних земель. Поразка в битві при Лок Ігані була частиною розгрому Лаврінеталі військами Яндена, після якого представники родини Сайдриддон знайшли прихисток в Об’єднанні. Тому назва міста пов’язана з історією зниклої держави."
+  },
+  "psd-158": {
+    "en": "Ferenz is a coastal city of southern Indram. In the epilogue of the Second Turmoil, provisions from Ferenz are expected for people seeking refuge after leaving the Union. This episode connects the coastal town to the wider network of towns sustaining Indram's population.",
+    "ru": "Ференз стоит на южном побережье Индрама. В эпилоге второй смуты упоминается, что из Ференза ждут провизию для людей, нашедших убежище после ухода из Объединения. Так город оказывается частью сети поселений, от которых зависит жизнь страны.",
+    "uk": "Ференз стоїть на південному узбережжі Індраму. В епілозі другої смути згадується, що з Ференза чекають провізію для людей, які шукали прихистку після виходу з Об’єднання. Так місто постає частиною мережі поселень, від яких залежить життя країни."
+  },
+  "psd-170": {
+    "en": "Shtavern lies in the eastern forests of Kotenton, near Lake Arnill. The epilogue of the Second Turmoil mentions passage through the forests of Shtavern toward Bassena. The account establishes the wooded corridor rather than a surveyed route or an exact history of the town.",
+    "ru": "Штаверн стоит в восточных лесах Котентона, недалеко от озера Арниль. В эпилоге второй смуты упоминается переход через леса Штаверна в сторону Бассены. Источник подтверждает существование этого лесного пути, но не дает точного маршрута или полной истории города.",
+    "uk": "Штаверн стоїть у східних лісах Котентону, неподалік від озера Арніль. В епілозі другої смути згадується перехід через ліси Штаверна у бік Бассени. Джерело підтверджує існування цього лісового шляху, але не встановлює точного маршруту чи повної історії міста."
+  },
+  "author-export-1": {
+    "en": "The Ocean of the Warm Wind washes the southern and south-western approaches to the continent and Honar. The Cream Islands are described as lying where this ocean meets the Ville Ocean. Their fleets, commerce and piracy belong to the history of these southern sea lanes.",
+    "ru": "Океан Теплого Ветра омывает южные и юго-западные подходы к материку и Хонару. Сливочные острова лежат на стыке этого океана с океаном Вилль. История южных морских путей связана с их флотом, торговлей и пиратством.",
+    "uk": "Океан Теплого Вітру омиває південні й південно-західні підступи до материка та Хонару. Вершкові острови лежать на стику цього океану з океаном Вілль. Історія південних морських шляхів пов’язана з їхнім флотом, торгівлею та піратством."
+  },
+  "author-export-2": {
+    "en": "The Ville Ocean lies to the south and east of the continent. Its waters meet the Ocean of the Warm Wind by the Cream Islands. Farther east the map shows Irvainen, a remote archipelago whose internal geography is only partially recorded.",
+    "ru": "Океан Вилль лежит к югу и востоку от материка. У Сливочных островов его воды встречаются с океаном Теплого Ветра. Дальше на востоке карта показывает Ирвайнен, отдаленный архипелаг, чья внутренняя география описана лишь частично.",
+    "uk": "Океан Вілль лежить на південь і схід від материка. Біля Вершкових островів його води зустрічаються з океаном Теплого Вітру. Далі на схід карта показує Ірвайнен, віддалений архіпелаг, внутрішня географія якого описана лише частково."
+  },
+  "author-export-52": {
+    "en": "Lake Rin is the large freshwater lake that feeds Niiz. The maritime realm's geographical record mentions it alongside the famed settlement on the Evr. Its waters connect the inland country with the history of the coastal trading realm; the epilogue also attests a new settlement near the lake.",
+    "ru": "Озеро Рин - крупное пресное озеро, питающее Нииз. В географическом описании морской державы оно упоминается наряду со знаменитым селением на Эвре. Его воды связывают внутренние земли с жизнью прибрежной страны; в эпилоге упомянут также новый поселок у озера.",
+    "uk": "Озеро Рін - велике прісноводне озеро, що живить Ніїз. У географічному описі морської держави воно згадується поряд з відомим поселенням на Еврі. Його води пов’язують внутрішні землі з життям прибережної країни; в епілозі згадується також нове поселення біля озера."
+  },
+  "author-export-67": {
+    "en": "The Nirim Mountains form a high, rocky barrier enclosing the continental lands of the Cream Islands, together with dense, difficult forests. The historical encyclopaedia places the former realm of Bitiara between these mountains before its conquest by the islanders. The two map labels refer to the same mountain chain.",
+    "ru": "Горы Ниримы образуют высокий скалистый рубеж материковых владений Сливочных островов вместе с густыми непроходимыми лесами. Историческая энциклопедия помещает между этими горами прежнее государство Битриару, до его захвата островитянами. Две подписи на карте относятся к одной горной цепи.",
+    "uk": "Гори Ніріми утворюють високий скелястий рубіж материкових володінь Вершкових островів разом із густими непрохідними лісами. Історична енциклопедія розташовує між цими горами колишню державу Бітріару, до її захоплення остров’янами. Два підписи на карті стосуються одного гірського хребта."
+  },
+  "author-export-68": {
+    "en": "The Nirim Mountains form a high, rocky barrier enclosing the continental lands of the Cream Islands, together with dense, difficult forests. The historical encyclopaedia places the former realm of Bitiara between these mountains before its conquest by the islanders. The two map labels refer to the same mountain chain.",
+    "ru": "Горы Ниримы образуют высокий скалистый рубеж материковых владений Сливочных островов вместе с густыми непроходимыми лесами. Историческая энциклопедия помещает между этими горами прежнее государство Битриару, до его захвата островитянами. Две подписи на карте относятся к одной горной цепи.",
+    "uk": "Гори Ніріми утворюють високий скелястий рубіж материкових володінь Вершкових островів разом із густими непрохідними лісами. Історична енциклопедія розташовує між цими горами колишню державу Бітріару, до її захоплення остров’янами. Два підписи на карті стосуються одного гірського хребта."
+  },
+  "author-export-77": {
+    "en": "The Sea of Selirium lies off the southern mainland near the Cream Islands. The old geographical encyclopaedia records that ships of the Cream Islands raided passing vessels here, and their pirate fleet obstructed southern sea approaches to Indram. The name alone does not establish the source of the magical material called selirium.",
+    "ru": "Море Селириума расположено у южного материка рядом со Сливочными островами. Историческая энциклопедия сообщает, что корабли островитян грабили проходящие суда, а их флот осложнял морской подход к Индраму с юга. Одно лишь название не доказывает происхождения магического вещества селириум из этого моря.",
+    "uk": "Море Селіріуму лежить біля південного материка поряд із Вершковими островами. Історична енциклопедія повідомляє, що кораблі остров’ян грабували судна, які проходили тут, а їхній флот ускладнював морський шлях до Індраму з півдня. Сама назва не доводить походження магічної речовини селіріуму з цього моря."
+  },
+  "author-export-108": {
+    "en": "The hatching marks Bassena's lands conquered by Yanden. Accounts connect this occupation to the Festival of Great Minds and the invasion of Liton and Okfurt. Resistance continued in the forests and mountains after the conquest. The marking records a historical political state rather than a claim that these borders remain fixed in every era.",
+    "ru": "Штриховка отмечает земли Бассены, захваченные Янденом. Источники связывают эту оккупацию с празднеством великих умов и вторжением в Литон и Окфурт. После завоевания в лесах и горах страны продолжалось сопротивление. Отметка передает историческое политическое положение, а не вечное состояние границ.",
+    "uk": "Штрихування позначає землі Бассени, захоплені Янденом. Джерела пов’язують цю окупацію зі святом великих умів і вторгненням у Літон та Окфурт. Після завоювання в лісах і горах країни тривав опір. Позначка передає історичне політичне становище, а не незмінний стан кордонів."
+  },
+  "author-export-109": {
+    "en": "This mark south of Liton recalls the Bassena Tragedy during the Festival of Great Minds. The invasion destroyed the towers of Liton and the admission building of Okfurt University, killing students from several realms. The marker is a geographic point of remembrance; it does not locate every event precisely.",
+    "ru": "Отметка к югу от Литона напоминает о трагедии Бассены во время празднества великих умов. При вторжении были уничтожены башни Литона и приемный корпус Окфуртского университета, погибли студенты из разных государств. Это географический знак памяти, а не точная координата каждого события.",
+    "uk": "Позначка на південь від Літона нагадує про трагедію Бассени під час свята великих умів. Під час вторгнення було знищено вежі Літона й приймальний корпус Окфуртського університету, загинули студенти з різних держав. Це географічний знак пам’яті, а не точна координата кожної події."
+  },
+  "author-export-111": {
+    "en": "Lake Arnill and its surrounding forests form a natural shield for Kotenton. This barrier, together with border watchtowers and the guarded Azur Gate, makes the country difficult to enter unnoticed. The lake and the separately marked Arnill Ponds remain distinct features on the map.",
+    "ru": "Озеро Арниль и окружающие леса служат естественной защитой Котентона. Вместе с пограничными дозорными башнями и охраняемыми вратами Азур этот рубеж затрудняет незаметный вход в страну. Озеро и отдельно отмеченные Арнильские пруды остаются разными объектами карты.",
+    "uk": "Озеро Арніль та навколишні ліси слугують природним захистом Котентону. Разом із прикордонними дозорними вежами й охоронюваною брамою Азур цей рубіж ускладнює непомітний вхід до країни. Озеро й окремо позначені Арнільські ставки залишаються різними об’єктами карти."
+  },
+  "author-export-119": {
+    "en": "The Azur Pass is the narrow mountain route into Kotenton. The realm's bestiary calls the great Azur Gate the country's formal entrance and identifies the Thread Carvers of Shtirn as its guards. The pass and the gate are closely related, yet remain distinct geographical landmarks.",
+    "ru": "Перевал Азур - узкий горный путь в Котентон. Бестиарий государства называет огромные врата Азур официальным входом в страну и указывает, что их охраняют резчики Штирна. Перевал и врата связаны друг с другом, но остаются двумя отдельными географическими ориентирами.",
+    "uk": "Перевал Азур - вузький гірський шлях до Котентону. Бестіарій держави називає величезну браму Азур офіційним входом до країни й указує, що її охороняють різьбярі Штірна. Перевал і брама пов’язані між собою, проте залишаються окремими географічними орієнтирами."
+  },
+  "author-export-129": {
+    "en": "This hatched area records Kotenton's occupation of land near Virminyon. The occupation and persecution of mages helped trigger the Ether War. Later accounts state that Indram recovered Virminyon with the help of the Dark Tribunal. The historic territory and the separate Ether War area should not be treated as a single fixed zone.",
+    "ru": "Заштрихованная область отмечает занятие Котентоном земель у Вирминьона. Захват и преследование магов стали причинами войны эфира. Позднее, по свидетельствам, Индрам вернул Вирминьон при помощи Темного Трибунала. Историческую область оккупации и отдельно обозначенную территорию войны эфира не следует считать единой неизменной зоной.",
+    "uk": "Заштрихована область позначає зайняття Котентоном земель біля Вірміньйона. Захоплення та переслідування магів стали причинами війни ефіру. Пізніше, за свідченнями, Індрам повернув Вірміньйон за допомогою Темного Трибуналу. Історичну область окупації й окремо позначену територію війни ефіру не слід вважати єдиною незмінною зоною."
+  },
+  "author-export-22": {
+    "en": "Lake Vatuno is the inland lake of Honar beside the Peak of Idis. The geographical encyclopaedia describes the tower and its surrounding settlement as a home for people seeking to understand ether. Stories of the mysterious Peak survive, but the relationship between the lake and the date of the tower's destruction remains unknown.",
+    "ru": "Озеро Ватуно находится во внутренних землях Хонара возле Пика Идиса. Географическая энциклопедия описывает башню и окружавшее ее селение как дом людей, стремившихся понять эфир. С Пиком связано множество легенд, однако связь озера с причиной и датой разрушения башни не установлена.",
+    "uk": "Озеро Ватуно лежить у внутрішніх землях Хонару поблизу Піку Ідіса. Географічна енциклопедія описує вежу й навколишнє поселення як дім людей, які прагнули зрозуміти ефір. З Піком пов’язано багато легенд, проте зв’язок озера з причиною та датою руйнування вежі не встановлено."
+  },
+  "supp-irvainen-north-city": {
+    "en": "Northern city on the Irvainen archipelago. Sailors can distinguish the buildings from their ships, but no one who landed on Irvainen has returned to tell of what lies ashore. The names, inhabitants and history of the settlements remain unknown.",
+    "ru": "Северный город на архипелаге Ирвайнен. Моряки различают с кораблей строения, но никто из высадившихся на Ирвайнене не вернулся, чтобы рассказать о том, что находится на берегу. Названия, жители и история поселений остаются неизвестными.",
+    "uk": "Північне місто на архіпелазі Ірвайнен. Моряки розрізняють з кораблів споруди, але ніхто з тих, хто висадився на Ірвайнені, не повернувся, щоб розповісти про те, що є на березі. Назви, мешканці та історія поселень залишаються невідомими."
+  },
+  "supp-irvainen-east-village": {
+    "en": "Eastern village on the Irvainen archipelago. Sailors can distinguish the buildings from their ships, but no one who landed on Irvainen has returned to tell of what lies ashore. The names, inhabitants and history of the settlements remain unknown.",
+    "ru": "Восточная деревня на архипелаге Ирвайнен. Моряки различают с кораблей строения, но никто из высадившихся на Ирвайнене не вернулся, чтобы рассказать о том, что находится на берегу. Названия, жители и история поселений остаются неизвестными.",
+    "uk": "Східне село на архіпелазі Ірвайнен. Моряки розрізняють з кораблів споруди, але ніхто з тих, хто висадився на Ірвайнені, не повернувся, щоб розповісти про те, що є на березі. Назви, мешканці та історія поселень залишаються невідомими."
+  },
+  "supp-irvainen-innereast-village": {
+    "en": "Northeastern village on the Irvainen archipelago. Sailors can distinguish the buildings from their ships, but no one who landed on Irvainen has returned to tell of what lies ashore. The names, inhabitants and history of the settlements remain unknown.",
+    "ru": "Северо-восточная деревня на архипелаге Ирвайнен. Моряки различают с кораблей строения, но никто из высадившихся на Ирвайнене не вернулся, чтобы рассказать о том, что находится на берегу. Названия, жители и история поселений остаются неизвестными.",
+    "uk": "Північно-східне село на архіпелазі Ірвайнен. Моряки розрізняють з кораблів споруди, але ніхто з тих, хто висадився на Ірвайнені, не повернувся, щоб розповісти про те, що є на березі. Назви, мешканці та історія поселень залишаються невідомими."
+  },
+  "supp-irvainen-west-village": {
+    "en": "Western village on the Irvainen archipelago. Sailors can distinguish the buildings from their ships, but no one who landed on Irvainen has returned to tell of what lies ashore. The names, inhabitants and history of the settlements remain unknown.",
+    "ru": "Западная деревня на архипелаге Ирвайнен. Моряки различают с кораблей строения, но никто из высадившихся на Ирвайнене не вернулся, чтобы рассказать о том, что находится на берегу. Названия, жители и история поселений остаются неизвестными.",
+    "uk": "Західне село на архіпелазі Ірвайнен. Моряки розрізняють з кораблів споруди, але ніхто з тих, хто висадився на Ірвайнені, не повернувся, щоб розповісти про те, що є на березі. Назви, мешканці та історія поселень залишаються невідомими."
+  },
+  "supp-irvainen-south-village": {
+    "en": "Southern village on the Irvainen archipelago. Sailors can distinguish the buildings from their ships, but no one who landed on Irvainen has returned to tell of what lies ashore. The names, inhabitants and history of the settlements remain unknown.",
+    "ru": "Южная деревня на архипелаге Ирвайнен. Моряки различают с кораблей строения, но никто из высадившихся на Ирвайнене не вернулся, чтобы рассказать о том, что находится на берегу. Названия, жители и история поселений остаются неизвестными.",
+    "uk": "Південне село на архіпелазі Ірвайнен. Моряки розрізняють з кораблів споруди, але ніхто з тих, хто висадився на Ірвайнені, не повернувся, щоб розповісти про те, що є на березі. Назви, мешканці та історія поселень залишаються невідомими."
+  },
+  "supp-irvainen-lands": {
+    "en": "Irvainen is a remote archipelago in the far south-east. Five clusters of buildings can be seen from the sea. Sailors can distinguish the buildings from their ships, but no one who landed on Irvainen has returned to tell of what lies ashore. The names, inhabitants and history of the settlements remain unknown.",
+    "ru": "Ирвайнен - далекий архипелаг на юго-востоке. С моря заметны пять групп строений. Моряки различают с кораблей строения, но никто из высадившихся на Ирвайнене не вернулся, чтобы рассказать о том, что находится на берегу. Названия, жители и история поселений остаются неизвестными.",
+    "uk": "Ірвайнен - далекий архіпелаг на південному сході. З моря помітно п’ять груп споруд. Моряки розрізняють з кораблів споруди, але ніхто з тих, хто висадився на Ірвайнені, не повернувся, щоб розповісти про те, що є на березі. Назви, мешканці та історія поселень залишаються невідомими."
   }
 }

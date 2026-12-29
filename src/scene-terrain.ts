@@ -527,8 +527,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float d=(s.r>.5?0.:s.a)*255.,near=1.-smoothstep(1.,28.,d),shelf=1.-smoothstep(16.,84.,d);
     float lake=smoothstep(.72,.97,s.g)*(1.-smoothstep(.3,.55,s.r));
     float clouds=fbm(p*.095),small=fbm(p*1.8);
-    vec3 col=mix(vec3(.022,.067,.108),vec3(.064,.157,.197),shelf*.92);
-    col=mix(col,vec3(.13,.289,.276),near*.85);
+    vec3 col=mix(vec3(.019,.060,.105),vec3(.047,.129,.177),shelf*.91);
+    col=mix(col,vec3(.088,.218,.228),near*.80);
     // A shallow, geography-derived sea floor tint (not a claim about the
     // unknown underwater canon) and rippling refracted sun near the beach.
     float shallow=(1.-smoothstep(.3,7.2,d))*(1.-lake*.55);
@@ -545,43 +545,56 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     // Closed inland water bodies get a quiet, visible shallow shelf and
     // deeper blue-green water. This reads as a lake rather than ocean foam
     // or a flat colour cutout, without changing its registered shore.
-    float lakeShelf=1.-smoothstep(.65,7.4,d);
-    vec3 lakeDepth=mix(vec3(.036,.115,.158),vec3(.119,.257,.235),lakeShelf*.78);
+    float lakeShelf=1.-smoothstep(.45,5.9,d);
+    vec3 lakeDepth=mix(vec3(.029,.096,.133),vec3(.086,.202,.195),lakeShelf*.83);
     vec3 lakeBed=mix(vec3(.18,.275,.211),vec3(.28,.38,.27),sandPatch);
-    lakeDepth=mix(lakeDepth,lakeBed,lakeShelf*lakeShelf*.48);
-    col=mix(col,lakeDepth*(.92+.15*clouds),lake*.87);
-    // Isotropic moving capillary fields replace the old long diagonal stripes.
-    // A subpixel fade suppresses shimmer and aliasing in the world overview.
-    vec2 drift=vec2(time*.13,-time*.08)*waves;
+    lakeDepth=mix(lakeDepth,lakeBed,lakeShelf*lakeShelf*.30);
+    col=mix(col,lakeDepth*(.94+.12*clouds),lake*.94);
+    // Wind-driven reflection normals, not broad ornamental sine lines.
+    // Three crossing wavelength bands are independently warped and attenuated
+    // by projected pixel footprint. Lakes retain only a fraction of wind slope;
+    // the fine band and intermittent gust patches supply natural quiet motion.
+    vec2 drift=vec2(time*.10,-time*.065)*waves;
     float pixelWorld=max(length(dFdx(p)),length(dFdy(p)));
-    float closeWater=1.-smoothstep(.065,.22,pixelWorld);
-    vec2 wv=p*.94+drift;
-    float baseWave=noise2(wv),wx=noise2(wv+vec2(.075,0.)),wy=noise2(wv+vec2(0.,.075));
-    vec2 gradient=(vec2(wx,wy)-baseWave)*.14;
-    vec2 microUV=p*3.6+vec2(-time*.28,time*.21)*waves;
-    float micro=noise2(microUV);
-    vec2 microGrad=(vec2(noise2(microUV+vec2(.09,0.)),noise2(microUV+vec2(0.,.09)))-micro)*.105;
-    float swellPhase=fbm(p*.095)*4.2;
-    vec2 swellDir1=vec2(.86,.35),swellDir2=vec2(-.22,.74);
-    vec2 swellGradient=swellDir1*cos(dot(p,swellDir1)+time*.58+swellPhase)*.065+swellDir2*cos(dot(p,swellDir2)-time*.45+swellPhase*.7)*.06;
-    vec2 rippleDir=normalize(vec2(.46,.89));float ripplePhase=fbm(p*.53+drift*.31)*4.8;
-    vec2 orientedRipples=rippleDir*cos(dot(p,rippleDir)*9.4+ripplePhase-time*1.02*waves)*.035+vec2(-rippleDir.y,rippleDir.x)*cos(dot(p,vec2(-.8,.4))*6.2-ripplePhase+time*.70*waves)*.017;
-    gradient=(gradient*.70+microGrad*.88+orientedRipples*1.22)*(.28+.72*closeWater)*waves*(1.-lake*.52)+swellGradient*closeWater*waves*(1.-lake*.76);
+    float closeWater=1.-smoothstep(.060,.21,pixelWorld);
+    vec2 dirA=normalize(vec2(.74,.67)),dirB=normalize(vec2(-.82,.57)),dirC=normalize(vec2(.32,-.95));
+    vec2 warp=vec2(noise2(p*.64+vec2(9.2,1.6)+drift*.14),noise2(p*.73+vec2(-4.3,15.6)-drift*.18))*.83;
+    vec2 field=p+warp;
+    float windPatchValue=noise2(p*.72+drift*.22);
+    float windPatches=smoothstep(.24,.79,windPatchValue);
+    float finePatch=smoothstep(.28,.80,noise2(p*2.45+warp*.83-drift*.4));
+    float phaseA=dot(field,dirA)*11.2+noise2(p*.81+drift*.26)*4.8-time*.87*waves;
+    float phaseB=dot(field,dirB)*21.6+noise2(p*1.43-drift*.33)*5.6+time*1.27*waves;
+    float phaseC=dot(field,dirC)*44.5+noise2(p*2.9+drift*.38)*5.3-time*1.76*waves;
+    float aaA=1.-smoothstep(.44,2.2,pixelWorld*11.2);
+    float aaB=1.-smoothstep(.44,2.2,pixelWorld*21.6);
+    float aaC=1.-smoothstep(.44,2.2,pixelWorld*44.5);
+    float waveA=sin(phaseA),waveB=sin(phaseB),waveC=sin(phaseC);
+    vec2 nUV=p*4.8+warp*.7+drift*.85;
+    float baseWave=noise2(nUV);
+    vec2 noiseSlope=(vec2(noise2(nUV+vec2(.065,0.)),noise2(nUV+vec2(0.,.065)))-baseWave)*.17*aaB;
+    vec2 gradient=dirA*cos(phaseA)*.032*aaA*(.45+.55*windPatches)*(1.-lake*.94)
+       +dirB*cos(phaseB)*.024*aaB*(.30+.70*finePatch)*(1.-lake*.64)
+       +dirC*cos(phaseC)*.015*aaC*(.36+.64*windPatches)*(1.-lake*.46)
+       +noiseSlope*(.45+.55*windPatches)*(1.-lake*.61);
+    gradient*=waves*(.30+.70*closeWater);
     vec3 normal=normalize(vec3(-gradient.x,1.,-gradient.y));
     vec3 geometricNormal=normalize(cross(dFdx(pWorld),dFdy(pWorld)));
     geometricNormal*=geometricNormal.y<0.?-1.:1.;
-    normal=normalize(mix(normal,geometricNormal,.14*closeWater*(1.-near*.90)*(1.-lake*.85)));
+    normal=normalize(mix(normal,geometricNormal,.065*closeWater*(1.-near*.92)*(1.-lake*.97)));
     vec3 eye=normalize(vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z)),sun=lightDirection;
-    float fresnel=.041+.72*pow(1.-max(0.,dot(normal,eye)),4.);
-    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),43.);
-    float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),7.);
-    float windPatches=smoothstep(.28,.77,fbm(p*.15+drift*.12));
-    col=mix(col,vec3(.39,.48,.53),fresnel*.85);
+    float fresnel=.035+.66*pow(1.-max(0.,dot(normal,eye)),4.);
+    float glint=pow(max(0.,dot(normal,normalize(sun+eye))),36.);
+    float softGlint=pow(max(0.,dot(normal,normalize(sun+eye))),9.);
+    col=mix(col,mix(vec3(.34,.43,.49),vec3(.27,.37,.40),lake),fresnel*.88);
     // The same drifting cloud-bank coordinates shade land and reflect in
     // actual displaced water. Trace the reflection ray to the cloud layer.
     float reflectedCloud=0.;
     if(cloudsOn>.5&&closeWater>.12&&shadowSteps>=6){
-      vec3 reflected=reflect(-eye,normal);
+      // Distant cloud silhouettes use a softer normal than local highlights:
+      // they should drift as spacious masses, not stripe the water.
+      vec3 cloudNormal=normalize(mix(vec3(0.,1.,0.),normal,mix(.60,.32,lake)));
+      vec3 reflected=reflect(-eye,cloudNormal);
       vec2 projected=p+reflected.xz*3.3/max(.08,reflected.y);
       for(int i=0;i<8;i++){if(i>=cloudCount)break;vec4 bank=cloudBanks[i];
         vec2 center=bank.xy+vec2(sin(time*.025+bank.w)*.013*worldSize.x,cos(time*.018+bank.w)*.009*worldSize.y);
@@ -589,7 +602,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         reflectedCloud=max(reflectedCloud,(1.-smoothstep(.14,1.06,dot(q,q)))*(.62+.38*fbm(projected*.38+bank.w)));
       }
     }
-    col=mix(col,mix(vec3(.25,.34,.37),reflectionTint,.34),reflectedCloud*(.12+fresnel*.48));
+    col=mix(col,mix(vec3(.25,.34,.37),reflectionTint,.34),reflectedCloud*(.065+fresnel*.29));
     // A bounded mirror ray through the very same 16-bit relief used for
     // geometry and terrain shadows. It catches the silhouette of nearby
     // coastline ridges and hills without a second whole-scene render pass.
@@ -636,80 +649,47 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         }
       }
     }
-    vec2 causticWarp=vec2(fbm(p*.93+7.2),fbm(p*1.21-3.1))*3.6;
-    vec2 causticUV=p*5.2+causticWarp+vec2(time*.16,-time*.12)*waves;
-    float causticField=smoothstep(.65,.87,fbm(causticUV))*smoothstep(.23,.77,noise2(p*2.8+causticWarp));
-    col+=vec3(.09,.12,.075)*causticField*shallow*closeWater*(.45+.55*waves);
-    float shimmerStreak=smoothstep(.2,.85,sin(dot(p,vec2(2.9,.9))+fbm(p*.62)*5.8-time*.60*waves)*.5+.5);
-    col+=glint*reflectionTint*reflectionPower*(.016+.040*windPatches)*(.35+.65*closeWater)*(.18+.82*shimmerStreak);
-    col+=softGlint*reflectionTint*.019*reflectionPower;
-    col+=(baseWave-.5)*vec3(.014,.030,.035)*(.18+.82*closeWater);
-    // Fine capillaries and broken wind patches only emerge when the visitor
-    // approaches the sea. Their irregular phase prevents repeated diagonal bars.
-    float ripples=noise2(p*17.5+vec2(time*.35,-time*.23)*waves);
-    float shimmer=smoothstep(.58,.82,noise2(p*21.0+vec2(-time*.34,time*.39)*waves));
-    float ripplePatch=smoothstep(.32,.78,fbm(p*.42+drift*.12));
-    float surfaceDetail=(ripples-.5)*.028+(baseWave-.5)*.014;
-    float fineWater=closeWater*(1.-smoothstep(.055,.16,pixelWorld));
-    col+=vec3(.55,1.,1.10)*surfaceDetail*fineWater*(1.-lake*.72);
-    col+=reflectionTint*shimmer*ripplePatch*.036*fineWater*waves*(1.-lake*.52);
-    // Slowly moving, broken wave crests at geographic rather than pixel scale.
-    float waveWarp=fbm(p*.24+drift*.28)*4.4;
-    float wave1=sin(dot(p,vec2(2.9,.9))+waveWarp-time*.62*waves);
-    float wave2=sin(dot(p,vec2(-1.1,2.4))-waveWarp*.71+time*.44*waves);
-    float comb=smoothstep(.77,.98,wave1*.73+wave2*.27);
-    float openWave=comb*smoothstep(.37,.78,fbm(p*.39+drift*.15))*(1.-lake)*closeWater;
-    // Alternating lit swell shoulders and dark troughs give the real
-    // displaced sea a readable volume even when sunlight is not at specular
-    // angle. Only ocean receives intermittent wind-torn whitecap edges.
-    float swellTrain=wave1*.61+wave2*.39;
-    float swellBody=(.5+.5*swellTrain);
-    float waterVolume=closeWater*waves*(1.-lake*.82);
-    col*=1.+(swellTrain*.115+(.5-swellBody)*.035*windPatches)*waterVolume;
-    float crestLight=pow(clamp(swellBody,0.,1.),5.0)*smoothstep(.26,.79,fbm(p*.53+drift*.13));
-    col+=mix(vec3(.09,.17,.20),reflectionTint,.33)*crestLight*waterVolume*.105;
-    float spindrift=smoothstep(.91,.997,swellBody)*smoothstep(.63,.86,fbm(p*3.3+drift*.7))*smoothstep(.38,.75,windPatches)*(1.-near*.78)*(1.-lake);
-    col=mix(col,vec3(.64,.77,.80),spindrift*closeWater*waves*.22);
-    col+=reflectionTint*openWave*.095*waves;
-    // Elongated ripples follow the local wind rather than circular noise spots.
-    // Two oblique swell trains break up under irregular lower-frequency gusts.
-    vec2 windAxis=vec2(.88,.475),crossWind=vec2(-windAxis.y,windAxis.x);
-    float longitudinal=dot(p,windAxis),crossing=dot(p,crossWind);
-    float windPhase=fbm(p*.67+drift*.31)*10.5;
-    float ripple=sin(crossing*15.7+longitudinal*.53+windPhase-time*1.45*waves);
-    float ripple2=sin(crossing*8.9-longitudinal*.86+windPhase*.62-time*.86*waves);
-    float streak=smoothstep(.74,.98,ripple*.66+ripple2*.34)*smoothstep(.53,.84,noise2(vec2(longitudinal*1.8,crossing*3.1)+drift));
-    col+=reflectionTint*streak*closeWater*(.032+.038*near)*(1.-lake*.54)*waves;
-    // Inland water has fine reflected sky bands too, without ocean surf.
-    // Fine, overlapping freshwater wind ripples with gradual, broken
-    // highlights and screen-space filtering. Deliberately no whitecaps.
-    if(lake>.002){
-    float lakePhase=dot(p,vec2(12.7,24.4))+fbm(p*2.35)*8.1-time*.72*waves;
-    float lakePhase2=dot(p,vec2(-20.4,12.6))+fbm(p*1.19)*3.4+time*.51*waves;
-    float lAA=1.-smoothstep(.65,2.9,pixelWorld*30.0);
-    float lakeRipple=sin(lakePhase+.46*sin(lakePhase2));
-    float patches=smoothstep(.29,.82,fbm(p*4.1+drift*.4));
-    float lakeGlints=smoothstep(.71,.97,lakeRipple)*(.17+.83*patches)*lake*closeWater*waves*lAA;
-    col+=mix(vec3(.045,.072,.079),reflectionTint,.18)*lakeGlints*(.30+.45*fresnel);
-    col*=1.+lake*closeWater*lAA*(.016*lakeRipple)*waves;
-    }
-    // Coarse chamfer distances are exactly registered but produce angular
-    // iso-lines when drawn as bright narrow foam bands. Warp only the
-    // visual foam coordinate (never the shore geometry), and break the
-    // crests into irregular patches that wash ashore.
-    float waveShore=max(0.,d+(fbm(p*3.4+vec2(time*.08,-time*.05)*waves)-.5)*3.4*(1.-smoothstep(4.,12.,d)));
-    float shoreBreak=fbm(p*3.9+vec2(time*.15,-time*.12)*waves);
-    float clusters=smoothstep(.34,.77,shoreBreak)*smoothstep(.27,.82,noise2(p*8.7+vec2(time*.11,-time*.15)*waves));
-    float foam=(1.-smoothstep(.20,3.8,waveShore))*clusters;
-    foam*=1.-lake*.99;
-    float rollingFoam=(1.-smoothstep(.9,6.8,waveShore))*smoothstep(.48,.80,noise2(p*5.2+vec2(time*.20,-time*.14)));
-    float breakLine=1.-smoothstep(.06,.34,abs(sin(waveShore*1.32-time*1.0+fbm(p*1.3)*5.8)));
-    rollingFoam*=breakLine*closeWater*(1.-lake)*waves;
-    float gaps=smoothstep(.35,.84,fbm(p*5.8+vec2(time*.11,-time*.09)));
-    float advancing=pow(max(0.,cos(waveShore*2.8+fbm(p*1.6)*6.7-time*1.35*waves)),10.)*(1.-smoothstep(.8,4.9,waveShore))*closeWater*(1.-lake)*waves;
-    float honarFoam=honarWater*closeWater*(1.-smoothstep(.65,4.7,waveShore))*smoothstep(.35,.80,shoreBreak);
-    float wash=honarFoam*(.24+.50*breakLine)*(.6+.4*waves);
-    col=mix(col,vec3(.72,.83,.81),clamp(foam*.29+rollingFoam*.16+advancing*gaps*.24+wash*.33,0.,.65));
+    vec2 causticWarp=warp*3.1;
+    vec2 causticUV=p*5.7+causticWarp+vec2(time*.14,-time*.09)*waves;
+    float causticField=smoothstep(.65,.88,fbm(causticUV))*smoothstep(.28,.80,noise2(p*2.8+causticWarp));
+    col+=vec3(.075,.10,.060)*causticField*shallow*closeWater*(.35+.45*waves)*(1.-lake*.76);
+
+    // A few coherent highlights on real wave shoulders, rather than long
+    // cyan outlines. Ocean gusts alter their intensity and the finer wind
+    // bands cross at a different angle. Quiet lakes have minute broken silver
+    // flecks and no ocean crest/whitecap layer. All bands are screen-filtered.
+    float oceanWind=(1.-lake)*waves*closeWater;
+    float calmWind=lake*waves*closeWater;
+    float waveBody=waveA*.57*aaA+waveB*.28*aaB+waveC*.15*aaC;
+    float crestPatch=smoothstep(.36,.78,windPatchValue)*(.22+.78*finePatch);
+    float oceanCrests=smoothstep(.46,.92,waveBody)*crestPatch*aaA;
+    float crossRipple=smoothstep(.47,.93,waveB*.58+waveC*.42)*finePatch*aaB;
+    col*=1.+oceanWind*(waveBody*.065+(baseWave-.5)*.030*aaB)
+           +calmWind*(waveC*.009*aaC+(baseWave-.5)*.012*aaB);
+    col+=reflectionTint*oceanWind*(oceanCrests*(.018+.024*fresnel)+crossRipple*.022)*(.50+.50*windPatches);
+    col+=glint*reflectionTint*reflectionPower*(.014+.037*windPatches)*(.30+.70*closeWater)*(.34+.66*finePatch);
+    col+=softGlint*reflectionTint*.014*reflectionPower;
+    float fineLakePatch=smoothstep(.36,.81,noise2(p*4.8+warp-drift*.2));
+    float quietSilver=smoothstep(.68,.97,waveC*.74+waveB*.26)*aaC*fineLakePatch;
+    col+=reflectionTint*quietSilver*calmWind*(.015+.012*fresnel);
+    float whitecap=smoothstep(.81,.99,waveBody)*smoothstep(.66,.86,noise2(p*3.1+warp+drift*.51))*smoothstep(.44,.83,windPatches)*(1.-near*.87);
+    col=mix(col,vec3(.54,.68,.72),whitecap*oceanWind*.10);
+
+    // Source coast distance remains fixed. Narrow, intermittent surf is
+    // confined to the first one or two source texels; no repeated concentric
+    // foam rings around islands. Freshwater has only a faint damp shore lip.
+    float shoreBreak=noise2(p*6.7+warp+drift*.60);
+    float shoreGrain=noise2(p*12.8+warp*.83-drift*.37);
+    float waveShore=max(0.,d+(shoreBreak-.5)*.75*(1.-smoothstep(1.5,4.0,d)));
+    float clusters=smoothstep(.42,.79,shoreBreak)*smoothstep(.20,.84,shoreGrain);
+    float lip=(1.-smoothstep(.05,1.35,waveShore))*clusters;
+    float washDistance=.46+.38*sin(time*.83*waves+noise2(p*1.9+warp)*5.7);
+    float thinWash=(1.-smoothstep(.05,.30,abs(waveShore-washDistance)))*(1.-smoothstep(.75,2.13,waveShore))*clusters;
+    float warmWash=honarWater*(1.-smoothstep(.12,2.3,waveShore))*clusters;
+    float oceanFoam=(lip*.19+thinWash*.13*waves+warmWash*.12)*closeWater*(1.-lake);
+    col=mix(col,vec3(.68,.77,.74),clamp(oceanFoam,0.,.26));
+    float lakeLip=lake*(1.-smoothstep(.05,1.0,d))*(.3+.7*shoreGrain)*closeWater;
+    col=mix(col,vec3(.19,.29,.25),lakeLip*.055);
     // Glowing real window/lantern fixtures reflected by the moving water.
     // Each source is an actual world-space anchor on a visible city model;
     // camera-relative mirror position is recalculated from its true height.

@@ -6,6 +6,7 @@ WEND_CHROMIUM can select an already installed compatible executable.
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from qa_art_coverage import expected_gallery_count
 from threading import Thread
 import os
 import csv
@@ -199,11 +200,11 @@ try:
         page.locator("[data-action=model-gallery]").click()
         model_gallery=page.locator("dialog.model-index-dialog")
         model_gallery.wait_for(state="visible")
-        check(model_gallery.locator(".model-index-card").count()==42, "The full model gallery contains 42 real studies and original emblems")
+        check(model_gallery.locator(".model-index-card").count()==51, "The full model gallery contains 51 real studies and original emblems")
         model_gallery.locator(".model-index-hero img").evaluate("e=>e.decode()")
         check(model_gallery.locator(".model-index-hero img").evaluate("e=>e.naturalWidth>=1000&&e.src.includes('psd-131-hero.webp')"), "The signature model gallery hero uses a native high-resolution actual render")
         model_gallery.locator("[data-model-index-filter=landmarks]").click()
-        check(model_gallery.locator(".model-index-card").count()==17, "Model gallery filters the signature landmark miniatures")
+        check(model_gallery.locator(".model-index-card").count()==26, "Model gallery filters the signature landmark miniatures")
         model_gallery.locator("[data-model-index-filter=heraldry]").click()
         check(model_gallery.locator(".model-index-card").count()==13, "Model gallery filters all exact sovereign emblems")
         model_gallery.locator(".model-index-card [data-model-index-id=psd-72]").click()
@@ -247,6 +248,8 @@ try:
         fallback = launch(p, software=False)
         sound_page = fallback.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
         # Instrument native Web Audio for this test only, without changing the production app.
+        # This is the explicit re-enable path; a fresh visit now unlocks on map interaction.
+        sound_page.add_init_script("localStorage.setItem('wend-atlas-sound-enabled','false')")
         sound_page.add_init_script("""(()=>{const Native=window.AudioContext;window.__atlasSoundProbe={decoded:[],started:0,contexts:[]};window.AudioContext=class extends Native{constructor(...a){super(...a);window.__atlasSoundProbe.contexts.push(this)}decodeAudioData(...a){return super.decodeAudioData(...a).then(x=>{window.__atlasSoundProbe.decoded.push(x.duration);return x})}createBufferSource(){const s=super.createBufferSource(),start=s.start.bind(s);s.start=(...a)=>{window.__atlasSoundProbe.started++;return start(...a)};return s}}})()""")
         open_atlas(sound_page, expected_no_webgl=True)
         sound_page.locator("#openSound").click()
@@ -280,7 +283,7 @@ try:
         mobile.locator("#mobileOpen").click()
         check(mobile.locator(".atlas-destination").count()==5 and mobile.locator(".atlas-destinations").evaluate("e=>e.scrollWidth<=e.clientWidth+2"), "Illustrated welcome fits small screens and excludes unavailable 3D destinations")
         mobile.locator("[data-action=illustrated]").click()
-        check(mobile.locator(".gallery-card").count() == 53, "All 53 distinct paintings accessible")
+        check(mobile.locator(".gallery-card").count() == expected_gallery_count(), "All available distinct paintings accessible")
         mobile.locator(".gallery-card").filter(has_text="Kerrot").click()
         art = mobile.locator("dialog.art-lightbox")
         art.wait_for(state="visible")
@@ -296,12 +299,12 @@ try:
         mobile.locator("[data-action=art-index]").click()
         gallery=mobile.locator("dialog.art-index-dialog")
         gallery.wait_for(state="visible")
-        check(gallery.locator(".gallery-full-card").count()==53 and gallery.evaluate("e=>e.scrollWidth<=e.clientWidth+2"), "Full illustrated gallery fits mobile and displays 53 paintings")
+        check(gallery.locator(".gallery-full-card").count()==expected_gallery_count() and gallery.evaluate("e=>e.scrollWidth<=e.clientWidth+2"), "Full illustrated gallery fits mobile and displays all matching paintings")
         gallery.locator("[data-gallery-filter=realms]").click()
         check(gallery.locator(".gallery-full-card").count()==13, "Gallery filters the thirteen sovereign realms")
         gallery.locator("[data-gallery-filter=all]").click()
         gallery.locator("#artIndexSearch").fill("Rata")
-        check(gallery.locator(".gallery-full-card").count()>0 and gallery.locator(".gallery-full-card").count()<53, "Gallery search narrows by place name")
+        check(gallery.locator(".gallery-full-card").count()>0 and gallery.locator(".gallery-full-card").count()<expected_gallery_count(), "Gallery search narrows by place name")
         gallery.locator(".gallery-full-card").first.click()
         art.wait_for(state="visible")
         mobile.keyboard.press("Escape")

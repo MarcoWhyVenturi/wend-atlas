@@ -153,33 +153,35 @@
     },
     "psd-131": {
       "file": "landmarks/psd-131.webp",
-      "sha256": "534e384026c1fefd7a6ef923e813cf538ee735bbfcfc7c26be872e421f8807d9",
+      "sha256": "37e1f62a48df8a168f44a266d93fa6059f792c8178696b82a5957cae8847d32a",
       "sourceCapture": "psd-131-studio.png",
-      "crop": [
-        205,
-        41,
-        1147,
-        601
-      ],
       "captureSize": [
-        1352,
-        624
-      ]
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
     },
     "psd-131-hero": {
       "file": "landmarks/psd-131-hero.webp",
-      "sha256": "ab25231743fd9619b564db5dfdcdc995b90bcd4aac650e0e1972d782e346a7db",
+      "sha256": "f438359111db87ed3cd2ac53ebbea9457ea15b2637bfef2fce886b8557aebb85",
       "sourceCapture": "psd-131-studio.png",
-      "crop": [
-        205,
-        41,
-        1147,
-        601
-      ],
       "captureSize": [
-        1352,
-        624
-      ]
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
     },
     "psd-137": {
       "file": "landmarks/psd-137.webp",
@@ -345,6 +347,150 @@
         856,
         406
       ]
+    },
+    "psd-142": {
+      "file": "landmarks/psd-142.webp",
+      "sha256": "0b52322f506a1d3c04a4ef07e353a90df00af5604599aa29b87bdb017804e47d",
+      "sourceCapture": "psd-142-studio.png",
+      "captureSize": [
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
+    },
+    "psd-152": {
+      "file": "landmarks/psd-152.webp",
+      "sha256": "059861b31043375aafe856da99f109425e40886207454f3d6b99f67bf33efade",
+      "sourceCapture": "psd-152-studio.png",
+      "captureSize": [
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
+    },
+    "psd-156": {
+      "file": "landmarks/psd-156.webp",
+      "sha256": "2bb25c139178a1c5f72bd0448422ba5db1f59238312e4ae25dd0bf9058ecf12c",
+      "sourceCapture": "psd-156-studio.png",
+      "captureSize": [
+        1051,
+        625
+      ],
+      "crop": [
+        0,
+        0,
+        1051,
+        625
+      ],
+      "revision": "0.118.0"
+    },
+    "psd-166": {
+      "file": "landmarks/psd-166.webp",
+      "sha256": "ae001fff33b6216fb4ffaeeac4fcef198a99737c9bf7e411279c85ddf38cbb1a",
+      "sourceCapture": "psd-166-studio.png",
+      "captureSize": [
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
+    },
+    "supp-irvainen-north-city": {
+      "file": "landmarks/supp-irvainen-north-city.webp",
+      "sha256": "6a372f0c504f2906d7030784e7850980362a311a44d11c3366f2c82bc67d0334",
+      "sourceCapture": "supp-irvainen-north-city-studio.png",
+      "captureSize": [
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
+    },
+    "supp-irvainen-east-village": {
+      "file": "landmarks/supp-irvainen-east-village.webp",
+      "sha256": "f55896deb99f4b7b456ca16e4bcc0f3f9a43e0b8a7afefb48c520edd11701f7d",
+      "sourceCapture": "supp-irvainen-east-village-studio.png",
+      "captureSize": [
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
+    },
+    "supp-irvainen-innereast-village": {
+      "file": "landmarks/supp-irvainen-innereast-village.webp",
+      "sha256": "bb6da5924ac8850c27a31f4db0e0539a30aa4bd1ec9d74ceda056c8236bb632e",
+      "sourceCapture": "supp-irvainen-innereast-village-studio.png",
+      "captureSize": [
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
+    },
+    "supp-irvainen-west-village": {
+      "file": "landmarks/supp-irvainen-west-village.webp",
+      "sha256": "bb6da5924ac8850c27a31f4db0e0539a30aa4bd1ec9d74ceda056c8236bb632e",
+      "sourceCapture": "supp-irvainen-west-village-studio.png",
+      "captureSize": [
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
+    },
+    "supp-irvainen-south-village": {
+      "file": "landmarks/supp-irvainen-south-village.webp",
+      "sha256": "bb6da5924ac8850c27a31f4db0e0539a30aa4bd1ec9d74ceda056c8236bb632e",
+      "sourceCapture": "supp-irvainen-south-village-studio.png",
+      "captureSize": [
+        1314,
+        781
+      ],
+      "crop": [
+        0,
+        0,
+        1314,
+        781
+      ],
+      "revision": "0.118.0"
     }
   }
 }
