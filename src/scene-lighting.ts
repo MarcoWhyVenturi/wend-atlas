@@ -3,7 +3,7 @@ import * as THREE from 'three'
 export type AtlasLight='day'|'dusk'|'night'
 export const lightingModes:AtlasLight[]=['day','dusk','night']
 const presets={
- day:{sun:[-.64,.85,-.52],tint:[1,1,1],ambient:.54,direct:.60,water:[1,1,1],reflection:[.55,.55,.48],glow:1,hemi:'#e2d9c7',ground:'#756d4b',hemiPower:2.05,sunColor:'#ffe1bc',sunPower:2.65,sky:0},
+ day:{sun:[-.64,.73,-.52],tint:[1.035,1.005,.975],ambient:.46,direct:.72,water:[1,1,1],reflection:[.61,.60,.55],glow:1,hemi:'#d8e4ee',ground:'#927b55',hemiPower:1.65,sunColor:'#ffe1bc',sunPower:2.92,sky:0},
  dusk:{sun:[-.86,.34,.24],tint:[1.13,.94,.80],ambient:.54,direct:.72,water:[.91,.76,.70],reflection:[.92,.50,.23],glow:1.8,hemi:'#a3bad8',ground:'#776b56',hemiPower:2.12,sunColor:'#f7bc7c',sunPower:2.82,sky:1},
  night:{sun:[.58,.61,-.57],tint:[.59,.77,1.10],ambient:.47,direct:.33,water:[.60,.79,1.12],reflection:[.29,.46,.67],glow:1.2,hemi:'#7394c4',ground:'#545f71',hemiPower:2.05,sunColor:'#a9c5ff',sunPower:1.90,sky:2},
 } as const
