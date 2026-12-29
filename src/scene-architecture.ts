@@ -1439,13 +1439,54 @@ function warCapital(g:Sculpt,p:Palette,k:number,authoredKeep=false){
  for(const side of [-1,1])for(let i=0;i<3;i++)g.b('wood',p.wood,side*.19,.042,.16+i*.065,.041,.052,.039,0,true)
 }
 function mirrMarket(g:Sculpt,p:Palette,k:number){
- // Old stone keep and later market frontage, reflected in the documented account.
- roundTower(g,p,-.27,-.25,.145,.42,false,k);squareTower(g,p,.12,-.27,.15,.32,true,k+1)
+ // The surviving military keep and original wall/market ground remain.
+ // A distinct trading hall interprets Mirr's existing commerce illustration,
+ // not an assertion of a particular named building or exact town plan.
+ roundTower(g,p,-.27,-.25,.145,.42,false,k)
  wall(g,p,[-.43,-.43],[.39,-.43],.16,.05);wall(g,p,[-.44,-.42],[-.44,.05],.14,.043)
- house(g,p,.34,-.13,.22,.27,.16,.105,.10,true,k+2)
+ const exchange=g.at(.17,0,-.235),hall={...p,roof:'#43535a',wood:'#6b4c35',trim:'#d4bfa0',plaster:'#bda98c',cloth:'#984837'}
+ foundation(exchange,hall,.39,.26)
+ exchange.b('stone',hall.wall,0,.150,0,.39,.23,.26)
+ exchange.b('stone',hall.trim,0,.262,0,.403,.019,.273)
+ pitched(exchange,hall,.39,.26,.265,.151,false,.015)
+ // Tall central traceried window and the carved timber gable above the arcade.
+ windowArch(exchange,hall,0,.145,.133,.153,.174,0,true)
+ for(const s of [-1,1]){
+  windowArch(exchange,hall,s*.137,.143,.133,.059,.103,0,true)
+  exchange.rod('wood',hall.wood,V(s*.183,.270,.144),V(0,.408,.144),.008)
+  exchange.rod('wood',hall.wood,V(s*.091,.281,.146),V(s*.035,.354,.146),.0055)
+  exchange.b('wood',hall.wood,s*.172,.199,.142,.011,.135,.012)
+  flag(exchange,hall,s*.171,.269,.153,.036,.085)
+  const side=exchange.at(s*.196,0,0,s*Math.PI/2)
+  for(const z of [-.072,.072])windowArch(side,hall,z,.118,0,.060,.104,0,true)
+ }
+ exchange.b('wood',hall.wood,0,.395,.149,.010,.035,.014)
+ // Shallow covered arcade, contained within the old building frontage;
+ // preserves the original plaza and road coordinates and a walkable opening.
+ const porch=exchange.at(0,.022,.174)
+ porch.b('paving',hall.floor,0,.008,0,.365,.016,.086)
+ colonnade(porch,hall,0,0,4,.082,.105)
+ porch.mesh(quad(V(-.189,.148,-.038),V(.189,.148,-.038),V(.189,.120,.054),V(-.189,.120,.054),true),'slate',hall.roof)
+ for(const x of [-.123,-.041,.041,.123]){
+  porch.b('glass','#d1a05b',x,.085,.040,.009,.017,.009).userData.localLantern=true
+ }
+ // Small open roof lantern, not another generic castle spire or religious finial.
+ const cupola=exchange.at(.083,.340,-.064)
+ cupola.b('stone',hall.trim,0,.014,0,.090,.028,.086)
+ for(const x of [-.034,.034])for(const z of [-.031,.031])cupola.b('wood',hall.wood,x,.064,z,.013,.100,.013)
+ cupola.b('stone',hall.trim,0,.113,0,.095,.016,.092)
+ hip(cupola,hall,.095,.091,.121,.040)
+ // Warm stalls and a few loading crates on the same square, with circulation untouched.
  house(g,p,-.35,.19,.21,.23,.16,.115,-.14,true,k+3)
  house(g,p,.38,.24,.20,.23,.18,.105,.12,true,k+4)
- road(g,p,0,.17,.62,.51);market(g,p,-.10,.10,k);market(g,{...p,cloth:'#526965'},.11,.29,k+2)
+ road(g,p,0,.17,.62,.51);market(g,{...p,cloth:'#a35a3e'},-.10,.10,k);market(g,{...p,cloth:'#526965'},.11,.29,k+2)
+ for(const [x,z] of [[.260,.031],[.294,.051]]){
+  g.b('wood',hall.wood,x,.022,z,.035,.044,.035)
+  g.b('wood','#a28258',x,.047,z,.037,.008,.037)
+  for(const s of [-1,1])g.b('wood',p.shadow,x+s*.014,.022,z+.018,.006,.044,.004)
+ }
+ g.c('wood','#9c7a50',.262,.063,.031,.014,.028)
+ for(const y of [.052,.074])g.c('metal',p.metal,.262,y,.031,.015,.005)
  g.c('stone',p.shadow,-.13,.025,.32,.046,.05);g.c('stone',p.trim,-.13,.058,.32,.053,.015);g.c('dark','#445c60',-.13,.066,.32,.036,.004)
 }
 function courtPalace(g:Sculpt,p:Palette,k:number){

@@ -1,0 +1,8 @@
+# v0.136.0 - local checkpoint
+
+Based on v0.135.0 (0dfcdf3). No publication.
+
+- Mirr (psd-147), Yanden's former military centre and commercial crown, now has a slate-roofed stone/timber trading hall, large arched window, open four-bay arcade, roof lantern, established Yanden banner assignment, red cloth market and a few loading crates. Its old round keep, wall segments, two side cottages, fountain, original road/plaza expression, source coordinate and template/grounding logic are unchanged. Only mirrMarket changed; no new named building, lore, bridge, region, or terrain/road/water/physics changes.
+- Actual RTX 3070 before/after at two identical 3600% views (2400 x 1350 screenshots) and front/rear studio: 15,954 -> 15,439 model triangles (-515, -3.23%), fit edge .844 unchanged, coverage .747 -> .742. Stable 57-60 before and 59-60 FPS after; total observed map geometry around 4.04M and 4.13-4.34M due runtime scene detail. Exactly 40,822 road triangles, registered cross-section/material, identical source marker/land-mask green 255, zero water anchors or page/console/asset errors. Actual map and gallery comparisons inspected; recognizable commercial hall and preserved open approach visible.
+- Replaced psd-147 gallery preview with the real 1314 x 781 front studio capture encoded at the existing preview size, verified actual SHA256 provenance revision 0.136.0. Exact unmodified baseline/final screenshots and labelled comparisons are stored locally outside the repository.
+- Data verification, TypeScript and Vite production build passed. Existing font CSS and bundle-size warnings only.
