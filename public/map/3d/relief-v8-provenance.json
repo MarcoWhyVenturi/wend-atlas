@@ -1,0 +1,16 @@
+{
+  "source": "eroded-relief-v7.png",
+  "sourceSha256": "4cbb3590ea044f03e15f43580668453a6d7ede999cf3ba4a5f9e73fb1821ee3d",
+  "detailSha256": "c793e91b5bca86410c1059d48441c1d34e510f3746a6ff916cce3be90ef6debe",
+  "anchor": [
+    0.5171711292200233,
+    0.44771968854282534
+  ],
+  "radiusWorld": 1.65,
+  "changedPixels": 3375,
+  "maxDelta": 0.22110322728313114,
+  "maxFill": 0.22110322728313114,
+  "maxCut": 0.09791714351110094,
+  "protectedMaxDelta": 0,
+  "method": "local sculpted shoulder beneath Fer fortification, exact source outer region geography and shoreline fixed"
+}

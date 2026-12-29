@@ -23,3 +23,7 @@ Regional water color, shallow seabed, wet sand and broken foam have been tuned w
 ## v0.78 — sculptural daylight
 
 The day preset uses a cooler sky, warmer directional light and deeper shadows, without changing the 2D plate or the chosen UI. Real same-camera hardware QA across Metronus, Seismit, Fer, Asaliy and Karve: 25/25 measurements at 60 FPS, zero browser errors, 1.27-2.29 million median triangles. Visual comparisons show subtle, clearer modeling of masonry and foliage; this is a lighting refinement, not a claim of CK3-level art.
+
+## v0.79 — Fer geological shoulder
+
+The existing Fer citadel's low entrance was partly hidden by the local ridge. A restrained, smoothly blended shoulder beneath the existing anchor exposes the gate and follows the surrounding geology. Derived v8 relief changes 3,375 pixels with maximum local delta 0.221 terrain units; protected regions unchanged. Same-camera Fer and Asaliy GPU checks: 10/10 measurements 60 FPS, no errors. No location or original 2D layer changed.
