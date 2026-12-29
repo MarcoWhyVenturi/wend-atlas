@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {isHonarArid} from './scene-honar'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 type Climate={dry:number;ash:number;cold:number}
 type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>'sea'|'mountain'|'forest'|'plains';climate?:(x:number,y:number)=>Climate;clearSurface?:(x:number,y:number)=>boolean;urbanGround?:(x:number,y:number)=>boolean;excluded:[number,number][]}
@@ -52,7 +53,7 @@ export function createGroundcover(o:Options){
   const excluded=o.excluded.filter(([x,y])=>Math.abs(x-(tx+.5)/NX)<1/NX&&Math.abs(y-(ty+.5)/NY)<1/NY)
   for(let j=0;j<step;j++)for(let i=0;i<step;i++){
    const x=(tx+(i+r())/step)/NX,y=(ty+(j+r())/step)/NY,reg=o.region(x,y);if(reg==='sea'||o.clearSurface?.(x,y)||o.urbanGround?.(x,y))continue
-   const c=o.climate?.(x,y)??{dry:0,ash:0,cold:0};if(c.ash>.44||c.cold>.75)continue
+   const c=o.climate?.(x,y)??{dry:0,ash:0,cold:0};if(c.ash>.44||c.cold>.75||isHonarArid(x,y,c))continue
    const alt=o.elevation(x,y),slope=Math.hypot((o.elevation(x+.0005,y)-o.elevation(x-.0005,y))/(.001*o.width),(o.elevation(x,y+.0005)-o.elevation(x,y-.0005))/(.001*o.height));if(alt>1.6||slope>.6)continue
    if(excluded.some(([cx,cy])=>Math.hypot((x-cx)*o.width,(y-cy)*o.height)<.73))continue
    // Broken patches, with open ground in mountain valleys and forest glades.

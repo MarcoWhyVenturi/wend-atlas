@@ -1,0 +1,10 @@
+{
+  "source": "eroded-relief-v6.png",
+  "sourceSha256": "3ca31845a0df9f1155945d322cc1f9e83fcb71476049bb5fbbc56a32253475cb",
+  "detailSha256": "4cbb3590ea044f03e15f43580668453a6d7ede999cf3ba4a5f9e73fb1821ee3d",
+  "changedPixels": 17041,
+  "maxDelta": 0.24499885557335774,
+  "protectedPixels": 2996755,
+  "protectedMaxDelta": 0,
+  "method": "asymmetric wind-shaped dune fields masked by source arid climate and protected land/water/road/settlement buffers; no map anchors or shorelines changed"
+}

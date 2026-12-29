@@ -340,12 +340,26 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       }
 
       float beach=1.-smoothstep(.006,.022,sampleMap.a);base=mix(base,vec3(.56,.50,.34),beach*.73);
+      // Honar's existing arid palette receives wind-sculpted sand, not meadow.
+      // Blend from the green north through dry scrub to the desert core. No
+      // coast, rivers, landmarks or terrain height coordinates are changed.
+      float honarMask=smoothstep(.105,.135,mapUV.x)*(1.-smoothstep(.245,.275,mapUV.x))*smoothstep(.645,.70,mapUV.y)*(1.-smoothstep(.91,.95,mapUV.y));
+      float sandMask=honarMask*smoothstep(.42,.86,biome.r)*(1.-rock*.82)*(1.-beach*.48);
+      vec2 dunes=vec2(p.x*.68+p.y*.27,p.y*.68-p.x*.27);
+      float sandFlow=fbm(dunes*.54+warp*.65);
+      float dunePhase=dunes.x*2.65+4.4*fbm(dunes*.28)+.75*sin(dunes.y*.93);
+      float duneFace=.5+.5*sin(dunePhase);
+      float ripplePhase=dunes.x*36.+6.4*fbm(dunes*1.7)+2.1*sin(dunes.y*1.7);
+      float sandRipple=sin(ripplePhase)*fineFade;
+      vec3 duneColor=mix(vec3(.52,.36,.19),vec3(.81,.65,.405),smoothstep(.12,.92,duneFace*.61+sandFlow*.39));
+      duneColor*=.95+.045*sandRipple+.07*noise2(p*10.);
+      base=mix(base,duneColor,sandMask*.86);
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
       base*=.91+.18*grain+.17*(fine-.5)*fineFade;
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry));
       // Screen-space bump derivative: geometry supplies the main slope,
       // micro relief is bounded and fades at distant map scales.
-      float bump=(grain-.5)*.015*microFade+(fine-.5)*.003*fineFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump-fault*.011;
+      float bump=(grain-.5)*.015*microFade+(fine-.5)*.003*fineFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump-fault*.011+sandMask*((duneFace-.5)*.045*microFade+sandRipple*.002);
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);
