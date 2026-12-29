@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {getHeraldicEnamel} from './scene-heraldry'
+import {yandenPassModel} from './scene-yanden-crossing'
 type Surface='stone'|'slate'|'wood'|'plaster'|'paving'|'metal'|'glass'|'dark'|'cloth'|'banner'|'snow'|'leaf'
 type Palette={wall:string;trim:string;shadow:string;roof:string;wood:string;plaster:string;metal:string;cloth:string;floor:string;snow:boolean}
 const TAU=Math.PI*2
@@ -1996,13 +1997,14 @@ function indramPort(g:Sculpt,p:Palette,k:number){
  }
 }
 
-const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'bridge'}
+const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
 const cityArchetypes:Record<string,string>={'psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id='',enhanced=false){
+ if(id==='author-export-36')return yandenPassModel(enhanced)
  const authored=enhanced&&id==='psd-131'&&!!signatureCathedral,authoredGate=enhanced&&id==='psd-137'&&!!arkheitGate,authoredHall=enhanced&&id==='psd-141'&&!!seismitHall,authoredPalace=enhanced&&id==='psd-181'&&!!metronusPalace,authoredKeep=enhanced&&id==='psd-146'&&!!ferKeep,authoredCouncil=enhanced&&id==='psd-145'&&!!councilSignature.group,authoredWinter=enhanced&&id==='psd-173'&&!!winterSignature.group;
  const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(id.startsWith('supp-irvainen-')?(kind==='city'?'irvainen-city':'irvainen-village'):(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet')),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+((arch.startsWith('honar-')||arch.startsWith('irvainen-')||arch==='mountain-town')?id+':':'')+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':authoredKeep?':authored-fer-keep':authoredCouncil?':authored-asaliy-hall':authoredWinter?':authored-karve-hall':'')
  if(!templates.has(key)){
