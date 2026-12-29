@@ -566,6 +566,13 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     // A slightly more readable shallow-water bed; colour comes from the
     // coast-distance field, and never from broad decorative contour bands.
     col=mix(col,seabed,shallow*.32);
+    // Patchy suspended-light shelf, purely optical. Source shore distance,
+    // registered coast and actual displacement remain exactly unchanged.
+    float shelfVariation=noise2(p*.43+vec2(7.3,13.9));
+    float coastalScatter=(1.-smoothstep(4.,48.,d))*(1.-smoothstep(.25,.62,s.r))*(1.-lake);
+    float scatterPatch=smoothstep(.25,.82,.64*shelfVariation+.36*sandPatch);
+    col=mix(col,mix(vec3(.082,.180,.184),vec3(.166,.267,.232),scatterPatch),
+       coastalScatter*(.055+.17*scatterPatch));
     // Warm water around Honar has a locally shallower, more luminous hue.
     // Source geography always wins; inland lakes retain calm freshwater color.
     float honarWater=smoothstep(.075,.125,mapUV.x)*(1.-smoothstep(.265,.32,mapUV.x))*smoothstep(.59,.66,mapUV.y)*(1.-smoothstep(.94,.99,mapUV.y))*(1.-lake);
@@ -628,13 +635,27 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     vec2 noiseDelta=vec2(noise2(nUV+vec2(stepN,0.)),noise2(nUV+vec2(0.,stepN)))-baseWave;
     vec2 irregularSlope=(dirA*noiseDelta.x+facetAcross*noiseDelta.y)*.29*facetAA;
     vec2 noiseSlope=mix(irregularSlope,noiseDelta*.17*aaB,lake);
+    // A second, independent crossing chop octave feeds the actual optical
+    // normal and paired crest/trough reflectance. Its middle-scale envelope
+    // survives common atlas camera footprints, unlike sub-pixel glitter.
+    vec2 fineAxis=normalize(vec2(.98,.20)),fineAcross=vec2(-fineAxis.y,fineAxis.x);
+    vec2 fineSeaUV=vec2(dot(p,fineAxis)*8.5,dot(p,fineAcross)*18.7)+warp*vec2(.86,.68)
+       +vec2(windPatchValue-.5,baseWave-.5)*vec2(.40,.48)+vec2(waveB*.12,waveA*.19)-drift*vec2(.75,1.10);
+    vec2 fineLakeUV=p*4.8+warp-drift*.2;
+    float fineSample=noise2(mix(fineSeaUV,fineLakeUV,lake));
+    vec2 fineDiff=vec2(noise2(fineSeaUV+vec2(.19,0.)),noise2(fineSeaUV+vec2(0.,.24)))-fineSample;
+    float fineDelta=fineDiff.y;
+    float fineFacetAA=1.-smoothstep(.38,1.78,max(length(dFdx(fineSeaUV)),length(dFdy(fineSeaUV))));
+    float crossingPacket=(.30+.70*smoothstep(.28,.76,windPatchValue))*(.38+.62*finePatch);
+    vec2 crossingSlope=(fineAxis*fineDiff.x+fineAcross*fineDiff.y)*fineFacetAA*crossingPacket*.19*(1.-lake);
     float broadPacket=smoothstep(.39,.79,windPatchValue)*(.25+.75*finePatch);
     float shoulderPacket=smoothstep(.22,.78,baseWave)*(.36+.64*finePatch);
     vec2 gradient=dirA*cos(phaseA)*mix(.002,.032,lake)*aaA*mix(.20+.80*broadPacket,.45+.55*windPatches,lake)*(1.-lake*.66)
        +dirB*cos(phaseB)*mix(.007,.024,lake)*aaB*mix(.25+.75*shoulderPacket,.30+.70*finePatch,lake)*(1.-lake*.64)
        +dirC*cos(phaseC)*mix(.009,.023,lake)*aaC*mix(.23+.77*shoulderPacket,.36+.64*windPatches,lake)*(1.-lake*.54)
        +dirD*cos(phaseD)*mix(.009,.016,lake)*aaD*(.22+.78*finePatch)*(1.-lake*.58)
-       +noiseSlope*(.45+.55*windPatches)*(1.-lake*.61);
+       +noiseSlope*(.45+.55*windPatches)*(1.-lake*.61)
+       +crossingSlope;
     // Long gust lanes measured along and across the prevailing wind. Two
     // independent stretched noise bands break up the regular short phases.
     vec2 alongWind=normalize(vec2(.85,.53)),acrossWind=vec2(-alongWind.y,alongWind.x);
@@ -663,10 +684,15 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     // Broader rough-water lobe under the same actual sun and surface normal.
     // No fixed screen-space highlight or raster overlay is involved.
     float satinGlint=pow(max(0.,dot(normal,halfVector)),mix(5.,7.,lake));
+    // A broad rough-water reflection rises under the real sky direction.
+    // Fine slopes vary the lobe locally, so this is not a screen-space glow.
+    float silverSpread=pow(max(0.,dot(normal,halfVector)),mix(3.2,7.,lake));
+    float silverPacket=(.26+.74*windVeil)*(.50+.50*windPatches);
     // Slate-blue horizon lobe; softer than the continuous bright satin
     // ribbon. Existing freshwater reflection is unchanged.
     col=mix(col,mix(vec3(.32,.42,.51),vec3(.29,.42,.47),lake),fresnel*mix(.79,.94,lake));
     col+=reflectionTint*reflectionPower*satinGlint*(mix(.008,.012,lake)+mix(.015,.032,lake)*laneStrength)*waves*laneAA;
+    col+=reflectionTint*reflectionPower*silverSpread*(.018+.055*silverPacket)*ocean*waves*laneAA;
     // A reflected sky lobe changes with the actual view and surface normal.
     // The horizon's lighter tone supplies visible short reflection streaks
     // even when the sun's specular half vector is outside the camera view.
@@ -766,20 +792,13 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     vec3 waterLight=mix(vec3(.18,.30,.36),reflectionTint,.38);
     // Independent finer crossing packets preserve close-up surface detail.
     // Re-use the previous lake-silver and whitecap noise evaluations.
-    vec2 fineAxis=normalize(vec2(.94,.34)),fineAcross=vec2(-fineAxis.y,fineAxis.x);
-    vec2 fineSeaUV=vec2(dot(p,fineAxis)*11.6,dot(p,fineAcross)*25.4)+warp*vec2(.91,1.18)
-       +vec2(windPatchValue-.5,baseWave-.5)*vec2(.56,.38)-drift*vec2(.92,1.25);
-    vec2 fineLakeUV=p*4.8+warp-drift*.2;
-    float fineSample=noise2(mix(fineSeaUV,fineLakeUV,lake));
-    float fineDelta=noise2(fineSeaUV+vec2(0.,.24))-fineSample;
-    float fineFacetAA=1.-smoothstep(.32,1.32,max(length(dFdx(fineSeaUV)),length(dFdy(fineSeaUV))));
-    float fineGroup=(.18+.82*smoothstep(.39,.81,windPatches))*(.30+.70*finePatch)*fineFacetAA;
-    float fineLight=smoothstep(.022,.18,fineDelta)*smoothstep(.38,.75,fineSample)*fineGroup;
-    float fineShade=smoothstep(.035,.22,-fineDelta)*fineGroup;
+    float fineGroup=(.26+.74*smoothstep(.24,.81,windPatches))*(.42+.58*finePatch)*fineFacetAA;
+    float fineLight=smoothstep(.016,.16,fineDelta)*smoothstep(.28,.69,fineSample)*fineGroup;
+    float fineShade=smoothstep(.026,.20,-fineDelta)*fineGroup;
     float sporadicGleam=smoothstep(.72,.93,fineSample)*smoothstep(.50,.85,finePatch)*fineGroup;
     col*=1.+oceanWind*(waveBody*.010+(baseWave-.5)*.19*facetAA-shadedFacet*.075-fineShade*.055)
            +calmWind*(waveB*.030*aaB+waveC*.015*aaC+(baseWave-.5)*.024*aaB);
-    col+=waterLight*reflectionPower*oceanWind*(forwardFacet*.14+facetTop*.070+fineLight*.115+sporadicGleam*.09)*(.53+.47*fresnel);
+    col+=waterLight*reflectionPower*oceanWind*(forwardFacet*.14+facetTop*.070+fineLight*.18+sporadicGleam*.09)*(.53+.47*fresnel);
     col+=reflectionTint*oceanWind*(oceanCrests*(.004+.008*fresnel)+crossRipple*.013)*(.30+.70*windPatches);
     col+=glint*reflectionTint*reflectionPower*(.024+.061*windPatches)*(.32+.68*closeWater)*mix(.10+.90*shoulderPacket,.26+.74*finePatch,lake);
     col+=softGlint*reflectionTint*mix(.014,.021,lake)*reflectionPower;
