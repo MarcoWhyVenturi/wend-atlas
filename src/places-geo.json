@@ -4,21 +4,6 @@
     "ru": "За Ставером и восточными берегами простирается океан Ризери, огромная открытая водная гладь к северо-востоку от материка.",
     "uk": "За Ставером і східними берегами простягається океан Різері, величезний простір відкритих вод на північний схід від материка."
   },
-  "author-export-3": {
-    "en": "The uncharted lands of Vargen are a scatter of islands in the northwestern sea. Snow-covered and green shores rise among these waters and reefs.",
-    "ru": "Неизвестные земли Варгена — россыпь островов в северо-западном море. Среди этих вод и рифов поднимаются заснеженные и зеленые берега.",
-    "uk": "Невідомі землі Варгену — розсип островів у північно-західному морі. Серед цих вод і рифів височіють засніжені та зелені береги."
-  },
-  "author-export-24": {
-    "en": "Among the cold, snow-covered mountains in the north of Staver lies the lake called the Eye of Latgun.",
-    "ru": "Среди холодных заснеженных гор на севере Ставера лежит озеро, известное как Глаз Латгуна.",
-    "uk": "Серед холодних засніжених гір на півночі Ставеру лежить озеро, відоме як Око Латгуна."
-  },
-  "author-export-25": {
-    "en": "The ice-covered lands of Stavernautu stretch across northern Staver, where the island's frozen terrain meets the northern waters.",
-    "ru": "Покрытые льдом земли Ставернауту простираются на севере Ставера, где замерзшая местность острова обращена к северным водам.",
-    "uk": "Вкриті льодом землі Ставернауту простягаються на півночі Ставеру, де замерзла місцевість острова звернена до північних вод."
-  },
   "author-export-32": {
     "en": "The northern approaches to Staver bear the traces of old battles. The specific names and dates of those encounters remain unknown.",
     "ru": "Северные подступы к Ставеру хранят следы давних сражений. Названия и даты этих битв остаются неизвестными.",
@@ -34,19 +19,9 @@
     "ru": "У западного рубежа лежат места сражений и большие могилы — безмолвные свидетели конфликта, точная дата и название которого неизвестны.",
     "uk": "Біля західного рубежу лежать місця битв і великі могили — мовчазні свідки конфлікту, точна дата й назва якого невідомі."
   },
-  "author-export-84": {
-    "en": "West of the Great Shira, the Harmaront Mountains rise over the continental interior. In the wider landscape of rivers and mountains lie Vigerval, Kerrot and Eskop.",
-    "ru": "К западу от Великой Ширы возвышаются горы Хармаронта. Среди рек и гор этой части материка расположены Вигерваль, Керрот и Эскоп.",
-    "uk": "На захід від Великої Шири височіють гори Хармаронту. Серед річок і гір цієї частини материка розташовані Вігерваль, Керрот та Ескоп."
-  },
-  "author-export-92": {
-    "en": "Ash-covered hills and lifeless ground surround Mount Charon in Okaime, bearing the scars of the catastrophe remembered in the chronicles. Its cause remains uncertain.",
-    "ru": "Пепельные холмы и безжизненная земля окружают вулкан Харон в Окаймэ, храня следы катастрофы, о которой повествуют хроники. Ее причина остается неизвестной.",
-    "uk": "Вкриті попелом пагорби та безжиттєва земля оточують вулкан Харон в Окайме, зберігаючи сліди катастрофи, про яку оповідають хроніки. Її причина залишається невідомою."
-  },
-  "author-export-94": {
-    "en": "Off Okaime's southwestern shore, jagged black sea stacks rise from the dark waters and reefs. The meaning behind their ominous name remains unknown.",
-    "ru": "У юго-западного берега Окаймэ среди темных вод и рифов поднимаются острые черные скалы. Что скрывается за их зловещим названием, остается неизвестным.",
-    "uk": "Біля південно-західного берега Окайме серед темних вод і рифів здіймаються гострі чорні скелі. Що приховано за їхньою зловісною назвою, залишається невідомим."
+  "raven-grave-b": {
+    "en": "A settlement marked southwest of Vigerval near the foothills of Harmaront on the alternate author map (B).",
+    "ru": "Поселение отмечено к юго-западу от Вигерваля у подножия Хармаронта на альтернативной авторской карте (B).",
+    "uk": "Поселення позначено на південний захід від Вігерваля біля підніжжя Хармаронта на альтернативній авторській мапі (B)."
   }
 }

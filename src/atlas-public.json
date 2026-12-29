@@ -1492,6 +1492,19 @@
         0.817295728
       ],
       "capitalStatus": null
+    },
+    {
+      "id": "raven-grave-b",
+      "name": "Raven's March",
+      "sourceName": "Марка Ворона",
+      "kind": "settlement",
+      "zoom": 3,
+      "priority": 45,
+      "xy": [
+        0.68164144,
+        0.63678532
+      ],
+      "capitalStatus": null
     }
   ],
   "points": [
@@ -1817,22 +1830,24 @@
       "id": "ahon-campaign",
       "kind": "battle",
       "names": {
-        "en": "Akhon — Second Turmoil events (approximate)",
-        "ru": "Ахон — события Второй Смуты (приблизительно)",
-        "uk": "Ахон — події Другої Смути (приблизно)"
+        "en": "Akhon Castle — Second Turmoil",
+        "ru": "Замок Ахон — Вторая Смута",
+        "uk": "Замок Ахон — Друга Смута"
       },
       "description": {
-        "en": "Sources describe Second Turmoil events at Akhon. A similar label on map B is uncertain, so the location is approximate and hidden by default.",
-        "ru": "В источниках описаны события Второй Смуты у Ахона. Чтение похожей подписи на карте B неуверенное, поэтому местоположение приблизительное и скрыто по умолчанию.",
-        "uk": "У джерелах описано події Другої Смути біля Ахона. Прочитання схожого підпису на мапі B непевне, тому місце приблизне й приховане за замовчуванням."
+        "en": "At Akhon Castle, Urnan prepared King Rafal as a vessel for Haavil and held the Union in the veil dream. Arianna Evil saw through the illusions, defeated Urnan and reversed the ritual. The united light, dark and neutral forces defeated Flaeria Lori and the infected in the ensuing battles at Akhon. After the election of the new queen, Eliana Einhorn’s rebellion ended in the castle courtyard. The anchor comes from the author’s alternate map; its precise geographic position remains approximate.",
+        "ru": "В замке Ахон Урнан готовил короля Рафала как сосуд для Хаавиля и удерживал Объединение во сне вуали. Арианна Эвиль прошла сквозь иллюзии, одолела Урнана и обратила ритуал вспять. В последующих боях при Ахоне объединенные силы светлых, темных и нейтральных одолели Флэйрию Лори и зараженных. После выборов новой королевы во дворе замка завершился мятеж Элианы Айнхорн. Отметка взята с альтернативной авторской карты, точное положение остается приблизительным.",
+        "uk": "У замку Ахон Урнан готував короля Рафаїла як посудину для Хаавіля й утримував Об’єднання у сні вуалі. Аріанна Евіль пройшла крізь ілюзії, здолала Урнана та обернула ритуал назад. У подальших боях біля Ахона об’єднані сили світлих, темних і нейтральних здолали Флейрію Лорі й заражених. Після виборів нової королеви у дворі замку завершився заколот Еліани Айнхорн. Позначка походить з альтернативної авторської мапи, точне розташування залишається приблизним."
       },
       "aliases": [
         "Ahon",
         "Akhon",
-        "Асан / Ахон [?]"
+        "Ахон",
+        "Akhon Castle",
+        "Замок Ахон"
       ],
-      "era": "Second Turmoil; relation to Vigerval unresolved",
-      "confidence": "low-confidence-map-variant",
+      "era": "Second Turmoil",
+      "confidence": "approximate-variant",
       "xy": [
         0.70068393,
         0.59943826
@@ -2077,39 +2092,6 @@
       "mapVariant": true,
       "icon": "map/poi/wall-of-tears-b.png",
       "preview": "map/poi/wall-of-tears-b.jpg"
-    },
-    {
-      "id": "raven-grave-b",
-      "kind": "memorial",
-      "names": {
-        "en": "Raven Grave (map variant)",
-        "ru": "Могила Ворона (вариант карты)",
-        "uk": "Могила Ворона (варіант мапи)"
-      },
-      "description": {
-        "en": "Map B appears to label this point Raven Grave. Its identity, history and date are not established.",
-        "ru": "На карте B читается подпись «Могила Ворона». Личность, история и точная датировка этого места не подтверждены.",
-        "uk": "На мапі B читається підпис «Могила Ворона». Особу, історію та точне датування цього місця не підтверджено."
-      },
-      "aliases": [
-        "Могила Ворона",
-        "Raven Grave"
-      ],
-      "era": "historical map variant; chronology unknown",
-      "confidence": "approximate-variant",
-      "xy": [
-        0.68164144,
-        0.63678532
-      ],
-      "visible": false,
-      "zoom": 3,
-      "spoiler": "low",
-      "sources": [
-        "author map"
-      ],
-      "mapVariant": true,
-      "icon": "map/poi/raven-grave-b.png",
-      "preview": "map/poi/raven-grave-b.jpg"
     },
     {
       "id": "ether-war-b",

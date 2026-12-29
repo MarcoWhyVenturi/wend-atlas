@@ -118,6 +118,28 @@ with sync_playwright() as p:
   assert archive.locator('#history-person-vitol-riddon').evaluate("e=>e.getBoundingClientRect().top>=document.querySelector('.archive-head').getBoundingClientRect().bottom-2")
   page.keyboard.press('Escape')
   print('Historical book portraits, thumbnail and lightbox in three languages; spoiler guard and mobile layout passed.',flush=True)
+ # Creator-confirmed alternate map settlement and direct-share spoiler guard.
+ page.set_viewport_size({'width':1440,'height':1000})
+ page.goto(url+'?mode=2d&lang=en&entry=raven-grave-b',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden')
+ page.locator('.detail-head h1').wait_for(state='visible')
+ assert page.locator('.detail-head h1').inner_text()=="Raven's March"
+ assert 'settlement' in page.locator('.record-kind').inner_text().lower()
+ assert 'Vitol' in page.locator('.record-text').inner_text()
+ assert page.locator('.record-figure img').get_attribute('src').endswith('map/places/raven-grave-b.webp')
+ page.locator('.record-figure img').evaluate('e=>e.decode()')
+ page.screenshot(path=str(out/'raven-march-settlement.png'))
+ page.goto(url+'?mode=2d&lang=en&entry=ahon-campaign',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden')
+ page.locator('.detail-head h1').wait_for(state='visible')
+ assert 'Akhon Castle' in page.locator('.detail-head h1').inner_text()
+ assert page.locator('.spoiler-warning').count()==1
+ assert 'Urnan' not in page.locator('.record-text').inner_text()
+ assert page.locator('.record-figure img').get_attribute('src').endswith('map/poi/ahon-campaign.jpg')
+ page.locator('.record-figure img').evaluate('e=>e.decode()')
+ page.screenshot(path=str(out/'akhon-direct-spoiler-guard.png'))
+ page.locator('[data-action=reveal]').click()
+ page.locator('.record-text p').wait_for(state='visible')
+ assert 'Urnan' in page.locator('.record-text').inner_text()
+ print('Raven March settlement and Akhon direct URL high-spoiler guard passed.',flush=True)
  assert not errors,errors
  print('Gallery in three languages, lightbox, pantheon in three languages, narrative portrait passed.',flush=True)
  browser.close()

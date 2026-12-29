@@ -26,8 +26,8 @@ const placeGeo = json('src/places-geo.json');
 const art = json('src/places-art.json');
 const labels = data.labels, points = data.points;
 const ids = new Set([...labels, ...points].map(x=>x.id));
-assert.equal(labels.length,102); // 97 named + five source-mapped unnamed island settlements
-assert.equal(points.length,20);
+assert.equal(labels.length,103); // named source map records, five unnamed island settlements, and the creator-confirmed alternate-map Raven's March
+assert.equal(points.length,19);
 assert.equal(ids.size,122,'All IDs must be unique.');
 const nativeGlyphs=json('src/settlement-glyphs.json');
 assert.equal(Object.keys(nativeGlyphs).length,58,'All 53 named and 5 unnamed author-map architectural glyphs are registered');
@@ -356,4 +356,4 @@ assert.equal(districtKit.length,1424356);assert.equal(createHash('sha256').updat
 assert.equal(districtKit.subarray(0,4).toString(),'glTF');assert.equal(districtKit.readUInt32LE(8),districtKit.length);
 const districtGLB=JSON.parse(districtKit.subarray(20,20+districtKit.readUInt32LE(12)).toString());const districtTriangles=districtGLB.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+districtGLB.accessors[p.indices].count/3,0);
 assert.equal(districtTriangles,10930);assert.ok(districtGLB.asset.copyright.includes('WEND Living Atlas original'));
-console.log('Atlas data verified: 122 unique points, 102 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');
+console.log('Atlas data verified: 122 unique points, 103 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');

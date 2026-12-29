@@ -1,0 +1,11 @@
+# v0.138.0 — local checkpoint
+
+Based on v0.137.0 (59550ae), the strategic cloud/shadow upgrade, not published.
+
+Creator answers Q14–17 (29 Dec): Akhon is the castle of the Second Turmoil and its events in Epoch, verified in WEND bestiary #23, #58, #59. Alias Akhon/Ahon/Ахон corrected, exact alternate-map anchor retained, high spoiler. Queen Evil's grant of Raven's March in Pact of Ravens and Vitol's followers verified in #24/#36, now canonical settlement Марка Ворона with own laws, neutrality and Mallory De Lint. Historical stable ID raven-grave-b retained only internally; moved from chronicle to settlement, same approximate map B anchor, no invented date or change to source map. Neutral clean crops from actual alternate author map B (2048x1071, SHA e074dab0d071a5e8d25833dcdf157c947370ababdaaf2ca15d7532cb45f82dd2), not an unrelated map A. Keyed new entries preserve exact geometry. No duplicate total: 103 places + 19 chronicles = 122.
+
+Eye of Latgun added as local myth of an enormous demigod slain by Winter Mother (not verified origin). Terrible Lands of Void identified by creator as cooled magma in seawater; broader Okaime/Barren Lands catastrophe from earthquakes and eruption, monsters now inhabit Okaime; mage/High Ones cause remains rumor, historical context explicit in Epoxa author forum #3901, WEND #24/#28/#30. Additional source context for Uncharted Vargen (#3901), Stavernautu Ice (#34) and Harmaront Mountains (#21/#67, no claim name origin). Four map records remain geography-only (Rizeri Ocean, northern battlefields, Great Yanden Crossing, mass graves). Two previously missing artworks still pending generator reset, but canon is now verified. Source author map untouched.
+
+Direct deep-link spoiler hardening: hidden record figures use neutral source image, never high-spoiler art. Browser test checks direct Akhon URL before and after explicitly enabling spoilers and Raven's March appears as settlement with accurate fallback and description. No 3D proof yet for new B variant settlement; next pass will check placement. Original 58 source glyphs preserved.
+
+Data/TS/Vite passed, 24 zoom combos and 753600 source shoreline samples, actual 273 decoded artworks and trilingual gallery/pantheon/narrative/history lightbox/mobile passed. Added explicit new direct URL test, screenshot evidence _qa-v138-canon. No public deployment.
