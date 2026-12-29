@@ -28,25 +28,25 @@ class MeshBuilder{
 /** Pinnae have their own curved, folded lance surface and individual tapered
  * tips. The native tree has a true 3D trunk, frond skeleton and fruit clusters. */
 function palm(seed:number,near:boolean){
- const r=rng(seed),b=new MeshBuilder(),stem=color('#8a7152'),scar=color('#967d56'),green=['#53663d','#667a44','#76864c','#435c39','#889056'].map(color),dried=color('#a1874f');
+ const r=rng(seed),b=new MeshBuilder(),stem=color('#8a7152'),scar=color('#967d56'),green=['#3d5934','#536d35','#627c3f','#344f30','#788947'].map(color),dried=color('#a1874f');
  const lean=.07+r()*.09,height=.88+r()*.10,root=(t:number)=>v(lean*t*t,height*t,Math.sin(t*2.7)*.035);
  b.tube(Array.from({length:near?25:9},(_,i)=>root(i/(near?24:8))),.064,.035,near?16:8,stem,.035,t=>.038+.022*(1-t)+.008*Math.exp(-t*12));
  if(near){
   // Stagger old leaf bases around the spiral stem instead of perfect rings.
   for(let j=0;j<62;j++){const t=.035+(j/62)*.91,p=root(t),a=j*2.399,dir=v(Math.cos(a),0,Math.sin(a)),side=v(-Math.sin(a),0,Math.cos(a)),rad=.038+.022*(1-t),base=p.clone().addScaledVector(dir,rad+.001),mid=base.clone().addScaledVector(dir,.009).add(v(0,.013,0)),left=base.clone().addScaledVector(side,.021*(1-.25*t)).add(v(0,.009,0)),right=base.clone().addScaledVector(side,-.021*(1-.25*t)).add(v(0,.009,0)),top=base.clone().add(v(0,.036,0));b.tri(base,left,mid,scar,.82);b.tri(base,mid,right,scar,.96);b.tri(mid,left,top,scar,1.09);b.tri(mid,top,right,scar,.95)}
  }
- const apex=root(1),num=near?17:10;
+ const apex=root(1),num=near?20:11;
  for(let j=0;j<num;j++){
-  const a=j*2.399+r()*.26,dir=v(Math.cos(a),0,Math.sin(a)),side=v(-Math.sin(a),0,Math.cos(a)),mature=j<num-4,len=(mature?.42:.30)+r()*.16,arc=(mature?.17:.25)+r()*.085,droop=(mature?.29:.055)+r()*.16,tint=green[j%green.length];
+  const a=j*2.399+r()*.26,dir=v(Math.cos(a),0,Math.sin(a)),side=v(-Math.sin(a),0,Math.cos(a)),mature=j<num-5,len=(mature?.45:.32)+r()*.15,arc=(mature?.17:.26)+r()*.085,droop=(mature?.24:.065)+r()*.15,tint=green[j%green.length];
   const spine=(t:number)=>apex.clone().addScaledVector(dir,len*t).add(v(0,arc*Math.sin(Math.PI*t)-droop*t*t,0));
   b.tube(Array.from({length:near?12:7},(_,i)=>spine(i/(near?11:6))),.012,.0015,near?5:3,tint);
-  const kMax=near?19:8;
-  for(let k=1;k<=kMax;k++){const t=k/(kMax+1),start=spine(t),reach=(.047+.105*Math.sin(t*Math.PI))*(1-.43*t),forward=dir.clone().multiplyScalar(len*(.09+.052*r()));
+  const kMax=near?20:9;
+  for(let k=1;k<=kMax;k++){const t=k/(kMax+1),start=spine(t),reach=(.052+.119*Math.sin(t*Math.PI))*(1-.41*t),forward=dir.clone().multiplyScalar(len*(.09+.052*r()));
    for(const sign of [-1,1]){
     const tip=start.clone().addScaledVector(side,sign*reach).add(forward).add(v(0,-reach*(.25+r()*.25),0)),across=tip.clone().sub(start).normalize().cross(v(0,1,0)).normalize();
     const rows:THREE.Vector3[][]=[];const count=near?4:2;
-    for(let m=0;m<=count;m++){const u=m/count,center=start.clone().lerp(tip,u).add(v(0,.021*Math.sin(u*Math.PI),0)),width=(near?.012:.016)*Math.pow(Math.sin(u*Math.PI),.85)*(1-u*.30);rows.push([center.clone().addScaledVector(across,width),center.clone().add(v(0,width*.32,0)),center.clone().addScaledVector(across,-width)])}
-    for(let m=0;m<count;m++){const a=rows[m],z=rows[m+1];b.tri(a[0],z[0],a[1],tint,.92);b.tri(a[1],z[0],z[1],tint,1.06);b.tri(a[1],z[1],a[2],tint,.81);b.tri(a[2],z[1],z[2],tint,.88)}
+    for(let m=0;m<=count;m++){const u=m/count,center=start.clone().lerp(tip,u).add(v(0,.021*Math.sin(u*Math.PI),0)),width=(near?.017:.020)*Math.pow(Math.sin(u*Math.PI),.80)*(1-u*.30);rows.push([center.clone().addScaledVector(across,width),center.clone().add(v(0,width*.32,0)),center.clone().addScaledVector(across,-width)])}
+    for(let m=0;m<count;m++){const a=rows[m],z=rows[m+1];b.tri(a[0],z[0],a[1],tint,.88);b.tri(a[1],z[0],z[1],tint,1.07);b.tri(a[1],z[1],a[2],tint,.77);b.tri(a[2],z[1],z[2],tint,.86)}
    }
   }
  }
