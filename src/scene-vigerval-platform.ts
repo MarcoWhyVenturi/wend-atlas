@@ -54,7 +54,7 @@ export function createVigervalPlatform(cx:number,cy:number,width:number,height:n
  // Continuous paved causeway with actual terrain-supported sides, rather
  // than isolated stair blocks or pillars. At the steepest portions narrow
  // riser lines make the access read as a ramped medieval stone stair.
- const half=.082*scale;
+ const half=.082*scale;let causewayButtresses=0;
  const pathPoint=(a:{x:number;y:number;z:number},b:{x:number;y:number;z:number},t:number)=>{
    const x=THREE.MathUtils.lerp(a.x,b.x,t),z=THREE.MathUtils.lerp(a.z,b.z,t);
    return new THREE.Vector3(x,Math.max(sample(x,z)+.024,THREE.MathUtils.lerp(a.y,b.y,t)),z)
@@ -70,6 +70,23 @@ export function createVigervalPlatform(cx:number,cy:number,width:number,height:n
      for(const side of [-1,1]){
        const v0=edge(v,side*half),w0=edge(w,side*half),g0=Math.min(v0.y-.007,sample(v0.x,v0.z)-.019),g1=Math.min(w0.y-.007,sample(w0.x,w0.z)-.019)
        quad(new THREE.Vector3(v0.x,g0,v0.z),new THREE.Vector3(w0.x,g1,w0.z),w0,v0,wall)
+       // Sloped masonry buttresses reinforce only exposed tall retaining
+       // walls. They are fitted to four actual terrain samples, not repeated
+       // floating pillars, and never narrow the paved gate approach.
+       if(i%3===1&&i<n-1){
+         const mid=v.clone().lerp(w,.5),outer=side*(half+.056*scale),inner=side*(half-.004*scale),cap=side*(half+.023*scale),tangent=new THREE.Vector2(dx/len,dz/len),footWidth=.025*scale;
+         const point=(along:number,offset:number,y:number)=>new THREE.Vector3(mid.x+tangent.x*along+nx*offset,y,mid.z+tangent.y*along+nz*offset);
+         const base=[point(-footWidth,inner,0),point(footWidth,inner,0),point(footWidth,outer,0),point(-footWidth,outer,0)];
+         if(base.every(p=>land(cx+p.x/width,cy+p.z/height))){
+           base.forEach(p=>p.y=Math.min(mid.y-.035,sample(p.x,p.z)-.022));
+           const h=mid.y-Math.max(...base.map(p=>p.y));
+           if(h>.105*scale){
+             const roof=mid.y-.032*scale,upper=[point(-footWidth*.68,inner,roof),point(footWidth*.68,inner,roof),point(footWidth*.68,cap,roof),point(-footWidth*.68,cap,roof)];
+             for(const face of [[0,1],[1,2],[2,3],[3,0]])quad(base[face[0]],base[face[1]],upper[face[1]],upper[face[0]],wall);
+             quad(upper[0],upper[1],upper[2],upper[3],trim,true);causewayButtresses++;
+           }
+         }
+       }
        // Low weathered coping, not an unscaled decorative railing.
        if(i>0&&i<n-1){const inward=side*(half-.014),outer=side*(half+.005),high=.023;
          quad(edge(v,inward),edge(w,inward),edge(w,inward,w.y+high),edge(v,inward,v.y+high),trim)
@@ -89,5 +106,5 @@ export function createVigervalPlatform(cx:number,cy:number,width:number,height:n
  }
  for(const [m,b]of batches){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));geo.computeVertexNormals();const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;group.add(o)}
  let triangles=0;group.traverse(o=>{if(o instanceof THREE.Mesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3})
- return {group,top,triangles,masonryDepth:.17,dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});[wall,trim,floor].forEach(m=>m.dispose())}}
+ return {group,top,triangles,causewayButtresses,masonryDepth:.17,dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});[wall,trim,floor].forEach(m=>m.dispose())}}
 }

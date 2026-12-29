@@ -773,7 +773,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
      const show=markerVisible(m,zoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
      if(m.id==='psd-131'&&e.model){
        if(strategy&&!vigervalPlatform){vigervalPlatformXY=visual;vigervalPlatform=createVigervalPlatform(visual.x,visual.y,W,H,elevation,land,e.model.scale.x);worldObjects.add(vigervalPlatform.group)}
-       if(vigervalPlatform){vigervalPlatform.group.visible=mode==='3d'&&show&&zoom>=1.38;y=mode==='3d'?vigervalPlatform.top:0;root.dataset.vigervalPlatformHeight=vigervalPlatform.top.toFixed(3);root.dataset.vigervalPlatformTriangles=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.triangles:0);root.dataset.vigervalMasonryDepth=String(vigervalPlatform.masonryDepth)}
+       if(vigervalPlatform){vigervalPlatform.group.visible=mode==='3d'&&show&&zoom>=1.38;y=mode==='3d'?vigervalPlatform.top:0;root.dataset.vigervalPlatformHeight=vigervalPlatform.top.toFixed(3);root.dataset.vigervalPlatformTriangles=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.triangles:0);root.dataset.vigervalMasonryDepth=String(vigervalPlatform.masonryDepth);root.dataset.vigervalCausewayButtresses=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.causewayButtresses:0)}
        const close=mode==='3d'&&quality!=='low'&&zoom>=16&&show&&Math.hypot(worldX(visual.x)-controls.target.x,worldZ(visual.y)-controls.target.z)<5;
        if(close&&!vigervalCathedralReady()&&!vigervalCathedralFailed())void preloadVigervalCathedral();
        const authored=close&&vigervalCathedralReady();
