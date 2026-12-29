@@ -3,7 +3,7 @@ from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from threading import Thread
 from functools import partial
 from playwright.sync_api import sync_playwright
-import os
+import os,json
 root=Path(__file__).resolve().parents[1];out=Path(os.environ.get('WEND_QA_SCREENSHOTS','/tmp/wend-bridge-materials'));out.mkdir(parents=True,exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -15,6 +15,13 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':1440,'height':900});page.set_default_timeout(180000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda e:errors.append(e.text) if e.type=='error' and 'favicon' not in e.text else None)
  page.goto(url,wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden');r=page.locator('.wend-world-render')
  ck(int(r.get_attribute('data-bridges'))==9,'Nine original crossings remain')
+ ck(int(r.get_attribute('data-bridge-approaches'))==1,'Only the dry crossing-08 approach is reprofiled')
+ profile=json.loads(r.get_attribute('data-bridge-approach-profile'))
+ ck(profile['id']=='crossing-08' and abs(profile['west']-profile['oldWest'])<.001 and abs(profile['center']-profile['oldCenter'])<.001,'Original west abutment and central arch clearance unchanged')
+ ck(profile['east']>profile['oldEast'] and abs(profile['end']-profile['endNative'])<.001 and profile['maxGrade']<.1,'Raised east apron blends into original road')
+ ck(profile['maxRoad']<.11 and profile['minRiver']>.09 and profile['minCastle']>.01,'Apron is inside registered dry road and outside city footprint')
+ ck(profile['maxLookupError']<.001 and profile['routeSeamError']<.001 and abs(profile['routeZ'])<.0717,'Actual caravan route shares exact mesh height and seam below .001 world units')
+
  ck(int(r.get_attribute('data-bridge-surfaces'))==6,'Actual six textured bridge surfaces loaded')
  ck(int(r.get_attribute('data-bridge-shadow-meshes'))>=9,'Crossing geometry casts and receives real shadows')
  page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.visibleBridges)>0")
@@ -26,4 +33,4 @@ with sync_playwright() as p:
  page.locator('[data-layer=roads]').click();page.locator('#closeLayers').click();page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.visibleBridges)>0")
  page.locator('#mode2d').click();page.wait_for_function("document.querySelector('.wend-world-render').dataset.visibleBridges==='0'");ck(True,'Original 2D mode remains independent')
  ck(not errors,'No browser or shader errors '+repr(errors));b.close()
-s.shutdown();print('ALL 7 BRIDGE SURFACE CHECKS PASSED')
+s.shutdown();print('ALL BRIDGE SURFACE CHECKS PASSED')
