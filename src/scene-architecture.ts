@@ -1146,16 +1146,103 @@ function woodlandHall(g:Sculpt,p:Palette,k:number){
  for(let i=0;i<7;i++)g.b('wood',p.wood,-.39+i*.12,.048,-.39,.015,.096,.015,0,true)
  market(g,{...p,cloth:'#627659'},0,.24,k+2)
 }
-function mountainTown(g:Sculpt,p:Palette,k:number){
- const keep=terrace(g,p,0,-.23,.72,.36,.085)
- house(keep,p,0,-.04,.34,.27,.25,.19,Math.PI/2,true,k)
- squareTower(keep,p,-.26,-.06,.125,.32,true,k+1)
- for(const s of [-1,1]){
-  house(g,p,s*.31,.02,.21,.23,.17,.14,s*.08,true,k+2)
-  house(g,p,s*.26,.27,.18,.20,.15,.13,-s*.08,true,k+3)
-  wall(g,p,[s*.44,-.43],[s*.44,.12],.113,.04)
+/** Three different highland town plans, based on the existing landscape illustrations.
+ * These are artistic silhouettes, not additions to the canonical city histories. */
+function mountainTown(g:Sculpt,p:Palette,k:number,id:string){
+ const parapet=(a:Sculpt,x:number,z:number,w:number,ry=0)=>{const q=a.at(x,.006,z,ry);q.b('stone',p.wall,0,.033,0,w,.066,.025);q.b('stone',p.trim,0,.071,0,w*1.015,.014,.035)}
+ if(id==='psd-144'){
+  // Emaritt: broad, low stone enclosure on the plains; the upper civic precinct
+  // is terraced, with an open forecourt rather than four copies of one house.
+  const corners:[number,number][]=[[-.46,-.36],[.43,-.36],[.48,.28],[.32,.40],[-.32,.40],[-.48,.28]]
+  for(let i=0;i<corners.length;i++)if(i!==3)wall(g,p,corners[i],corners[(i+1)%corners.length],.139+(i%2)*.024,.047)
+  wall(g,p,[-.32,.40],[-.105,.40],.156,.047);wall(g,p,[.105,.40],[.32,.40],.156,.047)
+  for(const [i,x,z] of [[0,-.46,-.36],[1,.43,-.36],[2,.48,.28],[3,-.48,.28]])roundTower(g,p,x,z,.068,.232+(i%3)*.027,i===0||i===1,k+i)
+  gate(g,p,0,.401,.215,.204,.105)
+  road(g,p,0,.20,.15,.41);road(g,p,0,.12,.70,.12)
+  const upper=terrace(g,p,-.035,-.213,.70,.30,.075)
+  house(upper,p,-.085,-.015,.28,.23,.24,.15,Math.PI/2,false,k)
+  squareTower(upper,p,.23,-.063,.125,.36,true,k+1)
+  house(upper,p,-.255,-.025,.13,.19,.14,.09,0,true,k+3)
+  stairway(g,p,-.055,-.006,.17,.13,.083,6)
+  for(const x of [-.24,.26]){
+   house(g,p,x,.215,.152,.169,.142,.101,.08*Math.sign(x),true,k+2+Math.round(x*10))
+   house(g,p,x,.039,.144,.133,.112,.085,.04*Math.sign(x),true,k+4)
+  }
+  // Retaining wall piers and corner buttresses, made of real masonry.
+  for(const x of [-.32,-.19,.15,.29]){g.b('stone',p.shadow,x,.041,-.05,.036,.082,.049,0,true);g.b('stone',p.trim,x,.087,-.05,.043,.015,.053)}
+  return
  }
- stairway(g,p,0,.015,.20,.17,.098,6);road(g,p,0,.25,.21,.30)
+ if(id==='psd-151'){
+  // Lok Igan: a fortified through-road into the eastern highlands.
+  p={...p,wall:'#b5a58b',trim:'#d3c3a5',shadow:'#6f685b',roof:'#76574a',cloth:'#875742',plaster:'#c2b29a'}
+  const front=.393,rear=-.405
+  for(const z of [front,rear]){
+   for(const s of [-1,1])wall(g,p,[s*.115,z],[s*.455,z+(z===rear?.05:-.03)],.175,.052)
+   gate(g,p,0,z,.235,.23,.112)
+  }
+  for(const s of [-1,1]){
+   wall(g,p,[s*.455,-.355],[s*.455,.365],.174,.052)
+   roundTower(g,p,s*.455,.36,.072,.275,false,k+2)
+   roundTower(g,p,s*.455,-.355,.068,.29,true,k+3)
+  }
+  // Continuous real carriageway, no model crosses the road.
+  road(g,p,0,0,.145,.89)
+  const l=terrace(g,p,-.276,-.07,.28,.54,.059)
+  house(l,p,0,-.118,.19,.22,.245,.125,0,false,k)
+  house(l,p,0,.134,.197,.193,.174,.105,0,true,k+5)
+  stairway(g.at(-.095,0,-.07,Math.PI/2),p,0,0,.115,.075,.065,5)
+  const r=terrace(g,p,.277,-.113,.275,.46,.085)
+  squareTower(r,p,.051,-.069,.14,.37,true,k+1)
+  house(r,p,-.035,.088,.165,.186,.20,.11,0,false,k+2)
+  stairway(g.at(.107,0,-.035,-Math.PI/2),p,0,0,.13,.075,.093,6)
+  house(g,p,.285,.228,.177,.16,.145,.105,-.04,true,k+5)
+  house(g,p,-.277,.26,.16,.113,.128,.085,.02,true,k+6)
+  // Open colonnaded staging porch, lattice and masonry piers at the gate.
+  for(const s of [-1,1]){
+   for(const z of [.25,-.25]){
+    g.b('stone',p.trim,s*.101,.038,z,.022,.076,.024,0,true)
+    g.b('wood',p.wood,s*.12,.103,z,.016,.10,.016)
+   }
+   for(const z of [front,rear]){flag(g,p,s*.10,.20,z+.057,.034,.073)}
+  }
+  return
+ }
+ // Helziver: snowy northern timber town with a prominent carved long hall,
+ // an open covered porch, pointed wooden gateway and several irregular lodges.
+ p={...p,roof:'#465b66',wood:'#5b493c',wall:'#939d99',trim:'#b4c1bd',plaster:'#aeafa0',snow:true}
+ const upper=terrace(g,p,-.02,-.224,.72,.39,.082),hall=house(upper,p,-.04,-.033,.37,.32,.24,.226,0,true,k+1)
+ // Timber gable joinery, carved ridge finials, projecting porch on stone piers.
+ const gz=.163,top=.275
+ for(const s of [-1,1]){
+  hall.rod('wood',p.wood,V(s*.18,top+.005,gz+.006),V(0,top+.226,gz+.006),.012)
+  hall.rod('wood','#a88d64',V(s*.135,top+.045,gz+.012),V(0,top+.195,gz+.012),.005)
+  hall.rod('wood',p.wood,V(s*.105,top+.046,gz+.013),V(s*.048,top+.121,gz+.013),.006)
+  hall.rod('wood',p.wood,V(s*.16,top+.026,gz+.014),V(s*.16,top+.076,gz+.014),.005)
+  hall.rod('wood',p.wood,V(s*.027,top+.204,-gz-.015),V(-s*.027,top+.255,-gz-.015),.009)
+  hall.rod('wood',p.wood,V(s*.027,top+.204,gz+.024),V(-s*.027,top+.255,gz+.024),.009)
+ }
+ hall.b('wood',p.shadow,0,.045,.227,.273,.045,.139)
+ for(const s of [-1,1]){hall.b('stone',p.trim,s*.115,.021,.265,.048,.042,.046,0,true);hall.b('wood',p.wood,s*.113,.152,.265,.025,.238,.025)
+  hall.rod('wood',p.wood,V(s*.113,.170,.265),V(s*.060,.239,.265),.009)
+  hall.rod('wood',p.wood,V(s*.113,.17,.265),V(s*.113,.239,.21),.008)}
+ // The porch's small independent roof rests on a translated frame, not on the hall origin.
+ const porch=hall.at(0,0,.229);pitched(porch,p,.286,.118,.245,.096,true,.012)
+ // Two rows of individually varied houses with a timber/store building.
+ house(upper,p,.247,-.012,.138,.205,.155,.12,.12,true,k+4)
+ house(g,p,-.29,.047,.18,.22,.146,.141,-.21,true,k+2)
+ house(g,p,.29,.046,.17,.23,.178,.157,.15,true,k+3)
+ house(g,p,-.29,.29,.18,.16,.113,.12,.19,true,k+4)
+ house(g,p,.28,.28,.20,.18,.134,.131,-.15,true,k+5)
+ road(g,p,0,.23,.15,.39);stairway(g,p,-.025,.058,.16,.12,.094,7)
+ for(const s of [-1,1]){
+  wall(g,p,[s*.43,-.32],[s*.46,.11],.105,.039)
+  parapet(g,s*.38,.43,.18,0)
+  g.b('stone',p.shadow,s*.13,.053,.40,.083,.106,.078,0,true)
+  g.b('wood',p.wood,s*.13,.138,.40,.049,.171,.054)
+  g.rod('wood',p.wood,V(s*.13,.210,.40),V(0,.292,.40),.014)
+  g.rod('wood','#8a7557',V(s*.127,.178,.412),V(s*.066,.224,.412),.007)
+ }
+ const gateRoof=g.at(0,0,.40);pitched(gateRoof,p,.31,.095,.217,.083,true,.011)
 }
 function indramPort(g:Sculpt,p:Palette,k:number){
  const upper=terrace(g,p,0,-.26,.76,.38,.075)
@@ -1181,7 +1268,7 @@ const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
 export function settlementModel(kind:string,id='',enhanced=false){
  const authored=enhanced&&id==='psd-131'&&!!signatureCathedral,authoredGate=enhanced&&id==='psd-137'&&!!arkheitGate,authoredHall=enhanced&&id==='psd-141'&&!!seismitHall,authoredPalace=enhanced&&id==='psd-181'&&!!metronusPalace,authoredKeep=enhanced&&id==='psd-146'&&!!ferKeep,authoredCouncil=enhanced&&id==='psd-145'&&!!councilSignature.group,authoredWinter=enhanced&&id==='psd-173'&&!!winterSignature.group;
- const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+(arch.startsWith('honar-')?id+':':'')+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':authoredKeep?':authored-fer-keep':authoredCouncil?':authored-asaliy-hall':authoredWinter?':authored-karve-hall':'')
+ const seed=hash(id||kind),arch=landmarks[id]??cityArchetypes[id]??(kind==='capital'?(capitals[id]??['citadel','gothic','market-capital'][seed%3]):kind==='fortress'?'citadel':kind==='city'?'district':'hamlet'),p=palette(id,arch),k=seed%(regionalArches.has(arch)?9:4),key=arch+':'+((arch.startsWith('honar-')||arch==='mountain-town')?id+':':'')+p.wall+':'+p.roof+':'+k+':'+(bannerRealms[id]??'')+(authored?':authored-cathedral':authoredGate?':authored-arkheit-gate':authoredHall?':authored-seismit-hall':authoredPalace?':authored-metronus-palace':authoredKeep?':authored-fer-keep':authoredCouncil?':authored-asaliy-hall':authoredWinter?':authored-karve-hall':'')
  if(!templates.has(key)){
   const g=new Sculpt()
   if(arch==='asaliy-council')civicCapital(g,p,k,authoredCouncil)
@@ -1191,7 +1278,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='arkheit-harbor-capital'||arch==='asgin-island-capital'||arch==='revirrium-port')tradePortCapital(g,p,k,arch!=='arkheit-harbor-capital',authoredGate)
   else if(arch==='woodland-hall')woodlandHall(g,p,k)
   else if(arch==='lakeside-town')lakesideTown(g,p,k)
-  else if(arch==='mountain-town')mountainTown(g,p,k)
+  else if(arch==='mountain-town')mountainTown(g,p,k,id)
   else if(arch==='honar-town'||arch==='honar-port')honarTown(g,p,k,arch==='honar-port',id)
   else if(arch==='indram-port')indramPort(g,p,k)
   else if(arch==='tall-gothic-city')tallGothicCity(g,p,k,authored)
