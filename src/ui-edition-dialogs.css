@@ -366,3 +366,29 @@
 .model-landmark-focus{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;width:100%;min-height:42px;border:1px solid #ac9465;color:#f3d6a0;background:linear-gradient(155deg,#3b3027,#1d2c34);font:700 13px/1.3 var(--wend-controls);text-align:center;cursor:pointer}
 .model-landmark-focus .icon{width:18px;height:18px;flex:0 0 18px}
 .model-landmark-focus:hover,.model-landmark-focus[aria-pressed=true]{border-color:#e3c084;background:linear-gradient(145deg,#674434,#31383a);color:#fff3d1}
+
+/* Keep the model catalogue physically within the dialog on classic scrollbars
+   and alternate system fonts. Let text wrap; never hide overflowing content. */
+.model-index-head>div:first-child,.model-index-hero>*,.model-index-tools>*,
+.model-index-card-text,.model-index-card-text>*,.model-index-map>span{min-width:0}
+.model-index-head h2,.model-index-head p,.model-index-card-text,
+.model-index-map>span,.model-index-hero h3,.model-index-hero p{overflow-wrap:anywhere}
+.model-index-card-text{width:100%}
+.model-index-card-text .icon,.model-index-map .icon,.model-index-search .icon{flex:none}
+.model-index-filters{max-width:100%}
+.model-index-search{max-width:100%}
+@media(max-width:800px){
+ .model-index-hero{grid-template-columns:minmax(0,1fr)}
+ .model-index-hero>button{width:100%}
+ .model-index-card-text strong{font-size:clamp(19px,5.8vw,23px)}
+}
+@media(max-width:420px){
+ .model-index-head{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+ .model-index-head-actions{grid-row:1;max-width:none;width:100%;justify-content:space-between}
+ .model-index-head h2{font-size:30px;line-height:1.02;margin-top:4px}
+ .model-index-head p{max-width:100%}
+ .model-index-langs button{min-width:34px;min-height:34px}
+}
+@media(max-width:360px){
+ .model-index-grid{grid-template-columns:minmax(0,1fr)}
+}
