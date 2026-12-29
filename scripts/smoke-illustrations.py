@@ -30,7 +30,7 @@ with sync_playwright() as p:
  page.locator('[data-action=illustrated]').click();page.locator('[data-action=art-index]').click()
  gallery=page.locator('dialog.art-index-dialog');gallery.wait_for(state='visible')
  assert gallery.locator('.gallery-full-card').count()==expected_gallery_count()
- for hidden in ['kerrot-smuta','vigerval-conflict']:
+ for hidden in ['kerrot-smuta','vigerval-conflict','ahon-campaign']:
   assert gallery.locator(f'[data-gallery-open={hidden}]').count()==0,('high spoiler leaked',hidden)
  page.evaluate("Promise.all([...document.querySelectorAll('.art-index-dialog img')].filter(e=>e.getBoundingClientRect().top<innerHeight).map(e=>e.decode()))")
  page.screenshot(path=str(out/'WEND-0.50-art-gallery.png'))
@@ -55,13 +55,13 @@ with sync_playwright() as p:
  switch.click();page.locator('#openLayers').click()
  page.locator('[data-action=art-index]').click();gallery.wait_for(state='visible')
  gallery.locator('[data-gallery-filter=events]').click()
- for hidden in ['kerrot-smuta','vigerval-conflict']:
+ for hidden in ['kerrot-smuta','vigerval-conflict','ahon-campaign']:
   assert gallery.locator(f'[data-gallery-open={hidden}]').count()==1,('unavailable authorized spoiler art',hidden)
  gallery.locator('[data-gallery-action=close]').click();page.locator('#openLayers').click()
  switch=page.locator('#layersPanel [data-layer=spoilers]');assert switch.get_attribute('aria-checked')=='true'
  switch.click();page.locator('#openLayers').click()
  page.locator('[data-action=art-index]').click();gallery.wait_for(state='visible')
- assert gallery.locator('[data-gallery-open=kerrot-smuta],[data-gallery-open=vigerval-conflict]').count()==0
+ assert gallery.locator('[data-gallery-open=kerrot-smuta],[data-gallery-open=vigerval-conflict],[data-gallery-open=ahon-campaign]').count()==0
  gallery.locator('[data-gallery-action=close]').click()
  page.locator('#searchInput').fill('Haavil');page.locator('.search-result').filter(has_text='Pantheon of the High Ones').first.click()
  divine=page.locator('dialog.pantheon-dialog');divine.wait_for(state='visible')
@@ -125,20 +125,24 @@ with sync_playwright() as p:
  assert page.locator('.detail-head h1').inner_text()=="Raven's March"
  assert 'settlement' in page.locator('.record-kind').inner_text().lower()
  assert 'Vitol' in page.locator('.record-text').inner_text()
- assert page.locator('.record-figure img').get_attribute('src').endswith('map/places/raven-grave-b.webp')
- page.locator('.record-figure img').evaluate('e=>e.decode()')
+ assert page.locator('.record-figure img').first.get_attribute('src').endswith('map/illustrations/raven-march.webp')
+ assert page.locator('.record-figure img').nth(1).get_attribute('src').endswith('map/places/raven-grave-b.webp')
+ page.locator('.record-figure img').first.evaluate('e=>e.decode()')
  page.screenshot(path=str(out/'raven-march-settlement.png'))
  page.goto(url+'?mode=2d&lang=en&entry=ahon-campaign',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden')
  page.locator('.detail-head h1').wait_for(state='visible')
  assert 'Akhon Castle' in page.locator('.detail-head h1').inner_text()
  assert page.locator('.spoiler-warning').count()==1
  assert 'Urnan' not in page.locator('.record-text').inner_text()
- assert page.locator('.record-figure img').get_attribute('src').endswith('map/poi/ahon-campaign.jpg')
- page.locator('.record-figure img').evaluate('e=>e.decode()')
+ assert page.locator('.record-figure img').first.get_attribute('src').endswith('map/poi/ahon-campaign.jpg')
+ page.locator('.record-figure img').first.evaluate('e=>e.decode()')
  page.screenshot(path=str(out/'akhon-direct-spoiler-guard.png'))
  page.locator('[data-action=reveal]').click()
  page.locator('.record-text p').wait_for(state='visible')
  assert 'Urnan' in page.locator('.record-text').inner_text()
+ assert page.locator('.record-figure img').first.get_attribute('src').endswith('map/illustrations/ahon-campaign.webp')
+ page.locator('.record-figure img').first.evaluate('e=>e.decode()')
+ page.screenshot(path=str(out/'akhon-revealed-illustration.png'))
  print('Raven March settlement and Akhon direct URL high-spoiler guard passed.',flush=True)
  assert not errors,errors
  print('Gallery in three languages, lightbox, pantheon in three languages, narrative portrait passed.',flush=True)

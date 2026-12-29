@@ -1,5 +1,5 @@
 {
-  "version": "0.135.0",
+  "version": "0.146.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -841,19 +841,23 @@
       "id": "shtavern",
       "category": "environment",
       "path": "illustrations/shtavern.webp",
-      "width": 1671,
+      "width": 1672,
       "height": 941,
-      "sha256": "228a404ba7e8c21957440307ceba19e41cfd0197c863ff6705b9b1a5332ff622",
-      "bytes": 561006,
-      "originalColorSha256": "15de9be157fca21075575956f618137107ce336a50908fbab841cc467161cd3f",
-      "previousSha256": "7a14d5c054a966aa655edcb54fa0423f5c4e2c96c0157c55ce9dae5ef6e1b480",
+      "sha256": "fc9fec5b038c1e98e44ca0d9d1a7e85b48adc0a03363bce260a12c97fab6661b",
+      "bytes": 490426,
       "thumbnail": {
         "path": "illustrations/thumbs/shtavern.webp",
-        "width": 510,
-        "height": 287,
-        "sha256": "f66e9716b9e257b0ce64283e315fd2986f18fec6650ae762d5a91e77e57e5511",
-        "bytes": 67442
-      }
+        "width": 560,
+        "height": 315,
+        "sha256": "d384c7595e23d089ff4ae91ea7873aafed7e148f9401203e61ba32021b260188",
+        "bytes": 63488
+      },
+      "revision": "0.146.0",
+      "previousSha256": "228a404ba7e8c21957440307ceba19e41cfd0197c863ff6705b9b1a5332ff622",
+      "previousColorRevisions": [
+        "7a14d5c054a966aa655edcb54fa0423f5c4e2c96c0157c55ce9dae5ef6e1b480"
+      ],
+      "originalColorSha256": "15de9be157fca21075575956f618137107ce336a50908fbab841cc467161cd3f"
     },
     {
       "id": "shtirn",
@@ -1029,18 +1033,19 @@
       "path": "illustrations/vigerval.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "2512d96aeaa8a7c504577d5f0908324a80b7fae648190bc067d3cf025f875e86",
-      "bytes": 392344,
+      "sha256": "9963018bf570b07d307c813f6e4a92e3c15eee9b848ee95f204c3077175d36d2",
+      "bytes": 408316,
       "thumbnail": {
         "path": "illustrations/thumbs/vigerval.webp",
-        "width": 440,
-        "height": 248,
-        "sha256": "9dd41d7d66f9f13a7f081af08f0bd63e3a28c62ae28ccf88f10f5a6d43c5f0d3",
-        "bytes": 36268
+        "width": 560,
+        "height": 315,
+        "sha256": "cf1acd2c68979304f066017e109ed1ea35882df0a256567312a0d3753c50f86c",
+        "bytes": 46122
       },
-      "revision": "0.119.0",
-      "previousSha256": "68f634c282aa0269e547c8f1d43d7bd0b9059621f039033acc9389b350adb22d",
+      "revision": "0.146.0",
+      "previousSha256": "2512d96aeaa8a7c504577d5f0908324a80b7fae648190bc067d3cf025f875e86",
       "previousColorRevisions": [
+        "68f634c282aa0269e547c8f1d43d7bd0b9059621f039033acc9389b350adb22d",
         "acd2ef87c5a832b4e1637a4074e4b9a1b0308bf718a4118729c360c034816ded"
       ],
       "originalColorSha256": "d874a52a8e87c7b30e0aaad2d2897766f7f8ccc3a0a3d3f5f0b4fc26d0b7de61"
@@ -2538,16 +2543,18 @@
       "path": "illustrations/khreigriar-trade.webp",
       "width": 1536,
       "height": 1024,
-      "sha256": "f0b01de9ed5efc6cf884fb0558caf1d9ee364f68ec29d34aa5888242d1ab4d57",
-      "bytes": 363166,
+      "sha256": "9a0d3983266c36d00ad9dcba7abcfe034a5b777da6b838484b092b0a5dc4bb52",
+      "bytes": 453726,
       "thumbnail": {
         "path": "illustrations/thumbs/khreigriar-trade.webp",
         "width": 560,
         "height": 373,
-        "sha256": "637c87050367f7aa9da9cd50c9176be5a9112aa947d4e6ef9f4e3e2948faad28",
-        "bytes": 58742
+        "sha256": "c3d18da099c5e9ef59e12d39bcf7be2ce23d78ddb7bc120c6bb91ce571b3e404",
+        "bytes": 71636
       },
-      "revision": "0.124.0",
+      "revision": "0.146.0",
+      "previousSha256": "f0b01de9ed5efc6cf884fb0558caf1d9ee364f68ec29d34aa5888242d1ab4d57",
+      "previousColorRevisions": [],
       "origin": "source-map-study",
       "sourceMapPath": "poi/khreigriar-trade.jpg",
       "sourceMapSha256": "a7619032fa0e084a9c7519ed44e9a42a80462c844c96a03df0e0265b7e9f06d8"
@@ -2638,19 +2645,21 @@
       "path": "history/portraits/vitol-riddon.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "a8379582d917295cf50b323378d49bf253eaa67ad8443971bfbcc4315e0441ff",
-      "bytes": 103304,
+      "sha256": "130da3c9a72b47729ccf919c72b5ee057860eef102fc5c3f3da4dcf43cad8889",
+      "bytes": 112078,
       "thumbnail": {
         "path": "history/thumbs/vitol-riddon.webp",
         "width": 448,
         "height": 560,
-        "sha256": "057372570abdc98407ae3098c483dba6f9d70c6214ce34a2aceb60fd3d3271ac",
-        "bytes": 16388
+        "sha256": "31561725c1a5a81dbd114f5d3268c2c8bd51a3c3173f61a2ae64e1a9f37bbb85",
+        "bytes": 22082
       },
-      "revision": "0.126.0",
+      "revision": "0.146.0",
       "origin": "source-book-study",
       "sourceBookFile": "plate-17-right-vitol-riddon.webp",
-      "sourceBookSha256": "2118654b4d15259f1f53a6715a10dbd275c0dd0780c7191fc692998f0d165fe1"
+      "sourceBookSha256": "2118654b4d15259f1f53a6715a10dbd275c0dd0780c7191fc692998f0d165fe1",
+      "previousColorRevisions": [],
+      "previousSha256": "a8379582d917295cf50b323378d49bf253eaa67ad8443971bfbcc4315e0441ff"
     },
     {
       "id": "valeirik-saydriddon",
@@ -2658,19 +2667,21 @@
       "path": "history/portraits/valeirik-saydriddon.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "c6349afa8d5fbab5538e8aadddf707795af69875ed98ceefd4f971703bb2bacb",
-      "bytes": 154896,
+      "sha256": "310368571d371af0360935af9a2fc5d0d6731eac32ef5a40ca9f22ae03dd1dc6",
+      "bytes": 163210,
       "thumbnail": {
         "path": "history/thumbs/valeirik-saydriddon.webp",
         "width": 448,
         "height": 560,
-        "sha256": "ca83b20e139552ea34e9a9b589f83b96fff0f5602d645a694ef42b672d82decb",
-        "bytes": 22498
+        "sha256": "3eca3435202ed2f1b46a71ccf8e508728768ceefb3e67f537161079ff35cca62",
+        "bytes": 30582
       },
-      "revision": "0.126.0",
+      "revision": "0.146.0",
       "origin": "source-book-study",
       "sourceBookFile": "folio-26-valeirik.webp",
-      "sourceBookSha256": "c4f8a6e46f3ca34724eb54217bb0910ab3cece5444feb2170d4b2e5f7e16a209"
+      "sourceBookSha256": "c4f8a6e46f3ca34724eb54217bb0910ab3cece5444feb2170d4b2e5f7e16a209",
+      "previousColorRevisions": [],
+      "previousSha256": "c6349afa8d5fbab5538e8aadddf707795af69875ed98ceefd4f971703bb2bacb"
     },
     {
       "id": "orwein-riddon",
@@ -2678,19 +2689,21 @@
       "path": "history/portraits/orwein-riddon.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "366cb60a6c0ab3efdfd1ecc5ddbeb5856df4571bdb0fff262d3894df0499544d",
-      "bytes": 165948,
+      "sha256": "bd947b145a5e2ef2c3f9c2493b6c9259c3eaa98cc5ab147a4a87a67ca5513ac8",
+      "bytes": 191540,
       "thumbnail": {
         "path": "history/thumbs/orwein-riddon.webp",
         "width": 448,
         "height": 560,
-        "sha256": "9fabf3e6da3df7f678e9eafc4b2451a5d5a31d86d5445e63b15ad1590a6780bd",
-        "bytes": 22026
+        "sha256": "ba1c98c6c351e9b93407793716c76c2a3267a0b452b019486445224e2eb57fed",
+        "bytes": 36252
       },
-      "revision": "0.126.0",
+      "revision": "0.146.0",
       "origin": "source-book-study",
       "sourceBookFile": "folio-26-orvein.webp",
-      "sourceBookSha256": "406d0e1e27dcba66356b36f96fdeea4fdb717aeae07e24546f1055cef02d58e7"
+      "sourceBookSha256": "406d0e1e27dcba66356b36f96fdeea4fdb717aeae07e24546f1055cef02d58e7",
+      "previousColorRevisions": [],
+      "previousSha256": "366cb60a6c0ab3efdfd1ecc5ddbeb5856df4571bdb0fff262d3894df0499544d"
     },
     {
       "id": "eye-latgun-lake",
@@ -2871,6 +2884,46 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/supp-irvainen-lands.webp",
       "sourceMapSha256": "401baf68bb6f89397cbe6a45292a1608e3b47700ff391f47970ccc8dd71040cd"
+    },
+    {
+      "id": "ahon-campaign",
+      "category": "environment",
+      "path": "illustrations/ahon-campaign.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "afa5d159505f101a492e7630f92e86eebea96de564eb7c4de2050fb4c31e3b21",
+      "bytes": 368930,
+      "thumbnail": {
+        "path": "illustrations/thumbs/ahon-campaign.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "51a8d4f3242f9637bf684efee7191e2b9246054f470eed11b28672eec9ce6f41",
+        "bytes": 52530
+      },
+      "revision": "0.146.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "poi/ahon-campaign.jpg",
+      "sourceMapSha256": "29c3ad4d7f65cb44dbd9ea013a345dd3b6e9e256662ac3ddbbbd8d24c0aa7af6"
+    },
+    {
+      "id": "raven-march",
+      "category": "environment",
+      "path": "illustrations/raven-march.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ff6c64551c0550759e25826eea2aa55c9e45adf0fc999eb0c5e56fcf14907a64",
+      "bytes": 469148,
+      "thumbnail": {
+        "path": "illustrations/thumbs/raven-march.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "d23da6fcae4eb41271e8d6b2c06475b6b58a67fd19e45e2f587da607fb007850",
+        "bytes": 66936
+      },
+      "revision": "0.146.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/raven-grave-b.webp",
+      "sourceMapSha256": "63a209d59b34e8890a98f73bde6edc1c0ed89c52e13513b051a633265e172954"
     }
   ]
 }

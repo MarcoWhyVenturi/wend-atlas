@@ -2,6 +2,12 @@
   "kind": "WEND environments individually redrawn in expressive color brushwork, preserving the original color palette and composition",
   "artworks": [
     {
+      "file": "ahon-campaign.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "afa5d159505f101a492e7630f92e86eebea96de564eb7c4de2050fb4c31e3b21"
+    },
+    {
       "file": "aliseym-palace.webp",
       "width": 1672,
       "height": 941,
@@ -269,7 +275,7 @@
       "file": "khreigriar-trade.webp",
       "width": 1536,
       "height": 1024,
-      "sha256": "f0b01de9ed5efc6cf884fb0558caf1d9ee364f68ec29d34aa5888242d1ab4d57"
+      "sha256": "9a0d3983266c36d00ad9dcba7abcfe034a5b777da6b838484b092b0a5dc4bb52"
     },
     {
       "file": "khreigriar.webp",
@@ -458,6 +464,12 @@
       "sha256": "9b51ff478e16bff20ae0d394a891cecf8bac1858d78feddcdfe837608a9b566d"
     },
     {
+      "file": "raven-march.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ff6c64551c0550759e25826eea2aa55c9e45adf0fc999eb0c5e56fcf14907a64"
+    },
+    {
       "file": "revirrium.webp",
       "width": 1672,
       "height": 941,
@@ -513,9 +525,9 @@
     },
     {
       "file": "shtavern.webp",
-      "width": 1671,
+      "width": 1672,
       "height": 941,
-      "sha256": "228a404ba7e8c21957440307ceba19e41cfd0197c863ff6705b9b1a5332ff622"
+      "sha256": "fc9fec5b038c1e98e44ca0d9d1a7e85b48adc0a03363bce260a12c97fab6661b"
     },
     {
       "file": "shtirn-carvers.webp",
@@ -611,7 +623,7 @@
       "file": "vigerval.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "2512d96aeaa8a7c504577d5f0908324a80b7fae648190bc067d3cf025f875e86"
+      "sha256": "9963018bf570b07d307c813f6e4a92e3c15eee9b848ee95f204c3077175d36d2"
     },
     {
       "file": "ville-ocean.webp",
