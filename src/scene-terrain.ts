@@ -451,9 +451,13 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
       base*=mix(.91+.18*grain+.17*(fine-.5)*fineFade,.985+.035*grain,sandMask);
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry)*(1.-sandMask*.88));
-      // Screen-space bump derivative: geometry supplies the main slope,
-      // micro relief is bounded and fades at distant map scales.
-      float bump=((grain-.5)*.015*microFade+(fine-.5)*.003*fineFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump-fault*.011)*(1.-sandMask*.78)*(1.-snow*.56)+sandMask*sandRipple*.00065;
+      // Screen-space bump derivative: geometry supplies the main slope.
+      // Albedo tiles remain untouched; the finest diffuse contrast is not
+      // necessarily physical height. Dampen only the soft, flat ground
+      // normal response, where quad derivatives can create square stipple.
+      float softGround=(1.-rock)*(1.-smoothstep(.08,.45,slope))*(1.-snow*.65);
+      float fineNormalFade=mix(1.,1.-smoothstep(.22,.90,pixelWorld*26.),softGround);
+      float bump=((grain-.5)*.015*microFade*mix(1.,.65,softGround)+(fine-.5)*.003*fineFade*mix(1.,.25,softGround)*fineNormalFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump*mix(1.,.30,softGround)-fault*.011)*(1.-sandMask*.78)*(1.-snow*.56)+sandMask*sandRipple*.00065;
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);

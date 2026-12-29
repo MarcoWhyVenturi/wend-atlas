@@ -140,6 +140,12 @@
       "sha256": "4327c605a658b1e73b54095d9258124615026d1ebb47d4716036eb72bfc690da"
     },
     {
+      "file": "harmaront-mountains.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "13420de2514c7729e3e637f15041afe781d1a87d62f655a3679c5eb2cf5aa6ee"
+    },
+    {
       "file": "helziver.webp",
       "width": 1536,
       "height": 1024,
@@ -167,7 +173,7 @@
       "file": "idis.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "06eab45c0db9e665ac523290e85d2bd6921ffa791f46587960e7a1ad914db505"
+      "sha256": "3182e23711cb276db158c0ddf82f3f250eed5e8543b9e28f8b0a3b8adb04273c"
     },
     {
       "file": "imp-colony.webp",
@@ -383,7 +389,7 @@
       "file": "okaime.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "9eb26e2dfd814b45d7f42aa899e54f86a437dc57ef6d8df10221c25f59becbdc"
+      "sha256": "653dd69e389f8727dff10069e9869aa2b8d5b6f058119f0b03ba58d726af4495"
     },
     {
       "file": "okfurt-scholar-tragedy.webp",
@@ -524,6 +530,12 @@
       "sha256": "ba118da547685972b4fa63a7d3d22a038f387953e14e02f0beaf895965faf4c7"
     },
     {
+      "file": "terrible-lands-void.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "aa9c8c4e24e3c05680dc2ed2997053156d867f39ec5399e2422789b5c1c91182"
+    },
+    {
       "file": "ulgenton.webp",
       "width": 1672,
       "height": 941,
@@ -542,10 +554,16 @@
       "sha256": "5fdef91441a9cef72bf57a55c49f53aecacbfe97a95c96901dee563f0112f94d"
     },
     {
+      "file": "vargen-uncharted.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "941c8e157790e1cf5cfab48eb8bd8baf16494f1615b09e9a41a59a35664284a4"
+    },
+    {
       "file": "vargen.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "884a82b4d5ae89f9bc092a1f263014cf660f3405ac8b5843d74054bb06e75427"
+      "sha256": "7554fb9a9b440e9368b43cf6a1eb74aa313961279374003e2f2c2381bc9d7568"
     },
     {
       "file": "vegeliad.webp",

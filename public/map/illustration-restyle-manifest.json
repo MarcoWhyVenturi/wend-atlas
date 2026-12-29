@@ -1,5 +1,5 @@
 {
-  "version": "0.126.0",
+  "version": "0.127.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -313,17 +313,21 @@
       "path": "illustrations/idis.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "06eab45c0db9e665ac523290e85d2bd6921ffa791f46587960e7a1ad914db505",
-      "bytes": 428840,
-      "originalColorSha256": "5068f7d42ecb35fd14c7434aa0acb144de2b56f24ee7f8cc7e4d1abca7eecf23",
-      "previousSha256": "71a5b3c496bd98b35a911fd9f6becabdc1d5310d78d720c04d0eae096091a4ca",
+      "sha256": "3182e23711cb276db158c0ddf82f3f250eed5e8543b9e28f8b0a3b8adb04273c",
+      "bytes": 378492,
       "thumbnail": {
         "path": "illustrations/thumbs/idis.webp",
         "width": 440,
         "height": 248,
-        "sha256": "4567b3e396f6566f09f4ed4cb489630844a8814db38632ada3b60c7b62ae3f11",
-        "bytes": 41980
-      }
+        "sha256": "68a0a9d2a23deba886411b4fd77be74963ae543bd17678754d47ba53bbcd0f2a",
+        "bytes": 31604
+      },
+      "revision": "0.127.0",
+      "previousSha256": "06eab45c0db9e665ac523290e85d2bd6921ffa791f46587960e7a1ad914db505",
+      "previousColorRevisions": [
+        "71a5b3c496bd98b35a911fd9f6becabdc1d5310d78d720c04d0eae096091a4ca"
+      ],
+      "originalColorSha256": "5068f7d42ecb35fd14c7434aa0acb144de2b56f24ee7f8cc7e4d1abca7eecf23"
     },
     {
       "id": "indram",
@@ -573,17 +577,21 @@
       "path": "illustrations/okaime.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "9eb26e2dfd814b45d7f42aa899e54f86a437dc57ef6d8df10221c25f59becbdc",
-      "bytes": 341922,
-      "originalColorSha256": "a614d0f76f51bee5fc1c16cfb2995ffefd6c914a37a445aa8041e8cc3b93d3e1",
-      "previousSha256": "9fba094f4623c671b2f23cfb7f480cc39957fdb855c36c25e142d0707704551e",
+      "sha256": "653dd69e389f8727dff10069e9869aa2b8d5b6f058119f0b03ba58d726af4495",
+      "bytes": 349310,
       "thumbnail": {
         "path": "illustrations/thumbs/okaime.webp",
         "width": 440,
         "height": 248,
-        "sha256": "f6e60e702f1800a651e57f735a2ec9d82894f89fa403a2fc90eed6f9df4bf504",
-        "bytes": 36278
-      }
+        "sha256": "c78dcdcbb75069e046ab2a8304daed9259971c1f6d350a616757bf4137bbb8c0",
+        "bytes": 27970
+      },
+      "revision": "0.127.0",
+      "previousSha256": "9eb26e2dfd814b45d7f42aa899e54f86a437dc57ef6d8df10221c25f59becbdc",
+      "previousColorRevisions": [
+        "9fba094f4623c671b2f23cfb7f480cc39957fdb855c36c25e142d0707704551e"
+      ],
+      "originalColorSha256": "a614d0f76f51bee5fc1c16cfb2995ffefd6c914a37a445aa8041e8cc3b93d3e1"
     },
     {
       "id": "okfurt",
@@ -859,17 +867,21 @@
       "path": "illustrations/vargen.webp",
       "width": 1672,
       "height": 941,
-      "sha256": "884a82b4d5ae89f9bc092a1f263014cf660f3405ac8b5843d74054bb06e75427",
-      "bytes": 371942,
-      "originalColorSha256": "97eb4b82c740924d357cfa47ae61be8b80e63a005490c088cbf254fe8d4fed88",
-      "previousSha256": "712e3bc6b5de1cfa54ebb6e9c9e83145f6c8b4abc4b054eb37ba67daaaa53c86",
+      "sha256": "7554fb9a9b440e9368b43cf6a1eb74aa313961279374003e2f2c2381bc9d7568",
+      "bytes": 375948,
       "thumbnail": {
         "path": "illustrations/thumbs/vargen.webp",
         "width": 440,
         "height": 248,
-        "sha256": "326a00712a7ab905b926cbe0dff3beb4072005ac653a97c7d8c64041ae463f4a",
-        "bytes": 36960
-      }
+        "sha256": "7753a9961d3c39a83255f0f183c8dc7801bc44a0df6aacaf1ad07fffed1cb728",
+        "bytes": 30838
+      },
+      "revision": "0.127.0",
+      "previousSha256": "884a82b4d5ae89f9bc092a1f263014cf660f3405ac8b5843d74054bb06e75427",
+      "previousColorRevisions": [
+        "712e3bc6b5de1cfa54ebb6e9c9e83145f6c8b4abc4b054eb37ba67daaaa53c86"
+      ],
+      "originalColorSha256": "97eb4b82c740924d357cfa47ae61be8b80e63a005490c088cbf254fe8d4fed88"
     },
     {
       "id": "vegeliad",
@@ -1339,10 +1351,14 @@
       "path": "narrative/portraits/cartographer.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "5fccfec4388ef5211beb301f4a51de6755d1482187998f2b27cf4bd08b2b5222",
-      "bytes": 323768,
+      "sha256": "6e6bac4768d68717d465b717ad5b5613249f8a6ea05e5f83530c1acbb72db14a",
+      "bytes": 287558,
       "originalColorSha256": "8b4156943c981293da3bc4404afc3f61e2a79688823bc2bc1a19c12d73a22385",
-      "previousSha256": "24b0c607acd4c901117b51c3aabfcee7f7c891f1ad929c32daaaadc369d7d0f7"
+      "previousSha256": "5fccfec4388ef5211beb301f4a51de6755d1482187998f2b27cf4bd08b2b5222",
+      "previousColorRevisions": [
+        "24b0c607acd4c901117b51c3aabfcee7f7c891f1ad929c32daaaadc369d7d0f7"
+      ],
+      "revision": "0.127.0"
     },
     {
       "id": "carver",
@@ -1427,10 +1443,14 @@
       "path": "narrative/portraits/scholar.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "5620964098438b1a91435b3f57a54dac45aae205a47091503c2932c5d5482136",
-      "bytes": 298384,
+      "sha256": "ac2ad90a49f249c10868a89eee68b9477083c3330b30e54d9b1e2184d304b7c5",
+      "bytes": 269202,
       "originalColorSha256": "227aab63eaa2b1d27fa62bf9f9296d42dac7ae851ebd0985dfa9c49204adc6c0",
-      "previousSha256": "1d246bb03d47e538f863721564f9416c45678a17828b31b61fcbbdadeef4559f"
+      "previousSha256": "5620964098438b1a91435b3f57a54dac45aae205a47091503c2932c5d5482136",
+      "previousColorRevisions": [
+        "1d246bb03d47e538f863721564f9416c45678a17828b31b61fcbbdadeef4559f"
+      ],
+      "revision": "0.127.0"
     },
     {
       "id": "traveller",
@@ -2523,6 +2543,66 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/author-export-25.webp",
       "sourceMapSha256": "0bf2df4a40cc3e8d9a727fdcbc0334b88d2e08b8891ddb80118e82ccb6f2d862"
+    },
+    {
+      "id": "harmaront-mountains",
+      "category": "environment",
+      "path": "illustrations/harmaront-mountains.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "13420de2514c7729e3e637f15041afe781d1a87d62f655a3679c5eb2cf5aa6ee",
+      "bytes": 376340,
+      "thumbnail": {
+        "path": "illustrations/thumbs/harmaront-mountains.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "3562ba5fc0f68acefcacefb8ec84591ee5594f580eac4dcfb926a9a44a1bf115",
+        "bytes": 62214
+      },
+      "revision": "0.127.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-84.webp",
+      "sourceMapSha256": "b99adc86457aa1fc594838ce14f118099ddca83c4bf8cf6dabf5fff8877132ff"
+    },
+    {
+      "id": "terrible-lands-void",
+      "category": "environment",
+      "path": "illustrations/terrible-lands-void.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "aa9c8c4e24e3c05680dc2ed2997053156d867f39ec5399e2422789b5c1c91182",
+      "bytes": 213178,
+      "thumbnail": {
+        "path": "illustrations/thumbs/terrible-lands-void.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "ff17cf154819384dd1ccaad5a5af36b954dec958986d1d6112f0841edd165212",
+        "bytes": 36310
+      },
+      "revision": "0.127.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-94.webp",
+      "sourceMapSha256": "c4a6a0b95daeaf2e861436c92cb5b9932c1e34027f0d69294fa556d961fa6bc8"
+    },
+    {
+      "id": "vargen-uncharted",
+      "category": "environment",
+      "path": "illustrations/vargen-uncharted.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "941c8e157790e1cf5cfab48eb8bd8baf16494f1615b09e9a41a59a35664284a4",
+      "bytes": 207368,
+      "thumbnail": {
+        "path": "illustrations/thumbs/vargen-uncharted.webp",
+        "width": 440,
+        "height": 248,
+        "sha256": "499252cd6d600453c4c3cc7853e8a098a07b8dbba14860887670d797fa536d0b",
+        "bytes": 18972
+      },
+      "revision": "0.127.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-3.webp",
+      "sourceMapSha256": "446ce6422e0c6c6255ce9133deb3de6336521db170e721fdbc8fd010768627aa"
     }
   ]
 }

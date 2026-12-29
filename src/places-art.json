@@ -24,7 +24,7 @@
   "psd-173": "map/illustrations/karve-lattun.webp",
   "psd-181": "map/illustrations/metronus.webp",
   "psd-183": "map/illustrations/idis.webp",
-  "author-export-3": "map/illustrations/vargen.webp",
+  "author-export-3": "map/illustrations/vargen-uncharted.webp",
   "author-export-22": "map/illustrations/lake-vatuno.webp",
   "author-export-36": "map/illustrations/yanden-crossing.webp",
   "author-export-92": "map/illustrations/author-export-92.webp",
@@ -112,5 +112,7 @@
   "author-export-82": "map/illustrations/great-shira.webp",
   "author-export-0": "map/illustrations/rizeri-ocean.webp",
   "author-export-24": "map/illustrations/eye-latgun-lake.webp",
-  "author-export-25": "map/illustrations/stavernautu-ice.webp"
+  "author-export-25": "map/illustrations/stavernautu-ice.webp",
+  "author-export-84": "map/illustrations/harmaront-mountains.webp",
+  "author-export-94": "map/illustrations/terrible-lands-void.webp"
 }
