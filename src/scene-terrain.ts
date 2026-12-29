@@ -354,6 +354,9 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       vec3 duneColor=mix(vec3(.52,.36,.19),vec3(.81,.65,.405),smoothstep(.12,.92,duneFace*.61+sandFlow*.39));
       duneColor*=.95+.045*sandRipple+.07*noise2(p*10.);
       base=mix(base,duneColor,sandMask*.86);
+      float wetBand=(1.-smoothstep(.002,.012,sampleMap.a))*(1.-rock*.72);
+      vec3 honarWetSand=mix(vec3(.32,.27,.19),vec3(.65,.54,.33),smoothstep(.002,.022,sampleMap.a));
+      base=mix(base,honarWetSand,honarMask*wetBand*.83);
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
       base*=.91+.18*grain+.17*(fine-.5)*fineFade;
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry));
@@ -459,6 +462,12 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     float sandPatch=fbm(p*3.3+fbm(p*.69)*3.7);
     vec3 seabed=mix(vec3(.19,.28,.23),vec3(.36,.39,.26),smoothstep(.2,.83,sandPatch));
     col=mix(col,seabed,shallow*.24);
+    // Warm water around Honar has a locally shallower, more luminous hue.
+    // Source geography always wins; inland lakes retain calm freshwater color.
+    float honarWater=smoothstep(.075,.125,mapUV.x)*(1.-smoothstep(.265,.32,mapUV.x))*smoothstep(.59,.66,mapUV.y)*(1.-smoothstep(.94,.99,mapUV.y))*(1.-lake);
+    vec3 warmSea=mix(vec3(.025,.12,.21),vec3(.09,.37,.35),near*.78);
+    warmSea=mix(warmSea,vec3(.35,.47,.34),shallow*.55);
+    col=mix(col,warmSea,honarWater*.62);
     col*=.86+.25*clouds;
     col=mix(col,mix(vec3(.063,.174,.209),vec3(.145,.281,.266),near*.65),lake*.75);
     // Isotropic moving capillary fields replace the old long diagonal stripes.
@@ -552,7 +561,9 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
     rollingFoam*=breakLine*closeWater*(1.-lake)*waves;
     float gaps=smoothstep(.35,.84,fbm(p*5.8+vec2(time*.11,-time*.09)));
     float advancing=pow(max(0.,cos(waveShore*2.8+fbm(p*1.6)*6.7-time*1.35*waves)),10.)*(1.-smoothstep(.8,4.9,waveShore))*closeWater*(1.-lake)*waves;
-    col=mix(col,vec3(.63,.72,.70),clamp(foam*.29+rollingFoam*.16+advancing*gaps*.24,0.,.51));
+    float honarFoam=honarWater*closeWater*(1.-smoothstep(.65,4.7,waveShore))*smoothstep(.35,.80,shoreBreak);
+    float wash=honarFoam*(.24+.50*breakLine)*(.6+.4*waves);
+    col=mix(col,vec3(.72,.83,.81),clamp(foam*.29+rollingFoam*.16+advancing*gaps*.24+wash*.33,0.,.65));
     float marginX=max(0.,abs(mapUV.x-.5)-.5)/.14,marginY=max(0.,abs(mapUV.y-.5)-.5)/.20;
     float edgeFade=1.-smoothstep(0.,1.,length(vec2(marginX,marginY)));
     // Seamless falloff beyond the canonical extent; no land or coastline changes.

@@ -15,3 +15,7 @@ The existing illustrations now guide distinct city compositions: Rizerial has an
 ## v0.76 — real shore-registered jetties
 
 The Hvella and Ulgenton waterfronts now have 2 and 3 piers respectively, aligned to the actual map coastline, with plank seams, piles, mooring fittings and stone foundations. Warm district houses require their expanded footprint to remain on land; the prior floating/inland mock docks were removed. Seven region frames sampled 60 FPS after loading, other regions receive no Honar port geometry, toggles passed and there were no browser errors. Further shoreline material detail and urban hillside integration remain open.
+
+## v0.77 — Honar warm coast material
+
+Regional water color, shallow seabed, wet sand and broken foam have been tuned without modifying the coast coordinates or creating ocean waves on Lake Vatuno. Real seven-scene hardware QA again sampled 60 FPS, no browser errors, correct regional geometry and independent toggles.
