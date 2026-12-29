@@ -40,5 +40,5 @@ export async function createAvianHabitat(radius:number,species:'hawk'|'raven'|'g
   mats.push(m);const water=new THREE.Mesh(g,m);water.name='Animated coastal wave surface and shoreline foam';group.add(water);shoreProps++
  }
  const background=new THREE.Color(coast?'#97b5be':wood?'#87938b':'#9cacb8'),fog=new THREE.Fog(background,r*5.5,r*12)
- return {group,background,fog,biome:coast?'coastal-flight':wood?'woodland-flight':'highland-flight',props:1+shoreProps,trees:treeCount,detailTrees:treeCount,grass:0,atmosphere:1,understory:0,update(t:number){time.value=t},dispose(){group.removeFromParent();batches.forEach(b=>b.dispose());trees?.dispose();geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose())}}
+ return {group,background,fog,biome:coast?'coastal-flight':wood?'woodland-flight':'highland-flight',props:1+shoreProps,trees:treeCount,broadleaf:0,detailTrees:treeCount,grass:0,atmosphere:1,understory:0,update(t:number){time.value=t},dispose(){group.removeFromParent();batches.forEach(b=>b.dispose());trees?.dispose();geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose())}}
 }

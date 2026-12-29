@@ -26,7 +26,7 @@ export async function createWildlifeHabitat(radius:number,species:FaunaSpecies){
  const groundGeo=new THREE.PlaneGeometry(r*16,r*16,112,112);groundGeo.rotateX(-Math.PI/2);const pos=groundGeo.attributes.position,uv=groundGeo.attributes.uv
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,height(x,z));uv.setXY(i,x/r*1.45,z/r*1.45)}
  const groundTint:number[]=[];for(let i=0;i<pos.count;i++){const x=pos.getX(i)/r,z=pos.getZ(i)/r,f=.82+.11*Math.sin(x*2.8+Math.cos(z*2.3))+ .08*Math.cos(z*4.6-x*3.3);groundTint.push(f, f*(snow?1.02:1.01),f*(snow?1.05:.94))};groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(groundTint,3));groundGeo.computeVertexNormals();ownedGeo.push(groundGeo)
- const groundMat=new THREE.MeshStandardMaterial({color:meadow?'#b3b986':snow?'#d4e1ea':'#b5ad96',vertexColors:true,map:texture??null,bumpMap:bump??null,bumpScale:r*(snow?.008:.018),roughness:.97,metalness:0});ownedMat.push(groundMat)
+ const groundMat=new THREE.MeshStandardMaterial({color:meadow?'#b9c68f':snow?'#d4e1ea':'#b5ad96',vertexColors:true,map:texture??null,bumpMap:bump??null,bumpScale:r*(snow?.008:.018),roughness:.97,metalness:0});ownedMat.push(groundMat)
  const ground=new THREE.Mesh(groundGeo,groundMat);ground.receiveShadow=true;ground.name='Authored WEND soil with real irregular terrain';group.add(ground)
  // Closely spaced clumps rather than camera-facing sprites. The center below
  // the hooves is deliberately flat and free of tall vegetation.
@@ -51,7 +51,7 @@ export async function createWildlifeHabitat(radius:number,species:FaunaSpecies){
  for(let i=0;i<count;i++){const a=rng()*tau,d=r*(.67+Math.pow(rng(),1.05)*4.7),x=Math.cos(a)*d,z=Math.sin(a)*d;dummy.position.set(x,height(x,z)+.001*r,z);dummy.rotation.set(0,rng()*tau,0);dummy.scale.setScalar((d<1.1*r?.42:.72)+rng()*.80);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);color.set(meadow?'#b4c08b':snow?'#b9ad8e':'#aabc98').lerp(new THREE.Color('#81735b'),rng()*.34);grass.setColorAt(i,color)}
  grass.instanceMatrix.needsUpdate=true;grass.computeBoundingSphere();grass.receiveShadow=true;group.add(grass)
  // PBR scanned assets are shared with the atlas, never disposed by a stage.
- let props=0,trees=0
+ let props=0,trees=0,broadleaf=0;const deciduousInstances:THREE.InstancedMesh[]=[]
  const place=(part:NaturalMesh,parent:THREE.Group)=>{const m=new THREE.Mesh(part.geometry,part.material);m.castShadow=false;m.receiveShadow=true;parent.add(m)}
  if(natural){
   for(let i=0;i<(meadow?17:25);i++){
@@ -64,6 +64,29 @@ export async function createWildlifeHabitat(radius:number,species:FaunaSpecies){
    if(!g.children.length){const variant=natural.pines[i%3];for(const part of [variant.bark,variant.twig,variant.needles])place(part,g)}
    const bb=new THREE.Box3().setFromObject(g),size=bb.getSize(new THREE.Vector3()),scale=r*(2.0+rng()*2.4)/Math.max(size.y,.01)
    g.position.set(x,height(x,z)-bb.min.y*scale,z);g.rotation.y=rng()*tau;g.scale.setScalar(scale);group.add(g);trees++
+  }
+  // Meadow and woodland need different silhouettes. Reuse the already
+  // licensed, optimized actual broadleaf asset, including real trunk and
+  // branches; keep conifers as accents and leave the central glade clear.
+  const oak=natural.broadleafMedium??natural.broadleaf;
+  if(oak&&!snow){
+   const parts=[oak.bark,oak.twig,oak.needles],box=new THREE.Box3()
+   for(const part of parts){part.geometry.computeBoundingBox();box.union(part.geometry.boundingBox!)}
+   const size=box.getSize(new THREE.Vector3()),n=meadow?7:19;
+   const loc:{x:number;z:number;scale:number;angle:number;tint:THREE.Color}[]=[]
+   for(let i=0;i<n;i++){
+    let a=i*2.399963+(rng()-.5)*.24;const d=r*(meadow?4.6+rng()*2.65:3.38+rng()*3.55);const rear=3.57,offset=Math.atan2(Math.sin(a-rear),Math.cos(a-rear));if(Math.abs(offset)<.34)a+=Math.sign(offset||1)*(.34-Math.abs(offset));
+    loc.push({x:Math.cos(a)*d,z:Math.sin(a)*d,scale:r*(meadow?2.4+rng()*1.7:3.10+rng()*1.95)/Math.max(size.y,.01),angle:rng()*tau,tint:new THREE.Color(meadow?'#e6e2bf':'#d2dac2').lerp(new THREE.Color(meadow?'#adb283':'#8fa575'),rng()*.30)})
+   }
+   for(const part of parts){
+    const m=new THREE.InstancedMesh(part.geometry,part.material,n);m.name='Habitat broadleaf canopy and branches';m.castShadow=true;m.receiveShadow=true;
+    loc.forEach((v,i)=>{
+     dummy.position.set(v.x,height(v.x,v.z)-box.min.y*v.scale,v.z);dummy.rotation.set(0,v.angle,0);dummy.scale.setScalar(v.scale);dummy.updateMatrix();
+     m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,part===oak.needles?v.tint:new THREE.Color('#ffffff'))
+    });
+    m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();deciduousInstances.push(m);group.add(m)
+   }
+   broadleaf=n;trees+=n
   }
   if(detail.rock)for(let i=0;i<6;i++){const g=detail.rock.clone(true),a=i*tau/4+.45,d=r*(1.15+rng()*.58),x=Math.cos(a)*d,z=Math.sin(a)*d,bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(new THREE.Vector3()),scale=r*(.14+rng()*.14)/Math.max(sz.x,sz.y,sz.z,.01);g.scale.setScalar(scale);g.rotation.y=rng()*tau;g.position.set(x,height(x,z)-bb.min.y*scale,z);group.add(g);props++}
 
@@ -124,6 +147,6 @@ export async function createWildlifeHabitat(radius:number,species:FaunaSpecies){
   `})
  ownedMat.push(airMat);const air=new THREE.Points(airGeo,airMat);air.name='Habitat · windborne local atmosphere';group.add(air)
  const understory=createHabitatUnderstory(r,meadow?'meadow':snow?'boreal-winter':'woodland',height);group.add(understory.group)
- const background=new THREE.Color(meadow?'#a1aaaa':'#879691'),fog=new THREE.Fog(background,r*4.45,r*11.0)
- return {group,background,fog,biome:meadow?'meadow':snow?'boreal-winter':'woodland',props,trees,detailTrees:detail.pine?(meadow?6:8):0,grass:count,atmosphere:atmosphereN,understory:understory.count,update(t:number){wind.value=t;airTime.value=t;understory.update(t)},dispose(){group.removeFromParent();understory.dispose();grass.dispose();debris.dispose();spruceInstances.forEach(m=>m.dispose());spruce.dispose();ownedGeo.forEach(g=>g.dispose());ownedMat.forEach(m=>m.dispose());textures.forEach(t=>t.dispose())}}
+ const background=new THREE.Color(meadow?'#9cb2b9':snow?'#9aaab0':'#82968b'),fog=new THREE.Fog(background,r*(meadow?6.0:snow?4.8:5.1),r*(meadow?14.8:snow?12.4:13.1))
+ return {group,background,fog,biome:meadow?'meadow':snow?'boreal-winter':'woodland',props,trees,broadleaf,detailTrees:detail.pine?(meadow?6:8):0,grass:count,atmosphere:atmosphereN,understory:understory.count,update(t:number){wind.value=t;airTime.value=t;understory.update(t)},dispose(){group.removeFromParent();understory.dispose();grass.dispose();debris.dispose();spruceInstances.forEach(m=>m.dispose());deciduousInstances.forEach(m=>m.dispose());spruce.dispose();ownedGeo.forEach(g=>g.dispose());ownedMat.forEach(m=>m.dispose());textures.forEach(t=>t.dispose())}}
 }

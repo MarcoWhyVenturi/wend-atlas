@@ -31,6 +31,7 @@ try:
    assert int(canvas.get_attribute('data-habitat-grass'))>=300 and int(canvas.get_attribute('data-habitat-trees'))>=8 and int(canvas.get_attribute('data-habitat-props'))>=12 and int(canvas.get_attribute('data-habitat-detail-trees'))>=5
    assert canvas.get_attribute('data-habitat-biome')=={'horse':'meadow','stag':'woodland','wolf':'boreal-winter'}[species]
    assert int(canvas.get_attribute('data-habitat-trees'))>=20
+   assert int(canvas.get_attribute('data-habitat-broadleaf'))=={'horse':7,'stag':19,'wolf':0}[species]
    assert int(canvas.get_attribute('data-habitat-atmosphere'))=={'horse':120,'stag':92,'wolf':540}[species]
    assert int(canvas.get_attribute('data-habitat-understory'))=={'horse':235,'stag':132,'wolf':72}[species]
    assert button.get_attribute('aria-pressed')=='true'
@@ -52,8 +53,12 @@ try:
     assert not any('habitat' in str(x.get('name','')).lower() for x in g['nodes'])
     print('PASS: habitat motion and original skinned GLB kept independent',flush=True)
    button.click();assert canvas.get_attribute('data-habitat')=='studio' and canvas.get_attribute('data-habitat-atmosphere')=='0' and canvas.get_attribute('data-habitat-understory')=='0'
-  dia.locator('[data-life-id=hawk]').click();dia.locator('canvas[data-rigged-fauna=hawk]').wait_for();assert dia.locator('[data-model-action=habitat]').is_hidden()
-  print('PASS: return to studio and no ground habitat control for birds',flush=True)
+  dia.locator('[data-life-id=hawk]').click();dia.locator('canvas[data-rigged-fauna=hawk]').wait_for()
+  bird_button=dia.locator('[data-model-action=habitat]');assert bird_button.is_visible();bird_button.click()
+  page.wait_for_function("document.querySelector('dialog.model-viewer canvas')?.dataset.habitat==='natural-3d'")
+  assert dia.locator('canvas').get_attribute('data-habitat-biome')=='highland-flight'
+  bird_button.click();assert dia.locator('canvas').get_attribute('data-habitat')=='studio'
+  print('PASS: return to studio and distinct flight habitat for birds',flush=True)
   page.keyboard.press('Escape');page.close()
   page=b.new_page(viewport={'width':1250,'height':800},reduced_motion='no-preference')
   page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda e:errors.append(e.text) if e.type=='error' and 'favicon' not in e.text else None)
@@ -77,6 +82,6 @@ try:
   page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.riggedFauna)>0",timeout=120000)
   gait=json.loads(root.get_attribute('data-map-gaits'));assert not any(gait[k] for k in ['run','canter','walk']) and gait['rest']>0,gait
   print('PASS: reduced-motion map wildlife stays in rest poses',flush=True)
-  assert not errors,errors;b.close()
+  assert not errors,errors;print('PASS: no unexpected browser errors',flush=True);b.close()
 finally:server.shutdown()
 print('ALL HABITAT, ATMOSPHERE AND GAIT CHECKS PASSED',flush=True)
