@@ -430,7 +430,7 @@ export function createEcology(coords:AtlasCoords){
  // The live bank array is reused by terrain and reflected sky. Actual center
  // and cloud altitude are written each frame; the shader no longer guesses
  // an unrelated drift phase or constant shadow offset.
- const bankSlots=Array.from({length:12},()=>new THREE.Vector4()),cloudBanks:THREE.Vector4[]=[],cloudBounds=new THREE.Sphere()
+ const bankSlots=Array.from({length:12},()=>new THREE.Vector4()),shapeSlots=Array.from({length:12},()=>new THREE.Vector4()),cloudBanks:THREE.Vector4[]=[],cloudShapes:THREE.Vector4[]=[],cloudBounds=new THREE.Sphere()
  type VisibleBank={bank:typeof volumes[number];opacity:number;visible:boolean;shadow:boolean;distance:number}
  const visibleBanks:VisibleBank[]=[]
 
@@ -581,7 +581,7 @@ export function createEcology(coords:AtlasCoords){
    }
    // Bound actual ray-marched draws by quality. A bank just outside the
    // viewport can still cast a soft sun-projected shadow on visible ground.
-   cloudBanks.length=0;visibleBanks.length=0;let cloudDraws=0,cloudMaxOpacity=0;const cloudSample:number[][]=[]
+   cloudBanks.length=0;cloudShapes.length=0;visibleBanks.length=0;let cloudDraws=0,cloudMaxOpacity=0;const cloudSample:number[][]=[]
    const zoom=view.zoom,overview=1-THREE.MathUtils.smoothstep(zoom,1.4,3.0),close=THREE.MathUtils.smoothstep(zoom,8.0,19.0),budget=quality>=1?12:quality>=.7?9:6
    for(const c of volumes){
      const mesh=c.volume.mesh;mesh.visible=false;if(!mist.visible)continue
@@ -591,11 +591,11 @@ export function createEcology(coords:AtlasCoords){
      // Small off-city wisps survive at close coasts; broad banks fade before
      // their full box fills the screen. DOM names / labels remain unchanged.
      const zoomWeight=THREE.MathUtils.lerp(1,c.strategic?.10:.23,close),focusWeight=1-close*Math.max(central*.82,nearTown*.72)
-     const op=c.opacity*regionalWeight*zoomWeight*focusWeight*(.93+.07*Math.sin(time*.17+c.phase))
-     cloudBounds.center.copy(mesh.position);cloudBounds.radius=c.size*.65
+     const op=c.opacity*c.volume.opacityFactor*regionalWeight*zoomWeight*focusWeight*(.93+.07*Math.sin(time*.17+c.phase))
+     cloudBounds.center.copy(mesh.position);cloudBounds.radius=mesh.scale.length()
      const inView=cloudFrustum?cloudFrustum.intersectsSphere(cloudBounds):Math.abs(x-view.x)<.91/zoom+.10&&Math.abs(y-view.y)<.95/zoom+.12
      const sun=lighting?.sun,ground=coords.elevation(x,y),height=Math.max(.5,alt-ground),rise=Math.max(.24,sun?.y??.73)
-     cloudBounds.center.set(mesh.position.x-(sun?.x??-.64)*height/rise,ground,mesh.position.z-(sun?.z??-.52)*height/rise);cloudBounds.radius=c.size*.72
+     cloudBounds.center.set(mesh.position.x-(sun?.x??-.64)*height/rise,ground,mesh.position.z-(sun?.z??-.52)*height/rise);cloudBounds.radius=Math.max(c.size*.72,mesh.scale.length()*1.08)
      const shadow=cloudFrustum?cloudFrustum.intersectsSphere(cloudBounds):inView
      if(regionalWeight>.06&&(inView||shadow))visibleBanks.push({bank:c,opacity:op,visible:inView,shadow,distance})
    }
@@ -603,11 +603,11 @@ export function createEcology(coords:AtlasCoords){
    // nearest the center). At useful local zoom retain banks near the scene.
    visibleBanks.sort((a,b)=>{const pa=overview*(a.bank.rank*14+(a.bank.strategic?0:22)-(a.bank.land?(a.bank.strategic?11:20):0))+(1-overview)*a.distance+(a.visible?0:3)+close*(a.bank.strategic?2:0),pb=overview*(b.bank.rank*14+(b.bank.strategic?0:22)-(b.bank.land?(b.bank.strategic?11:20):0))+(1-overview)*b.distance+(b.visible?0:3)+close*(b.bank.strategic?2:0);return pa-pb})
    for(const item of visibleBanks.slice(0,budget)){
-     const c=item.bank,mesh=c.volume.mesh;cloudBanks.push(bankSlots[cloudBanks.length].set(mesh.position.x,mesh.position.z,c.size,mesh.position.y))
-     if(item.visible&&item.opacity>.026){mesh.visible=true;c.volume.update(time,item.opacity,lighting,quality>=1?(zoom<2?12:16):quality>=.7?11:7);cloudDraws++;cloudMaxOpacity=Math.max(cloudMaxOpacity,item.opacity);cloudSample.push([c.id,+mesh.position.x.toFixed(4),+mesh.position.y.toFixed(4),+mesh.position.z.toFixed(4),+item.opacity.toFixed(3)])}
+     const c=item.bank,mesh=c.volume.mesh;cloudBanks.push(bankSlots[cloudBanks.length].set(mesh.position.x,mesh.position.z,Math.min(1,c.opacity*c.volume.opacityFactor*1.42),mesh.position.y));cloudShapes.push(shapeSlots[cloudShapes.length].set(1/mesh.scale.x,1/mesh.scale.z,Math.cos(mesh.rotation.y),Math.sin(mesh.rotation.y)))
+     if(item.visible&&item.opacity>.026){mesh.visible=true;c.volume.update(time,item.opacity,lighting,quality>=1?(zoom<2?(c.volume.form===0?9:8):zoom<5?(c.volume.form===0?10:8):zoom<8?(c.volume.form===0?12:10):item.opacity<.15?9:14):quality>=.7?9:7);cloudDraws++;cloudMaxOpacity=Math.max(cloudMaxOpacity,item.opacity);cloudSample.push([c.id,+mesh.position.x.toFixed(4),+mesh.position.y.toFixed(4),+mesh.position.z.toFixed(4),+item.opacity.toFixed(3)])}
    }
-   const desert=honar.update(time,view,vegetation.visible,quality);const groundPlants=groundcover.update(time,view,vegetation.visible,quality),deadTrees=ashwood.update(view,vegetation.visible,quality),shelves=strata.update(view,outcrops.visible,quality);return {desert,nearTrees,branchedTrees,groundPlants,detailedShrubs:groundcover.detailCount(),regionalMicroflora:groundcover.microCount(),scannedTrees,broadleafTrees,mediumPines,mediumBroadleaf,scannedRocks,scannedCliffs,coldRocks,rockContactMaxGap,rockContactSamples,culledTrees,deadTrees,shadowCasters,mediterraneanVisible,mediterraneanNear,winterFirVisible,winterFirNear,alpineFirVisible,alpineFirNear,helziverFirVisible,helziverFirNear,snowScannedTrees,strataVisible:shelves.count,strataTriangles:shelves.triangles,cloudDraws,cloudMaxOpacity,cloudSample,cloudBanks}
+   const desert=honar.update(time,view,vegetation.visible,quality);const groundPlants=groundcover.update(time,view,vegetation.visible,quality),deadTrees=ashwood.update(view,vegetation.visible,quality),shelves=strata.update(view,outcrops.visible,quality);return {desert,nearTrees,branchedTrees,groundPlants,detailedShrubs:groundcover.detailCount(),regionalMicroflora:groundcover.microCount(),scannedTrees,broadleafTrees,mediumPines,mediumBroadleaf,scannedRocks,scannedCliffs,coldRocks,rockContactMaxGap,rockContactSamples,culledTrees,deadTrees,shadowCasters,mediterraneanVisible,mediterraneanNear,winterFirVisible,winterFirNear,alpineFirVisible,alpineFirNear,helziverFirVisible,helziverFirNear,snowScannedTrees,strataVisible:shelves.count,strataTriangles:shelves.triangles,cloudDraws,cloudMaxOpacity,cloudSample,cloudBanks,cloudShapes}
  }
  function dispose(){winterScans.forEach(p=>{p.twig.material.dispose();p.needles.material.dispose()});honar.dispose();strata.dispose();groundcover.dispose();ashwood.dispose();[...rockDetailBatches,...cliffBatches].forEach(b=>b.mesh.dispose());naturalRocks.removeFromParent();naturalCliffs.removeFromParent();leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());nearStemGeos.forEach(g=>g.dispose());coords.bark?.dispose();coords.barkHeight?.dispose();stemGeo.dispose();mediterranean.forEach(t=>t.stem.dispose());leafMaterial.dispose();winterMaterial.dispose();winterFir.stem.dispose();trunkMaterial.dispose();depthProxyMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose();b.twig?.dispose();b.depthProxy?.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();climateRockMaterials.forEach(m=>m.dispose());rockGeo.dispose();rockMat.dispose();rockMesh.dispose();cragGeo.dispose();cragMat.dispose();cragBatches.forEach(c=>c.mesh.dispose());bankBatches.forEach(c=>c.mesh.dispose());reedGeo.dispose();reedMaterial.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
- return {vegetation,mist,outcrops,rockCount:rocks.length,cragCount:[...cragGroups.values()].reduce((n,g)=>n+g.length,0),bankClumps,treeCount,mediterraneanTotal,winterFirTotal,alpineFirTotal,alpineExcluded,helziverFirTotal,maxHelzSlope,strataTotal:strata.total,deadTreeCount:ashwood.total,mistCount:clouds.length+volumes.length,volumetricCloudCount:volumes.length,cloudBanks,update,dispose}
+ return {vegetation,mist,outcrops,rockCount:rocks.length,cragCount:[...cragGroups.values()].reduce((n,g)=>n+g.length,0),bankClumps,treeCount,mediterraneanTotal,winterFirTotal,alpineFirTotal,alpineExcluded,helziverFirTotal,maxHelzSlope,strataTotal:strata.total,deadTreeCount:ashwood.total,mistCount:clouds.length+volumes.length,volumetricCloudCount:volumes.length,cloudBanks,cloudShapes,update,dispose}
 }
