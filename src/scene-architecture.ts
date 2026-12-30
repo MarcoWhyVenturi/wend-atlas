@@ -2074,7 +2074,76 @@ function stadenRefuge(g:Sculpt,p:Palette,k:number){
  // passes between the two banks, and its existing geometry stays untouched.
 }
 
-const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'guild','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
+/** Shtirn’s established school of Carvers. The approved painted hall
+ * suggests tall Gothic lancets, sheltered learning galleries and glazing
+ * along the roof. This is a compact architectural interpretation, not a new
+ * named institution or claim about its exact floor plan, rite or heraldry. */
+function shtirnSchool(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:false,wall:'#a4a09a',trim:'#cec1a7',shadow:'#6d706f',roof:'#394b56',wood:'#69513b',plaster:'#b7b2a2',metal:'#9b8054',cloth:'#71604a',floor:'#a19c8e'}
+ // Four compact, independently supported envelopes remain at the unchanged
+ // dry map anchor. No terrain, source road, marker, or shoreline is moved.
+ const platform=(x:number,z:number,w:number,d:number,y:number,drop:number)=>{
+  const a=g.at(x,y,z);a.b('stone',p.shadow,0,-drop*.5,0,w,drop,d,0,true)
+  a.b('stone',p.trim,0,.003,0,w*1.025,.012,d*1.025,0,true);return a
+ }
+ // Long study hall. A transverse stone base, tall window bays and actual
+ // roof glazing distinguish the school from the former market/guild hut.
+ const hall=platform(.025,-.115,.289,.398,.012,.080),w=.27,d=.375,h=.231,b=.025,eave=b+h,ww=w/2+.021,dd=d/2+.021,rise=.137
+ hall.b('stone',p.wall,0,b+h/2,0,w,h,d,0,true)
+ hall.b('stone',p.trim,0,eave-.005,0,w*1.05,.021,d*1.025,0,true)
+ for(const sx of [-1,1]){
+  for(let j=0;j<4;j++){
+   const z=-.139+j*.093;windowArch(hall,p,sx*w*.507,.075,z,.054,.137,sx*Math.PI/2,j%2===0)
+   if(j<3){const zz=z+.0465;hall.b('stone',p.shadow,sx*w*.514,.125,zz,.020,.178,.020,0,true);hall.b('stone',p.trim,sx*w*.516,.212,zz,.026,.017,.027,0,true)}
+  }
+  for(const z of [-d*.47,d*.47])hall.b('stone',p.trim,sx*w*.459,.138,z,.018,.225,.018,0,true)
+ }
+ door(hall,p,0,b,d*.506,.081,.134)
+ for(const sx of [-1,1])windowArch(hall,p,sx*.086,.084,d*.506,.045,.111,0,true)
+ for(const z of [-d/2,d/2]){
+  hall.mesh(geom((z>0?[V(-w/2,eave,0),V(w/2,eave,0),V(0,eave+rise,0)]:[V(w/2,eave,0),V(-w/2,eave,0),V(0,eave+rise,0)]).flatMap(v=>v.toArray())),'stone',p.wall,0,0,z)
+  windowArch(hall,p,0,eave+.012,z+(z>0?.001:-.001),.052,.082,z>0?0:Math.PI,true)
+  for(const sx of [-1,1])hall.rod('stone',p.trim,V(sx*w*.49,eave,z),V(0,eave+rise,z),.006)
+ }
+ // True separate roof panels: muted blue-green skylights sit between
+ // slate eaves and ridgeline, divided by slender metal framing.
+ const zs=[-dd,-.150,-.075,0,.075,.150,dd],ts=[0,.24,.72,1]
+ for(const side of [-1,1]){
+  const point=(t:number,z:number)=>V(side*ww*t,eave+rise*(1-t),z)
+  for(let i=0;i<ts.length-1;i++)for(let j=0;j<zs.length-1;j++){
+   const a=point(ts[i+1],zs[j]),bb=point(ts[i+1],zs[j+1]),c=point(ts[i],zs[j+1]),f=point(ts[i],zs[j]);const lit=i===1&&j>0&&j<zs.length-2
+   hall.mesh(quad(a,bb,c,f,side===1),lit?'glass':'slate',lit?'#617984':p.roof,0,0,0,0,[.34,.36])
+  }
+  for(const z of zs)hall.rod('metal',p.metal,point(0,z),point(1,z),.0038)
+  for(const t of ts)hall.rod('slate',p.roof,point(t,-dd),point(t,dd),.004)
+ }
+ hall.rod('slate',p.roof,V(0,eave+rise,-dd),V(0,eave+rise,dd),.006)
+ // A small study annex and a covered western colonnade, open in plan.
+ const wing=platform(.30,.012,.149,.224,-.016,.053)
+ wing.b('stone',p.wall,0,.09,0,.14,.16,.214,0,true)
+ wing.b('stone',p.trim,0,.17,0,.153,.016,.224);pitched(wing,p,.14,.214,.178,.082,false,.017)
+ door(wing,p,0,.014,.109,.055,.092);for(const side of [-1,1])for(const z of [-.057,.057])windowArch(wing,p,side*.072,.062,z,.032,.070,side*Math.PI/2,true)
+ const cloister=platform(-.20,.036,.130,.248,.034,.065)
+ for(let j=0;j<3;j++){
+  const zz=-.084+j*.084,q=cloister.at(-.052,.012,zz,-Math.PI/2)
+  q.add(stoneFrame,'stone',p.trim,0,0,0,.078,.103,.16)
+  for(const side of [-1,1])q.b('stone',p.shadow,side*.034,.009,0,.016,.018,.018,0,true)
+ }
+ for(const z of [-.112,0,.112])cloister.b('stone',p.trim,.052,.080,z,.018,.136,.018,0,true)
+ cloister.mesh(quad(V(-.073,.118,-.125),V(-.073,.118,.125),V(.073,.160,.125),V(.073,.160,-.125)),'slate',p.roof)
+ cloister.rod('wood',p.wood,V(-.073,.118,-.125),V(-.073,.118,.125),.005)
+ // An ordinary open paved court with timber benches, no invented cult
+ // iconography. Its small step is internal to the school, not a new road.
+ const court=platform(.04,.222,.267,.194,.042,.088)
+ court.b('paving',p.floor,0,.009,0,.256,.014,.184)
+ for(const sx of [-1,1])for(let j=0;j<2;j++){
+  const z=-.040+j*.080,x=sx*.095;court.b('wood',p.wood,x,.043,z,.032,.014,.065)
+  for(const end of [-1,1])court.b('stone',p.shadow,x,.022,z+end*.023,.016,.029,.013)
+ }
+ for(let i=0;i<3;i++)court.b('paving',p.trim,0,.015,-.060+i*.060,.052,.004,.041)
+}
+
+const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
 const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
@@ -2126,6 +2195,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='temple')cathedral(g,p,0,0,k)
   else if(arch==='palace')palace(g,p,k)
   else if(arch==='outpost'||arch==='gate')outpost(g,p,k,arch==='gate')
+  else if(arch==='shtirn-school')shtirnSchool(g,p,k)
   else if(arch==='guild'){house(g,p,0,-.065,.30,.43,.255,.16,0,true,k);squareTower(g,p,-.23,-.12,.13,.31,true,k);house(g,p,.22,.12,.13,.18,.14,.10,.11,true,k+1);market(g,p,0,.24,k)}
   else if(arch==='staden-refuge-lodge')stadenRefuge(g,p,k)
   else if(arch==='refuge'){house(g,p,0,-.08,.25,.31,.22,.13,0,true,k);roundTower(g,p,-.20,-.08,.072,.27,false,k);house(g,p,.21,.13,.14,.17,.14,.12,-.22,true,k);wall(g,p,[-.28,-.23],[.29,-.21],.12,.045)}

@@ -894,11 +894,11 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
-       if(mapData&&(cityKind(k)||sourceRegisteredModels.has(m.id)||terrainApproachIds.has(m.id))){
+       if(mapData&&(cityKind(k)||sourceRegisteredModels.has(m.id)||terrainApproachIds.has(m.id)||m.id==='psd-172')){
          const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
          if(!grounded)waterAnchored++;else if(!land(m.x,m.y))groundedCorrections++
          e.button.dataset.modelGrounded=grounded?'true':'false'
-         if(m.id==='psd-174'){e.button.dataset.modelAnchor=JSON.stringify([visual.x,visual.y]);e.button.dataset.modelLabelAnchor=JSON.stringify([m.x,m.y]);e.button.dataset.modelSource='native-glyph'}
+         if(m.id==='psd-174'||m.id==='psd-172'){e.button.dataset.modelAnchor=JSON.stringify([visual.x,visual.y]);e.button.dataset.modelLabelAnchor=JSON.stringify([m.x,m.y]);e.button.dataset.modelSource=m.id==='psd-174'?'native-glyph':'authored-label'}
        }
        if(m.id==='author-export-36'){e.model.visible=mode==='3d'&&layerStates.terrain!==false&&zoom>=1.38;e.model.scale.setScalar(1);root.dataset.yandenPassPieces=String(e.model.visible?e.model.userData.passPieces??0:0);root.dataset.yandenPassTriangles=String(e.model.visible?e.model.userData.passTriangles??0:0)}
        else if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}

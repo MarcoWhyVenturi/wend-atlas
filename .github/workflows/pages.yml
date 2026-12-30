@@ -179,6 +179,10 @@ jobs:
             script: smoke-seismit-hall.py
           - name: Metronus domed palace
             script: smoke-metronus-palace.py
+          - name: grounded Staden Refuge
+            script: smoke-staden-refuge.py
+          - name: native Shtirn school
+            script: smoke-shtirn-school.py
           - name: Fer citadel keep and native standards
             script: smoke-fer-keep.py
           - name: Honar regional ecology and architecture
