@@ -1,5 +1,5 @@
 {
-  "version": "0.161.0",
+  "version": "0.163.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -1632,14 +1632,15 @@
       "path": "narrative/portraits/dockmaster.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "fbd40c7815f417a6ee57ab8dc0187dae168e1fbdf3fa7f470dd539ed1c0f41af",
-      "bytes": 271980,
+      "sha256": "203a7ff3aae65c73eef4b0f132434400c3d31f44cac270c5e31e8a4abf2eb3d8",
+      "bytes": 355074,
       "originalColorSha256": "a4f4cf29eeaf91c0633cb1edd3dde7fa091a5cd0bd26030c58bbd6207b14639a",
-      "previousSha256": "b38d3c37223c8fb1b704c5d59000b46dfbb04822c80ba497defdc5ae5ebcaeb0",
+      "previousSha256": "fbd40c7815f417a6ee57ab8dc0187dae168e1fbdf3fa7f470dd539ed1c0f41af",
       "previousColorRevisions": [
-        "59c71a6422da3e5428f4d66a36fc9b7afdd2c7e9f472b454c2f95d4fcdc6c56a"
+        "59c71a6422da3e5428f4d66a36fc9b7afdd2c7e9f472b454c2f95d4fcdc6c56a",
+        "b38d3c37223c8fb1b704c5d59000b46dfbb04822c80ba497defdc5ae5ebcaeb0"
       ],
-      "revision": "0.128.0"
+      "revision": "0.163.0"
     },
     {
       "id": "guide",
@@ -1662,14 +1663,15 @@
       "path": "narrative/portraits/market-clerk.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "b3611d794c00f89806c678383bbe0058eb5c3391a7a4a892aff0e64e0396e20f",
-      "bytes": 248672,
+      "sha256": "e5b89677154d3e4afec203b90988c5b47d9b69dfca522220734ccef7b8671408",
+      "bytes": 282230,
       "originalColorSha256": "1d22668ef7f40d8d1ec9334c2479ad6ea2fbe862a74b68002ed1e65563f59f74",
-      "previousSha256": "3eb365c2853a435d4d97b811156b5702d406d67862b3700c77154d6710d86a8f",
+      "previousSha256": "b3611d794c00f89806c678383bbe0058eb5c3391a7a4a892aff0e64e0396e20f",
       "previousColorRevisions": [
-        "057bc4f3b721df9538290a73eb1fb2862c447bdcba9c84fab1daaf90fcc722d5"
+        "057bc4f3b721df9538290a73eb1fb2862c447bdcba9c84fab1daaf90fcc722d5",
+        "3eb365c2853a435d4d97b811156b5702d406d67862b3700c77154d6710d86a8f"
       ],
-      "revision": "0.130.0"
+      "revision": "0.163.0"
     },
     {
       "id": "pilot",

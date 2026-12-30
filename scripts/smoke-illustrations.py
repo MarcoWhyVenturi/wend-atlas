@@ -80,6 +80,19 @@ with sync_playwright() as p:
   if image.count():image.evaluate('e=>e.decode()')
  page.screenshot(path=str(out/'WEND-0.50-narrative.png'))
  page.keyboard.press('Escape')
+ # Actual choices must render distinct market/harbour speaker images, not a shared portrait.
+ for story,choice,slug in [('Two seals, one letter','market-first','market-clerk'),('Before the last tide','read-sea','dockmaster')]:
+  page.locator('#searchInput').fill(story)
+  page.locator('.search-result').filter(has_text=story).first.click()
+  nar=page.locator('#narrativeDialog');nar.wait_for(state='visible')
+  nar.locator(f'[data-nar-action=choice][data-nar-target={choice}]').click()
+  im=nar.locator('.nar-portrait-image');im.wait_for(state='visible');im.evaluate('e=>e.decode()')
+  entry=next(x for x in data if x['category']=='narrative' and x['id']==slug)
+  assert im.get_attribute('src').endswith(entry['path'])
+  assert im.evaluate('''async e=>{const b=await (await fetch(e.src)).arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')}''')==entry['sha256']
+  page.screenshot(path=str(out/f'actual-dialogue-{slug}.png'))
+  page.keyboard.press('Escape');nar.wait_for(state='hidden')
+ print('Distinct market clerk and harbour keeper portraits on actual dialogue branches passed.',flush=True)
  # Exact named book portraits in the archive, complete thumbnails and zoom.
  portraits=[x for x in data if x['category']=='history-portrait']
  if portraits:
