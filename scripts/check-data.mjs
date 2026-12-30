@@ -87,6 +87,7 @@ for(const x of artworkManifest){assert.ok(x.width>=1250&&x.height>=700,x.file);a
 const restyle=json('public/map/illustration-restyle-manifest.json');
 assert.match(restyle.version,/^0\.\d+\.0$/);
 const historicalPortraits=restyle.artworks.filter(x=>x.category==='history-portrait');
+if(restyle.characterStyleReference){for(const ref of restyle.characterStyleReference){assert.ok(historicalPortraits.some(p=>p.id===ref.id&&p.path===ref.path&&p.sha256===ref.sha256),ref.id);assert.equal(createHash('sha256').update(readFileSync('public/map/'+ref.path)).digest('hex'),ref.sha256,ref.id);}const revised=restyle.artworks.filter(a=>a.styleReference);assert.equal(revised.filter(a=>a.category==='narrative').length,11);assert.equal(revised.filter(a=>a.category==='pantheon').length,18);for(const a of revised){assert.deepEqual(a.styleReference,restyle.characterStyleReference.map(r=>r.id),a.id);assert.equal(a.anatomyReview,'visually-checked');assert.match(a.previousSha256,/^[a-f0-9]{64}$/);assert.notEqual(a.sha256,a.previousSha256);}}
 const encyclopediaArt=restyle.artworks.filter(x=>x.category==='encyclopedia');
 const encyclopediaNodes=json('src/encyclopedia-network.json').nodes.filter(n=>!n.symbol);
 assert.equal(encyclopediaArt.length,encyclopediaNodes.length);

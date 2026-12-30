@@ -1,5 +1,5 @@
 {
-  "version": "0.174.0",
+  "version": "0.176.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -1176,21 +1176,29 @@
       "path": "pantheon/amisala.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "3d2c6ff1464b6a8e86e0636b119e782d2ea5c336af52ee6aabd45f40f0d2c088",
-      "bytes": 260360,
+      "sha256": "6e11b3c9bf42b8a3523db534f50e5f9fb10595fed19e2316562cbaaf85139097",
+      "bytes": 244670,
       "originalColorSha256": "9400ffe3982aa81bf4d71876ab1cb2d3dff67d05954444ac739bc4de3e22f845",
-      "previousSha256": "7effe78785394a714ed633a6489cc80bcdb8c74d39f701f9dc1d1741e3fb8811",
+      "previousSha256": "3d2c6ff1464b6a8e86e0636b119e782d2ea5c336af52ee6aabd45f40f0d2c088",
       "thumbnail": {
         "path": "pantheon/thumbs/amisala.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "c34a0bb8f6ae028e9271b102d1ded63b4701b275d39c536226ebb495a1fa0086",
-        "bytes": 34878
+        "width": 448,
+        "height": 560,
+        "sha256": "06f64df3bedede852add8dd3cbc137ec8856de6ccfe2c3e993f1f6d63b4e5dc1",
+        "bytes": 46262,
+        "previousSha256": "c34a0bb8f6ae028e9271b102d1ded63b4701b275d39c536226ebb495a1fa0086"
       },
       "previousColorRevisions": [
-        "b49eed303ef1295a0cbc6e01e7ec65d5cbb6da6f76da3dc05a765edf2e2d7c4e"
+        "b49eed303ef1295a0cbc6e01e7ec65d5cbb6da6f76da3dc05a765edf2e2d7c4e",
+        "7effe78785394a714ed633a6489cc80bcdb8c74d39f701f9dc1d1741e3fb8811"
       ],
-      "revision": "0.132.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "amorph",
@@ -1198,21 +1206,29 @@
       "path": "pantheon/amorph.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "da0919fd007538e39df044e5f6951ecd1e263105aa0a9a8b4a8df9c9926478d7",
-      "bytes": 327504,
+      "sha256": "2ef99eb1fb1821010869e18f652ee5a6f49a56920d26ec760bbd85d98596f425",
+      "bytes": 299148,
       "originalColorSha256": "fd33fe824c09ec87c412fc4f05a28f668672a064fa0295e1abd4c579426631d5",
-      "previousSha256": "8637b34de90e5fa5af455639a32fb3f0dfe5a5c8f430b6cf83d3647b3d96a9ed",
+      "previousSha256": "da0919fd007538e39df044e5f6951ecd1e263105aa0a9a8b4a8df9c9926478d7",
       "thumbnail": {
         "path": "pantheon/thumbs/amorph.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "3fdab79866738af8e6689054d706cee13f33644f28a412ea49789107cc0942af",
-        "bytes": 42474
+        "width": 448,
+        "height": 560,
+        "sha256": "12456cd7533d31c96e7bac8a640beae983df3993f92061c75cb168acd86e5532",
+        "bytes": 51272,
+        "previousSha256": "3fdab79866738af8e6689054d706cee13f33644f28a412ea49789107cc0942af"
       },
       "previousColorRevisions": [
-        "0d918ee188ccf31e4e6a875f8a8799ec80796259131e3008d54391ce5f901557"
+        "0d918ee188ccf31e4e6a875f8a8799ec80796259131e3008d54391ce5f901557",
+        "8637b34de90e5fa5af455639a32fb3f0dfe5a5c8f430b6cf83d3647b3d96a9ed"
       ],
-      "revision": "0.130.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "anie",
@@ -1220,21 +1236,29 @@
       "path": "pantheon/anie.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "46c15f8a5a77a2d7771051d05f3c3bae0f2feb59ab1f123f91709bd82e2a9d3c",
-      "bytes": 309644,
+      "sha256": "a29da68d57f42882da8a67505f2b6f044681e64a1ce2ba99818adb07fa309cb8",
+      "bytes": 255708,
       "originalColorSha256": "1ff4822ce241c11c3c78d07acb41238e18662be60c3d27dc4cf207148bf27944",
-      "previousSha256": "6c3b16f7db467387680019bccde2de5750a2dda12a2d45ac16d0ac1a1244a5f9",
+      "previousSha256": "46c15f8a5a77a2d7771051d05f3c3bae0f2feb59ab1f123f91709bd82e2a9d3c",
       "thumbnail": {
         "path": "pantheon/thumbs/anie.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "06fa68d97907dddc73eac6edf5db89987b6a4f94e205255a8e43dd88b33cfd91",
-        "bytes": 39002
+        "width": 448,
+        "height": 560,
+        "sha256": "06c44b57f4bc5f3f1f4d512b66ee62591b94c2bf5be0cc1f48d76694596e5072",
+        "bytes": 46818,
+        "previousSha256": "06fa68d97907dddc73eac6edf5db89987b6a4f94e205255a8e43dd88b33cfd91"
       },
       "previousColorRevisions": [
-        "568fd5f2158b8d2c22bfcd889383899f762eafefbb9d10b7aedb8266bc15be84"
+        "568fd5f2158b8d2c22bfcd889383899f762eafefbb9d10b7aedb8266bc15be84",
+        "6c3b16f7db467387680019bccde2de5750a2dda12a2d45ac16d0ac1a1244a5f9"
       ],
-      "revision": "0.132.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "haavil",
@@ -1242,21 +1266,29 @@
       "path": "pantheon/haavil.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "3b10a88f3e44081dd421c73bdefc7670475f2f064e30b0f0857996daf6850fef",
-      "bytes": 250416,
+      "sha256": "449a6bb1c1acf888fc9fee80fe0ee62f3b62a336eb4d47b6a2a202e0541514e3",
+      "bytes": 253198,
       "originalColorSha256": "ecb4f267b3b8f557362e7c7ff4d082a3571f17cd663c0617af16b75fa0ed679e",
-      "previousSha256": "cd14d86559c7f9aabdbbfbe79e74181f47f40d5f27f2103d48b55da903c1542e",
+      "previousSha256": "3b10a88f3e44081dd421c73bdefc7670475f2f064e30b0f0857996daf6850fef",
       "thumbnail": {
         "path": "pantheon/thumbs/haavil.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "68ef96c2f1799a0218a077808ef026656a88a99644d5160160bde607ed34aeac",
-        "bytes": 34076
+        "width": 448,
+        "height": 560,
+        "sha256": "c7d1d96e6b0636619a6a3784b638feccbf87eecfd114e3c25b9494b120801600",
+        "bytes": 45376,
+        "previousSha256": "68ef96c2f1799a0218a077808ef026656a88a99644d5160160bde607ed34aeac"
       },
       "previousColorRevisions": [
-        "563c0a5b4955b053609789168cf0a86731801a8fb9f891f1c99151b2140a1dca"
+        "563c0a5b4955b053609789168cf0a86731801a8fb9f891f1c99151b2140a1dca",
+        "cd14d86559c7f9aabdbbfbe79e74181f47f40d5f27f2103d48b55da903c1542e"
       ],
-      "revision": "0.134.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "redrawn open palm with five distinct digits; style aligned"
     },
     {
       "id": "harmaront",
@@ -1264,21 +1296,29 @@
       "path": "pantheon/harmaront.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "2549852d8577745c1274fbe155ebda5bf93e14d3f99161793a4d30b0ada0d5d6",
-      "bytes": 443698,
+      "sha256": "9d1b79d3c49117f13dff224171757d1eca4f94c1fdc2fec805f03034c6fa3a6a",
+      "bytes": 394206,
       "originalColorSha256": "7663ffec44f229621ee35c96ef7c77bd38b57a4078d0b67e23538bf11f7fb4f9",
-      "previousSha256": "28b554e338e474342a2480946160aae078a04d3beed6e143fd7230dec4de3adf",
+      "previousSha256": "2549852d8577745c1274fbe155ebda5bf93e14d3f99161793a4d30b0ada0d5d6",
       "thumbnail": {
         "path": "pantheon/thumbs/harmaront.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "513457818a0803fa57aa4e2aa4e16f845e25017c53aeb59c9dcbb79c5896c9d1",
-        "bytes": 54704
+        "width": 448,
+        "height": 560,
+        "sha256": "21d2524b2b2ced8031bd9caa8ef7e04c2965265266f3e35c347641a2f115186f",
+        "bytes": 67376,
+        "previousSha256": "513457818a0803fa57aa4e2aa4e16f845e25017c53aeb59c9dcbb79c5896c9d1"
       },
       "previousColorRevisions": [
-        "22519f67987339aa9b5c2e5d46e99fadd3dfa8f3c1035c304125ee4e0f6ee78a"
+        "22519f67987339aa9b5c2e5d46e99fadd3dfa8f3c1035c304125ee4e0f6ee78a",
+        "28b554e338e474342a2480946160aae078a04d3beed6e143fd7230dec4de3adf"
       ],
-      "revision": "0.130.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "hel-naren",
@@ -1286,21 +1326,29 @@
       "path": "pantheon/hel-naren.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "429a0c12c3881968b8d1d0fe118b73a69e6bb7fb9562c0f5b5d260e67214d623",
-      "bytes": 290174,
+      "sha256": "8c8a334a11ca2db1e655f18a6a4dfa18125b3e611c4b91deedfa64feb4ebc289",
+      "bytes": 291042,
       "originalColorSha256": "ebe1bfdbc0bcb8cb8456108f3ddc5f32c85a8ca536c6d16b80e21b55823d472a",
-      "previousSha256": "24f97a77877255183434b11c44e093e573283f9268cb80c45f88b36ea7483422",
+      "previousSha256": "429a0c12c3881968b8d1d0fe118b73a69e6bb7fb9562c0f5b5d260e67214d623",
       "thumbnail": {
         "path": "pantheon/thumbs/hel-naren.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "79f6b6e366ec861ac6d6d29759d5d2464896dd275ac5ea703af3a85aab062c92",
-        "bytes": 37452
+        "width": 448,
+        "height": 560,
+        "sha256": "32cc8f4e5f64a527ed112943d7c665df6c8f15bb336a61529abe1bab88e32e3f",
+        "bytes": 49254,
+        "previousSha256": "79f6b6e366ec861ac6d6d29759d5d2464896dd275ac5ea703af3a85aab062c92"
       },
       "previousColorRevisions": [
-        "7c1247252a12092c7613b20443750bd88c807256b3d0c53c3f3d06fbff7df077"
+        "7c1247252a12092c7613b20443750bd88c807256b3d0c53c3f3d06fbff7df077",
+        "24f97a77877255183434b11c44e093e573283f9268cb80c45f88b36ea7483422"
       ],
-      "revision": "0.134.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "hetvik",
@@ -1308,21 +1356,29 @@
       "path": "pantheon/hetvik.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "31c5943ea1799ba81b79319a81d7fd322022b331ee78112584833958ef75244a",
-      "bytes": 290830,
+      "sha256": "b3a40d19b8a1b55c488716511c7ccdb3a3627b923b7a858a91f656cf5bf5f2e9",
+      "bytes": 292956,
       "originalColorSha256": "b5a6bedc73f1b2098dd9b56291498f56d98e174ba4160bf4b32fd11a4650a334",
-      "previousSha256": "b339dde872e6ad4002c854857363d544ab92cd12953ade8887b23a25cf4bf1c8",
+      "previousSha256": "31c5943ea1799ba81b79319a81d7fd322022b331ee78112584833958ef75244a",
       "thumbnail": {
         "path": "pantheon/thumbs/hetvik.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "b30f55e4721605c675d80d3177596d285c634903a7201bf610cc9e119471f424",
-        "bytes": 39380
+        "width": 448,
+        "height": 560,
+        "sha256": "e6b893a27d56d29bb9dd9542227bb1189a782fc76aff542bfaff254651262d00",
+        "bytes": 50044,
+        "previousSha256": "b30f55e4721605c675d80d3177596d285c634903a7201bf610cc9e119471f424"
       },
       "previousColorRevisions": [
-        "a099f07b8ca8e1c0234589abcfb3333ead624666f3fb301887338787686abfff"
+        "a099f07b8ca8e1c0234589abcfb3333ead624666f3fb301887338787686abfff",
+        "b339dde872e6ad4002c854857363d544ab92cd12953ade8887b23a25cf4bf1c8"
       ],
-      "revision": "0.134.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "idrian",
@@ -1330,21 +1386,29 @@
       "path": "pantheon/idrian.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "ecf6204b86587875b427ce106f0916b324e80ff549316107f227aaa3400e184b",
-      "bytes": 420322,
+      "sha256": "9e57d4f7378eaf49a84e54bede1d9b1df63b6e14852c6abf5ba8690c06eca547",
+      "bytes": 327554,
       "originalColorSha256": "96426da5d659276756935a9b653b506f7d87a0ff57d61bee9c73e6617174deca",
-      "previousSha256": "787d4fd0580618acc4cf6795724d22fe9a49e40330fc3999d781cb3435d0fc65",
+      "previousSha256": "ecf6204b86587875b427ce106f0916b324e80ff549316107f227aaa3400e184b",
       "thumbnail": {
         "path": "pantheon/thumbs/idrian.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "2198b6094ba57c2b1deadc843c0f4e6c4c782120f31a268631ae61c7050a62d7",
-        "bytes": 49620
+        "width": 448,
+        "height": 560,
+        "sha256": "0ab3618374d5529fb60a6a9b4be556555b5fb7dd0ce1cee93d4354f95974836f",
+        "bytes": 56990,
+        "previousSha256": "2198b6094ba57c2b1deadc843c0f4e6c4c782120f31a268631ae61c7050a62d7"
       },
       "previousColorRevisions": [
-        "babbdd6f6261080a0f3bdd121f2915cf0181feb5abab2322d1e0c3e0b604efbb"
+        "babbdd6f6261080a0f3bdd121f2915cf0181feb5abab2322d1e0c3e0b604efbb",
+        "787d4fd0580618acc4cf6795724d22fe9a49e40330fc3999d781cb3435d0fc65"
       ],
-      "revision": "0.128.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "iovl",
@@ -1352,21 +1416,29 @@
       "path": "pantheon/iovl.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "47234ba00acba908af8e03ca5445fe577e63457d559d7ab042adef35672ffa3e",
-      "bytes": 389074,
+      "sha256": "e227e83cfc06c9403369188676dbccf322e4bc3143006412b9e15f5e359d314d",
+      "bytes": 383098,
       "originalColorSha256": "e5e72134c3503f1397a1a4d3f7813291f0e7d1407a1a21800a971309949291e7",
-      "previousSha256": "e041fa8be6129356e0e4f89b164b686445aadf947f848e0bc1b4c47ad9d473f1",
+      "previousSha256": "47234ba00acba908af8e03ca5445fe577e63457d559d7ab042adef35672ffa3e",
       "thumbnail": {
         "path": "pantheon/thumbs/iovl.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "5e9febd902a2d0ffb97b37480051a815217ebd0c65fd3c637d107583fb9657a7",
-        "bytes": 48492
+        "width": 448,
+        "height": 560,
+        "sha256": "971545b649560b2552791f65cec311563c3b79b0075687d1a460bfedf1aef3ec",
+        "bytes": 67074,
+        "previousSha256": "5e9febd902a2d0ffb97b37480051a815217ebd0c65fd3c637d107583fb9657a7"
       },
       "previousColorRevisions": [
-        "ea5f00a8bdb733d2c87035f256545502ffaec764fe298e649afeca3484aafc5c"
+        "ea5f00a8bdb733d2c87035f256545502ffaec764fe298e649afeca3484aafc5c",
+        "e041fa8be6129356e0e4f89b164b686445aadf947f848e0bc1b4c47ad9d473f1"
       ],
-      "revision": "0.134.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "laafel",
@@ -1374,21 +1446,29 @@
       "path": "pantheon/laafel.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "fa1f8bf0dfce5ef11d2445a170392ad985344657a96690a3cdc8f34650da5c26",
-      "bytes": 323142,
+      "sha256": "b9def80edfb3dd88530aef72be072f113be1dee0b05df4728e914297bb873951",
+      "bytes": 308122,
       "originalColorSha256": "e27fa1070ebf24cca21a8ad53084dcb482a3a96954f9a56a5e3792ac178fcc9a",
-      "previousSha256": "4825d175e945a10f18092acf1314909344e136d029de536fc13cca1024002e35",
+      "previousSha256": "fa1f8bf0dfce5ef11d2445a170392ad985344657a96690a3cdc8f34650da5c26",
       "thumbnail": {
         "path": "pantheon/thumbs/laafel.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "3c63eaffc8fcace356a6b9ca9d1d8740745eba1934e814a8e67b24b14a523829",
-        "bytes": 44196
+        "width": 448,
+        "height": 560,
+        "sha256": "e0ef9c190ee7ba7d25d8d8c5bc201987aef1d199d124ba43852b661672cd2bf9",
+        "bytes": 54218,
+        "previousSha256": "3c63eaffc8fcace356a6b9ca9d1d8740745eba1934e814a8e67b24b14a523829"
       },
       "previousColorRevisions": [
-        "0d785e6a8d414a098d841f1323b8ba94c195b0b0b58fd31b50b6129293e3144b"
+        "0d785e6a8d414a098d841f1323b8ba94c195b0b0b58fd31b50b6129293e3144b",
+        "4825d175e945a10f18092acf1314909344e136d029de536fc13cca1024002e35"
       ],
-      "revision": "0.135.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "merfaviel",
@@ -1396,21 +1476,29 @@
       "path": "pantheon/merfaviel.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "e83dd864facedabdc2c3567e500cdc038081eaed30edfa7bf5f2ad4a34314dd0",
-      "bytes": 432896,
+      "sha256": "2bf2129f00a8422d8da4bf6cd06e921aa2c66efe22e8a690f8464b1fa7cb2399",
+      "bytes": 332914,
       "originalColorSha256": "726a52918eb5fa7a5075091d02049aa4fde810b5151e14069c51f08afb8abd5b",
-      "previousSha256": "bee7d1aa5cecd60fae1c9de142eebca2f6baf954b50a29b4572a690a5927ea97",
+      "previousSha256": "e83dd864facedabdc2c3567e500cdc038081eaed30edfa7bf5f2ad4a34314dd0",
       "thumbnail": {
         "path": "pantheon/thumbs/merfaviel.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "211cffaa92a7374f524b8426cafedc6dcb65c15bcd9232229be3090da2edb973",
-        "bytes": 51394
+        "width": 448,
+        "height": 560,
+        "sha256": "4a7259e0788683af1e5681d74fe047b948633b8b01f0524b4cb5afd1fbe3cd7d",
+        "bytes": 58854,
+        "previousSha256": "211cffaa92a7374f524b8426cafedc6dcb65c15bcd9232229be3090da2edb973"
       },
       "previousColorRevisions": [
-        "809c8d06f3565fd7ba13d5f0a10f1104d57b0147ca013a9f1cc454937ad59cee"
+        "809c8d06f3565fd7ba13d5f0a10f1104d57b0147ca013a9f1cc454937ad59cee",
+        "bee7d1aa5cecd60fae1c9de142eebca2f6baf954b50a29b4572a690a5927ea97"
       ],
-      "revision": "0.147.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "near-horror",
@@ -1418,21 +1506,29 @@
       "path": "pantheon/near-horror.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "b8e3bbdfb24d80ade34e06be17ed0db3ff7ae4649bfc1d28b8e0458325a03877",
-      "bytes": 187446,
+      "sha256": "827b60c92b12ab0eb5831b4dd09f96b5aceff05a524223edce3f685159b44028",
+      "bytes": 176030,
       "originalColorSha256": "44219dbf6b908e39cc13d1c545adc6b2838eb371366c6242f3bc9f9a53d19080",
-      "previousSha256": "0e6982730edf7f421b61efb0b598d9f200ff37b4071f71b9cb1c1c34342b55ab",
+      "previousSha256": "b8e3bbdfb24d80ade34e06be17ed0db3ff7ae4649bfc1d28b8e0458325a03877",
       "thumbnail": {
         "path": "pantheon/thumbs/near-horror.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "4379b3749eeef5ffbbeadb5f762f9487f56ec4624244fe9be9842e1a005a48c6",
-        "bytes": 20400
+        "width": 448,
+        "height": 560,
+        "sha256": "2d36bcf1c64809f56fe9daba0de6d52b310faad8cd3b3722fbf1a0b42e1b4c4c",
+        "bytes": 27590,
+        "previousSha256": "4379b3749eeef5ffbbeadb5f762f9487f56ec4624244fe9be9842e1a005a48c6"
       },
       "previousColorRevisions": [
-        "c2645c04670ce91ef927b0cc5bcc17233407a9f743f1485bb1511cd261bf7029"
+        "c2645c04670ce91ef927b0cc5bcc17233407a9f743f1485bb1511cd261bf7029",
+        "0e6982730edf7f421b61efb0b598d9f200ff37b4071f71b9cb1c1c34342b55ab"
       ],
-      "revision": "0.147.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "neil",
@@ -1440,21 +1536,29 @@
       "path": "pantheon/neil.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "a841fdf282ac01f1ddd3412477332887d929870f74eeb62bebe8baefa959f179",
-      "bytes": 513644,
+      "sha256": "31d3422b2ad50acf7f9a233f918b8488fca1e857508dbefde197ab44a47262d6",
+      "bytes": 306186,
       "originalColorSha256": "c67e6c3964f9e36108eaf1f74810cedd841f2f26bf182f3d7806966259daa385",
-      "previousSha256": "60c43c62031aef2bf855c4d617ae73d6a2e7d11962edc4010ecc3cb46f577771",
+      "previousSha256": "a841fdf282ac01f1ddd3412477332887d929870f74eeb62bebe8baefa959f179",
       "thumbnail": {
         "path": "pantheon/thumbs/neil.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "cf44f41e7d0545c51add0051e661ec83b687de970ef91e9f75bcebc0820de311",
-        "bytes": 57276
+        "width": 448,
+        "height": 560,
+        "sha256": "ffbb59dc255356cf0000fd3f15030d070cb9e09c858620a2b907c4b070fd1a13",
+        "bytes": 58240,
+        "previousSha256": "cf44f41e7d0545c51add0051e661ec83b687de970ef91e9f75bcebc0820de311"
       },
       "previousColorRevisions": [
-        "cc27e887140209a2184c9d027dc478b25ee2db36918c3f1d26c4116a0262d8c1"
+        "cc27e887140209a2184c9d027dc478b25ee2db36918c3f1d26c4116a0262d8c1",
+        "60c43c62031aef2bf855c4d617ae73d6a2e7d11962edc4010ecc3cb46f577771"
       ],
-      "revision": "0.147.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "nera",
@@ -1462,21 +1566,29 @@
       "path": "pantheon/nera.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "e37bf31d7ef2632961e400d58af5d985035b9ba3562658cd3a494698cef183f2",
-      "bytes": 322970,
+      "sha256": "4cfcceed0089223d8140c8471e75cb7a33b542770871713f1c6a7a4be9ea9081",
+      "bytes": 273298,
       "originalColorSha256": "2819efd4a835c82cf17ede1110d4cc43659b1eda5b9f3d5e2de9b90322b06900",
-      "previousSha256": "0e3848795d3cebcb63e85ba7afd6c983dcd010d4a2379b0edefc71965ca83768",
+      "previousSha256": "e37bf31d7ef2632961e400d58af5d985035b9ba3562658cd3a494698cef183f2",
       "thumbnail": {
         "path": "pantheon/thumbs/nera.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "c31d767f6a051f3366a969c601eaa3a74f5f64f01e278fca97dcbad26af6fda3",
-        "bytes": 41066
+        "width": 448,
+        "height": 560,
+        "sha256": "9cd3e462534157bf7f644d8e758034f017825cc0ac4de8e244acb5eb3071a9d0",
+        "bytes": 50380,
+        "previousSha256": "c31d767f6a051f3366a969c601eaa3a74f5f64f01e278fca97dcbad26af6fda3"
       },
       "previousColorRevisions": [
-        "5299316a48e0f599c50b220be7b454d422dcbfffda822881a0d9f1fc5deace2d"
+        "5299316a48e0f599c50b220be7b454d422dcbfffda822881a0d9f1fc5deace2d",
+        "0e3848795d3cebcb63e85ba7afd6c983dcd010d4a2379b0edefc71965ca83768"
       ],
-      "revision": "0.129.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "safir",
@@ -1484,21 +1596,29 @@
       "path": "pantheon/safir.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "5ca133d161574c6f006bcbeb0791a9b030279dab62df0288cc61773c8aed15d9",
-      "bytes": 402940,
+      "sha256": "2ea02fe0bc9345c34d49041887ccc19e1158e4e1231b6262918e0ac89e57ece9",
+      "bytes": 283054,
       "originalColorSha256": "fda5b53630a5c48e1540718ad5fbb6fb676dc2717530cb53a29ee7796f9f6f6c",
-      "previousSha256": "06f91309c1d2c59ce810cb8daf0980117b9238d9304df3168b4f53eca8f7c913",
+      "previousSha256": "5ca133d161574c6f006bcbeb0791a9b030279dab62df0288cc61773c8aed15d9",
       "thumbnail": {
         "path": "pantheon/thumbs/safir.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "1e9af9b5ada3443587cd8c07fe0fc8e13a83d97abceb0dc98fa16ae16d391af5",
-        "bytes": 50094
+        "width": 448,
+        "height": 560,
+        "sha256": "7159c090843fa024aa78c93cbd87a96b7f090549d694d83d936b22067b8165a7",
+        "bytes": 52240,
+        "previousSha256": "1e9af9b5ada3443587cd8c07fe0fc8e13a83d97abceb0dc98fa16ae16d391af5"
       },
       "previousColorRevisions": [
-        "ce011e9db32638c3402a97eaa36119e11f51feaadccc68ad0e6d9d8ea2a83026"
+        "ce011e9db32638c3402a97eaa36119e11f51feaadccc68ad0e6d9d8ea2a83026",
+        "06f91309c1d2c59ce810cb8daf0980117b9238d9304df3168b4f53eca8f7c913"
       ],
-      "revision": "0.147.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "vetras",
@@ -1506,21 +1626,29 @@
       "path": "pantheon/vetras.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "06e6e8716815042a1a3e700db010d0212f081bee27d5961fcc42fa6ece42ebc3",
-      "bytes": 314762,
+      "sha256": "843a5540374e7bf86dc37598769e3840d5321460814ba82dbcc832a1334c450b",
+      "bytes": 300442,
       "originalColorSha256": "5a4190146e8211f72884321516d02b04ecc4b591897e14bedd94f886b849dbc6",
-      "previousSha256": "57946482f3eef5ccaffa596b0db8fd72fb222c6dd355151d2430e09d905939d9",
+      "previousSha256": "06e6e8716815042a1a3e700db010d0212f081bee27d5961fcc42fa6ece42ebc3",
       "thumbnail": {
         "path": "pantheon/thumbs/vetras.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "4e877d4c9afe4b8ebed333372049b5044f5e5886a0064dcad490bfc5f8e2fd90",
-        "bytes": 39038
+        "width": 448,
+        "height": 560,
+        "sha256": "5143f9c26b63591dc5569063446b779d48f2ac327dd0db027942cc10c8b390f4",
+        "bytes": 53004,
+        "previousSha256": "4e877d4c9afe4b8ebed333372049b5044f5e5886a0064dcad490bfc5f8e2fd90"
       },
       "previousColorRevisions": [
-        "89335f4db70d807ec72e8c276906397b0ed86546702c745987ce7913f7199967"
+        "89335f4db70d807ec72e8c276906397b0ed86546702c745987ce7913f7199967",
+        "57946482f3eef5ccaffa596b0db8fd72fb222c6dd355151d2430e09d905939d9"
       ],
-      "revision": "0.129.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "virvin",
@@ -1528,21 +1656,29 @@
       "path": "pantheon/virvin.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "e9d2a00f9ab054a168c15dfb1a8ba5747fae63161ae537aa348221c3c651d475",
-      "bytes": 188848,
+      "sha256": "e9b1040d97e0d0709f27ab7823e18df643ee22897773578cb683a4f8ce3d6cd9",
+      "bytes": 187424,
       "originalColorSha256": "76005ef2b9c5dbf40c5b8bb1b44e6b5579b36c1fb275831608bcd60cb5e27727",
-      "previousSha256": "745f3734e52a35def764878778a679bab7b72c2e01245aa1b484facf76cf2784",
+      "previousSha256": "e9d2a00f9ab054a168c15dfb1a8ba5747fae63161ae537aa348221c3c651d475",
       "thumbnail": {
         "path": "pantheon/thumbs/virvin.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "b49fbe82155db97c2d3c45cd3788006a978c349757ceb1d4094fc41c4bb976e0",
-        "bytes": 24860
+        "width": 448,
+        "height": 560,
+        "sha256": "746baebab582091319dd70112b1570d87bf4faa3903c5bd956fde6f8da1aa720",
+        "bytes": 32214,
+        "previousSha256": "b49fbe82155db97c2d3c45cd3788006a978c349757ceb1d4094fc41c4bb976e0"
       },
       "previousColorRevisions": [
-        "731363d05027d40c02279f757d19590136b1da69880f9f4175db95e3fefb7a19"
+        "731363d05027d40c02279f757d19590136b1da69880f9f4175db95e3fefb7a19",
+        "745f3734e52a35def764878778a679bab7b72c2e01245aa1b484facf76cf2784"
       ],
-      "revision": "0.128.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "vistr",
@@ -1550,21 +1686,29 @@
       "path": "pantheon/vistr.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "d4f7168ff2f430ba24e72099cb5549d5e88943b3ffadbea83b0199b046d6c4f2",
-      "bytes": 304128,
+      "sha256": "45b11a8893347eb96e0b9bdaee2fd25ca8d2d8612a45e3c2ccf644d49c917dcd",
+      "bytes": 303202,
       "originalColorSha256": "e691facd6cf6dd3d05aabcbc6f34cbeda053edf12c391b8bd610f000d3bf1f51",
-      "previousSha256": "3d127a649ad55395583e1f5cfd7678c9ae3ec1753ce8ba791482487258282a6c",
+      "previousSha256": "d4f7168ff2f430ba24e72099cb5549d5e88943b3ffadbea83b0199b046d6c4f2",
       "thumbnail": {
         "path": "pantheon/thumbs/vistr.webp",
-        "width": 360,
-        "height": 450,
-        "sha256": "62a19592fa6b1f79ccf7ef8a188c4b0fdc0fa263f4bad904e8672114a7a575ef",
-        "bytes": 42636
+        "width": 448,
+        "height": 560,
+        "sha256": "383bc1b91fbb756c25fbccb288b506abc296c1b78200296765fc333eb3d61e72",
+        "bytes": 57922,
+        "previousSha256": "62a19592fa6b1f79ccf7ef8a188c4b0fdc0fa263f4bad904e8672114a7a575ef"
       },
       "previousColorRevisions": [
-        "050ede6711fbe534d735fbe18f3f798a600689860ef2d642648c5a34c234f3a4"
+        "050ede6711fbe534d735fbe18f3f798a600689860ef2d642648c5a34c234f3a4",
+        "3d127a649ad55395583e1f5cfd7678c9ae3ec1753ce8ba791482487258282a6c"
       ],
-      "revision": "0.147.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "cartographer",
@@ -1572,14 +1716,21 @@
       "path": "narrative/portraits/cartographer.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "6e6bac4768d68717d465b717ad5b5613249f8a6ea05e5f83530c1acbb72db14a",
-      "bytes": 287558,
+      "sha256": "6f880b2f69ccd8f40d49eb833f9c7b5c0cfa4d0d6f1a2be1549ed276466f2177",
+      "bytes": 267306,
       "originalColorSha256": "8b4156943c981293da3bc4404afc3f61e2a79688823bc2bc1a19c12d73a22385",
-      "previousSha256": "5fccfec4388ef5211beb301f4a51de6755d1482187998f2b27cf4bd08b2b5222",
+      "previousSha256": "6e6bac4768d68717d465b717ad5b5613249f8a6ea05e5f83530c1acbb72db14a",
       "previousColorRevisions": [
-        "24b0c607acd4c901117b51c3aabfcee7f7c891f1ad929c32daaaadc369d7d0f7"
+        "24b0c607acd4c901117b51c3aabfcee7f7c891f1ad929c32daaaadc369d7d0f7",
+        "5fccfec4388ef5211beb301f4a51de6755d1482187998f2b27cf4bd08b2b5222"
       ],
-      "revision": "0.127.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "carver",
@@ -1587,14 +1738,21 @@
       "path": "narrative/portraits/carver.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "7befa3f372577d956c82be65969ce496f434abf6cea4f24fb7ef4812a7fd8646",
-      "bytes": 208328,
+      "sha256": "9ee1237f91ce2a0b1058df85abfb605052929994637fec57789078dc971d9c93",
+      "bytes": 205514,
       "originalColorSha256": "60f7a9cdd2b1dc778cacd48b0f68c7ba540d18139c19f7ecd2542b6d44b3333b",
-      "previousSha256": "3a5dfbae0306bf5de25e24b148f30f987af0548e96a93cc149b09071cd3fdf8e",
+      "previousSha256": "7befa3f372577d956c82be65969ce496f434abf6cea4f24fb7ef4812a7fd8646",
       "previousColorRevisions": [
-        "0a476e92d73282491a70b476bdf7b470c2268a97dac12e84d670b2356b2871d1"
+        "0a476e92d73282491a70b476bdf7b470c2268a97dac12e84d670b2356b2871d1",
+        "3a5dfbae0306bf5de25e24b148f30f987af0548e96a93cc149b09071cd3fdf8e"
       ],
-      "revision": "0.128.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "chronicler",
@@ -1602,14 +1760,21 @@
       "path": "narrative/portraits/chronicler.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "2ffb7c61f0d69c4bd76625a826b41696fa0f6a764409f181048e662d43dafb11",
-      "bytes": 185416,
+      "sha256": "cc6973549b964954f22afc9211064df12ab6929f9646214a407c4dc07731f5d0",
+      "bytes": 249366,
       "originalColorSha256": "8f1a48e3fc18a4622041b479a992be51705277de283c5a7ae842d55cd87f219f",
-      "previousSha256": "321a149e8874ec030ca7abe600820d29c95efbb2c6f5776c56704c9c297c4bab",
+      "previousSha256": "2ffb7c61f0d69c4bd76625a826b41696fa0f6a764409f181048e662d43dafb11",
       "previousColorRevisions": [
-        "8e4149442759724a4e0e003f94de448c9958ada37d5d7376c3b05969ac24f9b5"
+        "8e4149442759724a4e0e003f94de448c9958ada37d5d7376c3b05969ac24f9b5",
+        "321a149e8874ec030ca7abe600820d29c95efbb2c6f5776c56704c9c297c4bab"
       ],
-      "revision": "0.132.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "curator",
@@ -1617,14 +1782,21 @@
       "path": "narrative/portraits/curator.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "d8a1a9648c6630a1959f69ad3ddafe9d4c3a2ec892d0fa62cf1b29a57cba2bc5",
-      "bytes": 307074,
+      "sha256": "460c122c9cb5d774739c8f94bbdfe4e1c939a2f3a8103b9a9efc25d2dd843939",
+      "bytes": 299342,
       "originalColorSha256": "b515a547d9d4d8672b1ca90e77f2370bc2e20b11441a2642ec7e282b42edef3a",
-      "previousSha256": "ce794b1e496d01d28bbbb39448b820b4447bcc3ec7a39494bdc2770f4b2518a1",
+      "previousSha256": "d8a1a9648c6630a1959f69ad3ddafe9d4c3a2ec892d0fa62cf1b29a57cba2bc5",
       "previousColorRevisions": [
-        "0a2d5e00c2fe07630b5beaf85b802b449d1c9291c26273e34b11c3a773911d99"
+        "0a2d5e00c2fe07630b5beaf85b802b449d1c9291c26273e34b11c3a773911d99",
+        "ce794b1e496d01d28bbbb39448b820b4447bcc3ec7a39494bdc2770f4b2518a1"
       ],
-      "revision": "0.128.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "dockmaster",
@@ -1632,15 +1804,22 @@
       "path": "narrative/portraits/dockmaster.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "203a7ff3aae65c73eef4b0f132434400c3d31f44cac270c5e31e8a4abf2eb3d8",
-      "bytes": 355074,
+      "sha256": "60217f57f06472a676b3f6f95a19019dc16cb2fee3d131b647511520f20947a4",
+      "bytes": 256172,
       "originalColorSha256": "a4f4cf29eeaf91c0633cb1edd3dde7fa091a5cd0bd26030c58bbd6207b14639a",
-      "previousSha256": "fbd40c7815f417a6ee57ab8dc0187dae168e1fbdf3fa7f470dd539ed1c0f41af",
+      "previousSha256": "203a7ff3aae65c73eef4b0f132434400c3d31f44cac270c5e31e8a4abf2eb3d8",
       "previousColorRevisions": [
         "59c71a6422da3e5428f4d66a36fc9b7afdd2c7e9f472b454c2f95d4fcdc6c56a",
-        "b38d3c37223c8fb1b704c5d59000b46dfbb04822c80ba497defdc5ae5ebcaeb0"
+        "b38d3c37223c8fb1b704c5d59000b46dfbb04822c80ba497defdc5ae5ebcaeb0",
+        "fbd40c7815f417a6ee57ab8dc0187dae168e1fbdf3fa7f470dd539ed1c0f41af"
       ],
-      "revision": "0.163.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "guide",
@@ -1648,14 +1827,21 @@
       "path": "narrative/portraits/guide.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "b7baae6fe66a9e936fa9010cae07b8d1b50a8be0604902403f583e6159e9495e",
-      "bytes": 237592,
+      "sha256": "2b4fd524ee13a708de6670264276c080f9f398b135080adb454caebad20d0589",
+      "bytes": 254188,
       "originalColorSha256": "34a7009ed262d3ba3d1e15cc1364421f0650259ac6bbf0bc271c6821149d954c",
-      "previousSha256": "b4585348f06ddafbef7b32b2bbb365db291cd583b6e8bdf246431e3ef0952cc6",
+      "previousSha256": "b7baae6fe66a9e936fa9010cae07b8d1b50a8be0604902403f583e6159e9495e",
       "previousColorRevisions": [
-        "d465604125ca84fd67228e3fab07b51ba5112344c4373e6993c48756b9319902"
+        "d465604125ca84fd67228e3fab07b51ba5112344c4373e6993c48756b9319902",
+        "b4585348f06ddafbef7b32b2bbb365db291cd583b6e8bdf246431e3ef0952cc6"
       ],
-      "revision": "0.129.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "market-clerk",
@@ -1663,15 +1849,22 @@
       "path": "narrative/portraits/market-clerk.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "e5b89677154d3e4afec203b90988c5b47d9b69dfca522220734ccef7b8671408",
-      "bytes": 282230,
+      "sha256": "c3cdd6c181db890bdb89d3189ba10b96b376123ace782c691c57a1b92580a12e",
+      "bytes": 230404,
       "originalColorSha256": "1d22668ef7f40d8d1ec9334c2479ad6ea2fbe862a74b68002ed1e65563f59f74",
-      "previousSha256": "b3611d794c00f89806c678383bbe0058eb5c3391a7a4a892aff0e64e0396e20f",
+      "previousSha256": "e5b89677154d3e4afec203b90988c5b47d9b69dfca522220734ccef7b8671408",
       "previousColorRevisions": [
         "057bc4f3b721df9538290a73eb1fb2862c447bdcba9c84fab1daaf90fcc722d5",
-        "3eb365c2853a435d4d97b811156b5702d406d67862b3700c77154d6710d86a8f"
+        "3eb365c2853a435d4d97b811156b5702d406d67862b3700c77154d6710d86a8f",
+        "b3611d794c00f89806c678383bbe0058eb5c3391a7a4a892aff0e64e0396e20f"
       ],
-      "revision": "0.163.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "pilot",
@@ -1679,14 +1872,21 @@
       "path": "narrative/portraits/pilot.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "18310a712b860540ae683e7e530b1cb82a8376c45814fa3a5a0360ff1594d518",
-      "bytes": 247910,
+      "sha256": "ed5fa8c7d975df8e5d59d6fa624e248938eddc1a929941a13ccaae58bbab3a3f",
+      "bytes": 303376,
       "originalColorSha256": "4755295e7d41e8ae52b97c8f1a9c728444a07b199640634241a316ca95f822ff",
-      "previousSha256": "b7b5b3ef44daa04bdb73078004824f5480daeb15037023b0c0a5194b8d2625b2",
+      "previousSha256": "18310a712b860540ae683e7e530b1cb82a8376c45814fa3a5a0360ff1594d518",
       "previousColorRevisions": [
-        "997e2a8763888ee95fd36601d8c60a19aeac2399c56d855d14f438fc946750ce"
+        "997e2a8763888ee95fd36601d8c60a19aeac2399c56d855d14f438fc946750ce",
+        "b7b5b3ef44daa04bdb73078004824f5480daeb15037023b0c0a5194b8d2625b2"
       ],
-      "revision": "0.132.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "scholar",
@@ -1694,14 +1894,21 @@
       "path": "narrative/portraits/scholar.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "ac2ad90a49f249c10868a89eee68b9477083c3330b30e54d9b1e2184d304b7c5",
-      "bytes": 269202,
+      "sha256": "cf65636355680d85f4b355a79cb7779a9930fdbc1e8b1e7fc8e2591ce1cd02de",
+      "bytes": 321220,
       "originalColorSha256": "227aab63eaa2b1d27fa62bf9f9296d42dac7ae851ebd0985dfa9c49204adc6c0",
-      "previousSha256": "5620964098438b1a91435b3f57a54dac45aae205a47091503c2932c5d5482136",
+      "previousSha256": "ac2ad90a49f249c10868a89eee68b9477083c3330b30e54d9b1e2184d304b7c5",
       "previousColorRevisions": [
-        "1d246bb03d47e538f863721564f9416c45678a17828b31b61fcbbdadeef4559f"
+        "1d246bb03d47e538f863721564f9416c45678a17828b31b61fcbbdadeef4559f",
+        "5620964098438b1a91435b3f57a54dac45aae205a47091503c2932c5d5482136"
       ],
-      "revision": "0.127.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "traveller",
@@ -1709,14 +1916,21 @@
       "path": "narrative/portraits/traveller.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "b36652402f79bc134a42cb342077874c08a423c057f3b233d1da535c67dc5ce1",
-      "bytes": 261518,
+      "sha256": "0107fce2c768f7c5339ab61f1ed6d3113c5f001d9227a9834d81ffb2d9239c62",
+      "bytes": 270046,
       "originalColorSha256": "6c425b9312f27181e3f857bc908d6e630a190a42dbd6fdfcc3df2e1a330ad551",
-      "previousSha256": "335c9a8463df50f5535d65e97aca23f2773c3db3468428950eb3535fa0da772d",
+      "previousSha256": "b36652402f79bc134a42cb342077874c08a423c057f3b233d1da535c67dc5ce1",
       "previousColorRevisions": [
-        "be01d0f26ba9b7edee80bbb7b8591e6579fc91f97ebac87c35da1084dee40a1c"
+        "be01d0f26ba9b7edee80bbb7b8591e6579fc91f97ebac87c35da1084dee40a1c",
+        "335c9a8463df50f5535d65e97aca23f2773c3db3468428950eb3535fa0da772d"
       ],
-      "revision": "0.132.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "witness",
@@ -1724,14 +1938,21 @@
       "path": "narrative/portraits/witness.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "43b19bb1a25a0eac0d8bc8dcca90151d6310888d62a21916daf68114b2cae7ee",
-      "bytes": 256728,
+      "sha256": "c27f8cd10fa3abf43caa9877b40430f0c487f6c5c006b674b2f9543eae863f17",
+      "bytes": 292806,
       "originalColorSha256": "11c559cf2909fa0d05bf27b42a24fd4395e3a1f5115a3f5c3a37b55a0d1a0505",
-      "previousSha256": "769ea709ac2d2c3dc110d4c5b02f5b90194c53909ee23fa5fab859aae80f4730",
+      "previousSha256": "43b19bb1a25a0eac0d8bc8dcca90151d6310888d62a21916daf68114b2cae7ee",
       "previousColorRevisions": [
-        "f39cb354da1fd860468b1853400fe2bdaecebf1fc3ee64b815e26742e7544795"
+        "f39cb354da1fd860468b1853400fe2bdaecebf1fc3ee64b815e26742e7544795",
+        "769ea709ac2d2c3dc110d4c5b02f5b90194c53909ee23fa5fab859aae80f4730"
       ],
-      "revision": "0.130.0"
+      "revision": "0.176.0",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "identity-preserving character style pass"
     },
     {
       "id": "hidden-ponds",
@@ -3384,23 +3605,32 @@
       "id": "circle-duelists",
       "category": "encyclopedia",
       "path": "encyclopedia/illustrations/circle-duelists.webp",
-      "sha256": "5c328b611b2c6befe2e5fe0d85dc05dbcfe2f4f6f9d44b42fd5c37ea5f136375",
-      "bytes": 302224,
+      "sha256": "991b8366a1e7613453f8cfa61e0491ecd383eb4430f8fb465714a34d58e55f74",
+      "bytes": 244926,
       "width": 1122,
       "height": 1402,
       "thumbnail": {
         "path": "encyclopedia/thumbs/circle-duelists.webp",
-        "sha256": "5e5c26a8236769f6da893650c49478818a66f30d00849f9f10bd023420a937fb",
-        "bytes": 51100,
+        "sha256": "c1de091a367633f1f4e0342147d5f671bca437cfcd2c9564475d8effaba7a593",
+        "bytes": 46334,
         "width": 448,
-        "height": 560
+        "height": 560,
+        "previousSha256": "5e5c26a8236769f6da893650c49478818a66f30d00849f9f10bd023420a937fb"
       },
-      "revision": "0.174.0",
+      "revision": "0.176.0",
       "origin": "encyclopedia-bestiary-study",
       "sourceBestiaryNumbers": [
         70
       ],
-      "depiction": "source-informed-context"
+      "depiction": "source-informed-context",
+      "previousColorRevisions": [],
+      "previousSha256": "5c328b611b2c6befe2e5fe0d85dc05dbcfe2f4f6f9d44b42fd5c37ea5f136375",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "targeted corrected sword and free-hand gesture"
     },
     {
       "id": "thread-carvers",
@@ -3769,6 +3999,18 @@
         55
       ],
       "depiction": "source-informed-context"
+    }
+  ],
+  "characterStyleReference": [
+    {
+      "id": "tsiven-riddon",
+      "path": "history/portraits/tsiven-riddon.webp",
+      "sha256": "679bd7d60254b173d0587958647721e024d43da03bad49a8c2d41a1082f1713a"
+    },
+    {
+      "id": "lirika-riddon",
+      "path": "history/portraits/lirika-riddon.webp",
+      "sha256": "018ed13d2819f831b89004fd6aa510b880dab58b8cf71d19ad48826c2b502dae"
     }
   ]
 }
