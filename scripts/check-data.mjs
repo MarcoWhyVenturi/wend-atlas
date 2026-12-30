@@ -381,3 +381,4 @@ assert.equal(districtTriangles,10930);assert.ok(districtGLB.asset.copyright.incl
 console.log('Atlas data verified: 122 unique points, 103 trilingual place records, '+conceptArt.length+' concept scenes, '+codexEntries.length+' trilingual dossiers, '+journeyCount+' tours / '+stopCount+' stops, '+layers.length+' exact map layer hashes, 6 integrated playback tracks, '+heraldicIds.length+' exact crest textures, separate strategic relief and source map, '+narrativeConversations.length+' branching conversations, '+nodeCount+' nodes, '+completePaths+' fully enumerated paths, '+discoveryCount+' journal discoveries, '+collectionEntries.length+' animated model studies, '+pantheon.length+' trilingual High Ones and 10 attested relations, 9 derived river crossings, 12 traced merchant routes.');
 await import('./check-world-evidence.mjs');
 await import('./check-history-journeys.mjs');
+await import('./check-encyclopedia.mjs');

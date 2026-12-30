@@ -1,0 +1,1114 @@
+{
+  "schemaVersion": 1,
+  "notes": "Source-backed supplemental records. Personal and map records reference stable IDs from the existing historical archive and atlas. The spoiler flag is conservative; visible graph resolves existing archive and map visibility in addition.",
+  "nodes": [
+    {
+      "id": "house-riddon",
+      "kind": "faction",
+      "name": {
+        "en": "House Riddon",
+        "ru": "Дом Риддонов",
+        "uk": "Дім Ріддонів"
+      },
+      "summary": {
+        "en": "An ancient house whose inherited sign appears on the Union’s arms. The bestiary credits the family with helping unite Eskop, Kerrot and Vigerval, and describes its support of the crown without claiming the throne.",
+        "ru": "Древний род, чей унаследованный знак изображен на гербе Объединения. Бестиарий приписывает семье важную роль в объединении Эскопа, Керрота и Вигерваля и описывает ее поддержку короны без притязаний на трон.",
+        "uk": "Давній рід, чий успадкований знак зображено на гербі Об’єднання. Бестіарій надає родині важливу роль в об’єднанні Ескопа, Керрота й Вігерваля та описує її підтримку корони без зазіхань на трон."
+      },
+      "sources": [
+        36
+      ],
+      "symbol": "map/3d/crests/psd-76.png"
+    },
+    {
+      "id": "house-saydriddon",
+      "kind": "faction",
+      "name": {
+        "en": "House Saydriddon",
+        "ru": "Дом Сайдриддонов",
+        "uk": "Дім Сайдриддонів"
+      },
+      "summary": {
+        "en": "A collateral branch of House Riddon, closely connected over generations. Its members studied navigation and supported the construction of the Sentin Academy.",
+        "ru": "Побочная ветвь дома Риддонов, сохранявшая с ним тесную связь на протяжении поколений. Ее представители изучали мореплавание и помогли построить Академию Сентина.",
+        "uk": "Бічна гілка дому Ріддонів, що зберігала тісний зв’язок із ним упродовж поколінь. Її представники вивчали мореплавство й допомогли збудувати Академію Сентіна."
+      },
+      "sources": [
+        41
+      ]
+    },
+    {
+      "id": "blood-parish",
+      "kind": "faction",
+      "name": {
+        "en": "Blood Parish",
+        "ru": "Приход крови",
+        "uk": "Прихід крові"
+      },
+      "summary": {
+        "en": "Tsiven founded the first preliminary order of the Union to study and control the Gifts. He believed access should be restricted to initiates; this became a point of disagreement among members.",
+        "ru": "Цивен основал первый прелиминарий Объединения ради изучения и контроля Даров. Он считал, что доступ к ним следует оставить посвященным, что стало причиной разногласий между участниками.",
+        "uk": "Цівен заснував перший прелімінарій Об’єднання для вивчення й контролю Дарів. Він вважав, що доступ до них має залишатися посвяченим, що стало причиною розбіжностей між учасниками."
+      },
+      "sources": [
+        2,
+        63
+      ]
+    },
+    {
+      "id": "cult-knowledge",
+      "kind": "faction",
+      "name": {
+        "en": "Cult of Knowledge",
+        "ru": "Культ познания",
+        "uk": "Культ пізнання"
+      },
+      "summary": {
+        "en": "Vitol and Amalia founded the Cult of Knowledge in pursuit of a way to free people from the influence of Gifts. Sources distinguish their intentions from the controversial methods they used.",
+        "ru": "Витоль и Амалия основали Культ познания, стремясь освободить людей от влияния Даров. Источники различают их цели и спорные методы их достижения.",
+        "uk": "Вітоль та Амалія заснували Культ пізнання, прагнучи звільнити людей від впливу Дарів. Джерела розрізняють їхні цілі та суперечливі методи їх досягнення."
+      },
+      "sources": [
+        38,
+        79
+      ]
+    },
+    {
+      "id": "whispering",
+      "kind": "faction",
+      "name": {
+        "en": "The Whispering",
+        "ru": "Шепчущие",
+        "uk": "Шепочучі"
+      },
+      "summary": {
+        "en": "Valeirik created this preliminary order after leaving the Blood Parish. He sought to share knowledge of Gifts with worthy followers and protect people unable to defend themselves.",
+        "ru": "Валеирик создал этот прелиминарий после ухода из Прихода крови. Он стремился делиться знаниями о Дарах с достойными последователями и защищать тех, кто не мог постоять за себя.",
+        "uk": "Валеїрик створив цей прелімінарій після виходу з Приходу крові. Він прагнув ділитися знанням Дарів із гідними послідовниками й захищати тих, хто не міг постояти за себе."
+      },
+      "sources": [
+        66
+      ]
+    },
+    {
+      "id": "burning",
+      "kind": "faction",
+      "name": {
+        "en": "The Burning",
+        "ru": "Горящие",
+        "uk": "Палаючі"
+      },
+      "summary": {
+        "en": "Orwein founded a separate preliminary order after leaving the Blood Parish. The chronicles distinguish his public reputation from his concealed beliefs.",
+        "ru": "Орвейн основал отдельный прелиминарий после ухода из Прихода крови. Хроники различают его публичную репутацию и скрытые убеждения.",
+        "uk": "Орвейн заснував окремий прелімінарій після виходу з Приходу крові. Хроніки розрізняють його публічну репутацію та приховані переконання."
+      },
+      "sources": [
+        74
+      ]
+    },
+    {
+      "id": "circle-duelists",
+      "kind": "faction",
+      "name": {
+        "en": "Circle of Duelists",
+        "ru": "Круг дуэлянтов",
+        "uk": "Коло дуелянтів"
+      },
+      "summary": {
+        "en": "Lirika led the Circle in Kerrot. Its members were known for an elegant form of combat called the Dance of the Sting.",
+        "ru": "Лирика возглавляла Круг в Керроте. Его участницы были известны изящным стилем боя «танец жала».",
+        "uk": "Ліріка очолювала Коло в Керроті. Його учасниці були відомі витонченим стилем бою «танець жала»."
+      },
+      "sources": [
+        70
+      ]
+    },
+    {
+      "id": "thread-carvers",
+      "kind": "faction",
+      "name": {
+        "en": "Order of Thread Carvers",
+        "ru": "Орден резчиков нити",
+        "uk": "Орден Різьбярів Ниті"
+      },
+      "summary": {
+        "en": "The order trains at the School of Shtirn in Kotenton and exercises control over magic. Vilgerd Ostvin was its supreme commander. The bestiary connects its activities to the conflict at Virminyon.",
+        "ru": "Орден обучается в Школе Штирна в Котентоне и осуществляет контроль над магией. Вильгерд Оствин был его верховным командующим. Бестиарий связывает деятельность ордена с конфликтом у Вирминьона.",
+        "uk": "Орден навчається в Школі Штірна в Котентоні та здійснює контроль над магією. Вільгерд Оствін був його верховним командувачем. Бестіарій пов’язує діяльність ордену з конфліктом біля Вірміньона."
+      },
+      "sources": [
+        17,
+        37
+      ]
+    },
+    {
+      "id": "aran-brotherhood",
+      "kind": "faction",
+      "name": {
+        "en": "Brotherhood of Ektir Aran",
+        "ru": "Братство Эктира Арана",
+        "uk": "Братство Ектіра Арана"
+      },
+      "summary": {
+        "en": "Ektir established a circle of mages independent of Indram’s laws and the Dark Tribunal. It stressed the study of ether and restraint in the use of magic.",
+        "ru": "Эктир основал круг магов, независимый от законов Индрама и Темного трибунала. В нем учили изучать эфир и воздерживаться от лишнего применения магии.",
+        "uk": "Ектір заснував коло магів, незалежне від законів Індраму й Темного трибуналу. У ньому навчали вивчати ефір і стримувати надмірне використання магії."
+      },
+      "sources": [
+        40
+      ]
+    },
+    {
+      "id": "sentin-academy",
+      "kind": "faction",
+      "name": {
+        "en": "Sentin Academy",
+        "ru": "Академия Сентина",
+        "uk": "Академія Сентіна"
+      },
+      "summary": {
+        "en": "The Academy was founded in the Union by Nodrik Sentin and Vilas Nick. It gathered scholars, preserved scientific achievements and enjoyed the support of influential families.",
+        "ru": "Академия была основана в Объединении Нодриком Сентином и Виласом Ником. Она объединяла ученых, сохраняла научные достижения и пользовалась поддержкой влиятельных семей.",
+        "uk": "Академію заснували в Об’єднанні Нодрік Сентін та Вілас Нік. Вона об’єднувала вчених, зберігала наукові здобутки та користувалася підтримкою впливових родин."
+      },
+      "sources": [
+        71
+      ]
+    },
+    {
+      "id": "merkus-cathedral",
+      "kind": "faction",
+      "name": {
+        "en": "Merkus Greyvin’s Cathedral",
+        "ru": "Собор Меркуса Грейвина",
+        "uk": "Собор Меркуса Грейвіна"
+      },
+      "summary": {
+        "en": "Merkus financed a cathedral open to people regardless of their beliefs and advocated a place for science and faith under one roof. Its openness was disputed by the Cathedral of the High Moon.",
+        "ru": "Меркус оплатил строительство собора, открытого людям независимо от веры, и выступал за сосуществование науки и веры. Его открытость оспаривал Собор Высокого месяца.",
+        "uk": "Меркус профінансував будівництво собору, відкритого людям незалежно від віри, і виступав за співіснування науки й віри. Його відкритість заперечував Собор Високого місяця."
+      },
+      "sources": [
+        69,
+        76
+      ]
+    },
+    {
+      "id": "yanden-triumvirate-network",
+      "kind": "faction",
+      "name": {
+        "en": "Great Triumvirate of Yanden",
+        "ru": "Великий Триумвират Яндена",
+        "uk": "Великий Тріумвірат Яндену"
+      },
+      "summary": {
+        "en": "Yanden is governed by rulers of treaties, war and coin, associated with three capitals. The rulers of two capitals are elected; the crown of Fer is hereditary.",
+        "ru": "Янденом правят императоры договоров, войны и монеты, связанные с тремя столицами. Правителей двух столиц избирают; корона Фера наследственная.",
+        "uk": "Янденом правлять імператори договорів, війни й монети, пов’язані з трьома столицями. Правителів двох столиць обирають; корона Феру спадкова."
+      },
+      "sources": [
+        72
+      ]
+    },
+    {
+      "id": "red-ravens",
+      "kind": "faction",
+      "name": {
+        "en": "Red Ravens",
+        "ru": "Красные Вороны",
+        "uk": "Червоні Ворони"
+      },
+      "summary": {
+        "en": "Sources describe the Ravens as sworn followers of a Riddon heir, with land granted to them and their own rules in Raven’s March. The account distinguishes their professed loyalty from Vitol’s unconfirmed whereabouts.",
+        "ru": "Источники описывают Воронов как сторонников наследника Риддонов, получивших землю и собственные правила в Марке Ворона. Свидетельство отличает их заявленную верность от неподтвержденных сведений о местонахождении Витоля.",
+        "uk": "Джерела описують Воронів як прихильників спадкоємця Ріддонів, які отримали землю й власні правила в Марці Ворона. Свідчення відокремлює їхню заявлену вірність від непідтверджених відомостей про місцеперебування Вітоля."
+      },
+      "sources": [
+        24
+      ]
+    },
+    {
+      "id": "gifts",
+      "kind": "relic",
+      "name": {
+        "en": "Gifts of the High Ones",
+        "ru": "Дары Высших",
+        "uk": "Дари Вищих"
+      },
+      "summary": {
+        "en": "Relics connected to the High Ones may unlock distinct powers. Some affect a bearer directly; others are used to create powerful objects. Sources warn that their effects can be harmful.",
+        "ru": "Реликвии, связанные с Высшими, могут открывать различные способности. Одни воздействуют на носителя, другие применяются для создания сильных предметов. Источники предупреждают, что их воздействие бывает опасным.",
+        "uk": "Реліквії, пов’язані з Вищими, можуть відкривати різні здібності. Одні впливають на носія, інші застосовують для створення потужних предметів. Джерела застерігають, що їхня дія може бути небезпечною."
+      },
+      "sources": [
+        52
+      ]
+    },
+    {
+      "id": "morning-star",
+      "kind": "relic",
+      "name": {
+        "en": "Haavil’s Star · Morning Star",
+        "ru": "Звезда Хаавиля · Утренняя звезда",
+        "uk": "Зірка Хаавіля · Ранкова зірка"
+      },
+      "summary": {
+        "en": "A relic made in the Blood Parish’s forge from fragments associated with Haavil’s vessel. Its claimed power was disputed and its intended use divided the Riddon family. It was lost during the Second Turmoil; its location is unknown.",
+        "ru": "Реликвия, изготовленная в Горне Прихода крови из частиц, связанных с сосудом Хаавиля. Ее предполагаемая сила вызывала споры, а предназначение раскололо семью Риддонов. Она утеряна во время Второй Смуты; ее местонахождение неизвестно.",
+        "uk": "Реліквія, виготовлена в Горні Приходу крові з частинок, пов’язаних із сосудом Хаавіля. Її ймовірна сила викликала суперечки, а призначення розкололо родину Ріддонів. Її втрачено під час Другої Смути; місцеперебування невідоме."
+      },
+      "sources": [
+        25,
+        63
+      ],
+      "spoiler": true
+    },
+    {
+      "id": "forge-freedom",
+      "kind": "relic",
+      "name": {
+        "en": "Forge of Freedom",
+        "ru": "Горн свободы",
+        "uk": "Горн свободи"
+      },
+      "summary": {
+        "en": "The Blood Parish’s hidden forge is associated with Orwein’s craft. Its fire was rumoured to originate from the High Ones; the source presents this as a rumour.",
+        "ru": "Тайный горн Прихода крови связан с ремеслом Орвейна. По слухам, его огонь происходил от Высших; источник называет это слухом.",
+        "uk": "Таємний горн Приходу крові пов’язаний із ремеслом Орвейна. За чутками, його вогонь походив від Вищих; джерело називає це чуткою."
+      },
+      "sources": [
+        53
+      ],
+      "spoiler": true
+    },
+    {
+      "id": "minulvent",
+      "kind": "relic",
+      "name": {
+        "en": "Minulvent",
+        "ru": "Минульвент",
+        "uk": "Минульвент"
+      },
+      "summary": {
+        "en": "A lantern made by Indram’s mages, used to detect manifestations and threads of ether. A practitioner’s prolonged use diminishes their power.",
+        "ru": "Фонарь, созданный магами Индрама для обнаружения проявлений и нитей эфира. При длительном использовании он истощает силы мага.",
+        "uk": "Ліхтар, створений магами Індраму для виявлення проявів і ниток ефіру. За тривалого використання він виснажує сили мага."
+      },
+      "sources": [
+        27
+      ]
+    },
+    {
+      "id": "sting-pure-light",
+      "kind": "relic",
+      "name": {
+        "en": "Sting of Pure Light",
+        "ru": "Жало Чистого Света",
+        "uk": "Жало Чистого Світла"
+      },
+      "summary": {
+        "en": "A family weapon forged for Elric Hindebland in his native Asaliy. The bestiary associates it with service to others and records later changes to the relic.",
+        "ru": "Родовое оружие, выкованное для Эльрика Хиндебланда в его родном Асалии. Бестиарий связывает его с служением другим и описывает последующие изменения реликвии.",
+        "uk": "Родова зброя, викувана для Ельріка Хіндебланда в його рідному Асалії. Бестіарій пов’язує її зі служінням іншим та описує подальші зміни реліквії."
+      },
+      "sources": [
+        39,
+        73
+      ]
+    },
+    {
+      "id": "edicts",
+      "kind": "relic",
+      "name": {
+        "en": "Edicts",
+        "ru": "Эдикты",
+        "uk": "Едикти"
+      },
+      "summary": {
+        "en": "Powerful scrolls written in ancient languages, only partly deciphered. Indram’s archons guard knowledge of them; the sources describe great power and danger rather than precise proven outcomes.",
+        "ru": "Сильные свитки на древних языках, расшифрованные лишь частично. Архонты Индрама охраняют знание о них; источники описывают могущество и опасность, не устанавливая точных последствий всех эдиктов.",
+        "uk": "Потужні сувої давніми мовами, розшифровані лише частково. Архонти Індраму охороняють знання про них; джерела описують могутність і небезпеку, не встановлюючи точних наслідків усіх едиктів."
+      },
+      "sources": [
+        28
+      ]
+    },
+    {
+      "id": "kintrou-pearl",
+      "kind": "relic",
+      "name": {
+        "en": "Kintrou Pearl",
+        "ru": "Жемчуг Кинтроу",
+        "uk": "Перлина Кінтроу"
+      },
+      "summary": {
+        "en": "A rare pearl taken from the Selirium Ocean and named after the ship that recovered it. It was purchased at an auction in Niiz by guards from the Union; researchers there discovered unusual properties.",
+        "ru": "Редкая жемчужина, добытая в Силириумном океане и названная в честь корабля, поднявшего ее. Ее приобрели на торгах в Ниизе королевские гвардейцы Объединения; там обнаружили необычные свойства.",
+        "uk": "Рідкісна перлина, добута в Силіріумному океані й названа на честь корабля, що її підняв. Її придбали на торгах у Ніїзі королівські гвардійці Об’єднання; там виявили незвичайні властивості."
+      },
+      "sources": [
+        26
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "a": "house-riddon",
+      "b": "tsiven-riddon",
+      "label": {
+        "en": "Family member",
+        "ru": "Представитель рода",
+        "uk": "Представник роду"
+      },
+      "source": 36
+    },
+    {
+      "a": "house-riddon",
+      "b": "vitol-riddon",
+      "label": {
+        "en": "Family member",
+        "ru": "Представитель рода",
+        "uk": "Представник роду"
+      },
+      "source": 36
+    },
+    {
+      "a": "house-riddon",
+      "b": "orwein-riddon",
+      "label": {
+        "en": "Family member",
+        "ru": "Представитель рода",
+        "uk": "Представник роду"
+      },
+      "source": 36
+    },
+    {
+      "a": "house-riddon",
+      "b": "lirika-riddon",
+      "label": {
+        "en": "Family member",
+        "ru": "Представительница рода",
+        "uk": "Представниця роду"
+      },
+      "source": 36
+    },
+    {
+      "a": "house-riddon",
+      "b": "house-saydriddon",
+      "label": {
+        "en": "Collateral branch",
+        "ru": "Побочная ветвь",
+        "uk": "Бічна гілка"
+      },
+      "source": 41
+    },
+    {
+      "a": "house-riddon",
+      "b": "psd-76",
+      "label": {
+        "en": "Inherited sign on the state arms",
+        "ru": "Родовой знак на гербе государства",
+        "uk": "Родовий знак на гербі держави"
+      },
+      "source": 36
+    },
+    {
+      "a": "house-riddon",
+      "b": "psd-131",
+      "label": {
+        "en": "Founding city of the Union",
+        "ru": "Город у истоков Объединения",
+        "uk": "Місто біля витоків Об’єднання"
+      },
+      "source": 36
+    },
+    {
+      "a": "house-riddon",
+      "b": "psd-132",
+      "label": {
+        "en": "Founding city of the Union",
+        "ru": "Город у истоков Объединения",
+        "uk": "Місто біля витоків Об’єднання"
+      },
+      "source": 36
+    },
+    {
+      "a": "house-riddon",
+      "b": "psd-133",
+      "label": {
+        "en": "Founding city of the Union",
+        "ru": "Город у истоков Объединения",
+        "uk": "Місто біля витоків Об’єднання"
+      },
+      "source": 36
+    },
+    {
+      "a": "house-saydriddon",
+      "b": "vigon-saydriddon",
+      "label": {
+        "en": "Family member",
+        "ru": "Представитель рода",
+        "uk": "Представник роду"
+      },
+      "source": 41
+    },
+    {
+      "a": "house-saydriddon",
+      "b": "valeirik-saydriddon",
+      "label": {
+        "en": "Family member",
+        "ru": "Представитель рода",
+        "uk": "Представник роду"
+      },
+      "source": 41
+    },
+    {
+      "a": "house-saydriddon",
+      "b": "sentin-academy",
+      "label": {
+        "en": "Helped finance construction",
+        "ru": "Помогли финансировать строительство",
+        "uk": "Допомогли профінансувати будівництво"
+      },
+      "source": 41
+    },
+    {
+      "a": "blood-parish",
+      "b": "tsiven-riddon",
+      "label": {
+        "en": "Founder",
+        "ru": "Основатель",
+        "uk": "Засновник"
+      },
+      "source": 63
+    },
+    {
+      "a": "blood-parish",
+      "b": "vitol-riddon",
+      "label": {
+        "en": "Former member",
+        "ru": "Бывший участник",
+        "uk": "Колишній учасник"
+      },
+      "source": 38
+    },
+    {
+      "a": "blood-parish",
+      "b": "valeirik-saydriddon",
+      "label": {
+        "en": "Former member",
+        "ru": "Бывший участник",
+        "uk": "Колишній учасник"
+      },
+      "source": 66
+    },
+    {
+      "a": "blood-parish",
+      "b": "orwein-riddon",
+      "label": {
+        "en": "Former member and smith",
+        "ru": "Бывший участник и кузнец",
+        "uk": "Колишній учасник і коваль"
+      },
+      "source": 74
+    },
+    {
+      "a": "blood-parish",
+      "b": "ektir-aran",
+      "label": {
+        "en": "Former member",
+        "ru": "Бывший участник",
+        "uk": "Колишній учасник"
+      },
+      "source": 40
+    },
+    {
+      "a": "blood-parish",
+      "b": "lirika-riddon",
+      "label": {
+        "en": "Left after Valeirik",
+        "ru": "Ушла вслед за Валеириком",
+        "uk": "Вийшла слідом за Валеїриком"
+      },
+      "source": 70
+    },
+    {
+      "a": "blood-parish",
+      "b": "gifts",
+      "label": {
+        "en": "Study and control of Gifts",
+        "ru": "Изучение и контроль Даров",
+        "uk": "Вивчення й контроль Дарів"
+      },
+      "source": 63
+    },
+    {
+      "a": "blood-parish",
+      "b": "psd-76",
+      "label": {
+        "en": "First preliminary order of the realm",
+        "ru": "Первый прелиминарий державы",
+        "uk": "Перший прелімінарій держави"
+      },
+      "source": 63
+    },
+    {
+      "a": "blood-parish",
+      "b": "psd-132",
+      "label": {
+        "en": "Founded on the lands of Kerrot’s lord",
+        "ru": "Основан на землях главы Керрота",
+        "uk": "Засновано на землях глави Керрота"
+      },
+      "source": 63
+    },
+    {
+      "a": "cult-knowledge",
+      "b": "vitol-riddon",
+      "label": {
+        "en": "Co-founder",
+        "ru": "Сооснователь",
+        "uk": "Співзасновник"
+      },
+      "source": 38
+    },
+    {
+      "a": "cult-knowledge",
+      "b": "amalia-iznaver",
+      "label": {
+        "en": "Co-founder",
+        "ru": "Соосновательница",
+        "uk": "Співзасновниця"
+      },
+      "source": 79
+    },
+    {
+      "a": "cult-knowledge",
+      "b": "gifts",
+      "label": {
+        "en": "Sought freedom from their influence",
+        "ru": "Стремление освободиться от влияния Даров",
+        "uk": "Прагнення звільнитися від впливу Дарів"
+      },
+      "source": 79
+    },
+    {
+      "a": "whispering",
+      "b": "valeirik-saydriddon",
+      "label": {
+        "en": "Founder",
+        "ru": "Основатель",
+        "uk": "Засновник"
+      },
+      "source": 66
+    },
+    {
+      "a": "whispering",
+      "b": "gifts",
+      "label": {
+        "en": "Teaching and protection",
+        "ru": "Обучение и защита",
+        "uk": "Навчання й захист"
+      },
+      "source": 66
+    },
+    {
+      "a": "burning",
+      "b": "orwein-riddon",
+      "label": {
+        "en": "Founder",
+        "ru": "Основатель",
+        "uk": "Засновник"
+      },
+      "source": 74
+    },
+    {
+      "a": "circle-duelists",
+      "b": "lirika-riddon",
+      "label": {
+        "en": "Leader",
+        "ru": "Руководительница",
+        "uk": "Очільниця"
+      },
+      "source": 70
+    },
+    {
+      "a": "circle-duelists",
+      "b": "psd-132",
+      "label": {
+        "en": "Known in Kerrot",
+        "ru": "Известны в Керроте",
+        "uk": "Відомі в Керроті"
+      },
+      "source": 70
+    },
+    {
+      "a": "thread-carvers",
+      "b": "vilgerd-ostvin",
+      "label": {
+        "en": "Supreme commander",
+        "ru": "Верховный командующий",
+        "uk": "Верховний командувач"
+      },
+      "source": 37
+    },
+    {
+      "a": "thread-carvers",
+      "b": "psd-172",
+      "label": {
+        "en": "Training school",
+        "ru": "Школа подготовки",
+        "uk": "Школа підготовки"
+      },
+      "source": 17
+    },
+    {
+      "a": "thread-carvers",
+      "b": "psd-167",
+      "label": {
+        "en": "Guardians of Azur Gate",
+        "ru": "Стражи врат Азур",
+        "uk": "Вартові брами Азур"
+      },
+      "source": 17
+    },
+    {
+      "a": "thread-carvers",
+      "b": "psd-161",
+      "label": {
+        "en": "Conflict at Virminyon",
+        "ru": "Конфликт у Вирминьона",
+        "uk": "Конфлікт біля Вірміньона"
+      },
+      "source": 17
+    },
+    {
+      "a": "thread-carvers",
+      "b": "psd-70",
+      "label": {
+        "en": "Order in Kotenton",
+        "ru": "Орден Котентона",
+        "uk": "Орден Котентону"
+      },
+      "source": 17
+    },
+    {
+      "a": "thread-carvers",
+      "b": "shtirn-carvers",
+      "label": {
+        "en": "Historical record of the School",
+        "ru": "Историческая запись о Школе",
+        "uk": "Історичний запис про Школу"
+      },
+      "source": 17
+    },
+    {
+      "a": "aran-brotherhood",
+      "b": "ektir-aran",
+      "label": {
+        "en": "Founder",
+        "ru": "Основатель",
+        "uk": "Засновник"
+      },
+      "source": 40
+    },
+    {
+      "a": "ektir-aran",
+      "b": "thread-carvers",
+      "label": {
+        "en": "Opposition in the chronicles",
+        "ru": "Противостояние в хрониках",
+        "uk": "Протистояння в хроніках"
+      },
+      "source": 40
+    },
+    {
+      "a": "sentin-academy",
+      "b": "vitol-riddon",
+      "label": {
+        "en": "Supporter",
+        "ru": "Сторонник",
+        "uk": "Прихильник"
+      },
+      "source": 71
+    },
+    {
+      "a": "sentin-academy",
+      "b": "psd-76",
+      "label": {
+        "en": "Academy of the Union",
+        "ru": "Академия Объединения",
+        "uk": "Академія Об’єднання"
+      },
+      "source": 71
+    },
+    {
+      "a": "merkus-cathedral",
+      "b": "merkus-greyvin",
+      "label": {
+        "en": "Founder and patron",
+        "ru": "Основатель и покровитель",
+        "uk": "Засновник і покровитель"
+      },
+      "source": 76
+    },
+    {
+      "a": "merkus-cathedral",
+      "b": "elric-hindebland",
+      "label": {
+        "en": "Attended the cathedral",
+        "ru": "Посещал собор",
+        "uk": "Відвідував собор"
+      },
+      "source": 39
+    },
+    {
+      "a": "merkus-cathedral",
+      "b": "sentin-academy",
+      "label": {
+        "en": "Shared openness to science",
+        "ru": "Общая открытость к науке",
+        "uk": "Спільна відкритість до науки"
+      },
+      "source": 76
+    },
+    {
+      "a": "merkus-cathedral",
+      "b": "psd-76",
+      "label": {
+        "en": "Cathedral in the Union",
+        "ru": "Собор в Объединении",
+        "uk": "Собор в Об’єднанні"
+      },
+      "source": 76
+    },
+    {
+      "a": "yanden-triumvirate-network",
+      "b": "psd-65",
+      "label": {
+        "en": "Government of Yanden",
+        "ru": "Правление Яндена",
+        "uk": "Правління Яндену"
+      },
+      "source": 72
+    },
+    {
+      "a": "yanden-triumvirate-network",
+      "b": "psd-145",
+      "label": {
+        "en": "One of three capitals",
+        "ru": "Одна из трех столиц",
+        "uk": "Одна з трьох столиць"
+      },
+      "source": 72
+    },
+    {
+      "a": "yanden-triumvirate-network",
+      "b": "psd-146",
+      "label": {
+        "en": "Hereditary crown",
+        "ru": "Наследственная корона",
+        "uk": "Спадкова корона"
+      },
+      "source": 72
+    },
+    {
+      "a": "yanden-triumvirate-network",
+      "b": "psd-147",
+      "label": {
+        "en": "Crown of Coin in the later account",
+        "ru": "Корона монеты в позднем описании",
+        "uk": "Корона монети в пізньому описі"
+      },
+      "source": 72
+    },
+    {
+      "a": "red-ravens",
+      "b": "vitol-riddon",
+      "label": {
+        "en": "Sworn following in the sources",
+        "ru": "Сторонники по свидетельствам",
+        "uk": "Прихильники за свідченнями"
+      },
+      "source": 24
+    },
+    {
+      "a": "red-ravens",
+      "b": "raven-grave-b",
+      "label": {
+        "en": "Raven’s March · map variant",
+        "ru": "Марка Ворона · вариант карты",
+        "uk": "Марка Ворона · варіант мапи"
+      },
+      "source": 24
+    },
+    {
+      "a": "morning-star",
+      "b": "tsiven-riddon",
+      "label": {
+        "en": "Initiated its creation",
+        "ru": "Инициатор создания",
+        "uk": "Ініціатор створення"
+      },
+      "source": 2,
+      "spoiler": true
+    },
+    {
+      "a": "morning-star",
+      "b": "orwein-riddon",
+      "label": {
+        "en": "Smith of the relic",
+        "ru": "Кузнец реликвии",
+        "uk": "Коваль реліквії"
+      },
+      "source": 74,
+      "spoiler": true
+    },
+    {
+      "a": "morning-star",
+      "b": "vitol-riddon",
+      "label": {
+        "en": "Disputed its intended use",
+        "ru": "Оспаривал ее предназначение",
+        "uk": "Заперечував її призначення"
+      },
+      "source": 38,
+      "spoiler": true
+    },
+    {
+      "a": "morning-star",
+      "b": "valeirik-saydriddon",
+      "label": {
+        "en": "Disputed its intended use",
+        "ru": "Оспаривал ее предназначение",
+        "uk": "Заперечував її призначення"
+      },
+      "source": 66,
+      "spoiler": true
+    },
+    {
+      "a": "morning-star",
+      "b": "blood-parish",
+      "label": {
+        "en": "Relic of the Parish",
+        "ru": "Реликвия Прихода",
+        "uk": "Реліквія Приходу"
+      },
+      "source": 25,
+      "spoiler": true
+    },
+    {
+      "a": "morning-star",
+      "b": "forge-freedom",
+      "label": {
+        "en": "Forged here",
+        "ru": "Здесь выкована",
+        "uk": "Тут викувана"
+      },
+      "source": 53,
+      "spoiler": true
+    },
+    {
+      "a": "forge-freedom",
+      "b": "blood-parish",
+      "label": {
+        "en": "Hidden forge of the Parish",
+        "ru": "Тайный горн Прихода",
+        "uk": "Таємний горн Приходу"
+      },
+      "source": 53,
+      "spoiler": true
+    },
+    {
+      "a": "forge-freedom",
+      "b": "orwein-riddon",
+      "label": {
+        "en": "Smith",
+        "ru": "Кузнец",
+        "uk": "Коваль"
+      },
+      "source": 53,
+      "spoiler": true
+    },
+    {
+      "a": "forge-freedom",
+      "b": "sting-pure-light",
+      "label": {
+        "en": "Later work on the relic",
+        "ru": "Поздняя работа над реликвией",
+        "uk": "Пізніша робота над реліквією"
+      },
+      "source": 73,
+      "spoiler": true
+    },
+    {
+      "a": "minulvent",
+      "b": "ektir-aran",
+      "label": {
+        "en": "Used the lantern",
+        "ru": "Пользовался фонарем",
+        "uk": "Користувався ліхтарем"
+      },
+      "source": 40
+    },
+    {
+      "a": "minulvent",
+      "b": "psd-71",
+      "label": {
+        "en": "Made by Indram’s mages",
+        "ru": "Создан магами Индрама",
+        "uk": "Створений магами Індраму"
+      },
+      "source": 27
+    },
+    {
+      "a": "sting-pure-light",
+      "b": "elric-hindebland",
+      "label": {
+        "en": "Family weapon",
+        "ru": "Родовое оружие",
+        "uk": "Родова зброя"
+      },
+      "source": 73
+    },
+    {
+      "a": "sting-pure-light",
+      "b": "psd-145",
+      "label": {
+        "en": "Forged in Asaliy",
+        "ru": "Выковано в Асалии",
+        "uk": "Викувано в Асалії"
+      },
+      "source": 73
+    },
+    {
+      "a": "edicts",
+      "b": "psd-71",
+      "label": {
+        "en": "Guarded by the archons",
+        "ru": "Охраняются архонтами",
+        "uk": "Охороняються архонтами"
+      },
+      "source": 28
+    },
+    {
+      "a": "edicts",
+      "b": "mount-charon-catastrophe",
+      "label": {
+        "en": "A disputed account of the catastrophe",
+        "ru": "Спорное объяснение катастрофы",
+        "uk": "Суперечливе пояснення катастрофи"
+      },
+      "source": 28,
+      "spoiler": true
+    },
+    {
+      "a": "kintrou-pearl",
+      "b": "psd-67",
+      "label": {
+        "en": "Sold at auction in Niiz",
+        "ru": "Продана на торгах в Ниизе",
+        "uk": "Продана на торгах у Ніїзі"
+      },
+      "source": 26
+    },
+    {
+      "a": "kintrou-pearl",
+      "b": "psd-76",
+      "label": {
+        "en": "Acquired by the Union’s guards",
+        "ru": "Приобретена гвардейцами Объединения",
+        "uk": "Придбана гвардійцями Об’єднання"
+      },
+      "source": 26
+    },
+    {
+      "a": "vitol-riddon",
+      "b": "kerrot-smuta",
+      "label": {
+        "en": "Attempt to contain the outbreak",
+        "ru": "Попытка сдержать заражение",
+        "uk": "Спроба стримати зараження"
+      },
+      "source": 38,
+      "spoiler": true
+    },
+    {
+      "a": "valeirik-saydriddon",
+      "b": "kerrot-smuta",
+      "label": {
+        "en": "Caught in the fire",
+        "ru": "Оказался в эпицентре пожара",
+        "uk": "Опинився в епіцентрі пожежі"
+      },
+      "source": 66,
+      "spoiler": true
+    },
+    {
+      "a": "psd-132",
+      "b": "kerrot-smuta",
+      "label": {
+        "en": "Associated historical event",
+        "ru": "Связанное историческое событие",
+        "uk": "Пов’язана історична подія"
+      },
+      "source": 38,
+      "spoiler": true
+    },
+    {
+      "a": "psd-131",
+      "b": "vigerval-conflict",
+      "label": {
+        "en": "Associated historical event",
+        "ru": "Связанное историческое событие",
+        "uk": "Пов’язана історична подія"
+      },
+      "source": "archive",
+      "spoiler": true,
+      "sourceEntry": "vigerval-conflict"
+    },
+    {
+      "a": "psd-76",
+      "b": "ahon-campaign",
+      "label": {
+        "en": "Associated account of the Second Turmoil",
+        "ru": "Связанное свидетельство Второй Смуты",
+        "uk": "Пов’язане свідчення Другої Смути"
+      },
+      "source": 23,
+      "spoiler": true
+    },
+    {
+      "a": "psd-173",
+      "b": "karve-naval-conflict",
+      "label": {
+        "en": "Conflict near the capital",
+        "ru": "Конфликт близ столицы",
+        "uk": "Конфлікт поблизу столиці"
+      },
+      "source": 34
+    },
+    {
+      "a": "torhen-sigrid",
+      "b": "karve-naval-conflict",
+      "label": {
+        "en": "King in the naval account",
+        "ru": "Король в рассказе о морском конфликте",
+        "uk": "Король у розповіді про морський конфлікт"
+      },
+      "source": 34
+    },
+    {
+      "a": "psd-69",
+      "b": "battlefield-bassena",
+      "label": {
+        "en": "Associated historical tragedy",
+        "ru": "Связанная историческая трагедия",
+        "uk": "Пов’язана історична трагедія"
+      },
+      "source": "archive",
+      "sourceEntry": "battlefield-bassena"
+    }
+  ]
+}
