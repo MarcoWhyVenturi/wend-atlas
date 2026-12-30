@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 type View={x:number;y:number;zoom:number}
-type Tile={i0:number;i1:number;j0:number;j1:number;cx:number;cy:number;low:THREE.Mesh;high?:THREE.Mesh;active:Uint8Array}
+type Tile={i0:number;i1:number;j0:number;j1:number;cx:number;cy:number;low:THREE.Mesh;high?:THREE.Mesh;lastWanted?:number;active:Uint8Array}
 
 /** Terrain geometry with frustum-cullable shared-attribute overview tiles and
  * much denser close-up tiles. Both use the exact same 16-bit elevation source.
@@ -25,9 +25,14 @@ export function createTerrainTiles(options:{geometry:THREE.BufferGeometry;materi
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=Math.floor(j/factor)*(t.i1-t.i0)+Math.floor(i/factor);if(!t.active[k])continue;const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,b,a+1,b,b+1,a+1)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));geo.setIndex(ix);geo.computeBoundingSphere();const mesh=new THREE.Mesh(geo,material);mesh.name='Fine regional terrain tile · 3× subdivisions';group.add(mesh);return mesh
  }
- function update(v:View,quality:'low'|'balanced'|'high'){let n=0,budget=quality==='high'?2:1;const close=v.zoom>=(quality==='high'?7:quality==='balanced'?11:30),dx=.62/v.zoom+.042,dy=.76/v.zoom+.065;
-  for(const tile of tiles){const wanted=close&&Math.abs(tile.cx-v.x)<dx&&Math.abs(tile.cy-v.y)<dy;if(wanted&&!tile.high&&budget>0){budget--;tile.high=makeHigh(tile)}tile.low.visible=!wanted||!tile.high;if(tile.high)tile.high.visible=wanted;if(wanted&&tile.high)n++}
+ // Keep an ample recent working set; the wanted set never exceeds 20.
+ const cacheLimit=32;let frame=0,cached=0,evicted=0
+ function update(v:View,quality:'low'|'balanced'|'high'){frame++;let n=0,budget=quality==='high'?2:1;const close=v.zoom>=(quality==='high'?7:quality==='balanced'?11:30),dx=.62/v.zoom+.042,dy=.76/v.zoom+.065;
+  for(const tile of tiles){const wanted=close&&Math.abs(tile.cx-v.x)<dx&&Math.abs(tile.cy-v.y)<dy;if(wanted)tile.lastWanted=frame;if(wanted&&!tile.high&&budget>0){budget--;tile.high=makeHigh(tile);cached++}tile.low.visible=!wanted||!tile.high;if(tile.high)tile.high.visible=wanted;if(wanted&&tile.high)n++}
+  // Evict only after all current wanted tiles have been marked. The same
+  // coarse fallback and generation budget are used for distant revisits.
+  if(cached>cacheLimit){const stale=tiles.filter(t=>t.high&&t.lastWanted!==frame).sort((a,b)=>(a.lastWanted??0)-(b.lastWanted??0));for(const t of stale){if(cached<=cacheLimit)break;t.high!.removeFromParent();t.high!.geometry.dispose();t.high=undefined;cached--;evicted++}}
   return n
  }
- return {group,update,count:tiles.length,dispose:()=>{for(const t of tiles){t.low.geometry.dispose();t.high?.geometry.dispose()}group.removeFromParent()}}
+ return {group,update,count:tiles.length,get cachedFineTiles(){return cached},get evictedFineTiles(){return evicted},cacheLimit,dispose:()=>{for(const t of tiles){t.low.geometry.dispose();t.high?.geometry.dispose()}group.removeFromParent()}}
 }

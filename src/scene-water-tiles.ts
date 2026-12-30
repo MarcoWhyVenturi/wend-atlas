@@ -6,7 +6,7 @@ import * as THREE from 'three'
 export function createWaterTiles(width:number,height:number,material:THREE.ShaderMaterial,isLand?:(x:number,y:number)=>boolean){
  const nx=12,ny=8,w=width*1.28,h=height*1.4,tw=w/nx,th=h/ny,sx=18,sy=Math.max(7,Math.round(sx*th/tw))
  const root=new THREE.Group();root.name='Adaptive real wind-driven ocean geometry';root.position.y=-.09
- type Tile={i:number;j:number;x:number;y:number;wet:boolean;low:THREE.Mesh;high?:THREE.Mesh};const tiles:Tile[]=[]
+ type Tile={i:number;j:number;x:number;y:number;wet:boolean;low:THREE.Mesh;high?:THREE.Mesh;lastWanted?:number};const tiles:Tile[]=[]
  // Single low-draw-call surface when seeing the entire continent.
  const overviewGeo=new THREE.PlaneGeometry(w,h,nx*sx,ny*sy);overviewGeo.rotateX(-Math.PI/2);
  const count=overviewGeo.getAttribute('position').count,ovMix=new Float32Array(count);ovMix.fill(-1)
@@ -27,11 +27,16 @@ export function createWaterTiles(width:number,height:number,material:THREE.Shade
   const mesh=new THREE.Mesh(g,material);mesh.name=factor>1?'Water surface · fine wave tessellation':'Water surface · overview';root.add(mesh);return mesh
  }
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(-w/2+(i+.5)*tw)/width+.5,y=(-h/2+(j+.5)*th)/height+.5;let wet=!isLand;for(let dy=-2;dy<=2&&!wet;dy++)for(let dx=-2;dx<=2&&!wet;dx++){const xx=x+dx*tw/width/4,yy=y+dy*th/height/4;wet=!isLand!(xx,yy)}const low=make(i,j,1);low.visible=false;tiles.push({i,j,x,y,wet,low})}
+ // Keep recent detailed water; at most nine tiles are wanted at once.
+ const cacheLimit=16;let frame=0,cached=0,evicted=0
  function update(v:{x:number;y:number;zoom:number},quality:'low'|'balanced'|'high'){
-  let count=0,budget=quality==='high'?2:1;const close=v.zoom>=(quality==='high'?7:quality==='balanced'?12:99)
+  frame++;let count=0,budget=quality==='high'?2:1;const close=v.zoom>=(quality==='high'?7:quality==='balanced'?12:99)
   overview.visible=!close;const rx=.55/v.zoom+tw/width*.49,ry=.70/v.zoom+th/height*.49
-  for(const t of tiles){const wanted=close&&t.wet&&Math.abs(t.x-v.x)<rx&&Math.abs(t.y-v.y)<ry;if(wanted&&!t.high&&budget>0){budget--;t.high=make(t.i,t.j,4);t.high.visible=false}t.low.visible=close&&(!wanted||!t.high);if(t.high)t.high.visible=wanted;if(wanted&&t.high)count++}
+  for(const t of tiles){const wanted=close&&t.wet&&Math.abs(t.x-v.x)<rx&&Math.abs(t.y-v.y)<ry;if(wanted)t.lastWanted=frame;if(wanted&&!t.high&&budget>0){budget--;t.high=make(t.i,t.j,4);t.high.visible=false;cached++}t.low.visible=close&&(!wanted||!t.high);if(t.high)t.high.visible=wanted;if(wanted&&t.high)count++}
+  // Never remove a wanted tile or its shared material. A later distant
+  // revisit uses exactly the pre-existing wave-edge and coarse fallback rules.
+  if(cached>cacheLimit){const stale=tiles.filter(t=>t.high&&t.lastWanted!==frame).sort((a,b)=>(a.lastWanted??0)-(b.lastWanted??0));for(const t of stale){if(cached<=cacheLimit)break;t.high!.removeFromParent();t.high!.geometry.dispose();t.high=undefined;cached--;evicted++}}
   return count
  }
- return {root,update,count:tiles.length,dispose(){overviewGeo.dispose();for(const t of tiles){t.low.geometry.dispose();t.high?.geometry.dispose()}root.removeFromParent();root.clear()}}
+ return {root,update,count:tiles.length,get cachedFineTiles(){return cached},get evictedFineTiles(){return evicted},cacheLimit,dispose(){overviewGeo.dispose();for(const t of tiles){t.low.geometry.dispose();t.high?.geometry.dispose()}root.removeFromParent();root.clear()}}
 }

@@ -87,6 +87,8 @@ try:
         page.goto(f'http://127.0.0.1:{server.server_port}/?mode=3d&lang=en&view=0.70,0.32,12.0&angle=0.92,-0.42&light=day',wait_until='domcontentloaded')
         page.locator('#sceneLoading').wait_for(state='hidden')
         page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.fineWaterTiles)>0 && Number(document.querySelector('.wend-world-render').dataset.riggedBirds)>0 && Number(document.querySelector('.wend-world-render').dataset.faunaShadows)>0",timeout=120000)
+        cache=page.locator('.wend-world-render');assert 0<=int(cache.get_attribute('data-fine-terrain-tiles'))<=int(cache.get_attribute('data-fine-terrain-cached'))<=32
+        assert 0<int(cache.get_attribute('data-fine-water-tiles'))<=int(cache.get_attribute('data-fine-water-cached'))<=16
         print('PASS: actual detail water mesh LOD, flying skinned birds and terrain-following shadows on source map',flush=True)
         page.goto(f'http://127.0.0.1:{server.server_port}/?mode=3d&lang=en&view=0.71,0.465,17.0&angle=1.08,-0.38&light=day',wait_until='domcontentloaded')
         page.locator('#sceneLoading').wait_for(state='hidden')
