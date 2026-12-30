@@ -322,7 +322,7 @@ if(n===138)return {...P[4],wall:'#a19a84',roof:'#4e5b59',trim:'#c9c0a6'};
 if(n===144||n===151)return {...P[3],wall:n===144?'#a2a7a2':'#a8a18d',roof:'#46545d',trim:'#c1b7a0'};
 if(n===170)return {...P[3],wall:'#8f9996',roof:'#44575e',wood:'#665849',trim:'#b9c2b8'};
 if(n===154)return {...P[4],wall:'#a9a398',roof:'#535d61',trim:'#c6bba6'};
-if(n===181)return {...P[2],wall:'#cfb88c',trim:'#e3cba1',shadow:'#967e5c',roof:'#915d43',floor:'#b4a080',metal:'#ad8c56'};if(n===141)return {...P[0],wall:'#b5a68a',trim:'#d4c2a0',roof:'#5b5147'};if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#817a6a',trim:'#a99a82',roof:'#4e4546',shadow:'#57574f',cloth:'#963a34'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(n===131)return {...P[0],wall:'#73797b',trim:'#aaa28f',shadow:'#4c5359',plaster:'#94938e',roof:'#283c49'};if(n===132)return {...P[2],wall:'#b7a58b',roof:'#824f3e'};if(n===133)return {...P[0],wall:'#a69b82',roof:'#495a5f'};if(arch==='ruined-city'&&[134,135].includes(n))return {...P[3],wall:'#81776a',trim:'#a29079',shadow:'#58544c',roof:'#625854'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
+if(n===181)return {...P[2],wall:'#cfb88c',trim:'#e3cba1',shadow:'#967e5c',roof:'#915d43',floor:'#b4a080',metal:'#ad8c56'};if(n===141)return {...P[0],wall:'#b5a68a',trim:'#d4c2a0',roof:'#5b5147'};if(n===145)return {...P[2],wall:'#cbbd9d',trim:'#e0ccb0',roof:'#4d6067'};if(n===146)return {...P[2],wall:'#817a6a',trim:'#a99a82',roof:'#4e4546',shadow:'#57574f',cloth:'#963a34'};if(n===147)return {...P[2],wall:'#bbab91',roof:'#775542'};if(n===131)return {...P[0],wall:'#73797b',trim:'#aaa28f',shadow:'#4c5359',plaster:'#94938e',roof:'#283c49'};if(n===132)return {...P[2],wall:'#b7a58b',roof:'#824f3e'};if(n===133)return {...P[0],wall:'#a69b82',roof:'#495a5f'};if((arch==='ruined-city'||arch==='verd-coastal-ruins')&&[134,135].includes(n))return {...P[3],wall:'#81776a',trim:'#a29079',shadow:'#58544c',roof:'#625854'};if(arch==='northern'||arch==='refuge'||[171,173,174,175,176,177,178].includes(n))return P[1];if(arch.includes('harbor')||[136,137,138,139,162,163,164].includes(n))return P[4];if(n>=145&&n<=161)return P[2];if([168,169,172].includes(n))return P[3];return P[hash(id)%4===1?3:0]}
 function foundation(g:Sculpt,p:Palette,w:number,d:number){g.b('stone',p.shadow,0,.012,0,w*1.04,.028,d*1.04);g.b('stone',p.trim,0,.031,0,w*1.015,.014,d*1.015)}
 function archPath(sh:THREE.Shape|THREE.Path,w:number,h:number,reverse=false,x=0,y=0){
  const r=w/2,spring=h*.53,arch=h-spring
@@ -1274,6 +1274,50 @@ function brokenArcade(g:Sculpt,p:Palette,k:number){
     a.add(geo,'stone',i%3?p.wall:p.trim,cx,spring,-.022)
   }
  }
+}
+/** Verd's roofless Gothic ruins occupy the dry western foot of the slope.
+ * The approach road remains open; this is a reading of the original ruin
+ * glyph and painting, not a claim about historic building names or layout. */
+function verdRuins(g:Sculpt,p:Palette,k:number){
+ const r=rng(13631+k),q=g.at(-.352,0,.355),tones=['#776d61','#84796a','#978570','#625d56','#a4937c'],tone=()=>tones[Math.floor(r()*tones.length)]
+ const block=(x:number,y:number,z:number,w:number,h:number,d:number)=>q.b('stone',tone(),x,y,z,w,h,d,(r()-.5)*.035,true)
+ // Two roofless tower fragments of unequal height; the inward side and
+ // pointed openings remain open, not solid intact castle blocks.
+ for(const [cx,cz,rows] of [[-.19,-.075,12],[.16,-.083,8]]){
+  const ww=.077,dd=.072
+  for(const side of [-1,1])for(let j=0;j<rows-(side===1?2:0);j++){
+   block(cx+side*.063,.017+j*.028,cz,ww,.027,dd)
+   if(j<rows-2)block(cx+side*.063,.017+j*.028,cz+.059,.050,.027,.049)
+  }
+  for(let j=0;j<3;j++)block(cx,.018+j*.028,cz-.045,.068,.027,.034)
+  for(let j=rows-4;j<rows-2;j++)block(cx,.017+j*.028,cz-.045,.075,.027,.039)
+  for(const side of [-1,1])block(cx+side*.063,.027,cz,.088,.054,.095)
+ }
+ // One intact pointed arch and its collapsed companion along the frontage.
+ const arch=(cx:number,z:number,h:number,w:number,broke:boolean)=>{
+  const half=w*.5,thick=.022,spring=h*.56
+  for(const side of [-1,1]){
+   const n=5;for(let j=0;j<n;j++)block(cx+side*(half+thick*.5),(j+.5)*spring/n,z,thick,spring/n-.001,.056)
+   for(let j=0;j<8;j++){
+    if(broke&&side===1&&j>2)continue
+    const at=(t:number,out:boolean)=>new THREE.Vector2(side*(half+(out?thick:0))*(1-t*t),spring+(h-spring+(out?thick:0))*t)
+    const a=at(j/8+.004,false),b=at(j/8+.004,true),c=at((j+1)/8-.004,true),d=at((j+1)/8-.004,false),shape=new THREE.Shape();shape.moveTo(a.x,a.y);shape.lineTo(b.x,b.y);shape.lineTo(c.x,c.y);shape.lineTo(d.x,d.y);shape.closePath()
+    q.add(new THREE.ExtrudeGeometry(shape,{depth:.042,bevelEnabled:true,bevelSize:.0015,bevelThickness:.0015,bevelSegments:1}),'stone',tone(),cx,0,z-.021)
+   }
+  }
+ }
+ arch(-.105,.072,.191,.123,false);arch(.073,.072,.157,.104,true)
+ // Ragged boundary wall, fallen columns, stone shards and a visible aisle.
+ for(let i=0;i<9;i++){const cx=-.245+i*.058,n=1+Math.floor(r()*3);for(let j=0;j<n;j++)block(cx,.015+j*.026,-.126,.056,.025,.038)}
+ const debris=new THREE.IcosahedronGeometry(1,0)
+ for(let i=0;i<39;i++){const x=(r()-.5)*.49,z=(r()-.5)*.22;if(Math.abs(x)<.035&&z>0)continue;q.add(debris,'stone',tone(),x,.013+r()*.010,z,.012+r()*.021,.010+r()*.017,.014+r()*.019,(r()-.5)*.65,r()*TAU,(r()-.5)*.7)}
+ // Isolated ruined piers and fallen masonry climb the western slope, as
+ // in the painted ruins. They are terrain-fitted only in the map instance.
+ for(const [x,z,n] of [[-.47,-.26,4],[-.28,-.20,5],[-.54,-.045,3],[-.18,.02,3]]){
+   for(let i=0;i<n;i++)g.b('stone',tone(),x,.014+i*.028,z,.050,.027,.047,(r()-.5)*.06,true)
+   g.b('stone',tone(),x,.015,z,.077,.030,.073,0,true)
+ }
+ for(let i=0;i<25;i++){const x=-.53+r()*.36,z=-.28+r()*.44;g.add(debris,'stone',tone(),x,.012,z,.019+r()*.018,.010+r()*.014,.017+r()*.019,(r()-.5)*.2,r()*TAU,(r()-.5)*.4)}
 }
 function ruinedCity(g:Sculpt,p:Palette,k:number){
  ruin(g.at(-.23,0,-.19),p,k);ruin(g.at(.23,0,.14,.25),p,k+2);brokenArcade(g,p,k)
@@ -2456,7 +2500,7 @@ function ludvilRefugeTown(g:Sculpt,p:Palette,k:number){
 
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'amligelme-rope-temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -2516,7 +2560,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='refuge'){house(g,p,0,-.08,.25,.31,.22,.13,0,true,k);roundTower(g,p,-.20,-.08,.072,.27,false,k);house(g,p,.21,.13,.14,.17,.14,.12,-.22,true,k);wall(g,p,[-.28,-.23],[.29,-.21],.12,.045)}
   else if(arch==='ruin'&&id==='psd-183')idisRuin(g,p,k)
   else if(arch==='ruin')ruin(g,p,k)
-  else if(arch==='ruined-city')ruinedCity(g,p,k)
+  else if(arch==='verd-coastal-ruins')verdRuins(g,p,k);else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
   const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port','samora-dry-town','imp-colony','nafaret-curio-town','irbil-sailors-village'].includes(arch);templates.set(key,baked)
  }
