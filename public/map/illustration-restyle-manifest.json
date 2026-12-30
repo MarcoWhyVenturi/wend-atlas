@@ -1,5 +1,5 @@
 {
-  "version": "0.163.0",
+  "version": "0.165.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -2711,24 +2711,25 @@
       "path": "history/portraits/vitol-riddon.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "3e54e7092d5f19ce236d6431ca6b49c5380bcb00df0263208d3ca07a5da1e352",
-      "bytes": 198464,
+      "sha256": "8b9f5a8a7cff644fc8d54e594150f13557ba35bb5b1a9c372ddac318236a450c",
+      "bytes": 203132,
       "thumbnail": {
         "path": "history/thumbs/vitol-riddon.webp",
         "width": 448,
         "height": 560,
-        "sha256": "48eaff8a5e1d000e1e0f5509f9a9a3536789aabbf57ac8a5ac1867ec782e69d5",
-        "bytes": 33972
+        "sha256": "f53ebad7b9cd54f4a1e0812fdbbdbec79f2005f8c3e2ff144e932f0b532d371e",
+        "bytes": 36462
       },
-      "revision": "0.161.0",
+      "revision": "0.165.0",
       "origin": "source-book-study",
       "sourceBookFile": "plate-17-right-vitol-riddon.webp",
       "sourceBookSha256": "2118654b4d15259f1f53a6715a10dbd275c0dd0780c7191fc692998f0d165fe1",
       "previousColorRevisions": [
         "130da3c9a72b47729ccf919c72b5ee057860eef102fc5c3f3da4dcf43cad8889",
+        "6eecb32a232119575cd01da75fed4bfa079e5945c78e40db10e5540f38e9f13e",
         "a8379582d917295cf50b323378d49bf253eaa67ad8443971bfbcc4315e0441ff"
       ],
-      "previousSha256": "6eecb32a232119575cd01da75fed4bfa079e5945c78e40db10e5540f38e9f13e"
+      "previousSha256": "3e54e7092d5f19ce236d6431ca6b49c5380bcb00df0263208d3ca07a5da1e352"
     },
     {
       "id": "valeirik-saydriddon",
@@ -2736,24 +2737,25 @@
       "path": "history/portraits/valeirik-saydriddon.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "4a801a34a2d2e2ac77f8b5c6ac536f60ad4c44730c9d88fa02239c567be7ad76",
-      "bytes": 221640,
+      "sha256": "46badd6f4c49af097bf4c909ad4c7f1bef3f1db202e65004d77bbc224f16d498",
+      "bytes": 224334,
       "thumbnail": {
         "path": "history/thumbs/valeirik-saydriddon.webp",
         "width": 448,
         "height": 560,
-        "sha256": "2f5a0448e00256813c76de780b5fd3303d1de44304529371832c7058d96d1286",
-        "bytes": 36108
+        "sha256": "0efb7425a7a83273ec448e1c05e2065ecdbcd1d37609917b539cd8699b2efb66",
+        "bytes": 37990
       },
-      "revision": "0.161.0",
+      "revision": "0.165.0",
       "origin": "source-book-study",
       "sourceBookFile": "folio-26-valeirik.webp",
       "sourceBookSha256": "c4f8a6e46f3ca34724eb54217bb0910ab3cece5444feb2170d4b2e5f7e16a209",
       "previousColorRevisions": [
         "310368571d371af0360935af9a2fc5d0d6731eac32ef5a40ca9f22ae03dd1dc6",
+        "c376e1f6720a0211535b8deb696663fa5e9ac1525f30135cf6756b0bc5f61263",
         "c6349afa8d5fbab5538e8aadddf707795af69875ed98ceefd4f971703bb2bacb"
       ],
-      "previousSha256": "c376e1f6720a0211535b8deb696663fa5e9ac1525f30135cf6756b0bc5f61263"
+      "previousSha256": "4a801a34a2d2e2ac77f8b5c6ac536f60ad4c44730c9d88fa02239c567be7ad76"
     },
     {
       "id": "orwein-riddon",
@@ -2761,24 +2763,25 @@
       "path": "history/portraits/orwein-riddon.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "9418300aa9050ec2ac1cefc7ea78eca137c9fc6ec501e1431c1758add7e68290",
-      "bytes": 267528,
+      "sha256": "047716f63b03d0dc3f8d58a62009732724aa899e91476b5670abb9986b4da521",
+      "bytes": 227350,
       "thumbnail": {
         "path": "history/thumbs/orwein-riddon.webp",
         "width": 448,
         "height": 560,
-        "sha256": "a8fb7aa0210798ef6f2735f5f08a2d34178c6309e7b2f68eec66fd279bd6f575",
-        "bytes": 41168
+        "sha256": "7f929365fc2d06fe6cc4f26d41e2f98556da2cc952ce062e055a1e484d38dc40",
+        "bytes": 39818
       },
-      "revision": "0.161.0",
+      "revision": "0.165.0",
       "origin": "source-book-study",
       "sourceBookFile": "folio-26-orvein.webp",
       "sourceBookSha256": "406d0e1e27dcba66356b36f96fdeea4fdb717aeae07e24546f1055cef02d58e7",
       "previousColorRevisions": [
+        "16384f222a762ab5adc3ab0d4d71c4769ee63a607501ea42397f2f4e3a6188cc",
         "366cb60a6c0ab3efdfd1ecc5ddbeb5856df4571bdb0fff262d3894df0499544d",
         "bd947b145a5e2ef2c3f9c2493b6c9259c3eaa98cc5ab147a4a87a67ca5513ac8"
       ],
-      "previousSha256": "16384f222a762ab5adc3ab0d4d71c4769ee63a607501ea42397f2f4e3a6188cc"
+      "previousSha256": "9418300aa9050ec2ac1cefc7ea78eca137c9fc6ec501e1431c1758add7e68290"
     },
     {
       "id": "eye-latgun-lake",
