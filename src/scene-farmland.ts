@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import boundaryData from './boundary-lines.json'
 type Climate={dry:number;ash:number;cold:number}
 type Place={xy:number[];kind:string;id:string}
-type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>string;climate:(x:number,y:number)=>Climate;clearSurface:(x:number,y:number)=>boolean;places:Place[];excludedCore?:{x:number;y:number;radius:number}}
+type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>string;climate:(x:number,y:number)=>Climate;clearSurface:(x:number,y:number)=>boolean;places:Place[];excludedCore?:{x:number;y:number;radius:number};additionalExcludedCores?:{x:number;y:number;radius:number}[]}
 
 /** Small, interpretive cultivated landscapes near documented settlements.
  * No new towns, ownership, trade routes, or crop lore are established. */
@@ -16,7 +16,7 @@ export function createFarmland(o:Options){
    return u+v<=1?a+(e-a)*u+(b-a)*v:c+(b-c)*(1-u)+(e-c)*(1-v)
  }
  const city=o.places.filter(p=>['city','capital','settlement'].includes(p.kind)&&!['psd-134','psd-135','psd-142','psd-152','psd-166'].includes(p.id)&&!p.id.startsWith('supp-irvainen-'))
- const plots:{x:number;y:number;radius:number}[]=[],visiblePlots:typeof plots=[];let suppressedPlots=0
+ const plots:{x:number;y:number;radius:number}[]=[],visiblePlots:typeof plots=[];let suppressedPlots=0,additionalSuppressedPlots=0
  const base:number[]=[],baseColor:number[]=[],row:number[]=[],rowColor:number[]=[]
  const closePlots:{x:number;y:number;positions:number[];colors:number[]}[]=[]
  const wind={value:0};const cropMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.91,side:THREE.DoubleSide})
@@ -48,7 +48,7 @@ export function createFarmland(o:Options){
      plots.push({x,y,radius});accepted++
      // Preserve the original acceptance and random sequence for every plot.
      // Only omit the decorative meshes of a plot touching the registered city core.
-     const omit=!!o.excludedCore&&dist(x,y,o.excludedCore.x,o.excludedCore.y)<radius+o.excludedCore.radius+.08
+     const omit=!!o.excludedCore&&dist(x,y,o.excludedCore.x,o.excludedCore.y)<radius+o.excludedCore.radius+.08,extra=!!o.additionalExcludedCores?.some(c=>dist(x,y,c.x,c.y)<radius+c.radius+.08)
      const arrays=[base,baseColor,row,rowColor,posts,rails,hay,sheds,closePlots],starts=arrays.map(a=>a.length)
      const palette=colors[Math.floor(rng()*colors.length)],mul=.89+rng()*.21,soil=tint(palette[0]).lerp(tint('#6b5137'),.55).multiplyScalar(mul),furrow=tint(palette[1]).lerp(tint('#81654a'),.30).multiplyScalar(mul)
      const point=(u:number,v:number,lift:number)=>{const [xx,yy]=uv(u,v);return [(xx-.5)*W,surface(xx,yy)+lift,(yy-.5)*H]}
@@ -112,7 +112,7 @@ export function createFarmland(o:Options){
          for(let k=0;k<3;k++)leaf(u+offset,v,k*2.094+variety()*.5,ht,green)
        }
      }
-     if(omit){arrays.forEach((a,i)=>a.length=starts[i]);suppressedPlots++}else visiblePlots.push({x,y,radius})
+     if(omit||extra){arrays.forEach((a,i)=>a.length=starts[i]);if(omit)suppressedPlots++;else additionalSuppressedPlots++}else visiblePlots.push({x,y,radius})
    }
  }
  const isClearance=(x:number,y:number,extra=0)=>visiblePlots.some(p=>dist(x,y,p.x,p.y)<p.radius+.08+extra)
@@ -155,5 +155,5 @@ export function createFarmland(o:Options){
  shedWalls.name='Small field shelter walls';shedRoofs.name='Small pitched field shelter roofs';group.add(shedWalls,shedRoofs)
  for(const m of [postMesh,railMesh,baleMesh,shedWalls,shedRoofs])m.computeBoundingSphere()
 
- return {group,count:visiblePlots.length,suppressedPlots,isClearance,details:posts.length+rails.length+hay.length+sheds.length,detailSample:closePlots[0]?[closePlots[0].x,closePlots[0].y]:[],update,dispose(){for(const p of closeMeshes)p.mesh.geometry.dispose();cropMaterial.dispose();for(const m of [ground,furrows]){m.geometry.dispose();m.material.dispose()}for(const m of [postMesh,railMesh,baleMesh,shedWalls,shedRoofs]){m.geometry.dispose();m.dispose()}matRural.dispose();group.removeFromParent()}}
+ return {group,count:visiblePlots.length,suppressedPlots,additionalSuppressedPlots,isClearance,details:posts.length+rails.length+hay.length+sheds.length,detailSample:closePlots[0]?[closePlots[0].x,closePlots[0].y]:[],update,dispose(){for(const p of closeMeshes)p.mesh.geometry.dispose();cropMaterial.dispose();for(const m of [ground,furrows]){m.geometry.dispose();m.material.dispose()}for(const m of [postMesh,railMesh,baleMesh,shedWalls,shedRoofs]){m.geometry.dispose();m.dispose()}matRural.dispose();group.removeFromParent()}}
 }

@@ -185,6 +185,8 @@ jobs:
             script: smoke-amligelme-temple.py
           - name: native Ludvil town and road junction
             script: smoke-ludvil-town.py
+          - name: Community of Ebb and Okfurt source glyph terraces
+            script: smoke-native-town-terraces.py
           - name: native Shtirn school
             script: smoke-shtirn-school.py
           - name: Fer citadel keep and native standards
