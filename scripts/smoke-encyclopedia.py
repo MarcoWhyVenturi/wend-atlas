@@ -33,11 +33,15 @@ with sync_playwright() as p:
   assert graph.locator('.ency-stage [data-ency-focus="morning-star"]').count()==0
   assert graph.locator('.ency-stage [data-ency-focus="vitol-riddon"]').count()==1
   screenshots('tsiven-network-desktop.png')
+  art=page.locator('dialog.ency-art-lightbox')
+  def open_art(id):
+   button=graph.locator('[data-ency-action=art]');assert button.count()==1;assert '/thumbs/'+id+'.webp' in button.locator('img').get_attribute('src');button.click();art.wait_for(state='visible');assert art.locator('img').evaluate('async e=>{await e.decode();return [e.naturalWidth,e.naturalHeight]}')==[1122,1402];assert '/illustrations/'+id+'.webp' in art.locator('img').get_attribute('src')
+  neighbor('blood-parish');focus('Blood Parish');screenshots('faction-painted-panel.png');open_art('blood-parish');page.screenshot(path=str(out/'faction-art-lightbox.png'));page.keyboard.press('Escape');art.wait_for(state='hidden');assert graph.is_visible();assert graph.locator('[data-ency-action=art]').evaluate('e=>e===document.activeElement');graph.locator('[data-ency-action=back]').click();focus('Tsiven Riddon')
   neighbor('lirika-riddon');focus('Lirika Riddon');graph.locator('[data-ency-action=back]').click();focus('Tsiven Riddon')
   graph.locator('#encySearch').fill('Morning Star');assert graph.locator('#encyResults [data-ency-focus]').count()==0
   graph.locator('[data-ency-action=spoilers]').click();graph.locator('#encySearch').fill('Morning Star')
   assert graph.locator('#encyResults [data-ency-focus="morning-star"]').count()==1
-  graph.locator('#encyResults [data-ency-focus="morning-star"]').click();focus('Haavil’s Star · Morning Star');screenshots('relic-detail-spoilers.png')
+  graph.locator('#encyResults [data-ency-focus="morning-star"]').click();focus('Haavil’s Star · Morning Star');screenshots('relic-detail-spoilers.png');open_art('morning-star');page.screenshot(path=str(out/'relic-original-style-lightbox.png'));art.locator('button').click();art.wait_for(state='hidden')
   graph.locator('[data-ency-action=spoilers]').click();assert 'Morning Star' not in graph.locator('#encyFocusHeading').inner_text();assert graph.locator('.ency-stage [data-ency-focus="morning-star"]').count()==0
   print('PASS documented network, navigation, search, spoiler off/on revalidation',flush=True)
   graph.locator('[data-ency-action=home]').click();focus('Tsiven Riddon')
@@ -61,6 +65,7 @@ with sync_playwright() as p:
 
   page.set_viewport_size({'width':430,'height':932});page.goto(url+'?mode=2d&lang=en&view=.5,.5,2',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden',timeout=180000);search_person('Tsiven Riddon');open_node('tsiven-riddon');focus('Tsiven Riddon')
   assert graph.evaluate('e=>e.scrollWidth<=e.clientWidth+2');screenshots('tsiven-network-mobile.png')
+  neighbor('blood-parish');focus('Blood Parish');assert graph.evaluate('e=>e.scrollWidth<=e.clientWidth+2');screenshots('faction-painted-mobile.png');open_art('blood-parish');assert art.evaluate('e=>e.scrollWidth<=e.clientWidth+2');page.screenshot(path=str(out/'faction-art-mobile.png'));art.locator('button').click();art.wait_for(state='hidden');graph.locator('[data-ency-action=back]').click();focus('Tsiven Riddon')
   neighbor('lirika-riddon');focus('Lirika Riddon');assert graph.evaluate('e=>e.scrollWidth<=e.clientWidth+2');close();assert archive.is_visible()
   assert not errors,errors
   print('PASS mobile encyclopedia, graphic/list navigation, no HTTP/JS errors',flush=True)

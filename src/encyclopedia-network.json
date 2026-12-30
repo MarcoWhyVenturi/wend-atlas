@@ -35,7 +35,9 @@
       },
       "sources": [
         41
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/house-saydriddon.webp",
+      "image": "map/encyclopedia/thumbs/house-saydriddon.webp"
     },
     {
       "id": "blood-parish",
@@ -53,7 +55,9 @@
       "sources": [
         2,
         63
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/blood-parish.webp",
+      "image": "map/encyclopedia/thumbs/blood-parish.webp"
     },
     {
       "id": "cult-knowledge",
@@ -71,7 +75,9 @@
       "sources": [
         38,
         79
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/cult-knowledge.webp",
+      "image": "map/encyclopedia/thumbs/cult-knowledge.webp"
     },
     {
       "id": "whispering",
@@ -88,7 +94,9 @@
       },
       "sources": [
         66
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/whispering.webp",
+      "image": "map/encyclopedia/thumbs/whispering.webp"
     },
     {
       "id": "burning",
@@ -105,7 +113,9 @@
       },
       "sources": [
         74
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/burning.webp",
+      "image": "map/encyclopedia/thumbs/burning.webp"
     },
     {
       "id": "circle-duelists",
@@ -122,7 +132,9 @@
       },
       "sources": [
         70
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/circle-duelists.webp",
+      "image": "map/encyclopedia/thumbs/circle-duelists.webp"
     },
     {
       "id": "thread-carvers",
@@ -140,7 +152,9 @@
       "sources": [
         17,
         37
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/thread-carvers.webp",
+      "image": "map/encyclopedia/thumbs/thread-carvers.webp"
     },
     {
       "id": "aran-brotherhood",
@@ -157,7 +171,9 @@
       },
       "sources": [
         40
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/aran-brotherhood.webp",
+      "image": "map/encyclopedia/thumbs/aran-brotherhood.webp"
     },
     {
       "id": "sentin-academy",
@@ -174,7 +190,9 @@
       },
       "sources": [
         71
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/sentin-academy.webp",
+      "image": "map/encyclopedia/thumbs/sentin-academy.webp"
     },
     {
       "id": "merkus-cathedral",
@@ -192,7 +210,9 @@
       "sources": [
         69,
         76
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/merkus-cathedral.webp",
+      "image": "map/encyclopedia/thumbs/merkus-cathedral.webp"
     },
     {
       "id": "yanden-triumvirate-network",
@@ -209,7 +229,9 @@
       },
       "sources": [
         72
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/yanden-triumvirate-network.webp",
+      "image": "map/encyclopedia/thumbs/yanden-triumvirate-network.webp"
     },
     {
       "id": "red-ravens",
@@ -226,7 +248,9 @@
       },
       "sources": [
         24
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/red-ravens.webp",
+      "image": "map/encyclopedia/thumbs/red-ravens.webp"
     },
     {
       "id": "gifts",
@@ -243,7 +267,9 @@
       },
       "sources": [
         52
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/gifts.webp",
+      "image": "map/encyclopedia/thumbs/gifts.webp"
     },
     {
       "id": "morning-star",
@@ -262,7 +288,9 @@
         25,
         63
       ],
-      "spoiler": true
+      "spoiler": true,
+      "art": "map/encyclopedia/illustrations/morning-star.webp",
+      "image": "map/encyclopedia/thumbs/morning-star.webp"
     },
     {
       "id": "forge-freedom",
@@ -280,7 +308,9 @@
       "sources": [
         53
       ],
-      "spoiler": true
+      "spoiler": true,
+      "art": "map/encyclopedia/illustrations/forge-freedom.webp",
+      "image": "map/encyclopedia/thumbs/forge-freedom.webp"
     },
     {
       "id": "minulvent",
@@ -297,7 +327,9 @@
       },
       "sources": [
         27
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/minulvent.webp",
+      "image": "map/encyclopedia/thumbs/minulvent.webp"
     },
     {
       "id": "sting-pure-light",
@@ -315,7 +347,9 @@
       "sources": [
         39,
         73
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/sting-pure-light.webp",
+      "image": "map/encyclopedia/thumbs/sting-pure-light.webp"
     },
     {
       "id": "edicts",
@@ -332,7 +366,9 @@
       },
       "sources": [
         28
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/edicts.webp",
+      "image": "map/encyclopedia/thumbs/edicts.webp"
     },
     {
       "id": "kintrou-pearl",
@@ -349,7 +385,9 @@
       },
       "sources": [
         26
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/kintrou-pearl.webp",
+      "image": "map/encyclopedia/thumbs/kintrou-pearl.webp"
     },
     {
       "id": "house-payne",
@@ -366,7 +404,9 @@
       },
       "sources": [
         55
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/house-payne.webp",
+      "image": "map/encyclopedia/thumbs/house-payne.webp"
     },
     {
       "id": "house-einhorn",
@@ -383,7 +423,9 @@
       },
       "sources": [
         55
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/house-einhorn.webp",
+      "image": "map/encyclopedia/thumbs/house-einhorn.webp"
     },
     {
       "id": "cathedral-high-moon",
@@ -400,7 +442,9 @@
       },
       "sources": [
         55
-      ]
+      ],
+      "art": "map/encyclopedia/illustrations/cathedral-high-moon.webp",
+      "image": "map/encyclopedia/thumbs/cathedral-high-moon.webp"
     }
   ],
   "edges": [

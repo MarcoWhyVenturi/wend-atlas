@@ -6,9 +6,9 @@ import supplement from './encyclopedia-network.json'
 export type LocalText=Record<Lang,string>
 export type EntityKind='person'|'faction'|'relic'|'place'|'event'
 export type SourceRef={kind:'bestiary'|'map'|'book'|'lore'|'archive';number?:number;entryId?:string}
-type SupplementNode={id:string;kind:'faction'|'relic';name:LocalText;summary:LocalText;sources:number[];symbol?:string;spoiler?:boolean}
+type SupplementNode={id:string;kind:'faction'|'relic';name:LocalText;summary:LocalText;sources:number[];symbol?:string;image?:string;art?:string;spoiler?:boolean}
 type SupplementEdge={a:string;b:string;label:LocalText;source:number|'archive';sourceEntry?:string;spoiler?:boolean}
-export type GraphNode={id:string;kind:EntityKind;name:LocalText;summary?:LocalText;role?:LocalText;image?:string;symbol?:boolean;sources:SourceRef[];target?:'person'|'map'}
+export type GraphNode={id:string;kind:EntityKind;name:LocalText;summary?:LocalText;role?:LocalText;image?:string;art?:string;symbol?:boolean;sources:SourceRef[];target?:'person'|'map'}
 export type GraphEdge={a:string;b:string;label:LocalText;sources:SourceRef[]}
 export type EncyclopediaGraph={schemaVersion:1;nodes:GraphNode[];edges:GraphEdge[]}
 export type GraphNeighbor={node:GraphNode;relations:GraphEdge[]}
@@ -40,7 +40,7 @@ export function buildEncyclopediaGraph(o:{lookup:(id:string)=>Entry|undefined;ca
  const allSupplement=new Map(supplemental.nodes.map(n=>[n.id,n]))
  for(const n of supplemental.nodes){
   if(n.spoiler&&!o.showSpoilers)continue
-  nodes.set(n.id,{id:n.id,kind:n.kind,name:n.name,summary:n.summary,image:n.symbol,symbol:!!n.symbol,sources:n.sources.map(ref)})
+  nodes.set(n.id,{id:n.id,kind:n.kind,name:n.name,summary:n.summary,image:n.image??n.symbol,art:n.art,symbol:!!n.symbol,sources:n.sources.map(ref)})
  }
  function addMapNode(id:string):GraphNode|undefined{
   const present=nodes.get(id);if(present)return present

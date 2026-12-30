@@ -28,5 +28,6 @@ for(const e of full.filter(x=>x.spoiler==='high'))for(const p of [e.art,e.image,
  const usedElsewhere=safe.some(x=>[x.art,x.image,x.icon].includes(p))||sg.nodes.some(x=>[x.art,x.image].includes(p))
  if(!usedElsewhere)assert(!sa.has(p),'Hidden art '+p)
 }
+for(const n of fg.nodes.filter(n=>n.spoiler==='high'))for(const p of [n.art,n.image,n.thumbnail].filter(Boolean)){if(!sg.nodes.some(x=>[x.art,x.image,x.thumbnail].includes(p)))assert(!sa.has(p),'Hidden graph artwork '+p)}
 console.log('Validated both projections, every manifest/asset hash, exact asset inventory and hidden IDs.')
 if(process.argv[3]){const other=path.resolve(process.argv[3]);for(const mode of ['full','safe'])assert(hash(path.join(root,mode,'manifest.json'))===hash(path.join(other,mode,'manifest.json')),'Reproducibility mismatch '+mode);console.log('Independent export manifest hashes are byte-identical.')}

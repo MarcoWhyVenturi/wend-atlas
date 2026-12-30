@@ -117,3 +117,19 @@
  .ency-stage>.ency-empty{position:static;text-align:left;padding:8px}.archive-ency-primary{flex:1 1 100%;max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){.encyclopedia-dialog *{scroll-behavior:auto!important}}
+
+/* Dedicated uncropped paintings for factions/relics; local modal preserves graph state. */
+.ency-detail-art{position:relative;width:100%;display:grid;place-items:center;padding:0;margin:12px 0;background:radial-gradient(ellipse,#273c42,#101e29);border:1px solid #b19161;box-shadow:0 3px 8px #0005;overflow:hidden}
+.ency-detail-art img{display:block;width:100%;height:auto;max-height:335px;object-fit:contain}
+.ency-detail-art span{position:absolute;right:7px;bottom:7px;background:#172830e8;border:1px solid #b19161;color:#eed4a4;font:22px/1 Georgia,serif;padding:3px 7px}
+.ency-detail-art:hover{border-color:#f0ca85}.ency-detail-art:hover span{background:#54443a}
+.ency-art-lightbox{width:min(920px,94vw);max-height:95dvh;margin:auto;padding:0;border:1px solid #c6a66e;background:#14262b;color:#f1dbac;box-shadow:0 0 0 4px #0c171d,0 24px 80px #000;overflow:auto}
+.ency-art-lightbox::backdrop{background:#080e15ed;backdrop-filter:blur(5px)}
+.ency-art-lightbox header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #a38a61;background:#24373a;gap:10px}
+.ency-art-lightbox h2{font:400 clamp(20px,3vw,30px)/1.2 Georgia,serif;color:#f4dfb4;margin:0;overflow-wrap:anywhere}
+.ency-art-close{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;background:#1b2c30;border:1px solid #b79a65;color:#efd0a0;cursor:pointer}.ency-art-close .icon{width:18px;height:18px}.ency-art-close:focus-visible{outline:2px solid #f0cc8f;outline-offset:2px}
+.ency-art-lightbox figure{display:grid;place-items:center;margin:0;padding:10px;background:radial-gradient(ellipse,#29363a,#101c23)}
+.ency-art-lightbox figure img{display:block;max-height:calc(95dvh - 95px);max-width:100%;width:auto;height:auto;object-fit:contain}
+@media(max-width:600px){.ency-detail-art{margin:8px 0}.ency-detail-art img{max-height:260px}.ency-art-lightbox header{padding:8px 11px}}
+
+.ency-detail-art span{display:grid;place-items:center;width:30px;height:30px;padding:0}.ency-detail-art span .icon{width:17px;height:17px}

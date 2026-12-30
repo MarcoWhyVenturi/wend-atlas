@@ -44,6 +44,8 @@ assert(searchEncyclopedia(full,'Morning Star','relic','en').some(n=>n.id==='morn
 const restricted=buildEncyclopediaGraph({lookup:id=>byId.get(id),canReveal:()=>false,showSpoilers:true});assert(!restricted.nodes.some(n=>n.target==='map'));
 for(const n of full.nodes){const l=networkLayout(graphNeighbors(full,n.id,'en'));assert(l.height>=392);assert(l.nodes.every(p=>p.y>0&&p.y<100&&[16,84].includes(p.x)));assert.equal(new Set(l.nodes.map(p=>p.x+','+p.y)).size,l.nodes.length)}
 const publicPath=process.env.WEND_ATLAS_PUBLIC||path.resolve('public');
-const missing=publicPath?full.nodes.filter(n=>n.image&&!fs.existsSync(path.join(publicPath,n.image))).map(n=>[n.id,n.image]):[];
+const missing=full.nodes.flatMap(n=>[n.image,n.art].filter(p=>p&&!fs.existsSync(path.join(publicPath,p))).map(p=>[n.id,p]));
+for(const s of supplement.nodes){const n=full.nodes.find(n=>n.id===s.id);assert.ok(n?.image,s.id);if(s.symbol){assert.equal(n.image,s.symbol);assert.equal(n.symbol,true);assert.equal(n.art,undefined)}else{assert.equal(n.image,s.image);assert.equal(n.art,s.art);assert.ok(n.art&&n.image,s.id);assert.equal(n.symbol,false)}}
+for(const n of publicGraph.nodes)assert(!['morning-star','forge-freedom'].some(id=>n.art?.includes(id)||n.image?.includes(id)));
 console.log('Missing art:',missing);assert.equal(missing.length,0,'missing graph images');
 console.log('PASS:',historicalPeople.length,'archive people,',supplement.nodes.length,'factions/relics,',supplement.edges.length,'supplemental edges;',publicGraph.nodes.length,publicGraph.edges.length,'visible nodes/edges;',full.nodes.length,full.edges.length,'with spoilers.');

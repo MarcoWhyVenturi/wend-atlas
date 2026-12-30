@@ -87,10 +87,13 @@ for(const x of artworkManifest){assert.ok(x.width>=1250&&x.height>=700,x.file);a
 const restyle=json('public/map/illustration-restyle-manifest.json');
 assert.match(restyle.version,/^0\.\d+\.0$/);
 const historicalPortraits=restyle.artworks.filter(x=>x.category==='history-portrait');
-assert.equal(restyle.artworks.length,conceptArt.length+18+11+historicalPortraits.length);
+const encyclopediaArt=restyle.artworks.filter(x=>x.category==='encyclopedia');
+const encyclopediaNodes=json('src/encyclopedia-network.json').nodes.filter(n=>!n.symbol);
+assert.equal(encyclopediaArt.length,encyclopediaNodes.length);
+assert.equal(restyle.artworks.length,conceptArt.length+18+11+historicalPortraits.length+encyclopediaArt.length);
 const restyledPaths=new Set(restyle.artworks.map(x=>x.path));
 assert.equal(restyledPaths.size,restyle.artworks.length);
-for(const [category,count] of [['environment',conceptArt.length],['pantheon',18],['narrative',11],['history-portrait',historicalPortraits.length]]){
+for(const [category,count] of [['environment',conceptArt.length],['pantheon',18],['narrative',11],['history-portrait',historicalPortraits.length],['encyclopedia',encyclopediaArt.length]]){
   assert.equal(restyle.artworks.filter(x=>x.category===category).length,count);
 }
 for(const x of restyle.artworks){
@@ -102,6 +105,9 @@ for(const x of restyle.artworks){
     assert.equal(x.category,'history-portrait');assert.match(x.sourceBookFile,/^[a-z0-9-]+\.webp$/);assert.match(x.sourceBookSha256,/^[a-f0-9]{64}$/);assert.notEqual(x.sha256,x.sourceBookSha256,x.path);
   }else if(x.origin==='source-bestiary-study'){
     assert.equal(x.category,'history-portrait');assert.ok(Number.isInteger(x.sourceBestiaryNumber)&&x.sourceBestiaryNumber>0,x.path);
+  }else if(x.origin==='encyclopedia-bestiary-study'){
+    assert.equal(x.category,'encyclopedia');const node=encyclopediaNodes.find(n=>n.id===x.id);assert.ok(node,x.id);assert.deepEqual(x.sourceBestiaryNumbers,node.sources,x.id);assert.equal(node.art,'map/'+x.path);assert.equal(node.image,'map/'+x.thumbnail.path);assert.deepEqual([x.width,x.height,x.thumbnail.width,x.thumbnail.height],[1122,1402,448,560]);
+    if(x.depiction==='based-on-original-bestiary-art'){assert.ok(x.sourceReferencePath.startsWith('docs/source-references/relics/'));assert.equal(createHash('sha256').update(readFileSync(x.sourceReferencePath)).digest('hex'),x.sourceReferenceSha256,x.id);assert.ok(x.sourceReferenceUrl.startsWith('https://wend.serdyanuk.site/img/bestiary/'));}
   }else{
     assert.notEqual(x.sha256,x.previousSha256,x.path);
     assert.match(x.originalColorSha256,/^[a-f0-9]{64}$/,x.path);

@@ -1,5 +1,5 @@
 {
-  "version": "0.172.0",
+  "version": "0.174.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -3267,6 +3267,508 @@
       "revision": "0.172.0",
       "origin": "source-bestiary-study",
       "sourceBestiaryNumber": 55
+    },
+    {
+      "id": "house-saydriddon",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/house-saydriddon.webp",
+      "sha256": "dab4be1299c5b3146673be1e24a3558f585b8471c93d2ad0cedfb33e3f6a4409",
+      "bytes": 297978,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/house-saydriddon.webp",
+        "sha256": "21c0b2973c9a234d550d43a7834bea0189010c23e3f47337f20ac87e68e66f38",
+        "bytes": 48404,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        41
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "blood-parish",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/blood-parish.webp",
+      "sha256": "314ea30269b37b5e9b8e94dc9930d7fbda7e12c64c454d527cfa758990701272",
+      "bytes": 322926,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/blood-parish.webp",
+        "sha256": "9d80ef6174932a9bec0ec45eda907df7916812c5ba24cd00bddc5763a5fd98d0",
+        "bytes": 52066,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        2,
+        63
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "cult-knowledge",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/cult-knowledge.webp",
+      "sha256": "b3d94d20c92789bdef84a2390ffcca4e7a7960944cd07a2da14d7b7350ad19a0",
+      "bytes": 301910,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/cult-knowledge.webp",
+        "sha256": "cf1cf9e10b3433c6828bd4d35345d598047adbad1d28fcfc4929d58e6bec49db",
+        "bytes": 48924,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        38,
+        79
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "whispering",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/whispering.webp",
+      "sha256": "2580f4f6bf7b6d3c07f5074fc12857f92977af900ba5019f8b1476502dc67734",
+      "bytes": 344594,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/whispering.webp",
+        "sha256": "a5bf29f088ac5cc6b8600481270fe921cf002659ac9e27b538825d9ab55ee282",
+        "bytes": 51656,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        66
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "burning",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/burning.webp",
+      "sha256": "7a1c9db19c02b0e3abc05c20aae93b2ec4d3f2d6770f5fdd5d413c558b0dea40",
+      "bytes": 215236,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/burning.webp",
+        "sha256": "3a63a2eae0ad67d00500f19b1d460b76bfdc0c7f60e4a90f25bc07b84faa406a",
+        "bytes": 33526,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        74
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "circle-duelists",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/circle-duelists.webp",
+      "sha256": "5c328b611b2c6befe2e5fe0d85dc05dbcfe2f4f6f9d44b42fd5c37ea5f136375",
+      "bytes": 302224,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/circle-duelists.webp",
+        "sha256": "5e5c26a8236769f6da893650c49478818a66f30d00849f9f10bd023420a937fb",
+        "bytes": 51100,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        70
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "thread-carvers",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/thread-carvers.webp",
+      "sha256": "cc453b9a221bcc468618a3801ee803c6d8ae16cc76f279b558970b95a0d85166",
+      "bytes": 326818,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/thread-carvers.webp",
+        "sha256": "42d5cf903cf897b932bf04ebb47caf95e2bb252961840c5b260b558e702e45c1",
+        "bytes": 48322,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        17,
+        37
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "aran-brotherhood",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/aran-brotherhood.webp",
+      "sha256": "ac43e6cdd5527d149280383f6303e23fe64bcb897dc63700da68576c41180218",
+      "bytes": 386938,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/aran-brotherhood.webp",
+        "sha256": "457458f9990d653c8660ff45eb7347d2678223244f8ed823f384d817e059440a",
+        "bytes": 54632,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        40
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "sentin-academy",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/sentin-academy.webp",
+      "sha256": "60223a1abaac83829bdff596d2f0a9970ea1bc6be5bf535ee1ef75e7d718e8c6",
+      "bytes": 487888,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/sentin-academy.webp",
+        "sha256": "e4b119f60b0c116a80fbb9ddf894b557110cfca07030b7e48cd0f7f5ea77dd0e",
+        "bytes": 81796,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        71
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "merkus-cathedral",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/merkus-cathedral.webp",
+      "sha256": "05d54b74a068bf5b19bd0513e197fd55d2491ea567e70134311a7d5df5d16e3a",
+      "bytes": 539630,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/merkus-cathedral.webp",
+        "sha256": "f7c3ac268020a86a64391a8eb08bf30dd2517de6d2d326e4f858a2edf9a9fac5",
+        "bytes": 81418,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        69,
+        76
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "yanden-triumvirate-network",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/yanden-triumvirate-network.webp",
+      "sha256": "addabd7f6f96038ba8b63b9b7d5ee3e70fa3854aded1966a8e94944ef673aa3c",
+      "bytes": 420788,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/yanden-triumvirate-network.webp",
+        "sha256": "9ac4f8a38205a1ae92be63bb06987ec3f30a541ceb340b12b1bc1ad44f496e8a",
+        "bytes": 62270,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        72
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "red-ravens",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/red-ravens.webp",
+      "sha256": "fdb6df83475ce6d59b681e562d71ae651c2bff0b7970d264374d022bc72c332b",
+      "bytes": 490810,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/red-ravens.webp",
+        "sha256": "93e8c5d95425ed201a05dbe8fd9de0ed96de8bf2a186156c12ebfa53d66fa786",
+        "bytes": 72372,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        24
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "gifts",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/gifts.webp",
+      "sha256": "d144480de39b835175d7d897050262b64e0a6b8bf6d2a6379427e2c597f9529a",
+      "bytes": 311852,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/gifts.webp",
+        "sha256": "37780b6cb8c76c5207f23cdbfb838fe6e898738ee917966d5ed97f9e8fe75837",
+        "bytes": 47110,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        52
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "morning-star",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/morning-star.webp",
+      "sha256": "68bdde38a1c282c1df0e4b7e95f41a4dd6842bc1561f33e902a08927f67c9692",
+      "bytes": 149260,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/morning-star.webp",
+        "sha256": "18566633be1d338b1c781cf8a6a3804a0d72c1c40b93f365b0cd46edb8aae04a",
+        "bytes": 18772,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        25,
+        63
+      ],
+      "depiction": "based-on-original-bestiary-art",
+      "sourceReferencePath": "docs/source-references/relics/zvezda-havilya.png",
+      "sourceReferenceSha256": "ee03f032f47028e5057d768b0d2049ad0446a8d49dabd13658ad890ca7859ffe",
+      "sourceReferenceUrl": "https://wend.serdyanuk.site/img/bestiary/zvezda-havilya.png"
+    },
+    {
+      "id": "forge-freedom",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/forge-freedom.webp",
+      "sha256": "fa5ec8badb4d6444d00227719526b7e363a773f759228feeeafb72b7dab29555",
+      "bytes": 327922,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/forge-freedom.webp",
+        "sha256": "5c5930206a13d982411916a32c2eeb5c25fc138bdfa4613eb0058dcd52a3e58a",
+        "bytes": 48856,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        53
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "minulvent",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/minulvent.webp",
+      "sha256": "6e5ee76fa881b606c9b2c3dda4f06f33418e82f6dd82d2f4e486856bfe3842fc",
+      "bytes": 198958,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/minulvent.webp",
+        "sha256": "5c94b0455a8dba8bdf1d12d03b3cf028f5b98b22228573003617ffa6a8084f00",
+        "bytes": 19336,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        27
+      ],
+      "depiction": "based-on-original-bestiary-art",
+      "sourceReferencePath": "docs/source-references/relics/minulvent.png",
+      "sourceReferenceSha256": "09125f1577d7c0a28777e60f63f784408bf05da3deffe2d18caa6ce4e80661e3",
+      "sourceReferenceUrl": "https://wend.serdyanuk.site/img/bestiary/minulvent.png"
+    },
+    {
+      "id": "sting-pure-light",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/sting-pure-light.webp",
+      "sha256": "5f8a4057b5747c5ca7b655e32cf5c6aa1cb61f6231ac7867f57e3875e5a9f568",
+      "bytes": 246806,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/sting-pure-light.webp",
+        "sha256": "56f4e998c72b0d940dc8e85280fc6ad01096f24b7e727aa74680b315d9b69214",
+        "bytes": 37320,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        39,
+        73
+      ],
+      "depiction": "context-only-form-not-documented"
+    },
+    {
+      "id": "edicts",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/edicts.webp",
+      "sha256": "6e3ae5fff7e5ec0362861a88d49b31990f9669dafe6d523f5f64516efeda5b47",
+      "bytes": 379310,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/edicts.webp",
+        "sha256": "bce7624cffc88655da5d8c0d3b060ff0d6895bd780f08c97fd36f8e1f26f202d",
+        "bytes": 41042,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        28
+      ],
+      "depiction": "based-on-original-bestiary-art",
+      "sourceReferencePath": "docs/source-references/relics/edikty.png",
+      "sourceReferenceSha256": "e4f79178da0521ffd47db68f3c39ca0a6ca5392d59711ddd25d18decf2d79f6d",
+      "sourceReferenceUrl": "https://wend.serdyanuk.site/img/bestiary/edikty.png"
+    },
+    {
+      "id": "kintrou-pearl",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/kintrou-pearl.webp",
+      "sha256": "42b514b76692d5fe1b42036affb07eb0472236069f9942b6c132a9f188aedcb0",
+      "bytes": 257762,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/kintrou-pearl.webp",
+        "sha256": "fada68788c5b537686dc90cc9a646f2dde01575f3eebf0b8270dd31a5aabf4f9",
+        "bytes": 35344,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        26
+      ],
+      "depiction": "based-on-original-bestiary-art",
+      "sourceReferencePath": "docs/source-references/relics/kintrou.png",
+      "sourceReferenceSha256": "776bf834cbab18f0e79198424acf4256f885fcc99948191bff6b88ad060ef6e3",
+      "sourceReferenceUrl": "https://wend.serdyanuk.site/img/bestiary/kintrou.png"
+    },
+    {
+      "id": "house-payne",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/house-payne.webp",
+      "sha256": "fb4a81592e1161d1fea4a44800472df27817c0aa574f352526b84f32735c5dfa",
+      "bytes": 399774,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/house-payne.webp",
+        "sha256": "44c0628e893d09b364d316614eece95568436a9caf211b14efde17e7a00a744f",
+        "bytes": 54666,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        55
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "house-einhorn",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/house-einhorn.webp",
+      "sha256": "c6d21fdfeea656d5bcdecd393002be3dea5bf8226cbfda7043af3193bb3825db",
+      "bytes": 471652,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/house-einhorn.webp",
+        "sha256": "e824e8e4212211eb7655cba49e5e1f0a259d11afd3cd7b956aa74343be94d188",
+        "bytes": 68230,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        55
+      ],
+      "depiction": "source-informed-context"
+    },
+    {
+      "id": "cathedral-high-moon",
+      "category": "encyclopedia",
+      "path": "encyclopedia/illustrations/cathedral-high-moon.webp",
+      "sha256": "f96e6f421e5babc68bafca509d7a15c6ea594ba36da31a3cb51c67169287fe29",
+      "bytes": 352954,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "encyclopedia/thumbs/cathedral-high-moon.webp",
+        "sha256": "9e63728105627d638477358844f3b3cea9202f4f0e0e994c8b13f7073fc05bf5",
+        "bytes": 47206,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.174.0",
+      "origin": "encyclopedia-bestiary-study",
+      "sourceBestiaryNumbers": [
+        55
+      ],
+      "depiction": "source-informed-context"
     }
   ]
 }
