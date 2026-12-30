@@ -77,6 +77,9 @@ try:
         page.wait_for_function("document.querySelector('.wend-world-render')?.dataset.sceneMode === '3d'")
         check(page.locator("#mode3d").is_enabled(), "Actual WebGL relief is available")
         check(root.get_attribute("data-loading-phase")=="ready", "Staged 3D loading reaches a verified ready state")
+        # Drivers without KHR_parallel_shader_compile use the original path.
+        prelink=root.get_attribute("data-terrain-shader-prelink")
+        check(prelink=="unsupported" or (prelink is not None and prelink.isdigit() and 0<=int(prelink)<=3), "Shared terrain shaders pre-link only on supported drivers")
         check(root.get_attribute("data-relief-profile")=="eroded-16bit" and int(root.get_attribute("data-terrain-tiles") or 0)>20, "Offline eroded relief and cullable terrain tiles are active")
         check(root.get_attribute("data-relief-resolution")=="2400x1256", "Actual doubled 16-bit terrain resolution is available")
         check(root.get_attribute('data-road-profile')=='registered-cross-section','Actual registered 3D road cross-section material is available')
