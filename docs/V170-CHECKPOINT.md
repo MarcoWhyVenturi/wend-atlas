@@ -1,0 +1,4 @@
+# v0.170 - Historical journeys
+
+Added to the existing journey system: 15 hero and 8 event routes with 70 trilingual narrated chapters (60 public). Original four geography tours unchanged. History route is a thematic walk through associated places, not an invented itinerary or exact chronology. Each route uses a portrait or location art, illustrated chapters, camera focus, controls, back/next, and exact historic person/event launch links; later chapters guarded separately from place spoilers. Portable schemaVersion 1 JSON for Android, no new lore or geography.
+Native actual 2D and hardware 3D checks passed for hero and event starts, reversible chapters, exact final camera coordinates (Idle Forest, Staden front), language switching and spoiler toggling / reconciliation. Data, complete coverage, TypeScript, Vite passed. Actual proof V:/WendAtlas/_qa-v170-history-journeys. No publication.

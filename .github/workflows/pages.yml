@@ -40,6 +40,8 @@ jobs:
         run: python scripts/smoke-illustrations.py
       - name: Verify historical eras and political influence lenses
         run: python scripts/smoke-world-evidence.py
+      - name: Verify illustrated historical journeys
+        run: python scripts/smoke-history-journeys.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

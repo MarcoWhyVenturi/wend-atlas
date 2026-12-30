@@ -1,4 +1,5 @@
 import {byId,type Entry,type Lang} from './data';
+import {historyJourneys,historyJourneyFor,historyJourneyPhrase,visibleHistoricalStopIds,type HistoricalJourney,type HistoricalJourneyKind} from './history-journeys';
 
 type LocalText = Record<Lang,string>;
 export type JourneyRoute = Readonly<{
@@ -8,6 +9,7 @@ export type JourneyRoute = Readonly<{
   mood:LocalText;
   cover:string;
   stops:readonly string[];
+  history?:HistoricalJourney;
 }>;
 
 /**
@@ -33,8 +35,17 @@ export const routes:readonly JourneyRoute[]=[
     mood:{en:'KINGDOMS · FORTRESSES · FRONTIERS',ru:'КОРОЛЕВСТВА · КРЕПОСТИ · РУБЕЖИ',uk:'КОРОЛІВСТВА · ФОРТЕЦІ · РУБЕЖІ'},
     cover:'psd-70',stops:['psd-69','psd-153','psd-70','psd-167','psd-71','psd-156']},
 ];
-export const routesById=new Map(routes.map(r=>[r.id,r]));
+export const historicalRoutes:readonly JourneyRoute[]=historyJourneys.map(r=>({id:r.id,title:r.title,summary:r.summary,mood:r.mood,cover:r.cover,stops:r.stops.map(s=>s.entryId),history:r}));
+export const allRoutes=[...routes,...historicalRoutes];
+export const routesById=new Map(allRoutes.map(r=>[r.id,r]));
+export function historicalRouteFor(kind:HistoricalJourneyKind,id:string){const route=historyJourneyFor(kind,id);return route?routesById.get(route.id):undefined;}
 export const routeEntries=(route:JourneyRoute):Entry[]=>route.stops.map(id=>byId.get(id)).filter((entry):entry is Entry=>!!entry);
+/** Filter both map-level and chapter-level spoilers before rendering, playback, or camera targeting. */
+export function availableRouteEntries(route:JourneyRoute,allowEntry:(entry:Entry)=>boolean,spoilers:boolean):Entry[]{
+  if(!route.history)return routeEntries(route).filter(allowEntry);
+  const allowed=new Set(visibleHistoricalStopIds(route.history,id=>{const entry=byId.get(id);return !!entry&&allowEntry(entry);},spoilers));
+  return routeEntries(route).filter(entry=>allowed.has(entry.id));
+}
 export const journeyStopMs=15000;
 const en={
   journeys:'Journeys',tourLabel:'GUIDED EXPLORATION',tourTitle:'Choose your journey',
@@ -85,4 +96,4 @@ const uk:typeof en={
   tourMarker:'Точка подорожі',tourOverview:'Повернутися до огляду',
 };
 export type JourneyPhrase=keyof typeof en;
-export const journeyPhrase=(lang:Lang,key:string):string|undefined=>({en,ru,uk}[lang] as Record<string,string>)[key];
+export const journeyPhrase=(lang:Lang,key:string):string|undefined=>({en,ru,uk}[lang] as Record<string,string>)[key]??historyJourneyPhrase(lang,key);

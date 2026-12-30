@@ -10,7 +10,9 @@ import {createAtlasAudio} from './sound';
 import {entries,places,chronicles,byId,initialLayers,langs,src,tr,titleFor,kindTitle,confidenceTitle,localizedEra,sourceTitle,normalize,isCity,isLand,type Entry,type Lang,type Layer,type Biome} from './data';
 import {icon,metalIcon} from './ui-icons';
 import {lensKinds,lensWords,lensIcons,lensLayers,lensVisible,labelLensKinds,labelLensVisible,type Lens} from './map-lenses';
-import {routes,routesById,routeEntries,journeyStopMs,journeyPhrase,type JourneyRoute} from './journeys';
+import {routes,allRoutes,historicalRoutes,historicalRouteFor,routesById,availableRouteEntries,journeyStopMs,journeyPhrase,type JourneyRoute} from './journeys';
+import {historySourceTitle} from './history-journeys';
+import './history-journeys.css';
 import {codexEntries} from './codex';
 import {createNarrativeUI,narrativePhrase} from './narrative-ui';
 import {narrativeConversations,type NarrativeConversation} from './narrative-data';
@@ -37,6 +39,7 @@ let orbitEnabled=false;let scenicFrom:{view:{x:number;y:number;zoom:number};angl
 let atlasGraphics:AtlasGraphics=graphicsModes.includes(storage.get('wend-atlas-graphics') as AtlasGraphics)?storage.get('wend-atlas-graphics') as AtlasGraphics:matchMedia('(max-width: 800px)').matches?'balanced':'high';
 let atlasLight:AtlasLight=lightingModes.includes(sharedLight)?sharedLight:lightingModes.includes(storage.get('wend-atlas-light') as AtlasLight)?storage.get('wend-atlas-light') as AtlasLight:'day';
 let tab:'world'|'chronicles'|'index'|'journeys'='world';
+let journeyGroup:'geographic'|'hero'|'event'='geographic';
 let chronicleView:'events'|'codex'|'stories'='events';
 type CodexEntry=(typeof codexEntries)[number];
 let activeCodex:CodexEntry|null=null;
@@ -190,7 +193,7 @@ const modelGallery=createModelGallery({getLang:()=>lang,setLang:next=>{lang=next
 const divineUI=createPantheonUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getSpoilers:()=>layers.spoilers,lookup:id=>byId.get(id),onPlace:entry=>selectEntry(entry)});
 const worldNavigator=createNavigator({host:$('mapFrame'),getLang:()=>lang,getView:()=>view,getFootprint:()=>scene?.getFootprint?.()??[],initial:storage.get('atlas-navigator')==='open'||(storage.get('atlas-navigator')===null&&matchMedia('(min-width: 1200px)').matches),onOpen:open=>storage.set('atlas-navigator',open?'open':'closed'),onTravel:(x,y)=>{if(journey?.playing)setJourneyPlaying(false);scene?.focus(x,y,Math.max(2.2,view.zoom));}});
 const worldEvidence=createWorldEvidenceUI({container:$('worldEvidenceOptions'),getLang:()=>lang,getLens:()=>mapLens,getSpoilers:()=>layers.spoilers,lookup:id=>{const x=byId.get(id);return x&&canReveal(x)?x:undefined},onChange:()=>setLens(mapLens),onTravel:entry=>{showPopup(null);selectEntry(entry)}});
-const chronologyUI=createChronologyUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,getSpoilers:()=>layers.spoilers,setSpoilers:v=>toggleLayer('spoilers',v),onPlace:entry=>selectEntry(entry)});
+const chronologyUI=createChronologyUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,getSpoilers:()=>layers.spoilers,setSpoilers:v=>toggleLayer('spoilers',v),onPlace:entry=>selectEntry(entry),hasJourney:id=>!!historicalRouteFor('hero',id),onJourney:id=>{const r=historicalRouteFor('hero',id);if(r)beginJourney(r)}});
 const artGallery=createArtGallery({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getEntries:()=>illustratedPlaces(entries,canReveal).sort((a,b)=>title(a).localeCompare(title(b),lang)),onPlace:entry=>selectEntry(entry)});
 narrative=createNarrativeUI({
   getLang:()=>lang,getSpoilers:()=>layers.spoilers,
@@ -260,7 +263,7 @@ function renderWelcome(){
     <div class="atlas-numbers"><div>${metalIcon('location')}<span><strong>${places.length}</strong><small>${t('places')}</small></span></div><div>${metalIcon('book')}<span><strong>${chronicles.length}</strong><small>${t('stories')}</small></span></div></div>
     <div class="section-heading"><span>${({en:'Discover the atlas',ru:'Исследуйте атлас',uk:'Дослідіть атлас'})[lang]}</span><b>◆</b></div>
     <div class="atlas-destinations">
-    ${destinationCard('journeys','map/illustrations/thumbs/eskop.webp',t('tourTitle'),routes.length+' · '+t('journeys'),'route',true)}
+    ${destinationCard('journeys','map/illustrations/thumbs/eskop.webp',t('tourTitle'),allRoutes.filter(r=>journeyEntries(r).length).length+' · '+t('journeys'),'route',true)}
     ${narrative?destinationCard('stories','map/illustrations/thumbs/shtirn.webp',({en:'Voices of Wend',ru:'Голоса Вэнда',uk:'Голоси Венда'})[lang],({en:'18 branching dialogues',ru:'18 разветвленных диалогов',uk:'18 розгалужених діалогів'})[lang],'book',true):''}
     ${destinationCard('illustrated','map/illustrations/thumbs/helziver.webp',artWords[lang].title,illustratedPlaces(entries,canReveal).length+' · '+({en:'Paintings',ru:'Иллюстрации',uk:'Ілюстрації'})[lang],'maximize')}
     ${destinationCard('pantheon','map/pantheon/safir.webp',pantheonCopy[lang].title,({en:'18 High Ones',ru:'18 Высших',uk:'18 Вищих'})[lang],'compass')}
@@ -272,18 +275,26 @@ function renderWelcome(){
     <div class="entry-list featured-list">${featured.map(id=>byId.get(id)).filter((x):x is Entry=>!!x).map(x=>renderCard(x,true)).join('')}</div>
     <button type="button" class="primary-button browse-button" data-action="index">${t('browse')}${icon('arrow')}</button>`;
 }
+const journeyEntries=(route:JourneyRoute)=>availableRouteEntries(route,canReveal,layers.spoilers);
 function renderJourneyCard(route:JourneyRoute){
-  const cover=byId.get(route.cover),stops=routeEntries(route).filter(canReveal);
-  const image=cover?.art??cover?.image??'map/overview.webp';
-  return `<button type="button" class="journey-card" data-journey-start="${e(route.id)}" ${stops.length?'':'disabled'}>
-    <span class="journey-cover"><img loading="eager" src="${e(src(image))}" alt=""/><span class="journey-cover-chip">${icon('route')}${stops.length} ${t('tourStops')} · ~${Math.ceil(stops.length*journeyStopMs/60000)} ${t('tourTime')}</span></span>
-    <span class="journey-card-content"><span class="journey-mood">${e(route.mood[lang])}</span><strong>${e(route.title[lang])}</strong><span class="journey-summary">${e(route.summary[lang])}</span><span class="journey-card-cta">${t('tourStart')}${icon('arrow')}</span></span>
+  const cover=byId.get(route.cover),stops=journeyEntries(route);
+  const visibleCover=route.history?(cover&&stops.some(s=>s.id===cover.id)&&canReveal(cover)?cover:stops[0]):cover;
+  const image=route.history?.coverArt??visibleCover?.art??visibleCover?.image??'map/overview.webp';
+  return `<button type="button" class="journey-card${route.history?' historical-journey-card':''}" data-journey-start="${e(route.id)}" ${stops.length?'':'disabled'}>
+    <span class="journey-cover"><img loading="${route.history?'lazy':'eager'}" src="${e(src(image))}" alt=""/><span class="journey-cover-chip">${icon('route')}${stops.length} ${t(route.history?'historyJourneyStops':'tourStops')} · ~${Math.ceil(stops.length*journeyStopMs/60000)} ${t('tourTime')}</span></span>
+    <span class="journey-card-content"><span class="journey-mood">${e(route.mood[lang])}</span><strong>${e(route.title[lang])}</strong><span class="journey-summary">${e(route.summary[lang])}</span><span class="journey-card-cta">${t(route.history?'historyJourneyBegin':'tourStart')}${icon('arrow')}</span></span>
   </button>`;
 }
 function renderJourneyList(){
-  return `<div class="index-head journey-index-head"><div class="small-label accent">${icon('route')} ${t('tourLabel')}</div><h1>${t('tourTitle')}</h1><p>${t('tourIntro')}</p></div>
-    <div class="journey-cards">${routes.map(renderJourneyCard).join('')}</div>
-    <p class="journey-note">${icon('compass')}${t('tourNotice')}</p>`;
+  const groupRoutes=journeyGroup==='geographic'?routes:historicalRoutes.filter(r=>r.history?.subject.kind===journeyGroup);
+  const visible=groupRoutes.filter(r=>journeyEntries(r).length);
+  const isHistory=journeyGroup!=='geographic';
+  const groups=[['geographic','journeyGeographic'],['hero','journeyHeroes'],['event','journeyEvents']] as const;
+  return `<div class="index-head journey-index-head"><div class="small-label accent">${icon('route')} ${t(isHistory?'historicalJourney':'tourLabel')}</div><h1>${t('tourTitle')}</h1><p>${t(isHistory?'historyJourneyIntro':'tourIntro')}</p></div>
+    <div class="journey-kind-tabs" role="group" aria-label="${e(t('journeys'))}">${groups.map(([id,key])=>`<button type="button" data-journey-group="${id}" aria-pressed="${journeyGroup===id}">${e(t(key))}</button>`).join('')}</div>
+    ${isHistory?renderSpoilerControl():''}
+    <div class="journey-cards">${visible.length?visible.map(renderJourneyCard).join(''):`<p class="empty-results">${e(t('historyJourneyEmpty'))}</p>`}</div>
+    <p class="journey-note">${icon('compass')}${t(isHistory?'historyJourneyNotice':'tourNotice')}</p>`;
 }
 function journeyProgress(state:JourneyState){
   return `<div class="journey-progress" role="progressbar" aria-label="${e(t('tourProgress'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-journey-progress><div class="journey-progress-fill"></div></div>`;
@@ -302,6 +313,8 @@ function journeyStatus(state:JourneyState){return t(state.complete?'tourFinished
 function renderActiveJourney(state:JourneyState){
   const current=state.stops[state.index];
   const image=current.art??current.image;
+  const historical=state.route.history;
+  const chapter=historical?.stops.find(s=>s.entryId===current.id);
   return `<div class="journey-active-head"><button class="back-link" type="button" data-tour-action="all">${icon('chevr')} ${t('tourAll')}</button>
     <div class="small-label accent">${icon('route')}${e(state.route.title[lang])}</div>
     <div class="journey-now"><span>${t('tourSelected')}</span><strong>${String(state.index+1).padStart(2,'0')} / ${String(state.stops.length).padStart(2,'0')}</strong></div>
@@ -309,11 +322,11 @@ function renderActiveJourney(state:JourneyState){
     <div class="journey-panel-controls"><div class="journey-state-line"><span class="journey-status-dot" data-journey-dot></span><span data-journey-status>${journeyStatus(state)}</span><span class="journey-timer" data-journey-time></span></div>
       ${journeyProgress(state)}${journeyControls(state)}${mode==='3d'&&!fallback?`<button class="journey-camera-choice" type="button" data-tour-action="cinematic" aria-pressed="${journeyCinematic}">${metalIcon('mountain')}<span>${({en:'Scenic camera',ru:'Пейзажная камера',uk:'Пейзажна камера'})[lang]}</span><i></i></button>`:''}</div>
     <figure class="record-figure journey-art"><img src="${e(src(image))}" alt="${e(title(current))}"></figure>
-    <div class="record-text"><p>${e(current.description?.[lang]??t('mapDescription'))}</p></div>
+    ${historical&&chapter?`<section class="record-text historical-episode"><div class="small-label accent">${icon('book')} ${e(t('historyEpisode'))}</div><p>${e(chapter.episode[lang])}</p><details class="source-section"><summary>${icon('book')}${e(t('historyJourneyRead'))}</summary><ul>${historical.sourceRefs.map(s=>`<li>${e(historySourceTitle(lang,s))}</li>`).join('')}</ul></details></section>`:`<div class="record-text"><p>${e(current.description?.[lang]??t('mapDescription'))}</p></div>`}
     <button type="button" data-tour-action="detail" class="primary-button journey-detail-button">${icon('book')}${t('tourDetails')}${icon('arrow')}</button>
     <div class="section-heading"><span>${t('tourItinerary')}</span><b>◆</b></div>
     <ol class="journey-stop-list">${state.stops.map((stop,index)=>`<li><button type="button" data-tour-stop="${index}" ${state.index===index?'aria-current="step"':''} class="${index===state.index?'current':index<state.index?'visited':''}"><span class="journey-stop-number">${String(index+1).padStart(2,'0')}</span><span><strong>${e(title(stop))}</strong><small>${e(kindTitle(lang,stop))}</small></span>${icon(index===state.index?'location':'chevr')}</button></li>`).join('')}</ol>
-    <p class="journey-note">${icon('compass')}${t('tourNotice')}</p>`;
+    <p class="journey-note">${icon('compass')}${t(historical?'historyJourneyNotice':'tourNotice')}</p>`;
 }
 function renderJourneyHUD(force=false){
   const hud=$('journeyHud');const state=journey;
@@ -365,11 +378,13 @@ function renderCodexDetail(entry:CodexEntry){
 
 function renderDetail(entry:Entry){
   const hidden=!canReveal(entry), chronicle=entry.type==='chronicle';
+  const historyRoute=chronicle&&!hidden?historicalRouteFor('event',entry.id):undefined;
   const related=matchingChronicles(entry);
   return `<div class="detail-head"><button class="back-link" type="button" data-action="clear">${icon('chevr')} ${t('back')}</button><div class="small-label accent">${icon(iconFor(entry))} ${t(chronicle?'chapter':'detailsTitle')}</div><h1>${e(title(entry))}</h1><div class="record-kind">${e(kindTitle(lang,entry))}</div></div>
   <figure class="record-figure">${entry.art&&!hidden?`<button class="record-art-button" type="button" data-art-open="${e(entry.id)}" aria-label="${e(artWords[lang].expand)}"><img src="${e(src(entry.art))}" alt="${e(title(entry))}"><span class="record-art-expand">${icon('maximize')}</span></button>`:`<img src="${e(src(hidden?entry.image:entry.art??entry.image))}" alt="${e(title(entry))}">`}</figure>
   <div class="record-text">${hidden?`<p class="spoiler-warning">${t('spoilerWarning')}</p><button data-action="reveal" type="button" class="primary-button">${t('showDetails')}</button>`:`<p>${e(entry.description?.[lang]??t('mapDescription'))}</p>`}</div>
   <button type="button" class="primary-button focus-button" data-action="focus">${icon('location')}${t('focus')}${icon('arrow')}</button>
+  ${historyRoute&&journeyEntries(historyRoute).length?`<button class="archive-history-launch" type="button" data-journey-start="${e(historyRoute.id)}">${icon('route')}${e(t('historyJourneyBegin'))}${icon('arrow')}</button>`:''}
   ${!hidden&&mode==='3d'&&!fallback&&(entry.kind==='country-heraldry'||hasSettlementModel(entry.kind,entry.id==="great-yanden-crossing"?"author-export-36":entry.id))?`<button type="button" class="model-inspect focus-button" data-action="model-focus">${icon('shape')}${t('inspectModel')}${icon('plus')}</button>`: ''}
   <dl class="detail-facts">
     <div><dt>${t('location')}</dt><dd>${e(confidenceTitle(lang,entry))}</dd></div>
@@ -431,7 +446,8 @@ function startJourneyTimer(){
 }
 function updateTourLine(){
   const current=journey;
-  scene?.setRoute?.(current?current.stops.map(item=>({x:item.xy[0],y:item.xy[1]})):[],current?.index);
+  // Historical stops are thematic, never a claimed path on the map.
+  scene?.setRoute?.(current&&!current.route.history?current.stops.map(item=>({x:item.xy[0],y:item.xy[1]})):[],current?.index);
 }
 function clearJourneyState(){
   if(!journey)return;
@@ -450,7 +466,8 @@ function focusJourneyStop(entry:Entry){
   const scenic=journeyCinematic&&mode==='3d'&&!fallback;
   const z=scenic?(entry.kind==='country-heraldry'?2.7:entry.kind==='capital'||entry.kind==='city'?9.8:entry.kind==='settlement'||entry.kind==='fortress'?11.3:entry.kind==='landmark'?8.8:entry.kind.includes('water')?6.2:5.8):(entry.kind==='country-heraldry'?2.45:entry.kind==='regional'||entry.kind.includes('water')?3.0:3.8);
   if(scenic){const stop=journey?.index??0,phi=z>8?1.02:.78,theta=-.39+Math.sin(stop*1.62)*.22;scene?.setAngle?.(phi,theta,reduced?0:2100)}
-  scene?.focus(entry.xy[0],entry.xy[1],z,reduced?0:scenic?2400:1700);
+  if(journey?.route.history&&scene?.focusPlace)scene.focusPlace(entry.id,entry.xy[0],entry.xy[1],z,reduced?0:scenic?2400:1700);
+  else scene?.focus(entry.xy[0],entry.xy[1],z,reduced?0:scenic?2400:1700);
 }
 function moveJourneyStop(next:number){
   const state=journey;if(!state||next<0||next>=state.stops.length)return;
@@ -462,13 +479,26 @@ function moveJourneyStop(next:number){
   $('announce').textContent=`${state.index+1} / ${state.stops.length} · ${title(selected)}`;
 }
 function beginJourney(route:JourneyRoute){
-  const stops=routeEntries(route).filter(canReveal);
+  const stops=journeyEntries(route);
   if(!stops.length){$('announce').textContent=t('tourUnavailable');return;}
   clearJourneyState();
-  activeCodex=null;tab='journeys';journey={route,stops,index:0,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed:0,lastTick:performance.now(),complete:false};
+  activeCodex=null;tab='journeys';journeyGroup=route.history?.subject.kind??'geographic';journey={route,stops,index:0,playing:!route.history&&!matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed:0,lastTick:performance.now(),complete:false};
   if(matchMedia('(max-width: 800px)').matches)closeDrawer();else openDrawer();
   showPopup(null);$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false');
   moveJourneyStop(0);
+}
+/** Recompute a route immediately when spoiler visibility changes. No hidden
+ * chapter/art/camera target stays selected even if its place itself is public. */
+function reconcileJourneyVisibility(){
+  const state=journey;if(!state)return;
+  const next=journeyEntries(state.route);
+  if(next.length===state.stops.length&&next.every((s,i)=>s.id===state.stops[i].id))return;
+  if(!next.length){scene?.cancelMotion?.();finishJourney(false);return;}
+  const currentId=state.stops[state.index]?.id;
+  state.stops=next;state.playing=false;stopJourneyTimer();scene?.cancelMotion?.();
+  const stay=next.findIndex(s=>s.id===currentId);
+  if(stay>=0){state.index=stay;state.elapsed=0;state.complete=false;selected=next[stay];updateTourLine();}
+  else{moveJourneyStop(0);}
 }
 function setJourneyPlaying(value:boolean){
   const state=journey;if(!state)return;
@@ -563,6 +593,7 @@ function toggleLayer(id:Layer,value=!layers[id]){
   if(id==='lore'&&!value&&selected?.type==='chronicle'&&!journey)selected=null;
   if(id==='spoilers'&&!value&&selected?.spoiler==='high'&&!journey)selected=null;
   if(id==='spoilers'&&!value&&activeCodex?.spoiler)activeCodex=null;
+  if(id==='spoilers')reconcileJourneyVisibility();
   renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();renderJourneyHUD(true);
 }
 function updateAudioUI(){
@@ -814,13 +845,14 @@ function bind(){
   $('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void $('mapSection').requestFullscreen().catch(()=>{})});
   $('mobileOpen').addEventListener('click',()=>{if(drawerOpen)closeDrawer();else openDrawer()});$('mobileClose').addEventListener('click',closeDrawer);
   app.addEventListener('click',ev=>{
-    const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action],[data-journey-start],[data-tour-action],[data-tour-stop],[data-codex],[data-chronicle-view],[data-narrative-open],[data-art-open],[data-person]');
+    const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action],[data-journey-start],[data-journey-group],[data-tour-action],[data-tour-stop],[data-codex],[data-chronicle-view],[data-narrative-open],[data-art-open],[data-person]');
     if(!el)return;
     if(el.dataset.artOpen){const item=byId.get(el.dataset.artOpen);if(item&&canReveal(item)){if(journey?.playing)setJourneyPlaying(false);artGallery.open(item)}}
     else if(el.dataset.person){if(journey?.playing)setJourneyPlaying(false);chronologyUI.open(el.dataset.person)}
     else if(el.dataset.narrativeOpen){narrative?.open(el.dataset.narrativeOpen);}
     else if(el.dataset.lang){const search=$<HTMLInputElement>('searchInput');const oldName=activeCodex?.title[lang]??(selected?title(selected):null);const updateSearch=oldName!==null&&search.value===oldName;lang=el.dataset.lang as Lang;storage.set('wend-atlas-language',lang);if(updateSearch)search.value=activeCodex?.title[lang]??(selected?title(selected):'');applyLocale();}
     else if(el.dataset.tab)setTab(el.dataset.tab as typeof tab);
+    else if(el.dataset.journeyGroup){const group=el.dataset.journeyGroup;if(group==='geographic'||group==='hero'||group==='event'){journeyGroup=group;renderPanel();$('panelContent').scrollTop=0;$('panelContent').querySelector<HTMLElement>('[data-journey-group='+group+']')?.focus({preventScroll:true});}}
     else if(el.dataset.journeyStart){const route=routesById.get(el.dataset.journeyStart);if(route)beginJourney(route);}
     else if(el.dataset.tourAction)runTourAction(el.dataset.tourAction);
     else if(el.dataset.tourStop!==undefined){if(journey){setJourneyPlaying(false);moveJourneyStop(Number(el.dataset.tourStop));}}
