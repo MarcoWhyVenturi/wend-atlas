@@ -797,9 +797,9 @@
             {
               "id": "follow-up",
               "label": {
-                "en": "Are the animated vessels documented historic routes?",
-                "ru": "Анимированные корабли показывают достоверные исторические маршруты?",
-                "uk": "Анімовані кораблі показують достовірні історичні маршрути?"
+                "en": "Do we know the exact routes of these vessels?",
+                "ru": "Известны ли точные маршруты этих кораблей?",
+                "uk": "Чи відомі точні маршрути цих кораблів?"
               },
               "next": "deeper-end",
               "requiresFlag": "niiz-two-horizons:first-perspective"
@@ -829,9 +829,9 @@
           "id": "deeper-end",
           "speaker": "pilot",
           "body": {
-            "en": "They express the maritime life of the world, not a record of particular voyages. Keep the harbour and its role in your notes; treat the moving ships as interpretation.",
-            "ru": "Они передают морскую жизнь мира, а не свидетельства об отдельных плаваниях. Сохраните в заметках гавань и ее роль, а движущиеся корабли воспринимайте как художественное прочтение.",
-            "uk": "Вони передають морське життя світу, а не свідчення про окремі плавання. Збережіть у нотатках гавань та її роль, а рухомі кораблі сприймайте як художнє прочитання."
+            "en": "Not every voyage found its way into the chronicles. Remember the harbour and its role in the maritime life of Niiz; the exact courses remain unknown.",
+            "ru": "Не каждое плавание попало в хроники. Запомните гавань и ее роль в морской жизни Нииза: точные маршруты отдельных судов неизвестны.",
+            "uk": "Не кожне плавання потрапило до хронік. Запам’ятайте гавань і її роль у морському житті Ніїзу: точні маршрути окремих суден невідомі."
           },
           "choices": []
         }
@@ -2608,9 +2608,9 @@
         "uk": "Про що мовчить камінь"
       },
       "description": {
-        "en": "Listen to a fictional artisan and an archivist discussing an established school of magic.",
-        "ru": "Послушать вымышленного мастера и архивариуса о школе магии, описанной в лоре.",
-        "uk": "Послухати вигадану майстриню й архіваріуса про школу магії, описану в лорі."
+        "en": "Listen to an artisan and an archivist discuss the School of Shtirn.",
+        "ru": "Послушать мастера и архивариуса, обсуждающих школу Штирна.",
+        "uk": "Послухати майстриню й архіваріуса, які розповідають про школу Штірна."
       },
       "locationId": "psd-172",
       "relatedEntryIds": [
@@ -3915,9 +3915,9 @@
         "uk": "До останнього припливу"
       },
       "description": {
-        "en": "A fictional harbor errand where a route matters more than a boast.",
-        "ru": "Воображаемое поручение в гавани, где маршрут важнее обещаний.",
-        "uk": "Уявне доручення в гавані, де маршрут важливіший за обіцянки."
+        "en": "A harbor errand where a route matters more than a boast.",
+        "ru": "Поручение в гавани, где маршрут важнее обещаний.",
+        "uk": "Доручення в гавані, де маршрут важливіший за обіцянки."
       },
       "locationId": "psd-136",
       "relatedEntryIds": [

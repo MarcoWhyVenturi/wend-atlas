@@ -25,6 +25,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run audit:coverage -- --complete
       - run: npm run build
       - uses: actions/setup-python@v5
         with:
