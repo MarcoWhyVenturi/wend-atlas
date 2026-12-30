@@ -1750,6 +1750,71 @@ function lakesideTown(g:Sculpt,p:Palette,k:number){
  }
  for(const side of [-1,1])smallTree(g,p,side*.36,-.03,false,k+side)
 }
+/** Astravar's inland trading city is described with a renowned tavern,
+ * passing caravans and a busy central market. The approved illustration
+ * suggests stone and timber, slate roofs, a square tower and cloth awnings.
+ * This is a compact interpretation, not a claim about its exact floor plan. */
+function astravarMarket(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:false,wall:'#a8a49a',trim:'#cec3ad',shadow:'#74766d',roof:'#3e515b',wood:'#6d5038',plaster:'#b7ae98',metal:'#967b55',cloth:'#804f50',floor:'#a29b8c'}
+ // Every independently surveyed foundation lies clear of the diagonal
+ // native road. The original road itself remains unobstructed.
+ const base=(x:number,z:number,w:number,d:number,y:number,drop:number)=>{
+   const q=g.at(x,y,z);q.b('stone',p.shadow,0,-drop*.5,0,w,drop,d,0,true)
+   q.b('stone',p.trim,0,.002,0,w*1.012,.012,d*1.012,0,true);return q
+ }
+ const inn=base(-.37,-.46,.270,.306,-.044,.073)
+ const h=house(inn,p,0,-.030,.217,.190,.212,.129,0,true,1)
+ // A deep timber canopy fronts the tavern, with warm lanterns and a
+ // restrained blank hanging sign rather than an invented establishment name.
+ const porch=inn.at(0,0,.097)
+ for(const x of [-.097,.097]){
+  porch.b('wood',p.wood,x,.064,.025,.012,.128,.012)
+  porch.rod('wood',p.wood,V(x,.088,.025),V(x*.78,.119,.025),.004)
+  porch.b('metal',p.metal,x,.112,.026,.015,.007,.015)
+  porch.b('glass','#e0ad65',x,.096,.026,.011,.023,.010).userData.localLantern=true
+ }
+ porch.mesh(quad(V(-.112,.126,.048),V(.112,.126,.048),V(.112,.157,-.040),V(-.112,.157,-.040)),'slate',p.roof,0,0,0,0,[.34,.22])
+ porch.rod('wood',p.wood,V(-.112,.126,.048),V(.112,.126,.048),.005)
+ porch.b('wood',p.wood,0,.027,.020,.196,.018,.055)
+ for(const x of [-.062,.062])porch.b('wood',p.shadow,x,.015,.020,.012,.025,.046)
+ h.rod('metal',p.metal,V(-.087,.140,.097),V(-.087,.140,.151),.004)
+ h.b('wood','#805f42',-.087,.112,.142,.047,.035,.008)
+ h.b('wood',p.trim,-.087,.129,.142,.048,.008,.009)
+ // A square stone tower with paired upper lancets gives the city a readable
+ // silhouette without adding a wall, military claim or religious symbol.
+ const tower=base(.35,-.035,.143,.147,.005,.078)
+ const w=.109,th=.270,d=w*.94
+ squareTower(tower,p,0,0,w,th,false,k)
+ for(const side of [-1,1])for(const u of [-.026,.026]){
+   windowArch(tower,p,u,.186,side*d*.507,.019,.049,side===1?0:Math.PI,side===1)
+   windowArch(tower,p,side*w*.507,.186,u,.019,.049,side*Math.PI/2,side===-1)
+ }
+ const annex=base(.43,.22,.145,.155,.080,.091)
+ house(annex,{...p,roof:'#48565a'},0,0,.108,.118,.136,.079,0,false,3)
+ // Broad, low terraced marketplace, open through the middle. Three cloth
+ // stalls show crates, local produce baskets and covered merchandise, not
+ // invented trade specialties; no source road is drawn underneath.
+ const square=base(.16,.19,.325,.173,.083,.100)
+ square.b('paving',p.floor,0,.009,0,.309,.015,.159)
+ for(const [i,x,z] of [[0,-.112,-.037],[1,.112,-.037],[2,.112,.043]]){
+  const stall=square.at(x,.018,z)
+  for(const sx of [-1,1])for(const sz of [-1,1])stall.b('wood',p.wood,sx*.032,.047,sz*.026,.006,.095,.006)
+  stall.b('wood',p.wood,0,.036,0,.064,.014,.050)
+  stall.mesh(quad(V(-.039,.105,-.033),V(.039,.105,-.033),V(.039,.085,.039),V(-.039,.085,.039),true),'cloth',['#8e474c','#465f76','#b49a6d'][i],0,0,0,0,[.24,.22])
+  for(let j=0;j<3;j++)stall.b('wood',p.wood,-.019+j*.018,.050,-.002,.014,.012,.018)
+  stall.c('wood','#976f48',.021,.051,.012,.012,.018)
+ }
+ // Inward apron steps articulate the square's small difference in elevation,
+ // but do not reach the registered diagonal through-road.
+ for(let i=0;i<3;i++)square.b('paving',p.trim,-.126,-.034+i*.013,.063,.047,.013,.024)
+ const store=base(-.135,.35,.140,.141,.119,.095)
+ house(store,{...p,roof:'#526367'},0,0,.102,.106,.123,.072,0,false,1)
+ for(const x of [-.027,.010]){
+  store.c('wood','#96734c',x,.023,.052,.014,.038)
+  for(const y of [.012,.034])store.c('metal',p.metal,x,y,.052,.015,.003)
+ }
+}
+
 function woodlandHall(g:Sculpt,p:Palette,k:number){
  road(g,p,0,.12,.19,.56)
  house(g,p,0,-.13,.37,.36,.25,.21,Math.PI/2,true,k)
@@ -2145,7 +2210,7 @@ function shtirnSchool(g:Sculpt,p:Palette,k:number){
 
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -2160,6 +2225,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='mirr-old-market')mirrMarket(g,p,k)
   else if(arch==='vegeliad-court')courtPalace(g,p,k)
   else if(arch==='arkheit-harbor-capital'||arch==='asgin-island-capital'||arch==='revirrium-port')tradePortCapital(g,p,k,arch!=='arkheit-harbor-capital',authoredGate)
+  else if(arch==='astravar-market')astravarMarket(g,p,k)
   else if(arch==='woodland-hall')woodlandHall(g,p,k)
   else if(arch==='lakeside-town')lakesideTown(g,p,k)
   else if(arch==='mountain-town')mountainTown(g,p,k,id)
