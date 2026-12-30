@@ -113,6 +113,7 @@ for(const x of restyle.artworks){
     assert.equal(createHash('sha256').update(readFileSync(asset)).digest('hex'),e.sha256,e.path);
   };
   verify(x);
+  if(x.sourceHeraldryPath){assert.equal(x.category,'history-portrait');assert.equal(createHash('sha256').update(readFileSync('public/map/'+x.sourceHeraldryPath)).digest('hex'),x.sourceHeraldrySha256,x.path)}
   if(x.category!=='narrative'){assert.ok(x.thumbnail,x.path);verify(x.thumbnail);}
 }
 for(const f of conceptArt)assert.ok(restyledPaths.has('illustrations/'+f),f);

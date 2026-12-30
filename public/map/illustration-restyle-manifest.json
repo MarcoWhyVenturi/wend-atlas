@@ -1,5 +1,5 @@
 {
-  "version": "0.166.0",
+  "version": "0.167.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -3123,39 +3123,47 @@
       "id": "lirika-riddon",
       "category": "history-portrait",
       "path": "history/portraits/lirika-riddon.webp",
-      "sha256": "56fe9810f632308db2afcf02e05f3193c869762d1339c6f4725c9da9d361d11c",
-      "bytes": 193428,
+      "sha256": "018ed13d2819f831b89004fd6aa510b880dab58b8cf71d19ad48826c2b502dae",
+      "bytes": 178376,
       "width": 1122,
       "height": 1402,
       "thumbnail": {
         "path": "history/thumbs/lirika-riddon.webp",
-        "sha256": "90c541cbb16b3b5d8ceebcc375d5396e671fb9cc84df87f5d95fb273999bb0f1",
-        "bytes": 35250,
         "width": 448,
-        "height": 560
+        "height": 560,
+        "sha256": "998210fc76cdbecf9b028c4423ce5bd05a8d3a8e08e0995b64f471780154a586",
+        "bytes": 34432
       },
-      "revision": "0.166.0",
+      "revision": "0.167.0",
       "origin": "source-bestiary-study",
-      "sourceBestiaryNumber": 70
+      "sourceBestiaryNumber": 70,
+      "previousColorRevisions": [],
+      "previousSha256": "56fe9810f632308db2afcf02e05f3193c869762d1339c6f4725c9da9d361d11c",
+      "sourceHeraldryPath": "3d/crests/psd-76.png",
+      "sourceHeraldrySha256": "5b6485df6a468a8b03ec1af554c6774f8fbb0a94a7dd80ffe84dbb3a280c94cb"
     },
     {
       "id": "tsiven-riddon",
       "category": "history-portrait",
       "path": "history/portraits/tsiven-riddon.webp",
-      "sha256": "a5856af568e4a9ae1aae86715370eb536d88d11f8edff7e0c680b854afa74fbc",
-      "bytes": 247338,
+      "sha256": "679bd7d60254b173d0587958647721e024d43da03bad49a8c2d41a1082f1713a",
+      "bytes": 242218,
       "width": 1122,
       "height": 1402,
       "thumbnail": {
         "path": "history/thumbs/tsiven-riddon.webp",
-        "sha256": "fa6a2740d1388496824a06d5db13631ef853f4dc34f57a6cd4240927349ff35a",
-        "bytes": 44242,
         "width": 448,
-        "height": 560
+        "height": 560,
+        "sha256": "28905dcb9c97323d0aab52d0aa2add77af3f8b42730a9b1130fb995664fe4dde",
+        "bytes": 44444
       },
-      "revision": "0.166.0",
+      "revision": "0.167.0",
       "origin": "source-bestiary-study",
-      "sourceBestiaryNumber": 2
+      "sourceBestiaryNumber": 2,
+      "previousColorRevisions": [],
+      "previousSha256": "a5856af568e4a9ae1aae86715370eb536d88d11f8edff7e0c680b854afa74fbc",
+      "sourceHeraldryPath": "3d/crests/psd-76.png",
+      "sourceHeraldrySha256": "5b6485df6a468a8b03ec1af554c6774f8fbb0a94a7dd80ffe84dbb3a280c94cb"
     },
     {
       "id": "amalia-iznaver",
