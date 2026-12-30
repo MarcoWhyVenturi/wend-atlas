@@ -189,6 +189,8 @@ jobs:
             script: smoke-native-town-terraces.py
           - name: Verd source-registered coastal ruins
             script: smoke-verd-ruins.py
+          - name: Yanteym native island harbor
+            script: smoke-yanteym-harbor.py
           - name: native Shtirn school
             script: smoke-shtirn-school.py
           - name: Fer citadel keep and native standards

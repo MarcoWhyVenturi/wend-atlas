@@ -10,7 +10,7 @@ import settlementGlyphs from './settlement-glyphs.json'
 import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShipModel, animalModel as farAnimalModel, birdModel as farBirdModel } from './scene-models'
 import { shipModel, animalModel, birdModel } from './scene-life-v3'
 import {createVigervalPlatform} from './scene-vigerval-platform'
-import {createNativeTownTerrace,nativeTownCoreRadius} from './scene-native-town-terrace'
+import {createNativeTownTerrace,nativeTownCoreRadius,yanteymHarborBearing} from './scene-native-town-terrace'
 import {createTownSmoke} from './scene-town-smoke'
 import {preloadArchitecturalSurfaces,countArchitecturalSurfaces,setArchitectureLight,setArchitectureWind,preloadVigervalCathedral,vigervalCathedralReady,vigervalCathedralFailed,preloadArkheitGate,arkheitGateReady,arkheitGateFailed,preloadSeismitHall,seismitHallReady,seismitHallFailed,preloadMetronusPalace,metronusPalaceReady,metronusPalaceFailed,preloadFerKeep,ferKeepReady,ferKeepFailed,preloadAsaliyHall,asaliyHallReady,asaliyHallFailed,preloadKarveHall,karveHallReady,karveHallFailed} from './scene-architecture'
 import {createHonarHarbors} from './scene-honar-harbors'
@@ -61,7 +61,7 @@ const nativeLabelClasses=new Set(['world-title','ocean','regional','occupation-l
 const occupationIds=new Set(['author-export-108','author-export-129'])
 const originalAngles:Record<string,number>={'author-export-0':7,'author-export-2':-6,'author-export-3':13,'author-export-25':48,'author-export-34':46,'author-export-67':-47,'author-export-68':35,'author-export-77':-20,'author-export-82':-65,'author-export-84':-18,'author-export-94':17,'author-export-95':-7,'author-export-97':-15,'supp-irvainen-lands':7}
 const glyphRects=settlementGlyphs as Record<string,number[]>
-const sourceRegisteredModels=new Set(['psd-142','psd-148','psd-152','psd-156','psd-166','psd-174','psd-159','psd-140','psd-153','psd-135'])
+const sourceRegisteredModels=new Set(['psd-142','psd-148','psd-152','psd-156','psd-166','psd-174','psd-159','psd-140','psd-153','psd-135','psd-163'])
 const glyphAnchor=(m:AtlasMarker,zoom:number)=>{const r=glyphRects[m.id];return zoom>=1.45&&r?{x:r[0]+r[2]*.5,y:r[1]+r[3]*.32}:{x:m.x,y:m.y}}
 const nameLookup=localizedNames as Record<string,{ru:string;uk:string}>
 function labelVisible(id:string,level:number,mode:'2d'|'3d',layers:Record<string,boolean>){
@@ -829,6 +829,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    model.userData.verdGroundFitted=vertices>0;model.userData.verdGroundVertices=vertices;model.userData.verdGroundCorrection=maxCorrection
  }
  function alignHarbor(model:THREE.Group,m:AtlasMarker){
+   if(m.id==='psd-163'&&!model.userData.harborAligned){model.rotation.y=THREE.MathUtils.degToRad(yanteymHarborBearing);model.userData.harborAligned=true;return}
    if(highlandRoadFacing[m.id]!==undefined&&!model.userData.harborAligned){model.rotation.y=THREE.MathUtils.degToRad(highlandRoadFacing[m.id]);model.userData.harborAligned=true;return}
    if(!mapData||!model.userData.harborFacing||model.userData.harborAligned)return
    // Coast-aware orientation, preserving the exact geographic anchor.
@@ -933,7 +934,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        }
        if(m.id==='author-export-36'){e.model.visible=mode==='3d'&&layerStates.terrain!==false&&zoom>=1.38;e.model.scale.setScalar(1);root.dataset.yandenPassPieces=String(e.model.visible?e.model.userData.passPieces??0:0);root.dataset.yandenPassTriangles=String(e.model.visible?e.model.userData.passTriangles??0:0)}
        else if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}
-       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});fitLandmarkApron(e.model,m.id);fitVerdRuins(e.model,m.id);if(m.id==='psd-135'&&e.model.userData.verdGroundFitted){e.button.dataset.modelRuinGround='native-terrain';e.button.dataset.modelRuinVertices=String(e.model.userData.verdGroundVertices);e.button.dataset.modelRuinCorrection=Number(e.model.userData.verdGroundCorrection).toFixed(4)}if(terrainApproachIds.has(m.id)&&e.model.userData.mapApronFitted){e.button.dataset.modelApron='native-terrain';e.button.dataset.modelApronVertices=String(e.model.userData.mapApronVertices);e.button.dataset.modelApronMaxGap=Number(e.model.userData.mapApronMaxGap).toFixed(5);e.button.dataset.modelApronCorrection=Number(e.model.userData.mapApronCorrection).toFixed(4)}if(highlandRoadFacing[m.id]!==undefined)e.button.dataset.modelBearing=THREE.MathUtils.radToDeg(e.model.rotation.y).toFixed(1);if(strategy&&!e.contact&&m.id!=='psd-135')e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
+       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});fitLandmarkApron(e.model,m.id);fitVerdRuins(e.model,m.id);if(m.id==='psd-135'&&e.model.userData.verdGroundFitted){e.button.dataset.modelRuinGround='native-terrain';e.button.dataset.modelRuinVertices=String(e.model.userData.verdGroundVertices);e.button.dataset.modelRuinCorrection=Number(e.model.userData.verdGroundCorrection).toFixed(4)}if(terrainApproachIds.has(m.id)&&e.model.userData.mapApronFitted){e.button.dataset.modelApron='native-terrain';e.button.dataset.modelApronVertices=String(e.model.userData.mapApronVertices);e.button.dataset.modelApronMaxGap=Number(e.model.userData.mapApronMaxGap).toFixed(5);e.button.dataset.modelApronCorrection=Number(e.model.userData.mapApronCorrection).toFixed(4)}if(highlandRoadFacing[m.id]!==undefined||m.id==='psd-163')e.button.dataset.modelBearing=THREE.MathUtils.radToDeg(e.model.rotation.y).toFixed(1);if(strategy&&!e.contact&&m.id!=='psd-135'&&m.id!=='psd-163')e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel)wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045}
      }
      if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&(o.geometry.getAttribute('bannerBend')||o.geometry.getAttribute('nativeClothBend')))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
