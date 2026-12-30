@@ -41,7 +41,7 @@ export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion;maxZoom
 export type AtlasLoadingPhase='source'|'relief'|'life'|'labels'|'ready'
 export type AtlasCallbacks={onSelect?:(id:string)=>void;onLifeSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void;onProgress?:(phase:AtlasLoadingPhase)=>void}
 export interface AtlasScene {
- setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
+ setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;focusPlace?(id:string,x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
  cancelMotion?():void;getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setLayers?(patch:Record<string,boolean>):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getFootprint?():AtlasRoutePoint[];getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number,duration?:number):void;reset():void;dispose():void
 }
 type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
@@ -573,6 +573,12 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  function focus(x:number,y:number,z?:number,durationMs=550){
    if(fallback){fallback.focus(x,y,z,durationMs);return}
    const to=new THREE.Vector3(worldX(clamp(x,0,1)),mode==='3d'?elevation(x,y)*THREE.MathUtils.smoothstep(z??camera.zoom,7,13):0,worldZ(clamp(y,0,1))),endZoom=clamp(z??camera.zoom,.72,controls.maxZoom),longFlight=mode==='3d'&&durationMs>=1900&&to.distanceTo(controls.target)>W*.12;transition={start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp(durationMs,1,4500),from:controls.target.clone(),to,fromZoom:camera.zoom,toZoom:endZoom,viaZoom:longFlight?Math.min(2.7,camera.zoom,endZoom):undefined}
+ }
+ // A direct place-navigation command may target a physical model glyph,
+ // but generic focus stays literal for raw camera shares, 2D, and routes.
+ function focusPlace(id:string,x:number,y:number,z?:number,durationMs?:number){
+   if(!fallback&&mode==='3d'&&sourceRegisteredModels.has(id)){const a=settlementAnchor(x,y,id);focus(a.x,a.y,z,durationMs);return}
+   focus(x,y,z,durationMs)
  }
  function updateTransition(now:number){
    if(!transition)return
@@ -1114,7 +1120,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       }
       layoutMarkers()
     },
-    focus,setRoute,cancelMotion(){transition=null;angleTransition=null},getRegionAt,setLocale,setGraphics,captureFrame,getView:()=>fallback?.getView?.()??currentView(),getFootprint:footprint,getAngle:()=>({phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()}),setAngle(phi,theta,duration=0){if(fallback||mode!=='3d'||!Number.isFinite(phi+theta))return;phi=clamp(phi,reliefBounds.minPhi,reliefBounds.maxPhi);theta=clamp(theta,reliefBounds.minTheta,reliefBounds.maxTheta);if(duration>0&&!reducedMotion.matches){angleTransition={start:performance.now(),duration:Math.min(duration,3000),fromPhi:controls.getPolarAngle(),fromTheta:controls.getAzimuthalAngle(),phi,theta}}else{angleTransition=null;applyCameraAngle(phi,theta);notify(true)}},setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
+    focus,focusPlace,setRoute,cancelMotion(){transition=null;angleTransition=null},getRegionAt,setLocale,setGraphics,captureFrame,getView:()=>fallback?.getView?.()??currentView(),getFootprint:footprint,getAngle:()=>({phi:controls.getPolarAngle(),theta:controls.getAzimuthalAngle()}),setAngle(phi,theta,duration=0){if(fallback||mode!=='3d'||!Number.isFinite(phi+theta))return;phi=clamp(phi,reliefBounds.minPhi,reliefBounds.maxPhi);theta=clamp(theta,reliefBounds.minTheta,reliefBounds.maxTheta);if(duration>0&&!reducedMotion.matches){angleTransition={start:performance.now(),duration:Math.min(duration,3000),fromPhi:controls.getPolarAngle(),fromTheta:controls.getAzimuthalAngle(),phi,theta}}else{angleTransition=null;applyCameraAngle(phi,theta);notify(true)}},setLighting(next){lighting.setMode(next);root.dataset.light=next},is3dSupported:()=>!fallback,setOrbitEnabled(enabled){orbitEnabled=enabled;applyOrbitLimits(mode==='2d');root.dataset.orbit=enabled?'unlocked':'locked';controls.update()},
     zoomBy(factor){if(fallback){fallback.zoomBy(factor);return}const v=currentView();focus(v.x,v.y,(transition?.toZoom??v.zoom)*factor)},
     panBy(dx,dy){if(fallback){fallback.panBy(dx,dy);return}const v=currentView();focus(v.x+dx,v.y+dy,v.zoom)},
     setLayers(patch){Object.assign(layerStates,patch);if(fallback){fallback.setLayers?.(patch);return}syncWorldMode();lastDrawState='';composite();layoutMarkers()},

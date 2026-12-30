@@ -499,13 +499,19 @@ function handleSceneSelect(id:string){
   const entry=byId.get(id);if(entry)selectEntry(entry);
 }
 
+// Only explicit selection / Travel here may resolve a native 3D model
+// anchor. Canonical entry coordinates still serve 2D and route data.
+function focusEntryPlace(entry:Entry,zoom:number){
+  if(mode==='3d'&&!fallback&&scene?.focusPlace)scene.focusPlace(entry.id,entry.xy[0],entry.xy[1],zoom);
+  else scene?.focus(entry.xy[0],entry.xy[1],zoom);
+}
 function selectEntry(entry:Entry,focus=true){
   clearJourneyState();activeCodex=null;
   selected=entry;tab=entry.type==='chronicle'?'chronicles':'world';
   if(entry.type==='chronicle'&&!entry.visible){layers.details=true;layers.lore=true;scene?.setLayer('details',true);}
   if(entry.type==='chronicle'&&entry.spoiler==='high'&&!layers.spoilers){selected=entry;}
   if(entry.type==='chronicle'){layers.lore=true;scene?.setLayer('lore',true);}
-  if(focus)scene?.focus(entry.xy[0],entry.xy[1],entry.kind==='country-heraldry'?2.3:3.35);
+  if(focus)focusEntryPlace(entry,entry.kind==='country-heraldry'?2.3:3.35);
   renderLayers();renderPanel();$('panelContent').scrollTop=0;
   refreshMarkers(true);openDrawer();updateStatus();
   $('announce').textContent=`${t('locationSelected')} ${title(entry)}`;
@@ -829,7 +835,7 @@ function bind(){
     else if(el.dataset.action==='codexBack'){activeCodex=null;chronicleView='codex';tab='chronicles';renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
     else if(el.dataset.action==='codexPlaces')$('codex-map-links')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     else if(el.dataset.action==='revealCodex'&&activeCodex){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true);}
-    else if(el.dataset.action==='focus'&&selected){scene?.focus(selected.xy[0],selected.xy[1],mode==='3d'&&!fallback&&hasSettlementModel(selected.kind,selected.id==="great-yanden-crossing"?"author-export-36":selected.id)?7.2:3.5);if(matchMedia('(max-width: 800px)').matches)closeDrawer();}
+    else if(el.dataset.action==='focus'&&selected){focusEntryPlace(selected,mode==='3d'&&!fallback&&hasSettlementModel(selected.kind,selected.id==="great-yanden-crossing"?"author-export-36":selected.id)?7.2:3.5);if(matchMedia('(max-width: 800px)').matches)closeDrawer();}
     else if(el.dataset.action==='model-focus'&&selected&&mode==='3d'&&!fallback&&canReveal(selected)&&(selected.kind==='country-heraldry'||hasSettlementModel(selected.kind,selected.id==="great-yanden-crossing"?"author-export-36":selected.id))){if(journey?.playing)setJourneyPlaying(false);modelInspector.open({id:selected.id==="great-yanden-crossing"?"author-export-36":selected.id,recordId:selected.id,kind:selected.kind,title:title(selected),art:selected.art??selected.image,description:selected.description,xy:selected.xy});}
     else if(el.dataset.action==='reveal'&&selected){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true)}
   });

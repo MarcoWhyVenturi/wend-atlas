@@ -250,6 +250,8 @@ jobs:
         run: python scripts/smoke-photo.py
       - name: Verify primed shared 3D camera and independent 2D restore
         run: python scripts/smoke-shared-camera.py
+      - name: Verify direct native-place navigation and literal shared views
+        run: python scripts/smoke-native-place-navigation.py
       - name: Verify scenic journeys, layout and independent 2D mode
         run: python scripts/smoke-journey.py
   deploy:
