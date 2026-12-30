@@ -2031,7 +2031,50 @@ function indramPort(g:Sculpt,p:Palette,k:number){
  }
 }
 
-const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'guild','psd-174':'refuge','psd-183':'ruin','author-export-36':'yanden-pass'}
+/** Cold-weather frontier shelter on Staden’s original map glyph. The
+ * lettered map label is offshore, so the source glyph is the native model
+ * anchor. These three compact roofs sit beside rather than across the road.
+ * Base levels are surveyed against the native v13/v14 ground; no new route,
+ * fortification boundary, symbolism or lore beyond the existing painting. */
+function stadenRefuge(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:true,wall:'#89929a',trim:'#bcc3c6',shadow:'#58636d',roof:'#374b5d',wood:'#5d4b40',plaster:'#a9a79b',metal:'#9e8f76',cloth:'#80715d'}
+ // Downturned masonry bases meet the surveyed sloping snow-covered earth.
+ // Each cap is above its own maximum ground height, base below its minimum.
+ const supported=(x:number,z:number,w:number,d:number,y:number,drop:number)=>{
+   const a=g.at(x,y,z);a.b('stone',p.shadow,0,-drop*.5,0,w*1.04,drop,d*1.04,0,true)
+   a.b('stone',p.trim,0,.001,0,w*1.045,.012,d*1.045,0,true);return a
+ }
+ // Warm, timber-and-masonry lodge and a modest low outbuilding on the
+ // western bank. Their separate steep slate roofs carry a real snow mantle.
+ const lodge=supported(-.22,-.02,.188,.254,-.008,.065)
+ const main=house(lodge,p,0,0,.188,.254,.164,.129,0,true,k+1)
+ // Deep lintel, warm window sill and lantern beneath the eaves. The trim
+ // follows the illustration instead of introducing a new heraldic emblem.
+ main.b('wood',p.wood,0,.136,.130,.064,.012,.012)
+ main.b('wood',p.wood,0,.091,.134,.063,.008,.017)
+ main.b('metal',p.metal,.047,.103,.139,.015,.006,.013)
+ main.b('glass','#dba765',.047,.089,.139,.011,.020,.010).userData.localLantern=true
+ const annex=supported(-.22,.245,.107,.112,-.027,.055)
+ const store=house(annex,{...p,roof:'#46515a'},0,0,.107,.112,.102,.079,0,false,k+2)
+ // Small dry logs under the store’s roof, wholly inside its surveyed eaves.
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++)store.rod('wood',j?p.shadow:p.wood,V(-.034+i*.034,.023+j*.020,-.045),V(-.034+i*.034,.023+j*.020,-.005),.009)
+ // The eastern watch shelter is separate from the road. A low square
+ // masonry body and thick snow-loaded roof recall the guarded refuge.
+ const tower=supported(.29,.03,.105,.115,-.024,.052),w=.105,d=.115,h=.199
+ tower.b('stone',p.wall,0,.030+h*.5,0,w,h,d,0,true)
+ tower.b('stone',p.trim,0,.030+h-.007,0,w*1.06,.021,d*1.06,0,true)
+ for(const sx of [-1,1])for(const sz of [-1,1])tower.b('stone',p.shadow,sx*w*.44,.030+h*.46,sz*d*.44,.013,h*.92,.014,0,true)
+ pitched(tower,p,w,d,.030+h,.091,true,.015)
+ door(tower,p,0,.032,d*.506,.043,.082)
+ for(const side of [-1,1])windowArch(tower,p,side*w*.507,.11,0,.025,.054,side*Math.PI/2,side<0)
+ windowArch(tower,p,0,.132,-d*.506,.031,.049,Math.PI,true)
+ tower.b('wood',p.wood,-.035,.108,d*.522,.018,.012,.014)
+ tower.b('glass','#dca15c',-.035,.094,d*.522,.010,.019,.009).userData.localLantern=true
+ // There is deliberately no gate spanning this route: its registered road
+ // passes between the two banks, and its existing geometry stays untouched.
+}
+
+const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'guild','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
 const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'woodland-hall','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'indram-port','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
@@ -2084,6 +2127,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='palace')palace(g,p,k)
   else if(arch==='outpost'||arch==='gate')outpost(g,p,k,arch==='gate')
   else if(arch==='guild'){house(g,p,0,-.065,.30,.43,.255,.16,0,true,k);squareTower(g,p,-.23,-.12,.13,.31,true,k);house(g,p,.22,.12,.13,.18,.14,.10,.11,true,k+1);market(g,p,0,.24,k)}
+  else if(arch==='staden-refuge-lodge')stadenRefuge(g,p,k)
   else if(arch==='refuge'){house(g,p,0,-.08,.25,.31,.22,.13,0,true,k);roundTower(g,p,-.20,-.08,.072,.27,false,k);house(g,p,.21,.13,.14,.17,.14,.12,-.22,true,k);wall(g,p,[-.28,-.23],[.29,-.21],.12,.045)}
   else if(arch==='ruin'&&id==='psd-183')idisRuin(g,p,k)
   else if(arch==='ruin')ruin(g,p,k)
