@@ -1,6 +1,6 @@
 {
   "name": "wend-world-atlas",
-  "version": "0.172.0",
+  "version": "0.173.0",
   "private": true,
   "type": "module",
   "description": "Interactive world atlas of WEND — The Age of Battles and Kings",
@@ -10,7 +10,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "check": "node scripts/check-data.mjs",
     "audit:coverage": "node scripts/audit-atlas-coverage.mjs",
-    "export:narrative": "node scripts/export-narrative.mjs"
+    "export:narrative": "node scripts/export-narrative.mjs",
+    "export:android-knowledge": "node scripts/export-android-knowledge.mjs"
   },
   "dependencies": {
     "three": "^0.180.0"
