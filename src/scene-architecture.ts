@@ -512,6 +512,97 @@ function flag(g:Sculpt,p:Palette,x:number,y:number,z:number,w=.04,h=.12){
  const shape=new THREE.BufferGeometry();shape.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));shape.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));shape.setIndex(indices);shape.computeVertexNormals();a.mesh(shape,'banner',p.cloth,0,0,0,0,[1,1])
  a.rod('metal',p.metal,V(-w*.64,.004,.005),V(w*.64,.004,.005),.004)
 }
+/** Amligelme's secluded order: the source building glyph is registered
+ * separately from its printed name. This compact pale-stone precinct rests
+ * on the measured native shelf; a cuttable rope access spans the steep
+ * approach without rewriting the original relief or road. No realm banners:
+ * the recorded claim over the temple is not established control. */
+function amligelmeRopeTemple(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#b9b4a6',trim:'#d2c9b6',shadow:'#777970',roof:'#364652',wood:'#6b5138',plaster:'#bdb5a5',metal:'#a58a55',floor:'#a7a498',snow:true}
+ // Surveyed shelf: top above the highest native footprint, retaining
+ // masonry down into the downhill terrain. The narrow west/east pilasters
+ // and caps reveal real depth without introducing an imaginary cliff.
+ const cx=.18,cz=-.04,top=.09,bottom=-.29,w=.365,d=.365;
+ g.b('stone',p.shadow,cx,(top+bottom)/2,cz,w,top-bottom,d,0,true);
+ g.b('stone',p.wall,cx,(top+bottom)/2+.018,cz,w*1.015,top-bottom-.036,d*1.015,0,true);
+ g.b('stone',p.trim,cx,top-.008,cz,.378,.017,.378,0,true);
+ g.b('paving',p.floor,cx,top+.003,cz,.352,.008,.352);
+ // Shallow projecting retaining pilasters and a masonry course articulate
+ // the exposed downhill wall while remaining inside the surveyed shelf.
+ g.b('stone',p.trim,cx,-.061,cz,.379,.012,.379,0,true);
+ for(const side of [-1,1])for(const z of [-.175,-.041,.092]){
+  g.b('stone',p.shadow,cx+side*.185,-.116,z,.018,.324,.046,0,true);
+  g.b('stone',p.trim,cx+side*.185,.047,z,.023,.018,.051);
+ }
+ for(const x of [.067,.293]){g.b('stone',p.shadow,x,-.116,.145,.042,.324,.018,0,true);g.b('stone',p.trim,x,.047,.145,.047,.018,.024)}
+ const court=g.at(cx,top+.007,cz);
+ // Low buttressed enclosure, open only at the rope approach.
+ for(const side of [-1,1]){
+  court.b('stone',p.wall,side*.169,.028,-.025,.022,.056,.300,0,true);
+  court.b('stone',p.trim,side*.169,.060,-.025,.032,.010,.306);
+  for(const z of [-.145,.005,.125]){
+   court.b('stone',p.shadow,side*.169,.034,z,.033,.067,.034,0,true);
+   court.b('stone',p.trim,side*.169,.073,z,.038,.012,.038);
+  }
+  court.b('stone',p.wall,side*.115,.028,.164,.095,.056,.023,0,true);
+  court.b('stone',p.trim,side*.115,.060,.164,.099,.010,.031);
+ }
+ // Tall gabled sanctuary, quiet rounded side chapels and a smaller
+ // vestibule: pale masonry, lit lancets, slate with real snow edges.
+ const nave=court.at(0,0,-.033),ww=.222,dd=.236,h=.235,b=.020;
+ nave.b('stone',p.shadow,0,.011,0,ww*1.04,.024,dd*1.04);
+ nave.b('stone',p.wall,0,b+h/2,0,ww,h,dd);
+ nave.b('stone',p.trim,0,b+h-.007,0,ww*1.04,.015,dd*1.04);
+ pitched(nave,p,ww,dd,b+h,.139,true,.014);
+ windowArch(nave,p,0,b+.108,dd*.506,.062,.136,0,true);
+ for(const side of [-1,1]){
+  for(const z of [-.064,.058]){
+   windowArch(nave,p,side*ww*.505,b+.068,z,.036,.126,side*Math.PI/2,true);
+   nave.b('stone',p.shadow,side*.123,.074,z-.034,.018,.148,.032,0,true);
+   nave.b('stone',p.trim,side*.123,.153,z-.034,.024,.014,.036);
+  }
+  for(const z of [-.117,.117]){
+   nave.b('stone',p.trim,side*.110,.151,z,.025,.300,.023,0,true);
+   nave.add(smallCone,'metal',p.metal,side*.110,.319,z,.017,.038,.017);
+  }
+  const apse=court.at(side*.123,0,-.065);
+  apse.c('stone',p.shadow,0,.010,0,.047,.022);
+  apse.c('stone',p.wall,0,.059,0,.045,.102);
+  apse.add(smallCone,'slate',p.roof,0,.133,0,.0525,.046,.0525);
+  for(const a of [side*Math.PI/2,0])windowArch(apse,p,Math.sin(a)*.044,.041,Math.cos(a)*.044,.021,.047,a,true);
+ }
+ const porch=court.at(0,0,.107);
+ porch.b('stone',p.wall,0,.067,0,.105,.134,.096);
+ pitched(porch,p,.105,.096,.134,.068,false,.009);
+ door(porch,p,0,.010,.050,.065,.100);
+ // The short eastern landing is surveyed independently; its foot is
+ // embedded, not suspended. The source road remains outside the footprint.
+ const lx=.21,lz=.49,landingTop=.012,landingBottom=-.28;
+ g.b('stone',p.shadow,lx,(landingTop+landingBottom)/2,lz,.104,landingTop-landingBottom,.104,0,true);
+ g.b('stone',p.trim,lx,landingTop-.004,lz,.110,.010,.110,0,true);
+ // Three short stone treads meet the native approach just east of its
+ // registered road edge: no isolated vertical block at the bridge foot.
+ for(const [x,cap,foot,w] of [[.125,-.050,-.12,.022],[.139,-.029,-.13,.022],[.151,-.008,-.145,.022]])
+  g.b('stone',p.trim,x,(cap+foot)/2,.475,w,cap-foot,.050,0,true);
+ // A real sagging plank deck, two rope rails and support lines: the
+ // boarding ends sit on masonry and the intermediate deck stays clear
+ // of the native slope. The original strategic road is never altered.
+ const N=14,ax=.18,az=.151,bx=.21,bz=.439,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),ux=dz/len,uz=-dx/len,turn=Math.atan2(dx,dz);
+ const deck=(t:number,side=0,lift=0)=>V(ax+dx*t+ux*side,.104*(1-t)+.020*t-.018*4*t*(1-t)+lift,az+dz*t+uz*side);
+ for(let i=0;i<N;i++){
+  const q=deck((i+.5)/N),slope=(-.084-.072*(1-2*(i+.5)/N))/len;
+  g.add(box,'wood',i%3===0?'#9b815b':'#b39870',q.x,q.y,q.z,.088,.010,len/N*.94,-Math.atan(slope),turn,0);
+ }
+ for(const side of [-1,1]){
+  const x=side*.044;
+  for(let i=0;i<=N;i++){
+   const t=i/N,foot=deck(t,x,-.006),rail=deck(t,x,.050);
+   if(i<N){g.rod('wood','#795d3c',foot,deck((i+1)/N,x,-.006),.0045);g.rod('wood','#c1a172',rail,deck((i+1)/N,x,.050),.0045)}
+   if(i%2===0)g.rod('wood','#9f8057',foot,rail,.0032);
+  }
+  for(const t of [0,1]){const q=deck(t,x,.035);g.b('wood',p.wood,q.x,q.y,q.z,.016,.094,.016,turn,true);g.c('metal',p.metal,q.x,q.y+.030,q.z,.010,.009)}
+ }
+}
 function cathedral(g:Sculpt,p:Palette,x:number,z:number,k:number,rich=false){
  const a=g.at(x,0,z),w=.29,d=.60,h=.30,b=.039
  foundation(a,p,w,d);a.b('stone',p.wall,0,b+h*.5,0,w,h,d);a.b('stone',p.wall,0,b+h*.42,-.09,.49,h*.84,.207)
@@ -2295,7 +2386,7 @@ function shtirnSchool(g:Sculpt,p:Palette,k:number){
  for(let i=0;i<3;i++)court.b('paving',p.trim,0,.015,-.060+i*.060,.052,.004,.041)
 }
 
-const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
+const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'amligelme-rope-temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
 const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
@@ -2347,6 +2438,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='river-town')riverTown(g,p,k)
   else if(arch==='harbor'||arch==='harbor-capital')harbor(g,p,k,arch==='harbor-capital')
   else if(arch==='temple')cathedral(g,p,0,0,k)
+  else if(arch==='amligelme-rope-temple')amligelmeRopeTemple(g,p,k)
   else if(arch==='palace')palace(g,p,k)
   else if(arch==='outpost'||arch==='gate')outpost(g,p,k,arch==='gate')
   else if(arch==='shtirn-school')shtirnSchool(g,p,k)

@@ -181,6 +181,8 @@ jobs:
             script: smoke-metronus-palace.py
           - name: grounded Staden Refuge
             script: smoke-staden-refuge.py
+          - name: native Amligelme temple and rope approach
+            script: smoke-amligelme-temple.py
           - name: native Shtirn school
             script: smoke-shtirn-school.py
           - name: Fer citadel keep and native standards
