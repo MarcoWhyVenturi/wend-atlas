@@ -129,5 +129,3 @@ meta['rejectedRegions']=['Samora west ridge (no measured improvement)','Revirriu
 meta['method']='bounded dry longitudinal road profiles; Karve cut-only above existing v13 coastal approach, East Staver crest redistributed; exact XY and masked geography retained'
 (OUT/'relief-v14-provenance.json').write_text(json.dumps(meta,indent=2)+'\n',encoding='utf8')
 print(json.dumps(meta,indent=2),flush=True)
-
-

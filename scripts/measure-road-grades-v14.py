@@ -65,4 +65,3 @@ for j in range(3,H-3,2):
 out=dict(routes=routemetrics,globalTracedRoute={k:fmt(allgrade[i]) for i,k in enumerate(['before','after'])},globalCore={k:fmt(globalgrade[i]) for i,k in enumerate(['before','after'])},hotspots={name:{k:fmt(v[i]) for i,k in enumerate(['before','after'])} for name,v in hot.items() if v[0]})
 print(json.dumps(out,indent=2));
 if '--save' in sys.argv:(q/'grade-metrics.json').write_text(json.dumps(out,indent=2)+'\n',encoding='utf8')
-
