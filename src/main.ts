@@ -20,6 +20,7 @@ import {collectionWords,collectionEntries} from './model-collection';
 import {createArtGallery,artWords,illustratedPlaces} from './art-gallery';
 import {historicalPeople,type HistoricalPerson} from './historical-people';
 import {createChronologyUI,archiveWords,personWords} from './chronology-ui';
+import {createWorldEvidenceUI} from './world-evidence-ui';
 import {createPantheonUI} from './pantheon-ui';
 import {pantheon,pantheonCopy,type Deity} from './pantheon';
 import './ui-edition.css';
@@ -140,7 +141,7 @@ app.innerHTML=`
         </div>
         <aside id="layersPanel" class="map-popover decorative-panel" hidden>
           <div class="popover-head"><div><small class="small-label" data-t="atlas"></small><h2 data-t="layerTitle"></h2></div><button id="closeLayers" class="icon-control" data-title="close">${icon('cross')}</button></div>
-          <section id="lensOptions" class="layer-list lens-options"></section><section id="graphicsOptions" class="layer-list graphics-options"><h3 data-t="graphicsTitle"></h3><div class="graphics-switch" role="group" aria-label="Graphics quality">${graphicsModes.map(k=>`<button type="button" data-graphics="${k}" aria-pressed="false" data-t="graphics-${k}"></button>`).join('')}</div><p class="layer-caption" id="graphicsHint"></p></section><div id="layerOptions"></div>
+          <section id="lensOptions" class="layer-list lens-options"></section><section id="worldEvidenceOptions" class="layer-list world-evidence-options" hidden></section><section id="graphicsOptions" class="layer-list graphics-options"><h3 data-t="graphicsTitle"></h3><div class="graphics-switch" role="group" aria-label="Graphics quality">${graphicsModes.map(k=>`<button type="button" data-graphics="${k}" aria-pressed="false" data-t="graphics-${k}"></button>`).join('')}</div><p class="layer-caption" id="graphicsHint"></p></section><div id="layerOptions"></div>
           <p class="layer-caption relief-only-note" id="reliefNote" data-t="reliefEffects" hidden></p>
           <p class="layer-caption" data-t="layerInfo"></p>
           <button id="resetLayers" class="text-control" data-t="resetLayers"></button>
@@ -188,6 +189,7 @@ const modelInspector=createModelInspector({getLang:()=>lang,setLang:next=>{lang=
 const modelGallery=createModelGallery({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>{const entry=byId.get(id);return entry&&canReveal(entry)?entry:undefined},getRealms:()=>places.filter(e=>e.kind==='country-heraldry'&&canReveal(e)),inspectPlace:entry=>{if(canReveal(entry))modelInspector.open({id:entry.id,recordId:entry.id,kind:entry.kind,title:title(entry),art:entry.art??entry.image,description:entry.description,xy:entry.xy})},inspectLife:id=>modelInspector.openCollection(id),onPlace:entry=>selectEntry(entry)});
 const divineUI=createPantheonUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getSpoilers:()=>layers.spoilers,lookup:id=>byId.get(id),onPlace:entry=>selectEntry(entry)});
 const worldNavigator=createNavigator({host:$('mapFrame'),getLang:()=>lang,getView:()=>view,getFootprint:()=>scene?.getFootprint?.()??[],initial:storage.get('atlas-navigator')==='open'||(storage.get('atlas-navigator')===null&&matchMedia('(min-width: 1200px)').matches),onOpen:open=>storage.set('atlas-navigator',open?'open':'closed'),onTravel:(x,y)=>{if(journey?.playing)setJourneyPlaying(false);scene?.focus(x,y,Math.max(2.2,view.zoom));}});
+const worldEvidence=createWorldEvidenceUI({container:$('worldEvidenceOptions'),getLang:()=>lang,getLens:()=>mapLens,getSpoilers:()=>layers.spoilers,lookup:id=>{const x=byId.get(id);return x&&canReveal(x)?x:undefined},onChange:()=>setLens(mapLens),onTravel:entry=>{showPopup(null);selectEntry(entry)}});
 const chronologyUI=createChronologyUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,getSpoilers:()=>layers.spoilers,setSpoilers:v=>toggleLayer('spoilers',v),onPlace:entry=>selectEntry(entry)});
 const artGallery=createArtGallery({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getEntries:()=>illustratedPlaces(entries,canReveal).sort((a,b)=>title(a).localeCompare(title(b),lang)),onPlace:entry=>selectEntry(entry)});
 narrative=createNarrativeUI({
@@ -219,7 +221,7 @@ function applyLocale(){
   updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();modelGallery.refresh();artGallery.refresh();divineUI.refresh();chronologyUI.refresh();worldNavigator.refresh();
 }
 function updateStatus(){
-  $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:t('over');
+  $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:(worldEvidence.status()??t('over'));
   $('mobileOpen').querySelector('span')!.textContent=t(journey?'journeys':'index');
   $('coordsText').textContent=`X ${(view.x*100).toFixed(1)} · Y ${(view.y*100).toFixed(1)}`;
   $('zoomText').textContent=`${Math.round(view.zoom*100)}%`;
@@ -234,6 +236,7 @@ function updateRegionLabel(){
 }
 function renderLayers(){
   const w=lensWords[lang];$('lensOptions').innerHTML='<h3>'+w.title+'<small>'+w[mapLens]+'</small></h3><div class="lens-grid">'+lensKinds.map(k=>'<button type="button" data-lens="'+k+'" aria-pressed="'+String(mapLens===k)+'">'+icon(lensIcons[k])+'<span><strong>'+w[k]+'</strong><small>'+w[k+'Sub' as keyof typeof w]+'</small></span></button>').join('')+'</div>';
+  worldEvidence.render();
   $('reliefNote').hidden=mode==='3d'&&!fallback;
   $('graphicsOptions').hidden=mode!=='3d'||fallback;
   $('graphicsOptions').querySelector('.graphics-switch')?.setAttribute('aria-label',t('graphicsTitle'));
@@ -496,6 +499,7 @@ function selectCodex(entry:CodexEntry){
 function handleSceneSelect(id:string){
   const idx=journey?.stops.findIndex(stop=>stop.id===id)??-1;
   if(journey&&idx>=0){setJourneyPlaying(false);if(idx!==journey.index)moveJourneyStop(idx);else openDrawer();return;}
+  if(worldEvidence.selectMarker(id))return;
   const entry=byId.get(id);if(entry)selectEntry(entry);
 }
 
@@ -537,10 +541,11 @@ function refreshMarkers(force=false){
     if(zoomLevel===0)return false;
     return entry.zoom<=zoomLevel+1;
   }).sort((a,b)=>b.priority-a.priority);
-  const sig=lang+':'+visible.map(v=>v.id).join(',')+':'+(journey?.route.id??'')+':'+(selected?.id??'')+':'+(activeCodex?.id??'');
+  const extra=journey?[]:worldEvidence.markers();
+  const sig=lang+':'+extra.map(v=>v.id).join(',')+':'+visible.map(v=>v.id).join(',')+':'+(journey?.route.id??'')+':'+(selected?.id??'')+':'+(activeCodex?.id??'');
   if(sig===markerSignature&&!force)return;
   markerSignature=sig;
-  scene?.setMarkers(visible.map(entry=>({id:entry.id,x:entry.xy[0],y:entry.xy[1],label:title(entry),kind:entry.type==='chronicle'?(entry.kind==='lore'?'historic-site':entry.kind):entry.kind})));
+  scene?.setMarkers([...visible.map(entry=>({id:entry.id,x:entry.xy[0],y:entry.xy[1],label:title(entry),kind:entry.type==='chronicle'?(entry.kind==='lore'?'historic-site':entry.kind):entry.kind})),...extra]);
   $('atlasScene').querySelectorAll<HTMLElement>('.wend-map-marker,[data-marker]').forEach(button=>{
     const id=button.dataset.id??button.dataset.marker;button.dataset.selected=String(id===selected?.id);if(activeCodex&&canRevealCodex(activeCodex)&&id&&activeCodex.places.includes(id))button.dataset.codexRelated='true';else delete button.dataset.codexRelated;
     const idx=journey?.stops.findIndex(stop=>stop.id===id)??-1;
@@ -548,11 +553,12 @@ function refreshMarkers(force=false){
     else{delete button.dataset.tour;delete button.dataset.tourOrder;button.removeAttribute('aria-hidden');button.tabIndex=0;}
   });
 }
-function lensLabelValues(){return Object.fromEntries(labelLensKinds.map(id=>[id,labelLensVisible(mapLens,id)]))}
+function lensLabelValues(){return {...Object.fromEntries(labelLensKinds.map(id=>[id,labelLensVisible(mapLens,id)])),...worldEvidence.labelOverrides()}}
+function effectiveLensLayers(next:Exclude<Lens,'custom'>):Partial<Record<Layer,boolean>>{return {...lensLayers[next],...worldEvidence.overrides(next)}}
 function applyLensLabels(){scene?.setLayers?.(lensLabelValues())}
-function setLens(next:Lens){if(next==='custom')return;mapLens=next;for(const [id,v] of Object.entries(lensLayers[next]))layers[id as Layer]=v;scene?.setLayers?.({...lensLayers[next],...lensLabelValues()});if(!layers.lore&&selected?.type==='chronicle'&&!journey)selected=null;renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();$('mapFrame').dataset.lens=mapLens;$('announce').textContent=lensWords[lang][mapLens]}
+function setLens(next:Lens){if(next==='custom')return;mapLens=next;for(const [id,v] of Object.entries(effectiveLensLayers(next)))layers[id as Layer]=v;scene?.setLayers?.({...effectiveLensLayers(next),...lensLabelValues()});if(!layers.lore&&selected?.type==='chronicle'&&!journey)selected=null;renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();$('mapFrame').dataset.lens=mapLens;$('announce').textContent=lensWords[lang][mapLens]}
 function toggleLayer(id:Layer,value=!layers[id]){
-  if(mapLens!=='custom'&&id in lensLayers[mapLens]&&lensLayers[mapLens][id]!==value){mapLens='custom';$('mapFrame').dataset.lens=mapLens;applyLensLabels()}
+  if(mapLens!=='custom'&&id in effectiveLensLayers(mapLens)&&effectiveLensLayers(mapLens)[id]!==value){mapLens='custom';$('mapFrame').dataset.lens=mapLens;applyLensLabels()}
   layers[id]=value;scene?.setLayer(id,value);
   if(id==='lore'&&!value&&selected?.type==='chronicle'&&!journey)selected=null;
   if(id==='spoilers'&&!value&&selected?.spoiler==='high'&&!journey)selected=null;
@@ -696,7 +702,7 @@ async function shareView(){
   url.searchParams.set('lang',lang);url.searchParams.set('mode',mode);
   if(mode==='3d'){url.searchParams.set('light',atlasLight);const angle=scene?.getAngle?.();if(angle)url.searchParams.set('angle',[angle.phi.toFixed(4),angle.theta.toFixed(4)].join(','));}
   if(selected&&canReveal(selected))url.searchParams.set('entry',selected.id);
-  if(mapLens!=='living'&&mapLens!=='custom')url.searchParams.set('lens',mapLens);if(!layers.labels)url.searchParams.set('labels','0');if(layers.weather&&mode==='3d')url.searchParams.set('weather','1');
+  if(mapLens!=='living'&&mapLens!=='custom')url.searchParams.set('lens',mapLens);worldEvidence.share(url.searchParams);if(!layers.labels)url.searchParams.set('labels','0');if(layers.weather&&mode==='3d')url.searchParams.set('weather','1');
   const input=$<HTMLInputElement>('photoLink');input.value=url.href;input.hidden=false;
   try{await navigator.clipboard.writeText(url.href);$('photoHint').textContent=t('viewCopied')}
   catch{input.focus();input.select();$('photoHint').textContent=t('viewCopyManual')}
@@ -721,6 +727,7 @@ function restoreSharedView(){
   if(!valid&&!entry)return false;
   initialViewSet=true;
   setMode(!fallback&&sharedParams.get('mode')==='3d'?'3d':sharedParams.get('mode')==='2d'||fallback?'2d':mode);
+  worldEvidence.restore(sharedParams.get('epoch'),sharedParams.get('politics'));
   const lens=sharedParams.get('lens');if(lens&&lensKinds.includes(lens as typeof lensKinds[number]))setLens(lens as Lens);
   if(sharedParams.get('weather')==='1'&&mode==='3d'){layers.weather=true;scene?.setLayer('weather',true);renderLayers()}
   if(sharedParams.get('labels')==='0'){layers.labels=false;scene?.setLayer('labels',false);renderLayers();refreshMarkers(true)}
@@ -788,7 +795,7 @@ function bind(){
   $('musicVolume').addEventListener('input',()=>{musicVolume=Number($<HTMLInputElement>('musicVolume').value);storage.set('wend-atlas-music-volume',String(musicVolume));audio?.setMusicVolume(musicVolume);updateAudioUI()});
   $('natureVolume').addEventListener('input',()=>{natureVolume=Number($<HTMLInputElement>('natureVolume').value);storage.set('wend-atlas-nature-volume',String(natureVolume));audio?.setNatureVolume(natureVolume);updateAudioUI()});
   $('volume').addEventListener('input',()=>{soundVolume=Number($<HTMLInputElement>('volume').value);storage.set('wend-atlas-volume',String(soundVolume));audio?.setVolume(soundVolume);updateAudioUI()});
-  $('resetLayers').addEventListener('click',()=>{mapLens='living';$('mapFrame').dataset.lens=mapLens;applyLensLabels();layers={...initialLayers};for(const [k,v] of Object.entries(layers))scene?.setLayer(k,v);renderLayers();renderPanel();refreshMarkers(true)});
+  $('resetLayers').addEventListener('click',()=>{worldEvidence.reset();mapLens='living';$('mapFrame').dataset.lens=mapLens;applyLensLabels();layers={...initialLayers};for(const [k,v] of Object.entries(layers))scene?.setLayer(k,v);renderLayers();renderPanel();refreshMarkers(true)});
   $('searchInput').addEventListener('input',()=>renderSearch(true));
   $('searchInput').addEventListener('focus',()=>{if(journey?.playing)setJourneyPlaying(false);renderSearch(true)});
   $('searchInput').addEventListener('keydown',searchKeyboard);
@@ -839,7 +846,7 @@ function bind(){
     else if(el.dataset.action==='model-focus'&&selected&&mode==='3d'&&!fallback&&canReveal(selected)&&(selected.kind==='country-heraldry'||hasSettlementModel(selected.kind,selected.id==="great-yanden-crossing"?"author-export-36":selected.id))){if(journey?.playing)setJourneyPlaying(false);modelInspector.open({id:selected.id==="great-yanden-crossing"?"author-export-36":selected.id,recordId:selected.id,kind:selected.kind,title:title(selected),art:selected.art??selected.image,description:selected.description,xy:selected.xy});}
     else if(el.dataset.action==='reveal'&&selected){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true)}
   });
-  document.addEventListener('click',ev=>{const path=ev.composedPath();const inSelector=(selector:string)=>path.some(node=>node instanceof Element&&node.matches(selector));if(!inSelector('.search-container')){$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false')}if(popup&&!inSelector('.map-popover,#openLayers,#openSound'))showPopup(null)});
+  document.addEventListener('click',ev=>{const path=ev.composedPath();const inSelector=(selector:string)=>path.some(node=>node instanceof Element&&node.matches(selector));if(!inSelector('.search-container')){$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false')}if(popup&&!inSelector('.map-popover,#openLayers,#openSound,.world-evidence-dialog'))showPopup(null)});
   // Mouse press and touch release are trusted activation events. Opening the
   // mixer or using map camera buttons also unlocks sound; the master switch
   // itself remains an explicit mute/re-enable action.

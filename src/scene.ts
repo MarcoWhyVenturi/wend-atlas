@@ -30,6 +30,7 @@ import {createTerrainTiles} from './scene-terrain-tiles'
 import { heraldicModel,preloadHeraldicReliefs,countHeraldicReliefs } from './scene-heraldry'
 import {createLightingState,type AtlasLight} from './scene-lighting'
 import {collectionEntries} from './model-collection'
+import {isEvidenceKind,evidenceGlyph} from './world-evidence'
 import {captureSurface,paintSky,paintMarkers,decorateCapture,captureBlob,type CaptureOptions} from './scene-capture'
 
 export type AtlasMarker={id:string;x:number;y:number;label:string;kind?:string}
@@ -53,8 +54,8 @@ const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
 const asset=(name:string)=>new URL(name,document.baseURI).href
 const isHistory=(k:string)=>['historic-site','battle','memorial','army','crossing','fortress','lore','naval','ruin'].includes(k)
 const cityKind=(k:string)=>['city','capital','settlement','fortress'].includes(k)
-const symbol=(k:string)=>k==='capital'?'♜':k==='city'?'◆':k==='settlement'?'•':k==='country-heraldry'?'◈':k==='battle'?'⚔':k==='memorial'?'✦':k==='fortress'?'♜':k==='naval'?'◆':isHistory(k)?'✧':k==='ocean'||k.includes('water')?'≈':'◇'
-const markerPriority=(k:string)=>k==='capital'?10:isHistory(k)?9:k==='country-heraldry'?8:k==='city'?7:k==='landmark'?6:k==='regional'?5:k.includes('water')?4:k==='settlement'?3:1
+const symbol=(k:string)=>isEvidenceKind(k)?evidenceGlyph(k):k==='capital'?'♜':k==='city'?'◆':k==='settlement'?'•':k==='country-heraldry'?'◈':k==='battle'?'⚔':k==='memorial'?'✦':k==='fortress'?'♜':k==='naval'?'◆':isHistory(k)?'✧':k==='ocean'||k.includes('water')?'≈':'◇'
+const markerPriority=(k:string)=>isEvidenceKind(k)?34:k==='capital'?10:isHistory(k)?9:k==='country-heraldry'?8:k==='city'?7:k==='landmark'?6:k==='regional'?5:k.includes('water')?4:k==='settlement'?3:1
 const initialLayers:Record<string,boolean>={terrain:true,roads:true,borders:true,occupation:true,labels:true,ships:true,wildlife:true,birds:true,caravans:true,water:true,vegetation:true,mist:true,lore:true,details:false}
 
 const nativeLabelClasses=new Set(['world-title','ocean','regional','occupation-labels','city','historic-site','settlement','major-water','capital','minor-water','landmark'])
@@ -162,6 +163,7 @@ function markerButton(marker:AtlasMarker,callbacks:AtlasCallbacks) {
 function updateMarkerButton(b:HTMLButtonElement,m:AtlasMarker){b.title=m.label;b.setAttribute('aria-label',m.label);b.dataset.kind=m.kind??'place';const n=b.querySelector('.wend-map-marker-name');if(n)n.textContent=m.label}
 function markerVisible(marker:AtlasMarker,zoom:number,layers:Record<string,boolean>,mode:'2d'|'3d'='2d'){
  const k=marker.kind??''
+ if(isEvidenceKind(k))return true
  if(isHistory(k)&&layers.lore===false)return false
  if(k==='country-heraldry')return true
  if(k==='capital')return mode==='2d'||zoom>=1.35
@@ -270,7 +272,7 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
       const m=e.data,b=e.button,anchor=glyphAnchor(m,detailZoom),px=left+anchor.x*4608*scale,py=top+anchor.y*2411*scale;xset(b,'left',px);xset(b,'top',py)
       b.hidden=(!markerVisible(m,detailZoom,layers)&&b.dataset.tour!=='true'&&b.dataset.selected!=='true')||px<-20||px>width+20||py<-20||py>height+20||occupied.some(p=>Math.abs(p.x-px)<16&&Math.abs(p.y-py)<16)
       if(!b.hidden)occupied.push({x:px,y:py})
-      b.dataset.labels=layers.labels?'on':'off';b.dataset.showname=detailZoom>2?'1':'0'
+      b.dataset.labels=layers.labels?'on':'off';b.dataset.showname=isEvidenceKind(m.kind??'')||detailZoom>2?'1':'0'
     }
     hideOverlappingLabels(sorted.map(e=>{const a=glyphAnchor(e.data,detailZoom);return {e,x:left+a.x*4608*scale,y:top+a.y*2411*scale}}),width,height,root)
     if(!lastReported||lastReported.x!==view.x||lastReported.y!==view.y||lastReported.zoom!==view.zoom||lastReported.maxZoom!==view.maxZoom){lastReported={...view};callbacks.onView?.({...view,region:regionAt(view.x,view.y)})}
@@ -951,7 +953,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       const b=e.button;b.hidden=collides
       if(collides)continue
       occupied.push({x,y});xset(b,'left',x);xset(b,'top',y)
-      b.dataset.labels=layerStates.labels===false?'off':'on';b.dataset.showname=mode==='3d'?(layerStates.labels===false?'0':'1'):((detailZoom>=2.3&&markerPriority(e.data.kind??'')>=7)||(detailZoom<1.6&&markerPriority(e.data.kind??'')===10)?'1':'0')
+      b.dataset.labels=layerStates.labels===false?'off':'on';b.dataset.showname=mode==='3d'?(layerStates.labels===false?'0':'1'):(isEvidenceKind(e.data.kind??'')||(detailZoom>=2.3&&markerPriority(e.data.kind??'')>=7)||(detailZoom<1.6&&markerPriority(e.data.kind??'')===10)?'1':'0')
       b.style.zIndex=String(2+priority)
    }
    root.dataset.settlementContacts=String(settlementContacts.group.children.filter(m=>m.visible).length);root.dataset.animatedBanners=String([...markerRecords.values()].reduce((n,e)=>n+(e.model?.visible?(e.model.userData.bannerCount??0):0),0))

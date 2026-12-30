@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 1,
+  "coordinateSystem": "atlas-public entry IDs; normalized source coordinates resolved by client",
+  "geographyPolicy": "Only existing source map polygons are drawn. All era/faction claims are point evidence, not reconstructed territorial boundaries or dated roads. The basemap and 3D models are the source-map reference rather than epoch-specific reconstructions.",
+  "records": [
+    {
+      "id": "union-three-polises",
+      "epoch": [
+        "before"
+      ],
+      "category": null,
+      "marker": "polity",
+      "anchors": [
+        "psd-76",
+        "psd-131",
+        "psd-132",
+        "psd-133"
+      ],
+      "evidence": "associated-region",
+      "sources": [
+        36
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "The three city-polises",
+        "ru": "Три города-полиса",
+        "uk": "Три міста-поліси"
+      },
+      "body": {
+        "en": "Vigerval, Kerrot and Eskop united with the influence of the Riddon family. The chronicles attest the political union, but not a surveyed map of the earlier borders.",
+        "ru": "Вигерваль, Керрот и Эскоп объединились при влиянии семьи Риддон. Хроники подтверждают само объединение, но не дают точных очертаний прежних границ.",
+        "uk": "Вігерваль, Керрот та Ескоп об’єдналися за впливу родини Ріддонів. Хроніки підтверджують об’єднання, але не подають точних обрисів давніх меж."
+      }
+    },
+    {
+      "id": "sentin-before",
+      "epoch": [
+        "before"
+      ],
+      "category": "orders",
+      "marker": "institution",
+      "anchors": [
+        "psd-76"
+      ],
+      "evidence": "associated-region",
+      "sources": [
+        71
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Sentin Academy",
+        "ru": "Академия Сентина",
+        "uk": "Академія Сентіна"
+      },
+      "body": {
+        "en": "Founded before the First Turmoil, the Academy served as a centre of science in the Union until the opening of the Second Turmoil. The available map does not establish its precise site.",
+        "ru": "Основанная до Первой смуты, Академия оставалась центром науки Объединения до начала Второй смуты. Точное положение здания на доступной карте не установлено.",
+        "uk": "Заснована до Першої смути, Академія була осередком науки Об’єднання до початку Другої смути. Точне розташування будівлі на доступній мапі не встановлене."
+      }
+    },
+    {
+      "id": "blood-parish",
+      "epoch": [
+        "during"
+      ],
+      "category": "orders",
+      "marker": "institution",
+      "anchors": [
+        "psd-132",
+        "psd-76"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        63,
+        68
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Blood Parish & Wihan's marsh",
+        "ru": "Приход крови и топь Вихана",
+        "uk": "Прихід крові й багно Віхана"
+      },
+      "body": {
+        "en": "Tsiven Riddon founded the Parish on the lands of Viscount Wihan Idrile, who headed Kerrot. The marsh and its altars are associated with the attempted containment of the Turmoil; the location of the Parish itself is not surveyed.",
+        "ru": "Цивен Риддон основал Приход на землях виконта Вихана Идриле, главы Керрота. С топью и ее алтарями связана попытка сдержать смуту; точное место самого Прихода не нанесено на карту.",
+        "uk": "Цівен Ріддон заснував Прихід на землях віконта Віхана Ідріле, очільника Керрота. З багном і його вівтарями пов’язана спроба стримати смуту; точне місце самого Приходу не позначене на мапі."
+      }
+    },
+    {
+      "id": "turmoil-spread",
+      "epoch": [
+        "during"
+      ],
+      "category": null,
+      "marker": "crisis",
+      "anchors": [
+        "psd-76"
+      ],
+      "evidence": "associated-region",
+      "sources": [
+        15
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "The gathering crisis",
+        "ru": "Нарастание смуты",
+        "uk": "Наростання смути"
+      },
+      "body": {
+        "en": "The Second Turmoil spread through the Union. Its detailed course and origin belong to the spoiler-protected chronicle; the regional marker is not a precise event site.",
+        "ru": "Вторая смута охватила Объединение. Ее подробный ход и происхождение раскрываются в защищенной от спойлеров хронике; отметка означает регион, а не точку происшествия.",
+        "uk": "Друга смута охопила Об’єднання. Її докладний перебіг і походження розкриваються в захищеній від спойлерів хроніці; позначка означає регіон, а не місце події."
+      }
+    },
+    {
+      "id": "kerrot-crisis",
+      "epoch": [
+        "during"
+      ],
+      "category": null,
+      "marker": "crisis",
+      "anchors": [
+        "kerrot-smuta",
+        "psd-132"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        23,
+        38,
+        79
+      ],
+      "spoiler": true,
+      "title": {
+        "en": "Kerrot in the Turmoil",
+        "ru": "Керрот во Второй смуте",
+        "uk": "Керрот під час Другої смути"
+      },
+      "body": {
+        "en": "The chronicles connect the destruction of old Kerrot to Vitol's attempt to contain the corruption. The exact sequence is a matter of the narrative, not a surveyed battle map.",
+        "ru": "Хроники связывают разрушение старого Керрота с попыткой Витоля сдержать заразу. Подробный ход событий относится к сюжету, а не к точной карте боевых действий.",
+        "uk": "Хроніки пов’язують руйнування старого Керрота зі спробою Вітоля стримати заразу. Докладний перебіг подій належить до сюжету, а не до точної мапи бойових дій."
+      }
+    },
+    {
+      "id": "vigerval-crisis",
+      "epoch": [
+        "during"
+      ],
+      "category": null,
+      "marker": "crisis",
+      "anchors": [
+        "vigerval-conflict",
+        "psd-131"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        23
+      ],
+      "spoiler": true,
+      "title": {
+        "en": "Vigerval in the Turmoil",
+        "ru": "Вигерваль во Второй смуте",
+        "uk": "Вігерваль під час Другої смути"
+      },
+      "body": {
+        "en": "The epilogue records the city's defence after the illusion of the Veil was lifted. The chronology identifies this crisis without claiming that every battle can be located to a specific street.",
+        "ru": "Эпилог повествует об обороне города после снятия сна Вуали. Хроника связывает кризис с городом, но не указывает расположение каждого боя.",
+        "uk": "Епілог оповідає про оборону міста після зняття сну Вуалі. Хроніка пов’язує кризу з містом, але не визначає місце кожного бою."
+      }
+    },
+    {
+      "id": "ahon-crisis",
+      "epoch": [
+        "during"
+      ],
+      "category": null,
+      "marker": "crisis",
+      "anchors": [
+        "ahon-campaign"
+      ],
+      "evidence": "chart-variant",
+      "sources": [
+        23
+      ],
+      "spoiler": true,
+      "title": {
+        "en": "Akhon campaign",
+        "ru": "События в Ахоне",
+        "uk": "Події в Ахоні"
+      },
+      "body": {
+        "en": "The struggle in Akhon Castle is central to the epilogue of the Second Turmoil. The source map variant anchors the account; it does not establish a measured position or a complete route.",
+        "ru": "События в Ахонском замке имеют ключевое значение для эпилога Второй смуты. Отметка на другом варианте авторской карты служит ориентиром, а не точными координатами или маршрутом.",
+        "uk": "Події в Ахонському замку мають ключове значення для епілогу Другої смути. Позначка на іншому варіанті авторської мапи слугує орієнтиром, а не точними координатами чи маршрутом."
+      }
+    },
+    {
+      "id": "kerrot-repair",
+      "epoch": [
+        "after"
+      ],
+      "category": null,
+      "marker": "restoration",
+      "anchors": [
+        "psd-132"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        24
+      ],
+      "spoiler": true,
+      "title": {
+        "en": "Rebuilding Kerrot",
+        "ru": "Восстановление Керрота",
+        "uk": "Відбудова Керрота"
+      },
+      "body": {
+        "en": "Later accounts mention restoration work on Kerrot's ruins. They do not establish a date or a reconstruction blueprint. The common terrain remains the original map.",
+        "ru": "Поздние свидетельства упоминают восстановительные работы на руинах Керрота. Точная дата и план застройки неизвестны. В основе остается исходная карта.",
+        "uk": "Пізні свідчення згадують відбудовні роботи на руїнах Керрота. Точна дата та план забудови невідомі. В основі залишається вихідна мапа."
+      }
+    },
+    {
+      "id": "eskop-repair",
+      "epoch": [
+        "after"
+      ],
+      "category": null,
+      "marker": "restoration",
+      "anchors": [
+        "psd-133"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        24
+      ],
+      "spoiler": true,
+      "title": {
+        "en": "Rebuilding Eskop",
+        "ru": "Восстановление Эскопа",
+        "uk": "Відбудова Ескопа"
+      },
+      "body": {
+        "en": "Eskop is named beside Kerrot in accounts of later restoration. This is evidence for the city's changed condition, not a measured plan of its later streets.",
+        "ru": "Эскоп назван рядом с Керротом в свидетельствах о позднем восстановлении. Это указание на изменение состояния города, а не измеренный план его новых улиц.",
+        "uk": "Ескоп названо поряд з Керротом у свідченнях про пізню відбудову. Це вказівка на зміну стану міста, а не виміряний план його нових вулиць."
+      }
+    },
+    {
+      "id": "wall-after",
+      "epoch": [
+        "after"
+      ],
+      "category": null,
+      "marker": "fortification",
+      "anchors": [
+        "wall-of-tears-b"
+      ],
+      "evidence": "chart-variant",
+      "sources": [
+        24
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Wall of Tears",
+        "ru": "Стена слез",
+        "uk": "Стіна сліз"
+      },
+      "body": {
+        "en": "The Wall separates the lands cleared of the corruption from the Dead Lands. The historical map variant locates the barrier approximately, but not a surveyed line for every period.",
+        "ru": "Стена отделяет земли, очищенные от заразы, от Мертвых земель. Исторический вариант карты указывает приблизительное положение преграды, но не ее точную линию для каждой эпохи.",
+        "uk": "Стіна відділяє очищені від зарази землі від Мертвих земель. Історичний варіант мапи вказує приблизне положення перешкоди, але не її точну лінію для кожної епохи."
+      }
+    },
+    {
+      "id": "virminyon-control",
+      "epoch": [
+        "after"
+      ],
+      "category": "pacts",
+      "marker": "conflict",
+      "anchors": [
+        "psd-161",
+        "ether-war-b"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        24,
+        35
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Virminyon changes hands",
+        "ru": "Вирминьон меняет власть",
+        "uk": "Вірміньйон змінює владу"
+      },
+      "body": {
+        "en": "The Thread Carvers captured Virminyon; the later account records its recovery by Indram with the aid of the Dark Tribunal. An occupation patch on the source chart is evidence of an earlier situation, not a permanent border.",
+        "ru": "Резчики захватили Вирминьон; позднее свидетельство описывает его возвращение Индрамом при помощи Темного Трибунала. Штриховка оккупации на исходной карте означает прежнее положение, а не неизменную границу.",
+        "uk": "Різьбярі захопили Вірміньйон; пізніше свідчення описує його повернення Індрамом за допомоги Темного Трибуналу. Штрихування окупації на вихідній мапі означає попереднє становище, а не незмінний кордон."
+      }
+    },
+    {
+      "id": "raven-pact",
+      "epoch": [
+        "after"
+      ],
+      "category": "pacts",
+      "marker": "pact",
+      "anchors": [
+        "raven-grave-b"
+      ],
+      "evidence": "chart-variant",
+      "sources": [
+        24
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Pact of the Ravens",
+        "ru": "Пакт воронов",
+        "uk": "Пакт воронів"
+      },
+      "body": {
+        "en": "The Red Ravens received land from the Union's crown. Their own laws and neutrality are recorded; the settlement is identified on the alternate chart, not a surveyed boundary of the grant.",
+        "ru": "Красные Вороны получили землю от короны Объединения. Источник отмечает их особые законы и нейтралитет; на альтернативной карте указано поселение, а не точная граница выделенной земли.",
+        "uk": "Червоні Ворони одержали землю від корони Об’єднання. Джерело відзначає їхні особливі закони й нейтралітет; на альтернативній мапі вказано поселення, а не точну межу наданої землі."
+      }
+    },
+    {
+      "id": "ostvin-pact",
+      "epoch": [
+        "after"
+      ],
+      "category": "pacts",
+      "marker": "road-control",
+      "anchors": [
+        "author-export-119",
+        "psd-167"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        24,
+        35
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Ostvin Pact — passage control",
+        "ru": "Пакт Оствина — контроль перехода",
+        "uk": "Пакт Оствіна — контроль переходу"
+      },
+      "body": {
+        "en": "Later chronicles say the Thread Carvers control the passage between the Union and Kotenton while its legal ownership remains with the Union. The pass and gates provide an anchor; the full length of the controlled road is not established.",
+        "ru": "Поздние хроники сообщают о фактическом контроле Резчиков над переходом между Объединением и Котентоном при сохранении юридической принадлежности Объединению. Перевал и врата служат ориентиром; длина контролируемой дороги не установлена.",
+        "uk": "Пізні хроніки повідомляють про фактичний контроль Різьбярів над переходом між Об’єднанням і Котентоном за збереження юридичної належності Об’єднанню. Перевал і брама слугують орієнтиром; довжина контрольованої дороги не встановлена."
+      }
+    },
+    {
+      "id": "golden-coin-pact",
+      "epoch": [
+        "after"
+      ],
+      "category": "pacts",
+      "marker": "pact",
+      "anchors": [
+        "psd-67",
+        "psd-65"
+      ],
+      "evidence": "associated-region",
+      "sources": [
+        24,
+        54
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Golden Coin Pact",
+        "ru": "Пакт золотой монеты",
+        "uk": "Пакт золотої монети"
+      },
+      "body": {
+        "en": "The later account describes Yanden agreeing to return former Niiz territory in exchange for ships and neutrality. No measured border of the transferred lands is available.",
+        "ru": "Позднее свидетельство описывает согласие Яндена вернуть прежние земли Нииза в обмен на корабли и нейтралитет. Точная граница передаваемых земель недоступна.",
+        "uk": "Пізнє свідчення описує згоду Яндену повернути колишні землі Ніїзу в обмін на кораблі й нейтралітет. Точна межа переданих земель недоступна."
+      }
+    },
+    {
+      "id": "red-rose-pact",
+      "epoch": [
+        "after"
+      ],
+      "category": "pacts",
+      "marker": "road-control",
+      "anchors": [
+        "psd-147",
+        "psd-76"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        24,
+        54,
+        72
+      ],
+      "spoiler": true,
+      "title": {
+        "en": "Red Rose Pact",
+        "ru": "Пакт красной розы",
+        "uk": "Пакт червоної троянди"
+      },
+      "body": {
+        "en": "The ruler of Mirr and the Union's new queen set part of the royal road under joint control. Mirr and the Union anchor the arrangement; neither the exact road segment nor the zone's surveyed boundaries are established.",
+        "ru": "Правитель Мирра и новая королева Объединения передали часть королевского тракта под совместный контроль. Мирр и Объединение служат ориентирами; точный отрезок дороги и измеренные границы зоны неизвестны.",
+        "uk": "Правитель Мірра й нова королева Об’єднання передали частину королівського тракту під спільний контроль. Мірр та Об’єднання слугують орієнтирами; точний відтинок дороги й виміряні межі зони невідомі."
+      }
+    },
+    {
+      "id": "bassena-occupation",
+      "epoch": [],
+      "category": "states",
+      "marker": "conflict",
+      "anchors": [
+        "author-export-108",
+        "psd-69",
+        "psd-153",
+        "psd-155"
+      ],
+      "evidence": "source-area",
+      "sources": [
+        32,
+        54
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Yanden's occupation of Bassena",
+        "ru": "Оккупация Бассены Янденом",
+        "uk": "Окупація Бассени Янденом"
+      },
+      "body": {
+        "en": "The printed chart shows territory occupied by Yanden in Bassena. The historical description records conquest, while the separate Bassena crest preserves the identity of the land.",
+        "ru": "Исходная карта показывает земли Бассены, занятые Янденом. Историческое описание свидетельствует о завоевании, а отдельный герб Бассены сохраняет принадлежность земли.",
+        "uk": "Вихідна мапа показує землі Бассени, зайняті Янденом. Історичний опис свідчить про завоювання, а окремий герб Бассени зберігає ідентичність землі."
+      }
+    },
+    {
+      "id": "kotenton-occupation",
+      "epoch": [],
+      "category": "states",
+      "marker": "conflict",
+      "anchors": [
+        "author-export-129",
+        "psd-161",
+        "psd-70"
+      ],
+      "evidence": "source-area",
+      "sources": [
+        24,
+        35
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Kotenton's occupation hatching",
+        "ru": "Штриховка оккупации Котентоном",
+        "uk": "Штрихування окупації Котентоном"
+      },
+      "body": {
+        "en": "The source chart depicts historically occupied territory. Later accounts describe Indram recovering Virminyon, so the marked area is not asserted as the current frontier.",
+        "ru": "Исходная карта отмечает исторически занятую территорию. Позднее описано возвращение Вирминьона Индрамом, поэтому отметка не считается современной границей.",
+        "uk": "Вихідна мапа позначає історично зайняту територію. Пізніші свідчення описують повернення Вірміньйона Індрамом, тому позначку не вважають сучасним кордоном."
+      }
+    },
+    {
+      "id": "thread-carvers",
+      "epoch": [],
+      "category": "orders",
+      "marker": "institution",
+      "anchors": [
+        "psd-172",
+        "psd-167",
+        "psd-168"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        17,
+        35,
+        37
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Order of Thread Carvers",
+        "ru": "Орден Резчиков Нити",
+        "uk": "Орден різьбярів ниті"
+      },
+      "body": {
+        "en": "Shtirn is the order's school; the Carvers guard Azur Gate and exert documented influence under Vilgerd Ostvin. These are linked seats and institutions, not a measured territorial extent.",
+        "ru": "Штирн — школа ордена; резчики охраняют врата Азура и при Вильгерде Оствине оказывают засвидетельствованное влияние. Это связанные места и учреждения, а не геометрия области власти.",
+        "uk": "Штірн — школа ордену; різьбярі охороняють браму Азура й за Вільгерда Оствіна мають засвідчений вплив. Це пов’язані місця й установи, а не геометрія зони влади."
+      }
+    },
+    {
+      "id": "dark-tribunal",
+      "epoch": [],
+      "category": "orders",
+      "marker": "institution",
+      "anchors": [
+        "psd-71",
+        "psd-161"
+      ],
+      "evidence": "associated-region",
+      "sources": [
+        18,
+        35
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Dark Tribunal",
+        "ru": "Темный Трибунал",
+        "uk": "Темний Трибунал"
+      },
+      "body": {
+        "en": "The opposition faction in Indram gained support during the Ether War and assisted the recovery of Virminyon. Its headquarters and territorial limits are not established on the chart.",
+        "ru": "Оппозиционная партия Индрама усилилась во время войны эфира и содействовала возвращению Вирминьона. Ее штаб и территориальные пределы на карте не установлены.",
+        "uk": "Опозиційна партія Індраму посилилася під час війни ефіру й сприяла поверненню Вірміньйона. Її штаб і територіальні межі на мапі не встановлені."
+      }
+    },
+    {
+      "id": "red-raven-order",
+      "epoch": [],
+      "category": "orders",
+      "marker": "institution",
+      "anchors": [
+        "raven-grave-b"
+      ],
+      "evidence": "chart-variant",
+      "sources": [
+        24
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Red Ravens",
+        "ru": "Красные Вороны",
+        "uk": "Червоні Ворони"
+      },
+      "body": {
+        "en": "Associated with Vitol Riddon and Raven's March, the Ravens are described as a distinct force with their own rules. The alternate chart locates their settlement approximately; no faction border is inferred.",
+        "ru": "Связанные с Витолем Риддоном и Маркой Ворона, Вороны описаны как особая сила со своими правилами. Альтернативная карта приблизительно показывает поселение; граница фракции не выдумывается.",
+        "uk": "Пов’язані з Вітолем Ріддоном і Маркою Ворона, Ворони описані як окрема сила зі своїми правилами. Альтернативна мапа приблизно показує поселення; межу фракції не вигадано."
+      }
+    },
+    {
+      "id": "staver-clans",
+      "epoch": [],
+      "category": "clans",
+      "marker": "clan",
+      "anchors": [
+        "psd-68",
+        "psd-173"
+      ],
+      "evidence": "associated-region",
+      "sources": [
+        34
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Elective clans of Staver",
+        "ru": "Выборные кланы Ставера",
+        "uk": "Виборні клани Ставеру"
+      },
+      "body": {
+        "en": "The clans nominate candidates and choose their king through trials and agreement. Their individual names and territories are not identified on the available chart; the Staver realm is the geographic reference.",
+        "ru": "Кланы выдвигают претендентов и избирают короля через испытания и согласие. Названия отдельных кланов и их земли на доступной карте не установлены; Ставер служит географическим ориентиром.",
+        "uk": "Клани висувають претендентів та обирають короля через випробування і згоду. Назви окремих кланів та їхні землі на доступній мапі не встановлені; Ставер слугує географічним орієнтиром."
+      }
+    },
+    {
+      "id": "helziver-leadership",
+      "epoch": [],
+      "category": "clans",
+      "marker": "clan",
+      "anchors": [
+        "psd-177",
+        "psd-68"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        "author-2026-12-29-helziver"
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Helziver's northern leadership",
+        "ru": "Северное лидерство Хельзивера",
+        "uk": "Північне лідерство Хельзівера"
+      },
+      "body": {
+        "en": "According to the author's clarification, many Staver chiefs come from Helziver, where the Winter Bears also train. This marks a centre of leadership, not the boundaries of a named clan.",
+        "ru": "Согласно уточнению автора, многие главы Ставера выходят из Хельзивера, где готовят Зимних медведей. Это место формирования лидерства, а не границы какого-либо клана.",
+        "uk": "За уточненням автора, багато очільників Ставеру походять з Хельзівера, де готують Зимових ведмедів. Це осередок лідерства, а не межі певного клану."
+      }
+    },
+    {
+      "id": "riddon-houses",
+      "epoch": [],
+      "category": "dynasties",
+      "marker": "dynasty",
+      "anchors": [
+        "psd-76",
+        "psd-131",
+        "psd-132",
+        "psd-133"
+      ],
+      "evidence": "associated-region",
+      "sources": [
+        36,
+        41,
+        71
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Riddon and Saydriddon houses",
+        "ru": "Дома Риддон и Сайдриддон",
+        "uk": "Доми Ріддон та Сайдриддон"
+      },
+      "body": {
+        "en": "The old Riddon house supported the Union and its crown; its inherited emblem appears on the state's crest. Saydriddon is identified as a younger branch. The associated cities are historical connections, not private estates drawn without evidence.",
+        "ru": "Древний род Риддон поддерживал Объединение и его корону; родовой знак изображен на гербе государства. Сайдриддон — младшая ветвь. Города связаны с историей рода, но не являются картой выдуманных частных владений.",
+        "uk": "Давній рід Ріддон підтримував Об’єднання та його корону; родовий знак зображено на гербі держави. Сайдриддон — молодша гілка. Міста пов’язані з історією роду, але не є мапою вигаданих приватних володінь."
+      }
+    },
+    {
+      "id": "payne-einhorn",
+      "epoch": [],
+      "category": "dynasties",
+      "marker": "dynasty",
+      "anchors": [
+        "psd-65",
+        "psd-67",
+        "psd-148"
+      ],
+      "evidence": "associated-region",
+      "sources": [
+        55,
+        50
+      ],
+      "spoiler": false,
+      "title": {
+        "en": "Payne and Einhorn houses",
+        "ru": "Дома Пейн и Айнхорн",
+        "uk": "Доми Пейн та Айнхорн"
+      },
+      "body": {
+        "en": "The Paynes are Crown of War bannermen of Yanden; the Einhorns held lands under them and later renewed their allegiance. Echo is cited at the Niiz–Yanden border, but its exact point and the estates' boundaries are not drawn on the available map.",
+        "ru": "Пейны являются голдовиками короны войны Яндена; Айнхорны держали подчиненные земли и позднее вновь присягнули им. Эхо упомянуто на границе Нииза и Яндена, но его точное положение и границы фьефов не нанесены на доступную карту.",
+        "uk": "Пейни є голдовиками корони війни Яндену; Айнхорни володіли підлеглими землями й пізніше знову присягнули їм. Ехо згадане на межі Ніїзу та Яндену, але його точне місце й межі ф’єфів не нанесені на доступну мапу."
+      }
+    },
+    {
+      "id": "evil-house",
+      "epoch": [],
+      "category": "dynasties",
+      "marker": "dynasty",
+      "anchors": [
+        "psd-131",
+        "psd-137"
+      ],
+      "evidence": "associated-place",
+      "sources": [
+        23
+      ],
+      "spoiler": true,
+      "title": {
+        "en": "House Evil",
+        "ru": "Дом Эвиль",
+        "uk": "Дім Евіль"
+      },
+      "body": {
+        "en": "Arianna Evil's family is associated with Arkheit and Vigerval. Her later role belongs to the epilogue; these are biographical places, not a claimed domain.",
+        "ru": "Семья Арианны Эвиль связана с Архейтом и Вигервалем. Ее поздняя роль относится к эпилогу; это биографические места, а не отмеченные владения.",
+        "uk": "Родина Аріанни Евіль пов’язана з Архейтом і Вігервальєм. Її пізня роль належить до епілогу; це біографічні місця, а не позначені володіння."
+      }
+    }
+  ]
+}
