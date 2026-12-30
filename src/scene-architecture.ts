@@ -2386,9 +2386,77 @@ function shtirnSchool(g:Sculpt,p:Palette,k:number){
  for(let i=0;i<3;i++)court.b('paving',p.trim,0,.015,-.060+i*.060,.052,.004,.041)
 }
 
+
+/** Ludvil's native city glyph is north of the printed road junction. The
+ * approved painting shows stone homes and a tall pair of square towers,
+ * not the old timber hall. Compact supported platforms follow the surveyed
+ * ground and keep every roof/eave outside the registered source road. */
+function ludvilRefugeTown(g:Sculpt,p:Palette,k:number){
+ p={...p,snow:false,wall:'#a9a09a',trim:'#c5b49e',shadow:'#716e6f',roof:'#665660',wood:'#715645',plaster:'#b8a797',metal:'#8d7760',floor:'#a29c96',cloth:'#876a4f'}
+ const base=(x:number,z:number,w:number,d:number,cap:number,bottom:number)=>{
+  const a=g.at(x,cap,z);a.b('stone',p.shadow,0,(bottom-cap)/2,0,w,cap-bottom,d,0,true)
+  a.b('stone',p.trim,0,-.003,0,w,.012,d,0,true);return a
+ }
+ // Main elevated stone complex, with two unequal towers visible from the
+ // street. No new named order, heraldry, political claim or strategic wall.
+ const q=base(.15,-.22,.452,.382,.012,-.059)
+ q.b('stone',p.wall,0,.066,-.038,.348,.131,.248,0,true)
+ q.b('stone',p.trim,0,.134,-.038,.362,.016,.260,0,true)
+ q.b('slate',p.roof,0,.147,-.038,.337,.015,.238)
+ const tower=(x:number,z:number,w:number,h:number)=>{
+  const a=q.at(x,.130,z),d=w*.95
+  a.b('stone',p.wall,0,h*.5,0,w,h,d,0,true)
+  a.b('stone',p.shadow,0,.012,0,w*1.06,.024,d*1.06,0,true)
+  for(const sx of [-1,1])for(const sz of [-1,1])a.b('stone',p.trim,sx*w*.46,h*.5,sz*d*.46,.012,h*.98,.012,0,true)
+  for(let j=0;j<4;j++){
+   const r=j*Math.PI/2,xx=Math.sin(r)*w*.506,zz=Math.cos(r)*d*.506
+   windowArch(a,p,xx,h*.26,zz,.018,h*.19,r,j%2===0)
+   windowArch(a,p,xx,h*.68,zz,.023,h*.20,r,j%2===1)
+  }
+  a.b('stone',p.trim,0,h-.004,0,w*1.10,.016,d*1.10,0,true)
+  // Narrow courses and modest parapet merlons, not the full fortress-sized
+  // generic battlements used for much larger square keeps.
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+   a.b('stone',p.wall,sx*w*.437,h+.013,sz*d*.437,.024,.040,.024)
+   a.b('stone',p.trim,sx*w*.437,h+.034,sz*d*.437,.026,.006,.026)
+  }
+  for(const s of [-1,1]){
+   a.b('stone',p.wall,s*w*.44,h+.008,0,.018,.030,.021,0,true)
+   a.b('stone',p.wall,0,h+.008,s*d*.44,.021,.030,.018,0,true)
+  }
+  a.b('paving',p.floor,0,h+.001,0,w*.85,.008,d*.85)
+ }
+ tower(-.120,-.079,.102,.278);tower(.112,-.074,.114,.370)
+ for(const x of [-.095,0,.095])windowArch(q,p,x,.052,.087,.034,.063,0,true)
+ for(const x of [-.172,.172]){
+  q.b('stone',p.shadow,x,.055,.093,.035,.110,.033,0,true)
+  q.b('stone',p.trim,x,.117,.093,.044,.017,.042)
+ }
+ // Open stone gallery on the front terrace; the arch-shaped masonry is
+ // genuinely open, and its slate canopy sits on the same surveyed base.
+ for(let j=0;j<3;j++){
+  const x=-.12+j*.12;const a=q.at(x,.007,.153)
+  a.add(stoneFrame,'stone',p.trim,0,0,0,.108,.085,.21)
+  a.b('stone',p.shadow,-.049,.010,0,.020,.02,.026)
+  a.b('stone',p.shadow,.049,.010,0,.020,.02,.026)
+ }
+ q.mesh(quad(V(-.177,.089,.185),V(-.177,.142,.102),V(.177,.142,.102),V(.177,.089,.185),true),'slate',p.roof)
+ q.rod('wood',p.wood,V(-.176,.089,.182),V(.176,.089,.182),.006)
+ // Modest houses within dry, road-clear envelopes to either side of the
+ // near approach, with arched openings and individually varied slate.
+ const a=base(-.265,-.36,.186,.200,.016,-.045)
+ house(a,{...p,roof:'#766059'},0,0,.140,.148,.126,.073,0,false,1)
+ const b=base(.12,.10,.188,.214,.026,-.045)
+ house(b,{...p,roof:'#675765'},0,0,.146,.168,.141,.083,0,false,2)
+ const c=base(.41,.055,.188,.224,.020,-.048)
+ house(c,{...p,roof:'#886854'},0,0,.144,.171,.121,.075,0,false,3)
+ const d=base(.40,.33,.188,.188,.034,-.030)
+ house(d,{...p,roof:'#59616a'},0,0,.140,.139,.104,.072,0,false,4)
+}
+
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'amligelme-rope-temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'woodland-hall','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'ruined-city','psd-135':'ruined-city','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -2404,6 +2472,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='vegeliad-court')courtPalace(g,p,k)
   else if(arch==='arkheit-harbor-capital'||arch==='asgin-island-capital'||arch==='revirrium-port')tradePortCapital(g,p,k,arch!=='arkheit-harbor-capital',authoredGate)
   else if(arch==='astravar-market')astravarMarket(g,p,k)
+  else if(arch==='ludvil-refuge-town')ludvilRefugeTown(g,p,k)
   else if(arch==='woodland-hall')woodlandHall(g,p,k)
   else if(arch==='lakeside-town')lakesideTown(g,p,k)
   else if(arch==='mountain-town')mountainTown(g,p,k,id)
