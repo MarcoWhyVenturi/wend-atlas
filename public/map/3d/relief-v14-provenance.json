@@ -1,0 +1,396 @@
+{
+  "source": "eroded-relief-v13.png",
+  "sourceSha256": "28e58a030e7f3a0762dbc3a9f11c26cbf75b45e21d44a19c1df66aa499fbbffa",
+  "detailSha256": "f811b90504e3e2790718010b3981e86826ae2f8e62467684de653da68ebf727d",
+  "roadSha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "profileSha256": "4e33f0c05e0c1252361e0285888720c32bec6a4f41a23f431af2921bdeb7b371",
+  "geographySha256": "588b67a07f4077ddaa745c2d3106fd6a318e4ba1fbdeb08660c88bc354c8955f",
+  "protectedMaxDelta": 0,
+  "changedPixels": 1705,
+  "maxCut": 0.45999084458686196,
+  "maxFill": 0.09819180590524147,
+  "hotspots": [
+    {
+      "name": "karve-secondary-rise",
+      "center": [
+        0.5631253,
+        0.202212
+      ],
+      "axis": [
+        0.9986994366975253,
+        0.05098465592750129
+      ],
+      "radiusWorld": 1.72,
+      "samples": 152,
+      "changed": 709,
+      "maxCut": 0.2522087434195468,
+      "maxFill": 0.0,
+      "profileBins": 45
+    },
+    {
+      "name": "east-staver-secondary",
+      "center": [
+        0.6115048,
+        0.2223108
+      ],
+      "axis": [
+        0.7071067811865476,
+        0.7071067811865476
+      ],
+      "radiusWorld": 1.2,
+      "samples": 98,
+      "changed": 996,
+      "maxCut": 0.45999084458686196,
+      "maxFill": 0.09819180590524147,
+      "profileBins": 33
+    }
+  ],
+  "method": "bounded dry longitudinal road profiles; Karve cut-only above existing v13 coastal approach, East Staver crest redistributed; exact XY and masked geography retained",
+  "gradeAudit": {
+    "routes": [
+      {
+        "id": "caravan-01",
+        "fromName": "Vigerval",
+        "toName": "Kerrot",
+        "before": {
+          "n": 174,
+          "mean": 0.26293,
+          "p90": 0.62267,
+          "p99": 0.80937,
+          "max": 0.83289,
+          "over1": 0
+        },
+        "after": {
+          "n": 174,
+          "mean": 0.26293,
+          "p90": 0.62267,
+          "p99": 0.80937,
+          "max": 0.83289,
+          "over1": 0
+        }
+      },
+      {
+        "id": "caravan-02",
+        "fromName": "Eskop",
+        "toName": "Verd",
+        "before": {
+          "n": 551,
+          "mean": 0.31659,
+          "p90": 0.84521,
+          "p99": 1.34412,
+          "max": 1.60544,
+          "over1": 36
+        },
+        "after": {
+          "n": 551,
+          "mean": 0.31659,
+          "p90": 0.84521,
+          "p99": 1.34412,
+          "max": 1.60544,
+          "over1": 36
+        }
+      },
+      {
+        "id": "caravan-03",
+        "fromName": "Kerrot",
+        "toName": "Lok Igan",
+        "before": {
+          "n": 275,
+          "mean": 0.11022,
+          "p90": 0.31548,
+          "p99": 0.52873,
+          "max": 0.53765,
+          "over1": 0
+        },
+        "after": {
+          "n": 275,
+          "mean": 0.11022,
+          "p90": 0.31548,
+          "p99": 0.52873,
+          "max": 0.53765,
+          "over1": 0
+        }
+      },
+      {
+        "id": "caravan-04",
+        "fromName": "Rineilan",
+        "toName": "Liton",
+        "before": {
+          "n": 166,
+          "mean": 0.0422,
+          "p90": 0.08326,
+          "p99": 0.11278,
+          "max": 0.11619,
+          "over1": 0
+        },
+        "after": {
+          "n": 166,
+          "mean": 0.0422,
+          "p90": 0.08326,
+          "p99": 0.11278,
+          "max": 0.11619,
+          "over1": 0
+        }
+      },
+      {
+        "id": "caravan-05",
+        "fromName": "Arkheit",
+        "toName": "Astravar",
+        "before": {
+          "n": 200,
+          "mean": 0.16733,
+          "p90": 0.39065,
+          "p99": 0.60586,
+          "max": 0.60586,
+          "over1": 0
+        },
+        "after": {
+          "n": 200,
+          "mean": 0.16733,
+          "p90": 0.39065,
+          "p99": 0.60586,
+          "max": 0.60586,
+          "over1": 0
+        }
+      },
+      {
+        "id": "caravan-06",
+        "fromName": "Seismit",
+        "toName": "Nafaret",
+        "before": {
+          "n": 389,
+          "mean": 0.06426,
+          "p90": 0.11157,
+          "p99": 0.14706,
+          "max": 0.14821,
+          "over1": 0
+        },
+        "after": {
+          "n": 389,
+          "mean": 0.06426,
+          "p90": 0.11157,
+          "p99": 0.14706,
+          "max": 0.14821,
+          "over1": 0
+        }
+      },
+      {
+        "id": "caravan-07",
+        "fromName": "Asaliy",
+        "toName": "Emaritt",
+        "before": {
+          "n": 583,
+          "mean": 0.07678,
+          "p90": 0.1886,
+          "p99": 0.5982,
+          "max": 0.74693,
+          "over1": 0
+        },
+        "after": {
+          "n": 583,
+          "mean": 0.07678,
+          "p90": 0.1886,
+          "p99": 0.5982,
+          "max": 0.74693,
+          "over1": 0
+        }
+      },
+      {
+        "id": "caravan-08",
+        "fromName": "Samora",
+        "toName": "Ferenz",
+        "before": {
+          "n": 435,
+          "mean": 0.23809,
+          "p90": 0.61627,
+          "p99": 0.83966,
+          "max": 1.13335,
+          "over1": 3
+        },
+        "after": {
+          "n": 435,
+          "mean": 0.23809,
+          "p90": 0.61627,
+          "p99": 0.83966,
+          "max": 1.13335,
+          "over1": 3
+        }
+      },
+      {
+        "id": "caravan-09",
+        "fromName": "Revirrium",
+        "toName": "Osgrove",
+        "before": {
+          "n": 647,
+          "mean": 0.25493,
+          "p90": 0.59648,
+          "p99": 0.90696,
+          "max": 0.95305,
+          "over1": 0
+        },
+        "after": {
+          "n": 647,
+          "mean": 0.25493,
+          "p90": 0.59648,
+          "p99": 0.90696,
+          "max": 0.95305,
+          "over1": 0
+        }
+      },
+      {
+        "id": "caravan-10",
+        "fromName": "Karve Lattun",
+        "toName": "Helziver",
+        "before": {
+          "n": 343,
+          "mean": 0.37037,
+          "p90": 0.89548,
+          "p99": 1.25159,
+          "max": 1.26011,
+          "over1": 30
+        },
+        "after": {
+          "n": 343,
+          "mean": 0.33472,
+          "p90": 0.79079,
+          "p99": 1.22049,
+          "max": 1.25295,
+          "over1": 11
+        }
+      },
+      {
+        "id": "caravan-11",
+        "fromName": "Rizerial",
+        "toName": "Hvella",
+        "before": {
+          "n": 107,
+          "mean": 0.09084,
+          "p90": 0.13406,
+          "p99": 0.14249,
+          "max": 0.1433,
+          "over1": 0
+        },
+        "after": {
+          "n": 107,
+          "mean": 0.09084,
+          "p90": 0.13406,
+          "p99": 0.14249,
+          "max": 0.1433,
+          "over1": 0
+        }
+      },
+      {
+        "id": "caravan-12",
+        "fromName": "Metronus",
+        "toName": "Ulgenton",
+        "before": {
+          "n": 169,
+          "mean": 0.18909,
+          "p90": 0.45652,
+          "p99": 0.62542,
+          "max": 0.67135,
+          "over1": 0
+        },
+        "after": {
+          "n": 169,
+          "mean": 0.18909,
+          "p90": 0.45652,
+          "p99": 0.62542,
+          "max": 0.67135,
+          "over1": 0
+        }
+      }
+    ],
+    "globalTracedRoute": {
+      "before": {
+        "n": 4039,
+        "mean": 0.19756,
+        "p90": 0.55613,
+        "p99": 1.13335,
+        "max": 1.60544,
+        "over1": 69
+      },
+      "after": {
+        "n": 4039,
+        "mean": 0.19454,
+        "p90": 0.55279,
+        "p99": 1.05866,
+        "max": 1.60544,
+        "over1": 50
+      }
+    },
+    "globalCore": {
+      "before": {
+        "n": 1352,
+        "mean": 0.15495,
+        "p90": 0.4639,
+        "p99": 1.16368,
+        "max": 1.557,
+        "over1": 22
+      },
+      "after": {
+        "n": 1352,
+        "mean": 0.15154,
+        "p90": 0.45889,
+        "p99": 1.00333,
+        "max": 1.557,
+        "over1": 15
+      }
+    },
+    "hotspots": {
+      "karve-secondary-rise": {
+        "before": {
+          "n": 16,
+          "mean": 0.81925,
+          "p90": 1.17264,
+          "p99": 1.25074,
+          "max": 1.26165,
+          "over1": 5
+        },
+        "after": {
+          "n": 16,
+          "mean": 0.73041,
+          "p90": 0.93971,
+          "p99": 1.25074,
+          "max": 1.26165,
+          "over1": 2
+        }
+      },
+      "east-staver-secondary": {
+        "before": {
+          "n": 6,
+          "mean": 0.93004,
+          "p90": 1.16368,
+          "p99": 1.16368,
+          "max": 1.39899,
+          "over1": 4
+        },
+        "after": {
+          "n": 6,
+          "mean": 0.38659,
+          "p90": 0.50626,
+          "p99": 0.50626,
+          "max": 0.84445,
+          "over1": 0
+        }
+      }
+    }
+  },
+  "bridgeAnchorsSha256": "cde4bae06fc121725a38f5ce9eed8c2dea6942120a89a6c612257fba3dc6c4ec",
+  "caravanRoutesSha256": "40c9728727900629f3c0cfe1d218161909dc688169df7f6aca738442df693994",
+  "independentProtection": {
+    "changedPixels": 1705,
+    "minTownClearance": 1.411752017621482,
+    "minBridgeClearance": 23.168138368390636,
+    "minNearWaterClearance": 0.42743974863308837,
+    "maxRegionalPaletteR": 0,
+    "exactMaskAndAlpha": true
+  },
+  "karveProfileStrength": 0.75,
+  "rejectedRegions": [
+    "Samora west ridge (no measured improvement)",
+    "Revirrium approach (worse steepest sample)",
+    "Rifus north approach (marginal improvement near a settlement)",
+    "Loda and Vigerval crossing retained"
+  ]
+}
