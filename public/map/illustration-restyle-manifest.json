@@ -1,5 +1,5 @@
 {
-  "version": "0.165.0",
+  "version": "0.166.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -3004,6 +3004,234 @@
       "origin": "source-map-study",
       "sourceMapPath": "places/raven-grave-b.webp",
       "sourceMapSha256": "63a209d59b34e8890a98f73bde6edc1c0ed89c52e13513b051a633265e172954"
+    },
+    {
+      "id": "torhen-sigrid",
+      "category": "history-portrait",
+      "path": "history/portraits/torhen-sigrid.webp",
+      "sha256": "1d96e1f2e6a23e13c57d9d3c5c03e5deef80090702d8aa0bede8e40db653965d",
+      "bytes": 254068,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/torhen-sigrid.webp",
+        "sha256": "9c24490375dd59cb4bddd3000aa326308a10db79836779204217e7e2133e1b9d",
+        "bytes": 40622,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 34
+    },
+    {
+      "id": "ivrilyan",
+      "category": "history-portrait",
+      "path": "history/portraits/ivrilyan.webp",
+      "sha256": "7c2705726ed363d64af4f1350426f3092b07827c23d33ffda4270b65ad022df9",
+      "bytes": 200602,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/ivrilyan.webp",
+        "sha256": "b946aba5f9f96f22811fffdc2f6d465070bfb416cf06789db448029be845a428",
+        "bytes": 36046,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 37
+    },
+    {
+      "id": "vilgerd-ostvin",
+      "category": "history-portrait",
+      "path": "history/portraits/vilgerd-ostvin.webp",
+      "sha256": "04f175ae6946655171d0c9fe09ba51ab1df19bdc6b28307625a81c24f47a9336",
+      "bytes": 118668,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/vilgerd-ostvin.webp",
+        "sha256": "0c87f472686471440f8331375e6f6f4b2921c2e7184ecdb642bcd016e8d46507",
+        "bytes": 20048,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 37
+    },
+    {
+      "id": "anni-erbir",
+      "category": "history-portrait",
+      "path": "history/portraits/anni-erbir.webp",
+      "sha256": "96f9fd27be8d6a7addb64c787ceaa9f9ca1e92665c661327903011122bcb3ece",
+      "bytes": 259150,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/anni-erbir.webp",
+        "sha256": "0390823a15b206660095eb42e61358e69e2c3df252a08008ca849194d0fc0499",
+        "bytes": 46540,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 1
+    },
+    {
+      "id": "elric-hindebland",
+      "category": "history-portrait",
+      "path": "history/portraits/elric-hindebland.webp",
+      "sha256": "ef954ae3c2509dc35948c74ada7da42148b183f0d9b1cf8f85e30fd2a150a94d",
+      "bytes": 207752,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/elric-hindebland.webp",
+        "sha256": "86856e040da5b2ffe873332c6b069fbfb617e2872c9c725367b1e45e79ad9f5f",
+        "bytes": 35334,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 39
+    },
+    {
+      "id": "ektir-aran",
+      "category": "history-portrait",
+      "path": "history/portraits/ektir-aran.webp",
+      "sha256": "cdc17426dac678134fdce6ff5ba07b4171c6a18fec83ec8c77f4d895a30239e5",
+      "bytes": 229052,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/ektir-aran.webp",
+        "sha256": "b0d6f6f0db00c8bf49f447324b779c4602c749f68566af704dd4e94f5d582384",
+        "bytes": 39396,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 40
+    },
+    {
+      "id": "lirika-riddon",
+      "category": "history-portrait",
+      "path": "history/portraits/lirika-riddon.webp",
+      "sha256": "56fe9810f632308db2afcf02e05f3193c869762d1339c6f4725c9da9d361d11c",
+      "bytes": 193428,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/lirika-riddon.webp",
+        "sha256": "90c541cbb16b3b5d8ceebcc375d5396e671fb9cc84df87f5d95fb273999bb0f1",
+        "bytes": 35250,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 70
+    },
+    {
+      "id": "tsiven-riddon",
+      "category": "history-portrait",
+      "path": "history/portraits/tsiven-riddon.webp",
+      "sha256": "a5856af568e4a9ae1aae86715370eb536d88d11f8edff7e0c680b854afa74fbc",
+      "bytes": 247338,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/tsiven-riddon.webp",
+        "sha256": "fa6a2740d1388496824a06d5db13631ef853f4dc34f57a6cd4240927349ff35a",
+        "bytes": 44242,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 2
+    },
+    {
+      "id": "amalia-iznaver",
+      "category": "history-portrait",
+      "path": "history/portraits/amalia-iznaver.webp",
+      "sha256": "05882249eb68ef1af6e99a9fecf22e64701357fd5baa029e4dbe7a3c0cc371ad",
+      "bytes": 163926,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/amalia-iznaver.webp",
+        "sha256": "afc60b78d41d6e4e2249cff697d14ca51b79387a9769f310024232afa22702b0",
+        "bytes": 29908,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 79
+    },
+    {
+      "id": "merkus-greyvin",
+      "category": "history-portrait",
+      "path": "history/portraits/merkus-greyvin.webp",
+      "sha256": "c1ba6bcc2863a28178dfdc505db89eb20f535bdb28f0d0d2d1b1dea184b4188f",
+      "bytes": 304532,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/merkus-greyvin.webp",
+        "sha256": "450751b5a5cf1292ee3e953cbf2be3849fc708bbe41ab1419cde32958c1effb0",
+        "bytes": 55176,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 69
+    },
+    {
+      "id": "alchemist-virt",
+      "category": "history-portrait",
+      "path": "history/portraits/alchemist-virt.webp",
+      "sha256": "391fb90361d60770b6ef61b54ddde23fef799fe7e15f4406d039d7a291192792",
+      "bytes": 221612,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/alchemist-virt.webp",
+        "sha256": "74880b22e2a87fdc99bde08cd445b0ea8dd2de653950acd409bba303762b797c",
+        "bytes": 41138,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 61
+    },
+    {
+      "id": "vigon-saydriddon",
+      "category": "history-portrait",
+      "path": "history/portraits/vigon-saydriddon.webp",
+      "sha256": "fb71e556a8249a08c0a865e08412e6cad156185cc5ca2e4d5f506e1770626a3d",
+      "bytes": 218274,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/vigon-saydriddon.webp",
+        "sha256": "04adf9c17ac430111d21e6ad6d62967b1e242b8edaa44f4f9cc924e1b2b07b30",
+        "bytes": 39438,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.166.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 64
     }
   ]
 }

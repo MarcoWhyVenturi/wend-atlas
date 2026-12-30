@@ -99,7 +99,8 @@ with sync_playwright() as p:
   page.locator('#searchInput').fill('Vitol Aranai Riddon')
   page.locator('.search-result').filter(has_text='Vitol Aranai Riddon').first.click()
   archive=page.locator('dialog.chronology-dialog');archive.wait_for(state='visible')
-  assert archive.locator('.archive-person--portrait').count()==len(portraits)
+  assert len(portraits)==15 and archive.locator('.archive-person--portrait').count()==len(portraits)
+  assert archive.locator('.archive-person').count()==len(portraits)
   assert archive.locator('.archive-person-spoiler').count()==0
   for lang in ['uk','ru','en']:
    archive.locator(f'[data-archive-lang={lang}]').click()
@@ -107,6 +108,7 @@ with sync_playwright() as p:
     card=archive.locator('#history-person-'+entry['id'])
     btn=card.locator('[data-archive-portrait]')
     assert btn.count()==1
+    card.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
     im=btn.locator('img');im.evaluate('e=>e.decode()')
     assert im.get_attribute('src').endswith(entry['thumbnail']['path'])
     btn.click()
@@ -115,6 +117,8 @@ with sync_playwright() as p:
     assert im.get_attribute('src').endswith(entry['path']) and im.get_attribute('alt')
     assert viewer.locator('#archivePortraitTitle').inner_text()
     if lang=='en' and entry['id']=='vitol-riddon':page.screenshot(path=str(out/'history-vitol-lightbox.png'))
+    if lang=='en' and entry['id']=='tsiven-riddon':page.screenshot(path=str(out/'history-tsiven-lightbox.png'))
+    if lang=='en' and entry['id']=='lirika-riddon':page.screenshot(path=str(out/'history-lirika-lightbox.png'))
     page.keyboard.press('Escape');viewer.wait_for(state='hidden')
   archive.locator('#history-person-vitol-riddon').evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
   page.screenshot(path=str(out/'history-portraits-desktop.png'))

@@ -100,6 +100,8 @@ for(const x of restyle.artworks){
     assert.equal(createHash('sha256').update(readFileSync('public/map/'+x.sourceMapPath)).digest('hex'),x.sourceMapSha256,x.path);
   }else if(x.origin==='source-book-study'){
     assert.equal(x.category,'history-portrait');assert.match(x.sourceBookFile,/^[a-z0-9-]+\.webp$/);assert.match(x.sourceBookSha256,/^[a-f0-9]{64}$/);assert.notEqual(x.sha256,x.sourceBookSha256,x.path);
+  }else if(x.origin==='source-bestiary-study'){
+    assert.equal(x.category,'history-portrait');assert.ok(Number.isInteger(x.sourceBestiaryNumber)&&x.sourceBestiaryNumber>0,x.path);
   }else{
     assert.notEqual(x.sha256,x.previousSha256,x.path);
     assert.match(x.originalColorSha256,/^[a-f0-9]{64}$/,x.path);
@@ -175,7 +177,9 @@ for(const g of archiveGroups)for(const l of ['en','uk','ru'])assert.ok(g.title[l
 const {historicalPeople}=await atlasModule('src/historical-people.ts');
 const {historicalRelations}=await atlasModule('src/historical-relations.ts');assert.equal(historicalRelations.length,12);const personIds=new Set(historicalPeople.map(p=>p.id));for(const r of historicalRelations){assert.ok(personIds.has(r.a)&&personIds.has(r.b)&&r.a!==r.b);for(const l of ['en','uk','ru'])assert.ok(r.label[l]);assert.ok(Number.isInteger(r.source))}
 assert.equal(historicalPeople.length,15);assert.equal(new Set(historicalPeople.map(x=>x.id)).size,15);
-assert.equal(historicalPeople.filter(p=>p.portrait).length,historicalPortraits.length);
+assert.equal(historicalPeople.filter(p=>p.portrait).length,historicalPeople.length,'All historical figures must have portraits');
+assert.equal(historicalPortraits.length,historicalPeople.length);
+for(const a of historicalPortraits){const p=historicalPeople.find(x=>x.id===a.id);assert.ok(p&&p.portrait==='map/'+a.path,a.id);if(a.origin==='source-bestiary-study')assert.equal(Number(p.source.match(/\d+$/)?.[0]),a.sourceBestiaryNumber,a.id);assert.equal(a.thumbnail.path,a.path.replace('/portraits/','/thumbs/'),a.id);assert.deepEqual([a.width,a.height,a.thumbnail.width,a.thumbnail.height],[1122,1402,448,560],a.id)}
 for(const p of historicalPeople){hasAsset(p.art);if(p.portrait){hasAsset(p.portrait);assert.ok(historicalPortraits.some(a=>a.id===p.id&&'map/'+a.path===p.portrait),p.id);}assert.ok(p.source.startsWith('WEND bestiary'));for(const id of p.placeIds)assert.ok(ids.has(id),id);for(const l of ['en','uk','ru']){assert.ok(p.name[l].length&&p.role[l].length&&p.summary[l].length);if(p.spoiler)assert.ok(p.spoiler[l].length)}}
 
 const codexJS=ts.transpileModule(readFileSync('src/codex.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
