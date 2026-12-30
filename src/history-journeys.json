@@ -1326,6 +1326,63 @@
           "spoiler": "low"
         }
       ]
+    },
+    {
+      "id": "history-person-jibraitas-payne",
+      "subject": {
+        "kind": "hero",
+        "id": "jibraitas-payne"
+      },
+      "order": "thematic",
+      "stops": [
+        {
+          "entryId": "psd-65",
+          "episode": {
+            "en": "The Paynes were nobles of Yanden’s Crown of War. Their family came from Echo on the border of Niiz and Yanden; Echo itself does not have a precise atlas marker.",
+            "ru": "Пейны служили Короне Войны Яндена. Семья происходила из Эхо на границе Нииза и Яндена. Отдельной точной отметки Эхо на карте нет.",
+            "uk": "Пейни служили Короні Війни Яндена. Родина походила з Ехо на кордоні Ніїзу та Яндена. Окремої точної позначки Ехо на мапі немає."
+          },
+          "spoiler": "none"
+        },
+        {
+          "entryId": "psd-76",
+          "episode": {
+            "en": "A branch of the house moved to the Union during the conflict among noble families. Here Jibraitas took the path of an edild at the Cathedral of the High Moon.",
+            "ru": "Часть рода перебралась в Объединение во время междоусобиц. Здесь Джибраитас избрал путь эдильда Собора Высокого Месяца.",
+            "uk": "Частина роду перебралася до Об'єднання під час міжусобиць. Тут Джібраїтас обрав шлях едільда Собору Високого Місяця."
+          },
+          "spoiler": "none"
+        },
+        {
+          "entryId": "psd-148",
+          "episode": {
+            "en": "The Payne family once opposed the Temple of Amligelme and later reached an agreement with its knights. This is a family connection, not evidence of Jibraitas’ personal visit.",
+            "ru": "Род Пейнов некогда выступал против храма Амлигельме, а затем заключил договор с храмовниками. Это связь семьи, а не свидетельство личного визита Джибраитаса.",
+            "uk": "Рід Пейнів колись виступав проти храму Амлігельме, а згодом уклав угоду з храмовниками. Це зв'язок родини, а не свідчення особистого візиту Джібраїтаса."
+          },
+          "spoiler": "none"
+        }
+      ],
+      "title": {
+        "en": "Jibraitas Payne",
+        "ru": "Джибраитас Пейн",
+        "uk": "Джібраїтас Пейн"
+      },
+      "summary": {
+        "en": "The Payne family came from Echo, a town on the border of Niiz and Yanden, and served the Crown of War. During the upheavals between noble houses a branch moved to the Union. Jibraitas became an edild of the Cathedral of the High Moon, followed Hel Naren and sought to be unlike his cruel father. The bestiary remembers his belief in honourable combat.",
+        "ru": "Род Пейнов происходил из Эхо, города на границе Нииза и Яндена, и служил Короне Войны. Во время междоусобиц часть семьи перебралась в Объединение. Джибраитас стал эдильдом Собора Высокого Месяца, следовал Хель Нарену и стремился не повторять жестокости отца. Бестиарий рассказывает о его вере в честный бой.",
+        "uk": "Рід Пейнів походив з Ехо, міста на кордоні Ніїзу та Яндена, і служив Короні Війни. Під час міжусобиць частина родини перебралася до Об'єднання. Джібраїтас став едільдом Собору Високого Місяця, шанував Хель Нарена і прагнув не повторювати жорстокості батька. Бестіарій розповідає про його віру в чесний бій."
+      },
+      "mood": {
+        "en": "Edild of the Cathedral of the High Moon",
+        "ru": "Эдильд Собора Высокого Месяца",
+        "uk": "Едільд Собору Високого Місяця"
+      },
+      "cover": "psd-76",
+      "coverArt": "map/history/portraits/jibraitas-payne.webp",
+      "sourceRefs": [
+        "WEND bestiary · 55"
+      ]
     }
   ]
 }

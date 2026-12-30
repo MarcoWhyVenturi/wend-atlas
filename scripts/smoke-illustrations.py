@@ -99,7 +99,7 @@ with sync_playwright() as p:
   page.locator('#searchInput').fill('Vitol Aranai Riddon')
   page.locator('.search-result').filter(has_text='Vitol Aranai Riddon').first.click()
   archive=page.locator('dialog.chronology-dialog');archive.wait_for(state='visible')
-  assert len(portraits)==15 and archive.locator('.archive-person--portrait').count()==len(portraits)
+  assert len(portraits)>=16 and archive.locator('.archive-person--portrait').count()==len(portraits)
   assert archive.locator('.archive-person').count()==len(portraits)
   assert archive.locator('.archive-person-spoiler').count()==0
   for lang in ['uk','ru','en']:

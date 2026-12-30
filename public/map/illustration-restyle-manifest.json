@@ -1,5 +1,5 @@
 {
-  "version": "0.167.0",
+  "version": "0.172.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -3009,39 +3009,47 @@
       "id": "torhen-sigrid",
       "category": "history-portrait",
       "path": "history/portraits/torhen-sigrid.webp",
-      "sha256": "1d96e1f2e6a23e13c57d9d3c5c03e5deef80090702d8aa0bede8e40db653965d",
-      "bytes": 254068,
+      "sha256": "2a07994def8d8585ac808d43b94d8c530eed7ac4fc6bbe365deba0978f8ef6d3",
+      "bytes": 214328,
       "width": 1122,
       "height": 1402,
       "thumbnail": {
         "path": "history/thumbs/torhen-sigrid.webp",
-        "sha256": "9c24490375dd59cb4bddd3000aa326308a10db79836779204217e7e2133e1b9d",
-        "bytes": 40622,
         "width": 448,
-        "height": 560
+        "height": 560,
+        "sha256": "93cb68ad1b2638a37f459bf9e0e1b185a3702068b1312dd6c4fd410b27d3a4a7",
+        "bytes": 39534
       },
-      "revision": "0.166.0",
+      "revision": "0.172.0",
       "origin": "source-bestiary-study",
-      "sourceBestiaryNumber": 34
+      "sourceBestiaryNumber": 34,
+      "previousColorRevisions": [],
+      "previousSha256": "1d96e1f2e6a23e13c57d9d3c5c03e5deef80090702d8aa0bede8e40db653965d",
+      "sourceHeraldryPath": "3d/crests/psd-68.png",
+      "sourceHeraldrySha256": "e7d9f5d2a636074699a2d0fc1765b8f015b686c414519cc1baa7a3fcc33fe163"
     },
     {
       "id": "ivrilyan",
       "category": "history-portrait",
       "path": "history/portraits/ivrilyan.webp",
-      "sha256": "7c2705726ed363d64af4f1350426f3092b07827c23d33ffda4270b65ad022df9",
-      "bytes": 200602,
+      "sha256": "ef88f06828a25733e263ea68228fb14c383994a77d06a01c0ba8e873631715ab",
+      "bytes": 197750,
       "width": 1122,
       "height": 1402,
       "thumbnail": {
         "path": "history/thumbs/ivrilyan.webp",
-        "sha256": "b946aba5f9f96f22811fffdc2f6d465070bfb416cf06789db448029be845a428",
-        "bytes": 36046,
         "width": 448,
-        "height": 560
+        "height": 560,
+        "sha256": "ddfd9f53e64a3aee5017f62d7875fa2e791f4a3c8760bb32601c68b3edc90c70",
+        "bytes": 37066
       },
-      "revision": "0.166.0",
+      "revision": "0.172.0",
       "origin": "source-bestiary-study",
-      "sourceBestiaryNumber": 37
+      "sourceBestiaryNumber": 37,
+      "previousColorRevisions": [],
+      "previousSha256": "7c2705726ed363d64af4f1350426f3092b07827c23d33ffda4270b65ad022df9",
+      "sourceHeraldryPath": "3d/crests/psd-70.png",
+      "sourceHeraldrySha256": "e60d815631577595119a76565be1a521683c35f2c27291978fd63cc7d2fbc140"
     },
     {
       "id": "vilgerd-ostvin",
@@ -3240,6 +3248,25 @@
       "revision": "0.166.0",
       "origin": "source-bestiary-study",
       "sourceBestiaryNumber": 64
+    },
+    {
+      "id": "jibraitas-payne",
+      "category": "history-portrait",
+      "path": "history/portraits/jibraitas-payne.webp",
+      "sha256": "e447ed25a62847797399d8ad6babd8f3940f8f55ab2202a3eab6c1904e302c19",
+      "bytes": 220086,
+      "width": 1122,
+      "height": 1402,
+      "thumbnail": {
+        "path": "history/thumbs/jibraitas-payne.webp",
+        "sha256": "6a72f31081e7bc7b103ab4e7f6e02ce7619c6b943ac96f16c483f5f53d9f3346",
+        "bytes": 35354,
+        "width": 448,
+        "height": 560
+      },
+      "revision": "0.172.0",
+      "origin": "source-bestiary-study",
+      "sourceBestiaryNumber": 55
     }
   ]
 }

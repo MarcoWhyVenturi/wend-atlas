@@ -350,6 +350,57 @@
       "sources": [
         26
       ]
+    },
+    {
+      "id": "house-payne",
+      "kind": "faction",
+      "name": {
+        "en": "House Payne",
+        "ru": "Дом Пейнов",
+        "uk": "Дім Пейнів"
+      },
+      "summary": {
+        "en": "A noble house from Echo that serves Yanden’s Crown of War. Its struggle with the subordinate House Einhorn ended in renewed allegiance and an alliance.",
+        "ru": "Знатный род из Эхо на службе Короны Войны. Противостояние с вассальным домом Айнхорнов закончилось новой присягой и союзом.",
+        "uk": "Знатний рід з Ехо на службі Корони Війни. Протистояння з васальним домом Айнхорнів завершилося новою присягою та союзом."
+      },
+      "sources": [
+        55
+      ]
+    },
+    {
+      "id": "house-einhorn",
+      "kind": "faction",
+      "name": {
+        "en": "House Einhorn",
+        "ru": "Дом Айнхорнов",
+        "uk": "Дім Айнхорнів"
+      },
+      "summary": {
+        "en": "The Einhorns were standard-bearers of House Payne. After their unsuccessful revolt, the families renewed their allegiance and became allied within the Crown of War.",
+        "ru": "Айнхорны были знаменосцами дома Пейнов. После неудачного восстания роды возобновили присягу и стали союзниками в землях Короны Войны.",
+        "uk": "Айнхорни були прапороносцями дому Пейнів. Після невдалого повстання роди поновили присягу й стали союзниками на землях Корони Війни."
+      },
+      "sources": [
+        55
+      ]
+    },
+    {
+      "id": "cathedral-high-moon",
+      "kind": "faction",
+      "name": {
+        "en": "Cathedral of the High Moon",
+        "ru": "Собор Высокого Месяца",
+        "uk": "Собор Високого Місяця"
+      },
+      "summary": {
+        "en": "A religious institution whose edilds are recorded in the bestiary. Jibraitas Payne belonged to this order and followed Hel Naren.",
+        "ru": "Религиозная организация, эдильды которой упоминаются в бестиарии. Джибраитас Пейн принадлежал к этому ордену и следовал Хель Нарену.",
+        "uk": "Релігійна організація, едільди якої згадані в бестіарії. Джібраїтас Пейн належав до цього ордену й шанував Хель Нарена."
+      },
+      "sources": [
+        55
+      ]
     }
   ],
   "edges": [
@@ -1109,6 +1160,56 @@
       },
       "source": "archive",
       "sourceEntry": "battlefield-bassena"
+    },
+    {
+      "a": "jibraitas-payne",
+      "b": "house-payne",
+      "label": {
+        "en": "Family member",
+        "ru": "Представитель рода",
+        "uk": "Представник роду"
+      },
+      "source": 55
+    },
+    {
+      "a": "jibraitas-payne",
+      "b": "cathedral-high-moon",
+      "label": {
+        "en": "Edild of the cathedral",
+        "ru": "Эдильд собора",
+        "uk": "Едільд собору"
+      },
+      "source": 55
+    },
+    {
+      "a": "house-payne",
+      "b": "house-einhorn",
+      "label": {
+        "en": "Renewed alliance",
+        "ru": "Возобновленный союз",
+        "uk": "Відновлений союз"
+      },
+      "source": 55
+    },
+    {
+      "a": "house-payne",
+      "b": "psd-65",
+      "label": {
+        "en": "Crown of War allegiance",
+        "ru": "Служба Короне Войны",
+        "uk": "Служба Короні Війни"
+      },
+      "source": 55
+    },
+    {
+      "a": "house-payne",
+      "b": "psd-148",
+      "label": {
+        "en": "Family treaty with the temple",
+        "ru": "Договор рода с храмом",
+        "uk": "Угода роду з храмом"
+      },
+      "source": 55
     }
   ]
 }

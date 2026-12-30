@@ -47,6 +47,18 @@ with sync_playwright() as p:
   graph.locator('[data-ency-lang=en]').click();focus('Tsiven Riddon');neighbor('lirika-riddon');graph.locator('[data-ency-action=record]').click();graph.wait_for(state='hidden');assert archive.is_visible();assert archive.locator('#history-person-lirika-riddon').is_visible()
   open_node('lirika-riddon');focus('Lirika Riddon');graph.locator('[data-ency-action=home]').click();neighbor('psd-76');focus('The Union');graph.locator('[data-ency-action=record]').click();graph.wait_for(state='hidden');archive.wait_for(state='hidden');assert page.locator('#panelContent').get_by_text('The Union',exact=True).first.is_visible()
   print('PASS all three languages and direct biography/map navigation',flush=True)
+  search_person('Jibraitas Payne');open_node('jibraitas-payne');focus('Jibraitas Payne')
+  assert graph.locator('.ency-stage [data-ency-focus="house-payne"]').count()==1
+  assert graph.locator('.ency-stage [data-ency-focus="cathedral-high-moon"]').count()==1
+  screenshots('jibraitas-network.png');close()
+  card=archive.locator('#history-person-jibraitas-payne')
+  card.locator('[data-archive-journey]').click()
+  page.wait_for_function("document.querySelector('#panelContent .historical-episode')?.textContent.includes('Paynes were nobles')")
+  page.locator('#panelContent [data-tour-action=next]').click()
+  page.wait_for_function("document.querySelector('#panelContent .historical-episode')?.textContent.includes('Jibraitas took the path')")
+  page.locator('#journeyHud [data-tour-action=exit]').click()
+  print('PASS expanded archive, sourced Payne relations and historical journey',flush=True)
+
   page.set_viewport_size({'width':430,'height':932});page.goto(url+'?mode=2d&lang=en&view=.5,.5,2',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden',timeout=180000);search_person('Tsiven Riddon');open_node('tsiven-riddon');focus('Tsiven Riddon')
   assert graph.evaluate('e=>e.scrollWidth<=e.clientWidth+2');screenshots('tsiven-network-mobile.png')
   neighbor('lirika-riddon');focus('Lirika Riddon');assert graph.evaluate('e=>e.scrollWidth<=e.clientWidth+2');close();assert archive.is_visible()
