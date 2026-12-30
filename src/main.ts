@@ -695,11 +695,23 @@ async function shareView(){
   try{await navigator.clipboard.writeText(url.href);$('photoHint').textContent=t('viewCopied')}
   catch{input.focus();input.select();$('photoHint').textContent=t('viewCopyManual')}
 }
+function parseSharedView(){
+  const parts=sharedParams.get('view')?.split(',').map(Number);
+  return parts?.length===3&&parts.every(Number.isFinite)&&parts[0]>=0&&parts[0]<=1&&parts[1]>=0&&parts[1]<=1&&parts[2]>=.72&&parts[2]<=(sharedParams.get('mode')==='2d'?14:MAX_3D_ZOOM)?parts:undefined;
+}
+function primeShared3DView(){
+  // Begin the explicit regional camera before asynchronous terrain loading;
+  // otherwise the initial global draw compiles unrelated overview variants
+  // and holds a second shader reflection/link hitch at the requested zoom.
+  if(fallback||sharedParams.get('mode')!=='3d')return;
+  const parts=parseSharedView();if(!parts)return;
+  scene?.focus(parts[0],parts[1],parts[2],1);
+  const angle=sharedParams.get('angle')?.split(',').map(Number);if(angle?.length===2&&angle.every(Number.isFinite))scene?.setAngle?.(angle[0],angle[1]);
+}
 function restoreSharedView(){
   if(initialViewSet)return false;
-  const raw=sharedParams.get('view'),entryId=sharedParams.get('entry'),entry=entryId?byId.get(entryId):undefined;
-  const parts=raw?.split(',').map(Number);
-  const valid=parts?.length===3&&parts.every(Number.isFinite)&&parts[0]>=0&&parts[0]<=1&&parts[1]>=0&&parts[1]<=1&&parts[2]>=.72&&parts[2]<=(sharedParams.get('mode')==='2d'?14:MAX_3D_ZOOM);
+  const entryId=sharedParams.get('entry'),entry=entryId?byId.get(entryId):undefined;
+  const parts=parseSharedView(),valid=!!parts;
   if(!valid&&!entry)return false;
   initialViewSet=true;
   setMode(!fallback&&sharedParams.get('mode')==='3d'?'3d':sharedParams.get('mode')==='2d'||fallback?'2d':mode);
@@ -862,6 +874,7 @@ try{
   scene.setLocale?.(lang);scene.setLighting?.(atlasLight);scene.setGraphics?.(atlasGraphics);
   syncSceneMode();refreshMarkers(true);for(const [k,v] of Object.entries(layers))scene.setLayer(k,v);
   setMode(fallback?'2d':'3d');
+  primeShared3DView();
   window.setTimeout(()=>{if(!$('sceneLoading').hidden){$('loadingFlat').hidden=false;$('loadingFlat').title=t('loadingSlow')}},8000);
 }catch(err){console.warn('Relief unavailable, using original map',err);installFallback()}
 window.addEventListener('pagehide',()=>{stopJourneyTimer();scene?.dispose();audio?.dispose()});
