@@ -7,6 +7,7 @@ import './check-emaritt-geometry.mjs';
 import './check-ulgenton-geometry.mjs';
 import './check-revirrium-geometry.mjs';
 import './check-hvella-geometry.mjs';
+import './check-rizerial-geometry.mjs';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { createHash } from 'node:crypto';

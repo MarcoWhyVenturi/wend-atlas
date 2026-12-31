@@ -1,3 +1,4 @@
+import {fitRizerialLevels} from './scene-rizerial-terraces'
 import {fitHvellaLevels} from './scene-hvella-terraces'
 import {fitRevirriumLevels} from './scene-revirrium-terraces'
 import {fitEmarittLevels} from './scene-emaritt-terraces'
@@ -976,7 +977,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
-       if(mode==='3d'&&(m.id==='psd-144'||m.id==='psd-164'||m.id==='psd-180')&&e.terrace&&'districtTops' in e.terrace&&e.terrace.districtTops){(m.id==='psd-144'?fitEmarittLevels:m.id==='psd-164'?fitRevirriumLevels:fitHvellaLevels)(e.model,e.terrace.top,e.terrace.districtTops);e.button.dataset.modelDistrictLevels=JSON.stringify(e.terrace.districtTops);e.button.dataset.modelDistrictGround='native-terraces'}
+       if(mode==='3d'&&(m.id==='psd-144'||m.id==='psd-164'||m.id==='psd-180'||m.id==='psd-179')&&e.terrace&&'districtTops' in e.terrace&&e.terrace.districtTops){(m.id==='psd-144'?fitEmarittLevels:m.id==='psd-164'?fitRevirriumLevels:m.id==='psd-180'?fitHvellaLevels:fitRizerialLevels)(e.model,e.terrace.top,e.terrace.districtTops);e.button.dataset.modelDistrictLevels=JSON.stringify(e.terrace.districtTops);e.button.dataset.modelDistrictGround='native-terraces'}
        if(mapData&&(cityKind(k)||sourceRegisteredModels.has(m.id)||terrainApproachIds.has(m.id)||m.id==='psd-172')){
          const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
          if(!grounded)waterAnchored++;else if(!land(m.x,m.y))groundedCorrections++
