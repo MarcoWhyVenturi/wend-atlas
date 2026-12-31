@@ -14,14 +14,16 @@ s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root/'dist')))
 url=f'http://127.0.0.1:{s.server_port}/'
 def ck(ok,msg):assert ok,msg;print('PASS:',msg,flush=True)
 with sync_playwright() as p:
- b=p.chromium.launch(**({'executable_path':os.environ['WEND_CHROMIUM']} if os.getenv('WEND_CHROMIUM') else {}),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+ args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
+ if os.getenv('WEND_HARDWARE')=='1':args=['--no-sandbox','--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist','--disable-software-rasterizer']
+ b=p.chromium.launch(**({'executable_path':os.environ['WEND_CHROMIUM']} if os.getenv('WEND_CHROMIUM') else {}),headless=True,args=args)
  page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce');page.set_default_timeout(180000);errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda e:errors.append(e.text) if e.type=='error' and 'favicon' not in e.text else None)
  def open_site(id,xy):
   page.goto(url+f'?mode=3d&lang=en&view={xy},36&angle=.95,-.42&entry={id}&light=day',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden')
   page.wait_for_function("(id)=>document.querySelector('.wend-world-render').dataset.closeFraming===id",arg=id)
   return page.locator('.wend-world-render')
- r=open_site('psd-131','.6976,.6318')
+ r=open_site('psd-131','.6956785,.616425')
  page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.cameraTargetHeight)>1.1")
  ck(True,'Actual selected-city framing lifts the camera to Vigerval’s skyline')
  page.screenshot(path=str(out/'vigerval-close.png'))
