@@ -11,9 +11,11 @@ const yanteymTerrainOutline=yanteymDryOutline.map(([x,z]):Point=>{const a=THREE.
 const outlines:Record<string,Point[]>={
  'psd-140':[[-.55,-.48],[.41,-.48],[.55,-.02],[.53,.37],[.13,.49],[-.13,.49],[-.53,.37],[-.55,-.02]],
  'psd-163':yanteymTerrainOutline,
+ 'psd-150':[[-.49,.11],[-.32,-.34],[.30,-.34],[.49,.11],[.07,.43],[-.07,.43]],
+ 'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
  const pts=outlines[id];if(!pts)return
  const sample=(x:number,z:number)=>elevation(cx+x/width,cy+z/height)
@@ -23,7 +25,7 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  const boundary:Point[]=[]
  for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(c-a,d-b)/.065);for(let j=0;j<n;j++){const x=THREE.MathUtils.lerp(a,c,j/n),z=THREE.MathUtils.lerp(b,d,j/n);boundary.push([x,z]);top=Math.max(top,sample(x,z))}}
  top+=.018
- const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-140',coastal=id==='psd-163'
+ const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-140'||id==='psd-150'||id==='psd-143',coastal=id==='psd-163'
  const wall=new THREE.MeshStandardMaterial({color:woodland?'#6b7160':coastal?'#86775d':'#98836b',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.004,roughness:.95,side:THREE.DoubleSide})
  const coping=new THREE.MeshStandardMaterial({color:woodland?'#838373':coastal?'#b8a688':'#ab9880',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.003,roughness:.95,side:THREE.DoubleSide})
  const floor=new THREE.MeshStandardMaterial({color:woodland?'#787b6a':coastal?'#a39578':'#9c8d76',map:paving?.map,bumpMap:paving?.bumpMap,bumpScale:.003,roughness:.96,side:THREE.DoubleSide})
@@ -39,6 +41,21 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
    tri([0,top,0],[u,top,v],[x,top,z],floor,true)
    quad([x,base,z],[u,next,v],[u,rim,v],[x,rim,z],wall)
    quad([x,rim,z],[u,rim,v],[u,top,v],[x,top,z],coping)
+ }
+ // Nafaret's market gate overlooks the original road junction. A short
+ // masonry staircase descends to the existing ground without moving that road.
+ if(id==='psd-143'){
+   const x=.077,start=.345,end=.432,steps=4
+   const bottom=Math.max(sample(-x,end),sample(x,end),sample(0,end))+.009
+   for(let i=0;i<steps;i++){
+     const z0=THREE.MathUtils.lerp(start,end,i/steps),z1=THREE.MathUtils.lerp(start,end,(i+1)/steps)
+     const y0=THREE.MathUtils.lerp(top,bottom,i/steps),y1=THREE.MathUtils.lerp(top,bottom,(i+1)/steps)
+     const a=sample(-x,z0)-.008,b=sample(x,z0)-.008,c=sample(x,z1)-.008,d=sample(-x,z1)-.008
+     tri([-x,y0,z0],[x,y0,z1],[x,y0,z0],floor,true);tri([-x,y0,z0],[-x,y0,z1],[x,y0,z1],floor,true)
+     quad([-x,y1,z1],[x,y1,z1],[x,y0,z1],[-x,y0,z1],coping)
+     quad([-x,a,z0],[-x,d,z1],[-x,y0,z1],[-x,y0,z0],wall)
+     quad([x,b,z0],[x,y0,z0],[x,y0,z1],[x,c,z1],wall)
+   }
  }
  let triangles=0
  for(const [m,b]of batches){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,m);mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);triangles+=b.p.length/9}

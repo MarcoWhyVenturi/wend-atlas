@@ -62,7 +62,7 @@ const nativeLabelClasses=new Set(['world-title','ocean','regional','occupation-l
 const occupationIds=new Set(['author-export-108','author-export-129'])
 const originalAngles:Record<string,number>={'author-export-0':7,'author-export-2':-6,'author-export-3':13,'author-export-25':48,'author-export-34':46,'author-export-67':-47,'author-export-68':35,'author-export-77':-20,'author-export-82':-65,'author-export-84':-18,'author-export-94':17,'author-export-95':-7,'author-export-97':-15,'supp-irvainen-lands':7}
 const glyphRects=settlementGlyphs as Record<string,number[]>
-const sourceRegisteredModels=new Set(['psd-142','psd-148','psd-152','psd-156','psd-166','psd-174','psd-159','psd-140','psd-153','psd-135','psd-163'])
+const sourceRegisteredModels=new Set(['psd-142','psd-148','psd-152','psd-156','psd-166','psd-174','psd-159','psd-140','psd-153','psd-135','psd-163','psd-150','psd-143'])
 const glyphAnchor=(m:AtlasMarker,zoom:number)=>{const r=glyphRects[m.id];return zoom>=1.45&&r?{x:r[0]+r[2]*.5,y:r[1]+r[3]*.32}:{x:m.x,y:m.y}}
 const nameLookup=localizedNames as Record<string,{ru:string;uk:string}>
 function labelVisible(id:string,level:number,mode:'2d'|'3d',layers:Record<string,boolean>){

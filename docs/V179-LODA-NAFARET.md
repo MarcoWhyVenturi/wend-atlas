@@ -1,0 +1,11 @@
+# v0.179 - Native Loda Outpost and Nafaret
+
+The source map's printed labels occupy different positions from the physical settlement glyphs. The actual before screenshots show Loda straddling a native road and Nafaret's timber dock over grass with the town blocking the road junction. Both models are now registered to the exact original glyph centers, with source coordinate records, 2D map, lore and illustrations unchanged.
+
+- Loda: label [.6883003492433062,.5458843159065628], physical glyph center [.6879885,.523798]. Original fortress model preserved (11,357 triangles). Old 952 / 3,934 projected vertices within two pixels of native roads (24.2%); new zero. All 2,504 low model vertex records inside the source-registered polygonal foundation, zero wet/river/road overlap.
+- Nafaret: label [.6108847497089639,.5650723025583982], physical glyph center [.61084,.5538965]. Original five townhouses and antiquarian stalls retained; floating dock removed. Compact stone enclosure, four small towers and open gate reflect the original walled source glyph. New model 33,682 triangles. Old 4,391 / 7,147 unique projected vertices within two pixels of the native road (61.4%); new 0 / 12,461. All 2,484 low vertex records inside the dry stone foundation. Four-step local gate approach connects down to the actual road edge without changing or obstructing the native road core.
+- Static raster tests: 30,425 dry, road/river-clear terrace probes across four towns; 5,151 more dry stair probes, maximum native road alpha 76 (only soft edge).
+- Actual native RTX 3070 D3D11 before/after scenes at label 25x and glyph 36x: both cities reached 60 FPS median in the final matched samples, 40,822 road triangles / 13,476 river triangles / 9 bridges / 64 fields, no afloat settlement anchors. Regression verifies actual model geometry, exact native 3D and original 2D Travel, all four terraces and no JS/HTTP errors. Nafaret gallery thumbnail captured from actual WebGL studio, not concept art.
+- Remaining Eskop and Irbil were surveyed but not modified here: Eskop needs a separately designed riverbank layout rather than a blind translation; Irbil already has intentional pier contact with water.
+
+No source raster, place records, arts, river road alignment or public publication changed.
