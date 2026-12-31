@@ -1,3 +1,4 @@
+import {fitVigervalPlacement} from './vigerval-layout'
 import {fitKarvePlacement} from './karve-layout'
 import {fitMetronusPlacement} from './metronus-layout'
 import {fitSeismitPlacement} from './seismit-layout'
@@ -903,8 +904,8 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
      const show=markerVisible(m,detailZoom,layerStates,mode)||e.button.dataset.tour==='true'||e.button.dataset.selected==='true'
      if(m.id==='author-export-36'&&strategy&&e.model&&!e.model.userData.passRegistered){const prior=e.model;const next=yandenPassModel();next.userData.atlasId=m.id;disposeModel(prior);e.model=next;worldObjects.add(next)}
      if(m.id==='psd-131'&&e.model){
-       if(strategy&&!vigervalPlatform){vigervalPlatformXY=visual;vigervalPlatform=createVigervalPlatform(visual.x,visual.y,W,H,elevation,land,e.model.scale.x);worldObjects.add(vigervalPlatform.group)}
-       if(vigervalPlatform){vigervalPlatform.group.visible=mode==='3d'&&show&&zoom>=1.38;y=mode==='3d'?vigervalPlatform.top:0;root.dataset.vigervalPlatformHeight=vigervalPlatform.top.toFixed(3);root.dataset.vigervalPlatformTriangles=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.triangles:0);root.dataset.vigervalMasonryDepth=String(vigervalPlatform.masonryDepth);root.dataset.vigervalCausewayButtresses=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.causewayButtresses:0)}
+       if(strategy&&!vigervalPlatform){vigervalPlatformXY=visual;vigervalPlatform=createVigervalPlatform(visual.x,visual.y,W,H,elevation,land,e.model.scale.x,strategy.material.uniforms.materialGranite.value as THREE.Texture);worldObjects.add(vigervalPlatform.group)}
+       if(vigervalPlatform){vigervalPlatform.group.visible=mode==='3d'&&show&&zoom>=1.38;y=mode==='3d'?vigervalPlatform.top-.015:0;root.dataset.vigervalPlatformHeight=vigervalPlatform.top.toFixed(3);root.dataset.vigervalPlatformTriangles=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.triangles:0);root.dataset.vigervalMasonryDepth=String(vigervalPlatform.masonryDepth);root.dataset.vigervalCausewayButtresses=String(mode==='3d'&&vigervalPlatform.group.visible?vigervalPlatform.causewayButtresses:0)}
        const close=mode==='3d'&&quality!=='low'&&zoom>=16&&show&&Math.hypot(worldX(visual.x)-controls.target.x,worldZ(visual.y)-controls.target.z)<5;
        if(close&&!vigervalCathedralReady()&&!vigervalCathedralFailed())void preloadVigervalCathedral();
        const authored=close&&vigervalCathedralReady();
@@ -982,6 +983,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
+       if(mode==='3d'&&m.id==='psd-131'&&vigervalPlatform){fitVigervalPlacement(e.model);e.button.dataset.modelNativeFit='vigerval-glyph';e.button.dataset.modelScale=e.model.scale.x.toFixed(5)}
        if(mode==='3d'&&m.id==='psd-173'&&e.terrace){fitKarvePlacement(e.model,e.terrace.top);e.button.dataset.modelNativeFit='karve-glyph';e.button.dataset.modelScale=e.model.scale.x.toFixed(5)}
        if(mode==='3d'&&m.id==='psd-181'&&e.terrace){fitMetronusPlacement(e.model);e.button.dataset.modelNativeFit='metronus-glyph';e.button.dataset.modelScale=e.model.scale.x.toFixed(5)}
        if(mode==='3d'&&m.id==='psd-141'&&e.terrace){fitSeismitPlacement(e.model);e.button.dataset.modelNativeFit='seismit-glyph';e.button.dataset.modelScale=e.model.scale.x.toFixed(5)}
@@ -990,7 +992,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
          const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
          if(!grounded)waterAnchored++;else if(!land(m.x,m.y))groundedCorrections++
          e.button.dataset.modelGrounded=grounded?'true':'false'
-         if(m.id==='psd-148'||m.id==='psd-174'||m.id==='psd-172'||m.id==='psd-159'||isSilentRuin(m.id)||nativeTownCoreRadius[m.id]){e.button.dataset.modelAnchor=JSON.stringify([visual.x,visual.y]);e.button.dataset.modelLabelAnchor=JSON.stringify([m.x,m.y]);e.button.dataset.modelSource=sourceRegisteredModels.has(m.id)?'native-glyph':'authored-label'}
+         if(m.id==='psd-131'||m.id==='psd-148'||m.id==='psd-174'||m.id==='psd-172'||m.id==='psd-159'||isSilentRuin(m.id)||nativeTownCoreRadius[m.id]){e.button.dataset.modelAnchor=JSON.stringify([visual.x,visual.y]);e.button.dataset.modelLabelAnchor=JSON.stringify([m.x,m.y]);e.button.dataset.modelSource=sourceRegisteredModels.has(m.id)?'native-glyph':'authored-label'}
        }
        if(m.id==='author-export-36'){e.model.visible=mode==='3d'&&layerStates.terrain!==false&&zoom>=1.38;e.model.scale.setScalar(1);root.dataset.yandenPassPieces=String(e.model.visible?e.model.userData.passPieces??0:0);root.dataset.yandenPassTriangles=String(e.model.visible?e.model.userData.passTriangles??0:0)}
        else if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}

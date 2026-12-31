@@ -12,7 +12,7 @@ class Quiet(SimpleHTTPRequestHandler):
 s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT/'dist')));Thread(target=s.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{s.server_port}/'
 def ck(ok,msg):assert ok,msg;print('PASS:',msg,flush=True)
 def get(page,q):page.goto(url+q,wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden');return page.locator('.wend-world-render')
-close='?mode=3d&lang=en&view=.6976,.6318,36&angle=.95,-.42&entry=psd-131&light=day'
+close='?mode=3d&lang=en&view=.6956785,.616425,36&angle=.95,-.42&entry=psd-131&light=day'
 try:
  with sync_playwright() as p:
   b=p.chromium.launch(**({'executable_path':os.environ['WEND_CHROMIUM']} if os.getenv('WEND_CHROMIUM') else {}),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
@@ -21,7 +21,7 @@ try:
   get(page,'?mode=3d&lang=en');ck(not req,'Overview does not load optional cathedral geometry')
   root=get(page,close);page.wait_for_function("document.querySelector('.wend-world-render').dataset.signatureCathedral==='1'")
   ck(len(req)==1,'Exactly one actual authored GLB is loaded at close Vigerval')
-  ck(0.7<float(root.get_attribute('data-vigerval-platform-height'))<1.1 and float(root.get_attribute('data-vigerval-masonry-depth'))<=.17 and int(root.get_attribute('data-vigerval-platform-triangles'))>100,'Real terrain-conforming fortified foundation supports Vigerval on the slope')
+  ck(.9<float(root.get_attribute('data-vigerval-platform-height'))<1.5 and .2<float(root.get_attribute('data-vigerval-masonry-depth'))<1.2 and int(root.get_attribute('data-vigerval-platform-triangles'))>100,'Real terrain-conforming fortified foundation supports Vigerval on the slope')
   ck(int(root.get_attribute('data-vigerval-causeway-buttresses'))>0,'Terrain-fitted causeway buttresses: '+root.get_attribute('data-vigerval-causeway-buttresses'))
   page.wait_for_timeout(700);page.screenshot(path=str(out/'vigerval-city-day.png'))
   page.locator('button[data-light=night]').click();page.wait_for_function("document.querySelector('.wend-world-render').dataset.localLanterns==='2'")

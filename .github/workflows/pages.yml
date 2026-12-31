@@ -161,6 +161,8 @@ jobs:
         include:
           - name: Vigerval cathedral
             script: smoke-vigerval-cathedral.py
+          - name: Vigerval source-registered cliff and road approach
+            script: smoke-vigerval-placement.py
           - name: Arkheit gate
             script: smoke-arkheit-gate.py
           - name: chimney smoke
