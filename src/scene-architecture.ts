@@ -1082,15 +1082,35 @@ function irbilSailorsVillage(g:Sculpt,p:Palette,k:number){
 }
 
 function riverTown(g:Sculpt,p:Palette,k:number){
- road(g,p,-.04,0,.14,.73);road(g,p,0,.17,.67,.13)
- house(g,p,-.25,-.08,.18,.25,.16,.13,-.10,true,k)
- house(g,p,.23,-.19,.22,.30,.18,.12,.08,true,k+1)
- house(g,p,.045,.16,.31,.27,.23,.17,0,true,k+2)
- squareTower(g,p,-.25,.21,.106,.27,false,k)
- for(let j=0;j<5;j++)g.b('wood',p.wood,-.16+j*.045,.044,.35,.04,.026,.16)
- g.b('wood',p.wood,.22,.14,.30,.025,.28,.03)
- g.b('wood',p.wood,.22,.14,.22,.025,.28,.03)
- g.rod('metal',p.metal,V(.19,.139,.18),V(.19,.139,.36),.008)
+ // Compact dry core east of the author's road, within the source glyph.
+ p={...p,wall:'#99988b',trim:'#d1c4a9',shadow:'#697068',roof:'#596963',wood:'#684e3c',floor:'#a39d88'}
+ const q=g.at(.38,0,-.035)
+ q.b('stone',p.shadow,0,.013,0,.31,.026,.46)
+ road(q,p,0,.015,.075,.41);road(q,p,-.14,.015,.188,.07)
+ house(q,p,-.054,-.146,.145,.16,.16,.095,-.04,true,k)
+ house(q,{...p,roof:'#775e49'},.127,-.105,.145,.18,.175,.105,.08,true,k+1)
+ house(q,p,-.065,.125,.15,.165,.145,.088,0,true,k+2)
+ squareTower(q,p,.126,.122,.09,.27,false,k+1)
+ q.b('wood','#957657',.085,.047,.012,.05,.05,.076)
+ q.c('wood','#8d7455',.105,.032,.057,.023,.060)
+}
+function eskopBankMill(p:Palette,k:number){
+ const g=new Sculpt(),x=.365,z=.325
+ g.b('stone',p.shadow,0,-.042,0,.188,.084,.16)
+ house(g,{...p,roof:'#56665e'},0,0,.17,.17,.18,.115,0,true,k+2)
+ const mill=bake(g.root);mill.name='eskop-bank-mill';mill.position.set(x,0,z)
+ const support=new Sculpt()
+ // The axle approaches the mill from the bank; two tall posts carry it,
+ // with the paddle wheel itself independent for continuous rotation.
+ for(const dz of [-.056,.056]){
+   support.b('wood',p.wood,0,-.075,dz,.022,.205,.022)
+   support.b('wood',p.shadow,0,.006,dz,.04,.019,.04)
+   support.rod('wood',p.wood,V(0,-.145,dz),V(-.045,-.075,dz),.007)
+ }
+ support.rod('wood',p.wood,V(0,0,-.31),V(0,0,.081),.009)
+ const mount=bake(support.root);mount.name='eskop-wheel-mount';mount.rotation.y=.526;mount.position.set(.150,.129,.258)
+ const wheel=waterWheel(p);wheel.position.set(0,0,0);mount.add(wheel);mill.add(mount)
+ return mill
 }
 function waterWheel(p:Palette){
  const g=new Sculpt(),r=.122
@@ -2611,7 +2631,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='verd-coastal-ruins')verdRuins(g,p,k);else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(waterWheel(p));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port','samora-dry-town','imp-colony','irbil-sailors-village','yanteym-island-harbor'].includes(arch);templates.set(key,baked)
+  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='river-town')baked.add(eskopBankMill(p,k));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port','samora-dry-town','imp-colony','irbil-sailors-village','yanteym-island-harbor'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

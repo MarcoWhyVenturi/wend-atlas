@@ -652,6 +652,22 @@
         781
       ],
       "revision": "0.123.0"
+    },
+    "psd-133": {
+      "file": "landmarks/psd-133.webp",
+      "sha256": "76edb4d44815e4fb431a01517af0913fe2ec276061c45eb5fba6516f26a18183",
+      "sourceCapture": "psd-133-studio.png",
+      "captureSize": [
+        791,
+        477
+      ],
+      "crop": [
+        0,
+        3,
+        791,
+        474
+      ],
+      "revision": "0.180.0"
     }
   }
 }

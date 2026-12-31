@@ -1,0 +1,10 @@
+# v0.180 - Eskop: dry riverbank town and working mill
+
+The former miniature was placed at the center of its printed label, not its original town glyph. It straddled the tributary on the source map: 2,414 of 4,627 projected positions (52.2%) fell in the river mask, and 826 (17.9%) were on/within two source pixels of the road. Simply moving the old miniature to the glyph would obstruct the source road, so the revised layout keeps the source-registered center [.7111815,.6374245] and the physical buildings on the dry east side, above a compact retaining terrace and short stair approach.
+
+- Core town: 4,042 unique projected positions, zero road, wet, or river overlaps; every low vertex within the dry terrace. Mill house: 1,095 projected positions, zero wet, road or river overlaps.
+- Wheel: all 382 projected points on the native river; 57 of 62 support/axle positions intentionally intersect river mask. No new road or river raster, shoreline or settlement record. Actual measured paddle immersion 0.02395 world units relative to native raised river surface. Wheel animation confirmed live while reduced motion is disabled.
+- Live map label reads above dry buildings; 2D travel still uses the original printed label [.7112922002328289,.649888765294772]. Source road stays clear. 14,496 model triangles; river geometry, roads, nine bridges and 64 fields intact.
+- Actual RTX 3070 D3D11 matched label 25x and glyph 36x captures: median 60 FPS in both baseline and candidate. Not a general performance guarantee.
+- All five native foundation regression assertions passed: 38,159 dry terrace probes, 5,151 additional Nafaret stair probes, 5,151 Eskop stair probes, exact 2D/3D travel, expected studio models, no JS/HTTP errors; own test teardown was interrupted after PASS. Separate gallery and animation regression passed in all three languages.
+- Gallery includes the new exact WebGL studio capture (59 total exhibits, 34 landmarks); no new conceptual claims or art confusion. Asset and original source hashes checked. Public version unchanged.

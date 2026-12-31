@@ -11,16 +11,18 @@ const yanteymTerrainOutline=yanteymDryOutline.map(([x,z]):Point=>{const a=THREE.
 const outlines:Record<string,Point[]>={
  'psd-140':[[-.55,-.48],[.41,-.48],[.55,-.02],[.53,.37],[.13,.49],[-.13,.49],[-.53,.37],[-.55,-.02]],
  'psd-163':yanteymTerrainOutline,
+ 'psd-133':[[.29,-.36],[.70,-.36],[.71,-.16],[.70,.25],[.52,.30],[.17,.30],[.17,-.16]],
  'psd-150':[[-.49,.11],[-.32,-.34],[.30,-.34],[.49,.11],[.07,.43],[-.07,.43]],
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
  const pts=outlines[id];if(!pts)return
  const sample=(x:number,z:number)=>elevation(cx+x/width,cy+z/height)
  const contains=(x:number,z:number)=>pts.every(([a,b],i)=>{const [c,d]=pts[(i+1)%pts.length];return (c-a)*(z-b)-(d-b)*(x-a)>=-1e-9})
- let top=sample(0,0)
+ const center:Point=id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
+ let top=sample(...center)
  for(let z=-.66;z<=.66;z+=.025)for(let x=-.72;x<=.72;x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
  const boundary:Point[]=[]
  for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(c-a,d-b)/.065);for(let j=0;j<n;j++){const x=THREE.MathUtils.lerp(a,c,j/n),z=THREE.MathUtils.lerp(b,d,j/n);boundary.push([x,z]);top=Math.max(top,sample(x,z))}}
@@ -38,7 +40,7 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  for(let i=0;i<boundary.length;i++){
    const [x,z]=boundary[i],[u,v]=boundary[(i+1)%boundary.length],base=Math.min(top-.025,sample(x,z)-.025),next=Math.min(top-.025,sample(u,v)-.025),rim=top-.023
    maxExposed=Math.max(maxExposed,top-sample(x,z),top-sample(u,v))
-   tri([0,top,0],[u,top,v],[x,top,z],floor,true)
+   tri([center[0],top,center[1]],[u,top,v],[x,top,z],floor,true)
    quad([x,base,z],[u,next,v],[u,rim,v],[x,rim,z],wall)
    quad([x,rim,z],[u,rim,v],[u,top,v],[x,top,z],coping)
  }
@@ -55,6 +57,21 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
      quad([-x,y1,z1],[x,y1,z1],[x,y0,z1],[-x,y0,z1],coping)
      quad([-x,a,z0],[-x,d,z1],[-x,y0,z1],[-x,y0,z0],wall)
      quad([x,b,z0],[x,y0,z0],[x,y0,z1],[x,c,z1],wall)
+   }
+ }
+ // The dry terrace is east of Eskop's road. An engraved stone stair
+ // links the small square to the untouched curve of the original track.
+ if(id==='psd-133'){
+   const half=.077,start=.17,end=.025,steps=4
+   const bottom=Math.max(sample(end,-half),sample(end,half),sample(end,0))+.009
+   for(let i=0;i<steps;i++){
+     const x0=THREE.MathUtils.lerp(start,end,i/steps),x1=THREE.MathUtils.lerp(start,end,(i+1)/steps)
+     const y0=THREE.MathUtils.lerp(top,bottom,i/steps),y1=THREE.MathUtils.lerp(top,bottom,(i+1)/steps)
+     const a=sample(x0,-half)-.008,b=sample(x0,half)-.008,c=sample(x1,half)-.008,d=sample(x1,-half)-.008
+     tri([x0,y0,-half],[x1,y0,-half],[x1,y0,half],floor,true);tri([x0,y0,-half],[x1,y0,half],[x0,y0,half],floor,true)
+     quad([x1,y1,-half],[x1,y1,half],[x1,y0,half],[x1,y0,-half],coping)
+     quad([x0,a,-half],[x1,d,-half],[x1,y0,-half],[x0,y0,-half],wall)
+     quad([x0,b,half],[x0,y0,half],[x1,y0,half],[x1,c,half],wall)
    }
  }
  let triangles=0

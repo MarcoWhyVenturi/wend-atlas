@@ -1,4 +1,4 @@
-"""Regression of Community of Ebb / Okfurt / Loda / Nafaret native glyph terraces."""
+"""Regression of Community of Ebb / Okfurt / Loda / Nafaret / Eskop native glyph terraces."""
 from pathlib import Path
 from PIL import Image
 import json,re,sys,os
@@ -9,7 +9,7 @@ from functools import partial
 root=Path(__file__).resolve().parents[1]; maproot=root/'public/map'
 labels={x['id']:x['xy'] for x in json.loads((root/'src/atlas-public.json').read_text(encoding='utf8'))['labels']}
 glyphs=json.loads((root/'src/settlement-glyphs.json').read_text(encoding='utf8'))
-places={'psd-140':([.5823632130384168,.6421023359288098],[.56958,.60476,.022949,.040131],'woodland-hall',16714),'psd-153':([.80034924330617,.37486095661846497],[.789307,.34251,.020996,.033598],'gothic',25097),'psd-150':([.6883003492433062,.5458843159065628],[.678711,.503966,.018555,.039664],'loda-border-outpost',11357),'psd-143':([.6108847497089639,.5650723025583982],[0.60376,0.542697,0.01416,0.022399],'nafaret-curio-town',33682)}
+places={'psd-140':([.5823632130384168,.6421023359288098],[.56958,.60476,.022949,.040131],'woodland-hall',16714),'psd-153':([.80034924330617,.37486095661846497],[.789307,.34251,.020996,.033598],'gothic',25097),'psd-150':([.6883003492433062,.5458843159065628],[.678711,.503966,.018555,.039664],'loda-border-outpost',11357),'psd-143':([.6108847497089639,.5650723025583982],[0.60376,0.542697,0.01416,0.022399],'nafaret-curio-town',33682),'psd-133':([.7112922002328289,.649888765294772],[0.703369,0.623892,0.015625,0.027065],'river-town',14496)}
 land=Image.open(maproot/'3d/elevation.png').convert('RGBA'); geo=Image.open(maproot/'3d/geography.png').convert('RGBA'); roads=Image.open(maproot/'roads.png').convert('RGBA')
 layer=next(l for l in json.loads((maproot/'layers.json').read_text(encoding='utf8')) if l['id']=='roads')
 assert (layer['x'],layer['y'],layer['width'],layer['height'])==(690,479,3349,1507)
@@ -24,7 +24,7 @@ for id,(label,glyph,archetype,tris) in places.items():
     for i in range(91):
         for j in range(91):
             lx,lz=a+(b-a)*i/90,c+(d-c)*j/90
-            if id in ('psd-150','psd-143') and any((u-x0)*(lz-z0)-(v-z0)*(lx-x0)<-1e-9 for (x0,z0),(u,v) in zip(pts,pts[1:]+pts[:1])):continue
+            if id in ('psd-150','psd-143','psd-133') and any((u-x0)*(lz-z0)-(v-z0)*(lx-x0)<-1e-9 for (x0,z0),(u,v) in zip(pts,pts[1:]+pts[:1])):continue
             xx=x+lx/W; yy=y+lz/H
             assert pix(land,xx,yy)[1]>190 and pix(geo,xx,yy)[0]==0,(id,xx,yy)
             u,v=round(xx*4608-layer['x']),round(yy*2411-layer['y'])
@@ -40,6 +40,16 @@ for i in range(101):
         assert roads.getpixel((u,v))[3]<195, (xx,yy) # touches the soft native road edge only
         steps+=1
 print('PASS: dry Nafaret stair approach;',steps,'probes do not obstruct native road core',flush=True)
+x,y=anchors['psd-133'];steps=0
+for i in range(101):
+    for j in range(51):
+        xx=x+(.025+(.17-.025)*i/100)/W; yy=y+(-.077+.154*j/50)/H
+        assert pix(land,xx,yy)[1]>190 and pix(geo,xx,yy)[0]==0
+        u,v=round(xx*4608-layer['x']),round(yy*2411-layer['y'])
+        assert roads.getpixel((u,v))[3]<195
+        steps+=1
+print('PASS: dry Eskop approach;',steps,'probes preserve road core',flush=True)
+assert pix(geo,x+.60/W,y+.68/H)[0]>200
 if '--static-only' in sys.argv:sys.exit(0)
 from playwright.sync_api import sync_playwright
 class Quiet(SimpleHTTPRequestHandler):
@@ -58,16 +68,19 @@ try:
             marker=page.locator(f'.wend-map-marker[data-id={id}]');marker.wait_for(state='visible');page.wait_for_function("id=>document.querySelector('.wend-map-marker[data-id='+id+']')?.dataset.modelTerrace==='native-terrain'",arg=id)
             assert marker.get_attribute('data-model-grounded')=='true' and marker.get_attribute('data-model-source')=='native-glyph' and int(marker.get_attribute('data-model-terrace-triangles'))>0
             assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-anchor')),anchors[id])) and json.loads(marker.get_attribute('data-model-label-anchor'))==label
+            if id=='psd-133':
+                assert marker.get_attribute('data-model-mill-ground')=='native-riverbank'
+                assert .001<float(marker.get_attribute('data-model-wheel-depth'))<.09
             world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40822' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13476' and world.get_attribute('data-water-anchored-settlements')=='0'
             assert world.get_attribute('data-local-field-suppression')=='1' and world.get_attribute('data-local-field-suppression-extra')=='1' and int(world.get_attribute('data-field-plots'))==64
             page.screenshot(path=str(out/(id+'-native.png')))
             page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first;assert canvas.get_attribute('data-archetype')==archetype and int(canvas.get_attribute('data-triangles'))==tris
-            if id=='psd-143':
+            if id in ('psd-143','psd-133'):
                 style=page.add_style_tag(content='.model-stage-kicker,.model-viewer-tools,.model-gesture{visibility:hidden!important}')
                 canvas.screenshot(path=str(out/(id+'-studio.png')));style.evaluate('e=>e.remove()')
             page.keyboard.press('Escape');dialog.wait_for(state='hidden')
             def coord(xy):page.wait_for_function("xy=>document.querySelector('#coordsText').textContent.includes('X '+(xy[0]*100).toFixed(1))&&document.querySelector('#coordsText').textContent.includes('Y '+(xy[1]*100).toFixed(1))",arg=xy)
             page.locator('#mode2d').click();page.locator('[data-action=focus]').click();coord(label);page.locator('#mode3d').click();page.locator('[data-action=focus]').click();coord(anchors[id])
-        assert not errors,errors;print('PASS: all four source anchors, expected inspector geometry, field clearance, native roads and 2D/3D Travel',flush=True);browser.close()
+        assert not errors,errors;print('PASS: all five source anchors, expected inspector geometry, field clearance, native roads and 2D/3D Travel',flush=True);browser.close()
 finally:
     server.shutdown();server.server_close()
