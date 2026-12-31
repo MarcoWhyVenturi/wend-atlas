@@ -1,3 +1,4 @@
+import {hvellaQuayBearing,hvellaQuayLength} from './hvella-layout'
 import {revirriumQuayBearing} from './revirrium-layout'
 import {ulgentonQuayBearing} from './ulgenton-layout'
 import * as THREE from 'three'
@@ -21,16 +22,17 @@ export function createHonarHarbors(o:Options){
   // Do not accidentally choose the narrower eastern inlet just because it
   // is a few pixels closer to the city graphic.
   if(place.id==='psd-182'){angle=THREE.MathUtils.degToRad(ulgentonQuayBearing);d=edge(cx,cz,angle)}
+  if(place.id==='psd-180'){angle=THREE.MathUtils.degToRad(hvellaQuayBearing);d=edge(cx,cz,angle)}
   if(place.id==='psd-164'){angle=THREE.MathUtils.degToRad(revirriumQuayBearing);d=edge(cx,cz,angle)}
   if(d>3.1)continue
   const port=new THREE.Group();port.name=place.id==='psd-164'?'Revirrium – surveyed former-capital quays':place.id==='psd-180'?'Hvella · shoreline jetties':'Ulgenton · fortified stone quay';port.position.set(cx,0,cz);port.rotation.y=angle;group.add(port)
   const dx=Math.sin(angle),dz=Math.cos(angle),tx=Math.cos(angle),tz=-Math.sin(angle),from=(x:number,z:number)=>[cx+tx*x+dx*z,cz+tz*x+dz*z] as const
-  const fullQuay=place.id==='psd-182'||place.id==='psd-164',slots=place.id==='psd-164'?[-.23,0,.23]:place.id==='psd-182'?[-.34,0,.34]:[-.19,.19];let built=0,walks=0;const launches:{x:number;z:number}[]=[]
+  const fullQuay=place.id==='psd-182'||place.id==='psd-164',linkedQuay=fullQuay||place.id==='psd-180',slots=place.id==='psd-164'?[-.23,0,.23]:place.id==='psd-182'?[-.34,0,.34]:[-.19,.19];let built=0,walks=0;const launches:{x:number;z:number}[]=[]
   for(let n=0;n<slots.length;n++){const x=slots[n],p=from(x,0);let shoreline=edge(p[0],p[1],angle);if(shoreline>3.0)continue
    const landward=from(x,shoreline-.11),seaward=from(x,shoreline+.34);
    if(!isLand(landward[0],landward[1])||isLand(seaward[0],seaward[1]))continue
-   if(fullQuay&&[-.095,.095].some(offset=>{const land=from(x+offset,shoreline-.11),sea=from(x+offset,shoreline+.48);return !isLand(...land)||isLand(...sea)}))continue
-   const h=Math.max(.076,Math.min(.17,ground(landward[0],landward[1])+.02)),width=fullQuay?.19:.15,length=fullQuay?.54:.40,deckStart=shoreline-.09,deckEnd=shoreline+length,deckCenter=(deckStart+deckEnd)/2
+   if(linkedQuay&&[-1,1].some(side=>{const offset=side*(fullQuay?.095:.075),land=from(x+offset,shoreline-.11),sea=from(x+offset,shoreline+(fullQuay?.48:hvellaQuayLength-.04));return !isLand(...land)||isLand(...sea)}))continue
+   const h=Math.max(.076,Math.min(.17,ground(landward[0],landward[1])+.02)),width=fullQuay?.19:.15,length=fullQuay?.54:hvellaQuayLength,deckStart=shoreline-.09,deckEnd=shoreline+length,deckCenter=(deckStart+deckEnd)/2
    // Stone launch step follows the shore. Timber supported by actual piles
    // descends to the water, with individual plank seams and edge guards.
    mesh(port,box,stone,x,h*.5,shoreline-.11,width+.09,h+.025,.22)
@@ -44,13 +46,13 @@ export function createHonarHarbors(o:Options){
   }
   // An actual shore-following path connects the western launch steps.
   // Every sampled strip corner must remain on the native dry coast.
-  if(fullQuay)for(let i=1;i<launches.length;i++){
+  if(linkedQuay)for(let i=1;i<launches.length;i++){
     const a=launches[i-1],b=launches[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),n=Math.ceil(len/.025),nx=dz/len*.035,nz=-dx/len*.035
     const at=(t:number,side:number)=>{const x=a.x+dx*t+nx*side,z=a.z+dz*t+nz*side,w=from(x,z);return {x,z,y:ground(...w)+.014,dry:isLand(...w)}}
     let clear=true;for(let j=0;j<=n;j++)for(const side of [-1,0,1])if(!at(j/n,side).dry)clear=false;if(!clear)continue
     const positions:number[]=[];const v=(p:ReturnType<typeof at>)=>[p.x,p.y,p.z]
     for(let j=0;j<n;j++){const l=at(j/n,-1),r=at(j/n,1),ll=at((j+1)/n,-1),rr=at((j+1)/n,1);positions.push(...v(l),...v(ll),...v(rr),...v(l),...v(rr),...v(r))}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();geo.push(g);const path=new THREE.Mesh(g,stone);path.name=place.id==='psd-164'?'Revirrium dry waterfront walkway':'Ulgenton dry waterfront walkway';path.receiveShadow=true;port.add(path);walks++
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();geo.push(g);const path=new THREE.Mesh(g,stone);path.name=place.id==='psd-164'?'Revirrium dry waterfront walkway':place.id==='psd-180'?'Hvella dry waterfront walkway':'Ulgenton dry waterfront walkway';path.receiveShadow=true;port.add(path);walks++
   }
   if(built)data.push({id:place.id,model:port,x:a.x,y:a.y,piers:built,walks});else port.removeFromParent()
  }

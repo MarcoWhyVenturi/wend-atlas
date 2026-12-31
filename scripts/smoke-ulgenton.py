@@ -105,7 +105,7 @@ try:
   marker=page.locator('.wend-map-marker[data-id=psd-182]');marker.wait_for(state='visible');page.wait_for_function("document.querySelector('.wend-map-marker[data-id=psd-182]')?.dataset.modelTerrace==='native-terrain'")
   assert marker.get_attribute('data-model-grounded')=='true' and marker.get_attribute('data-model-source')=='native-glyph'
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-anchor')),[x,y])) and json.loads(marker.get_attribute('data-model-label-anchor'))==label['xy']
-  world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40822' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13476' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='63'
+  world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40822' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13476' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='62'
   page.wait_for_function("document.querySelector('.wend-world-render').dataset.honarPiers==='3'&&document.querySelector('.wend-world-render').dataset.honarPierWalks==='2'")
   page.screenshot(path=str(out/'psd-182-native.png'))
   page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first

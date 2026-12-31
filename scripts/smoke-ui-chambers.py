@@ -59,7 +59,7 @@ with sync_playwright() as p:
  idis_view=page.locator('dialog.model-viewer');idis_view.locator('canvas').wait_for(state='visible')
  check(idis_view.locator('#modelTitle').inner_text()=='Ruined Peak of Idis' and int(idis_view.locator('canvas').get_attribute('data-triangles'))>15000,'The new gallery exhibit opens the exact detailed geometry')
  page.keyboard.press('Escape');gallery.wait_for(state='visible')
- for ident,archetype in [('psd-144','emaritt-mining-town'),('psd-151','mountain-town'),('psd-177','mountain-town'),('psd-179','honar-town'),('psd-180','honar-port'),('psd-182','ulgenton-coastal-ward')]:
+ for ident,archetype in [('psd-144','emaritt-mining-town'),('psd-151','mountain-town'),('psd-177','mountain-town'),('psd-179','honar-town'),('psd-180','hvella-terraced-courts'),('psd-182','ulgenton-coastal-ward')]:
   regional=gallery.locator('.model-index-card [data-model-index-id='+ident+']')
   regional.scroll_into_view_if_needed()
   check(regional.count()==1 and regional.locator('img').evaluate('async e=>{await e.decode();return e.naturalWidth===610}'),'Regional gallery native preview: '+ident)

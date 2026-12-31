@@ -780,6 +780,22 @@
         477
       ],
       "revision": "0.188.0"
+    },
+    "psd-180": {
+      "file": "landmarks/psd-180.webp",
+      "sha256": "fb3895899d8195b8bc0ebcef0fd8f52eefe755304e75c9fc2ea158f924ad8181",
+      "sourceCapture": "psd-180-studio.png",
+      "captureSize": [
+        791,
+        543
+      ],
+      "crop": [
+        0,
+        50,
+        791,
+        543
+      ],
+      "revision": "0.189.0"
     }
   }
 }

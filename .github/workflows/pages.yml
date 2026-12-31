@@ -199,6 +199,8 @@ jobs:
             script: smoke-ulgenton.py
           - name: Revirrium native former-capital districts and quays
             script: smoke-revirrium.py
+          - name: Hvella native shaded courts and northern quays
+            script: smoke-hvella.py
           - name: Verd source-registered coastal ruins
             script: smoke-verd-ruins.py
           - name: Yanteym native island harbor
