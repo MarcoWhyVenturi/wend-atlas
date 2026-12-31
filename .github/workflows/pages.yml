@@ -193,6 +193,8 @@ jobs:
             script: smoke-ludvil-town.py
           - name: Community of Ebb and Okfurt source glyph terraces
             script: smoke-native-town-terraces.py
+          - name: Emaritt independent mining terraces
+            script: smoke-emaritt.py
           - name: Verd source-registered coastal ruins
             script: smoke-verd-ruins.py
           - name: Yanteym native island harbor

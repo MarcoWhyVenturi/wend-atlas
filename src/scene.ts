@@ -1,3 +1,4 @@
+import {fitEmarittLevels} from './scene-emaritt-terraces'
 import {setYandenPassGround,yandenPassModel} from './scene-yanden-crossing'
 import * as THREE from 'three'
 import {createSettlementContacts} from './scene-contact'
@@ -778,7 +779,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  // coordinates (not a new route). Laiti's one-sided road lies SW at ~230
  // degrees, Kollos's nearest approach at ~119; neither is a through-road
  // on both sides of the authored landmark anchor.
- const highlandRoadFacing:Record<string,number>={'psd-144':60,'psd-151':44,'psd-177':138,'psd-149':230,'psd-167':119}
+ const highlandRoadFacing:Record<string,number>={'psd-144':0,'psd-151':44,'psd-177':138,'psd-149':230,'psd-167':119}
  const terrainApproachIds=new Set(['psd-149','psd-167']),mapApronGeometries=new Set<THREE.BufferGeometry>()
  function fitLandmarkApron(model:THREE.Group,id:string){
    if(!strategy||mode!=='3d'||!model.visible||!terrainApproachIds.has(id)||model.userData.mapApronFitted)return
@@ -973,6 +974,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
+       if(mode==='3d'&&m.id==='psd-144'&&e.terrace&&'districtTops' in e.terrace&&e.terrace.districtTops){fitEmarittLevels(e.model,e.terrace.top,e.terrace.districtTops);e.button.dataset.modelDistrictLevels=JSON.stringify(e.terrace.districtTops);e.button.dataset.modelDistrictGround='native-terraces'}
        if(mapData&&(cityKind(k)||sourceRegisteredModels.has(m.id)||terrainApproachIds.has(m.id)||m.id==='psd-172')){
          const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
          if(!grounded)waterAnchored++;else if(!land(m.x,m.y))groundedCorrections++

@@ -22,16 +22,16 @@ with sync_playwright() as p:
  for lang in ['uk','ru','en']:
   gallery.locator(f'[data-model-index-lang={lang}]').click()
   assert gallery.locator('.model-index-card').count()==38
-  for id in ['psd-160','psd-170','psd-154']:assert gallery.locator(f'[data-model-index-id="{id}"]').count()==1
+  for id in ['psd-160','psd-170','psd-154','psd-144']:assert gallery.locator(f'[data-model-index-id="{id}"]').count()==1
  assert gallery.locator('.model-index-card img').evaluate_all("async es=>{await Promise.all(es.map(e=>{e.loading='eager';return e.decode()}));return es.every(e=>e.naturalWidth>0)}")
  gallery.locator('[data-model-index-id=psd-160]').scroll_into_view_if_needed()
  page.screenshot(path=str(OUT/'rata-shtavern-gallery.png'))
- for id,arch,tris in [('psd-160','rata-civic-town',11634),('psd-170','shtavern-forest-town',13612),('psd-154','rineilan-bassena-town',11710)]:
+ for id,arch,tris in [('psd-160','rata-civic-town',11634),('psd-170','shtavern-forest-town',13612),('psd-154','rineilan-bassena-town',11710),('psd-144','emaritt-mining-town',22593)]:
   card=gallery.locator(f'[data-model-index-id="{id}"]');assert card.locator('img').evaluate("async e=>{await e.decode();return e.naturalWidth===610}")
   card.click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');c=dialog.locator('canvas').first
   assert c.get_attribute('data-archetype')==arch and int(c.get_attribute('data-triangles'))==tris
   page.screenshot(path=str(OUT/(id+'-inspector.png')));page.keyboard.press('Escape');gallery.wait_for(state='visible')
  assert not errors,errors
- print('PASS: 63 real exhibits; 38 landmark thumbnails decoded; three towns in three languages and exact studio geometry',flush=True)
+ print('PASS: 63 real exhibits; 38 landmark thumbnails decoded; four towns in three languages and exact studio geometry',flush=True)
  page.close();b.close()
 s.shutdown()

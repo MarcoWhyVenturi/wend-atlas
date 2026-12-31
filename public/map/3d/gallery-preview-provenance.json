@@ -559,19 +559,19 @@
     },
     "psd-144": {
       "file": "landmarks/psd-144.webp",
-      "sha256": "d8f6e68031149bc6825427157cf6f3494f76c30e4810139decbe830cdbe2e0d7",
+      "sha256": "3c36962174272d207f5ad103db0680c52c0c93430d307f1f316c049896c517b1",
       "sourceCapture": "psd-144-studio.png",
       "captureSize": [
-        1314,
-        781
+        791,
+        569
       ],
       "crop": [
         0,
-        0,
-        1314,
-        781
+        50,
+        791,
+        569
       ],
-      "revision": "0.129.0"
+      "revision": "0.185.0"
     },
     "psd-177": {
       "file": "landmarks/psd-177.webp",
