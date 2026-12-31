@@ -1,3 +1,4 @@
+import {createHelziverTerraces} from './scene-helziver-terraces'
 import {hearthScale,hearthPad,hearthApproach} from './hearth-layout'
 import {createIndependentTerraces} from './scene-revirrium-terraces'
 import {createOsgroveTerraces} from './scene-osgrove-terraces'
@@ -29,8 +30,9 @@ const outlines:Record<string,Point[]>={
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
+ if(id==='psd-177')return createHelziverTerraces(cx,cy,width,height,elevation)
  if(id==='psd-176')return createIndependentTerraces(cx,cy,width,height,elevation,{name:'Cold Hearth dry village terrace',scale:hearthScale,districts:[hearthPad],baseId:hearthPad.id,wallColor:'#85877e',floorColor:'#a7aea6',roads:[hearthApproach],links:[]})
  if(id==='psd-165')return createOsgroveTerraces(cx,cy,width,height,elevation)
  if(id==='psd-179')return createRizerialTerraces(cx,cy,width,height,elevation)

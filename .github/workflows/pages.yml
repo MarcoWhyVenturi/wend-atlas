@@ -207,6 +207,8 @@ jobs:
             script: smoke-osgrove.py
           - name: Cold Hearth source snowfield and native village
             script: smoke-hearth.py
+          - name: Helziver native hill courts and source road
+            script: smoke-helziver.py
           - name: Source-audited Staver forest and genuine inland lakes
             script: smoke-staver-mask.py
           - name: Verd source-registered coastal ruins
