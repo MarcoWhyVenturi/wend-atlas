@@ -15,5 +15,5 @@ export function fitSeismitPlacement(model:THREE.Group){
  model.userData.lanternAnchors=(model.userData.lanternAnchors??[]).map((a:{position:number[];priority:number})=>({...a,position:[a.position[0]+x,a.position[1],a.position[2]+z]}))
  model.userData.chimneyAnchors=(model.userData.chimneyAnchors??[]).map((a:number[])=>[a[0]+x,a[1],a[2]+z])
  model.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(model,true)
- model.userData.atlasLift=b.max.y-model.position.y+.085;model.userData.seismitMapFitted=true
+ model.userData.atlasLift=b.max.y-model.position.y+.085;model.userData.mapVisualOffset=seismitShift.slice();model.userData.seismitMapFitted=true
 }

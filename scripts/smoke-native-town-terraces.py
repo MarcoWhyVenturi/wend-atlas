@@ -84,8 +84,8 @@ try:
                 assert marker.get_attribute('data-model-mill-ground')=='native-riverbank'
                 assert .001<float(marker.get_attribute('data-model-wheel-depth'))<.09
             world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40886' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13480' and world.get_attribute('data-water-anchored-settlements')=='0'
-            assert world.get_attribute('data-local-field-suppression')=='1' and world.get_attribute('data-local-field-suppression-extra')=='4' and int(world.get_attribute('data-field-plots'))==61
-            assert json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180']
+            assert world.get_attribute('data-local-field-suppression')=='1' and world.get_attribute('data-local-field-suppression-extra')=='5' and int(world.get_attribute('data-field-plots'))==60
+            assert json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
             page.screenshot(path=str(out/(id+'-native.png')))
             page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first;assert canvas.get_attribute('data-archetype')==archetype and int(canvas.get_attribute('data-triangles'))==tris
             if id in ('psd-143','psd-133','psd-160','psd-170','psd-154','psd-139'):

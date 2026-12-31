@@ -209,6 +209,8 @@ jobs:
             script: smoke-hearth.py
           - name: Seismit native capital, preserved authored merchant hall
             script: smoke-seismit-placement.py
+          - name: Metronus native domed capital and source road
+            script: smoke-metronus-placement.py
           - name: Helziver native hill courts and source road
             script: smoke-helziver.py
           - name: Source-audited Staver forest and genuine inland lakes
