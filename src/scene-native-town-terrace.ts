@@ -1,3 +1,4 @@
+import {createRevirriumTerraces} from './scene-revirrium-terraces'
 import {ulgentonTerraceOutline,ulgentonRoadApproach,ulgentonQuayWalk} from './ulgenton-layout'
 import {createEmarittTerraces} from './scene-emaritt-terraces'
 import * as THREE from 'three'
@@ -23,8 +24,9 @@ const outlines:Record<string,Point[]>={
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
+ if(id==='psd-164')return createRevirriumTerraces(cx,cy,width,height,elevation)
  if(id==='psd-144')return createEmarittTerraces(cx,cy,width,height,elevation)
  const pts=outlines[id];if(!pts)return
  const sample=(x:number,z:number)=>elevation(cx+x/width,cy+z/height)

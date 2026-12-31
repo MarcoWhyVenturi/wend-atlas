@@ -197,6 +197,8 @@ jobs:
             script: smoke-emaritt.py
           - name: Ulgenton native fortified city and real quays
             script: smoke-ulgenton.py
+          - name: Revirrium native former-capital districts and quays
+            script: smoke-revirrium.py
           - name: Verd source-registered coastal ruins
             script: smoke-verd-ruins.py
           - name: Yanteym native island harbor
