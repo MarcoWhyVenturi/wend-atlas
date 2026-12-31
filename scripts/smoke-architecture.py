@@ -19,7 +19,7 @@ class Quiet(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(DIST)))
 thread=Thread(target=server.serve_forever,daemon=True);thread.start()
 url=f'http://127.0.0.1:{server.server_port}/'
-models=[('Arkheit','arkheit-harbor-capital'),('Asaliy','asaliy-council'),('Fer','fer-military-citadel'),('Mirr','mirr-old-market'),('Asgin','asgin-island-capital'),('Vegeliad','vegeliad-court'),('Nafaret','lakeside-town'),('Community of Ebb','woodland-hall'),('Helziver','mountain-town'),('Rizerial','honar-town'),('Hvella','honar-port'),('Virminyon','indram-port')]
+models=[('Arkheit','arkheit-harbor-capital'),('Asaliy','asaliy-council'),('Fer','fer-military-citadel'),('Mirr','mirr-old-market'),('Asgin','asgin-island-capital'),('Vegeliad','vegeliad-court'),('Nafaret','nafaret-curio-town'),('Community of Ebb','woodland-hall'),('Helziver','helziver-mountain-courts'),('Rizerial','rizerial-academy-courts'),('Hvella','hvella-terraced-courts'),('Virminyon','indram-port')]
 try:
     with sync_playwright() as p:
         args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
@@ -47,7 +47,7 @@ try:
             dialog.wait_for(state='visible')
             canvas=dialog.locator('canvas');canvas.wait_for(state='visible')
             assert dialog.locator('#modelTitle').inner_text()==name
-            assert canvas.get_attribute('data-archetype')==archetype and int(canvas.get_attribute('data-triangles'))>5000
+            assert canvas.get_attribute('data-archetype')==archetype and int(canvas.get_attribute('data-triangles'))>5000,(name,archetype,canvas.get_attribute('data-archetype'),canvas.get_attribute('data-triangles'))
             assert dialog.locator('.model-render-error').is_hidden()
             if os.getenv('WEND_QA_SCREENSHOTS'):
                 folder=Path(os.environ['WEND_QA_SCREENSHOTS']);folder.mkdir(parents=True,exist_ok=True)

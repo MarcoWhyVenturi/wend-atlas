@@ -107,7 +107,7 @@ with sync_playwright() as p:
  check(divine.locator('.divine-node').count()==18 and divine.locator('.divine-edge').count()==10,'Pantheon graph keeps the original relationships')
  snap(page,'pantheon-web');divine.locator('[data-divine-action=close]').click()
  click_home(page,'chronology');archive=page.locator('dialog.chronology-dialog');archive.wait_for(state='visible')
- check(archive.locator('.archive-person').count()==15,'Historical archive retains all fifteen dossiers')
+ check(archive.locator('.archive-person').count()==16,'Historical archive retains all sixteen dossiers')
  snap(page,'chronology');archive.locator('[data-archive-action=close]').click()
  click_home(page,'illustrated');page.locator('[data-action=art-index]').click()
  art=page.locator('dialog.art-index-dialog');art.wait_for(state='visible');art.locator('.art-index-feature-art img').evaluate('e=>e.decode()')

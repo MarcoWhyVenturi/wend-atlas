@@ -49,7 +49,7 @@ try:
             assert dialog.locator('[data-life-id='+sample['id']+']').get_attribute('aria-pressed')=='true'
             dialog.locator('.model-close').click();dialog.wait_for(state='hidden')
             print('PASS: actual '+region+' model hover and direct inspection',flush=True)
-        page.goto(base+'?mode=3d&lang=en&view=.5417,.2143,17&angle=1.11,-.4',wait_until='domcontentloaded')
+        page.goto(base+'?mode=3d&lang=en&view=.5417,.2143,10&angle=1.11,-.4',wait_until='domcontentloaded')
         page.locator('#sceneLoading').wait_for(state='hidden');root=page.locator('.wend-world-render')
         page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.scannedCliffs)>5")
         print('PASS: actual source-mask aligned scanned coastal cliff strips',flush=True)
