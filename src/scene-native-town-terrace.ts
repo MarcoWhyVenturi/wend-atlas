@@ -1,3 +1,4 @@
+import {seismitOutline,seismitApproach,seismitShift} from './seismit-layout'
 import {createHelziverTerraces} from './scene-helziver-terraces'
 import {hearthScale,hearthPad,hearthApproach} from './hearth-layout'
 import {createIndependentTerraces} from './scene-revirrium-terraces'
@@ -18,6 +19,7 @@ const yanteymTerrainOutline=yanteymDryOutline.map(([x,z]):Point=>{const a=THREE.
  * These map-only foundations seat the unchanged collection models at their
  * registered graphic rather than letting the buildings occupy road pixels. */
 const outlines:Record<string,Point[]>={
+ 'psd-141':seismitOutline,
  'psd-140':[[-.55,-.48],[.41,-.48],[.55,-.02],[.53,.37],[.13,.49],[-.13,.49],[-.53,.37],[-.55,-.02]],
  'psd-163':yanteymTerrainOutline,
  'psd-139':[[-.29,-.25],[.29,-.25],[.29,.18],[-.29,.18]],
@@ -30,7 +32,7 @@ const outlines:Record<string,Point[]>={
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62,'psd-141':1.24}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
  if(id==='psd-177')return createHelziverTerraces(cx,cy,width,height,elevation)
  if(id==='psd-176')return createIndependentTerraces(cx,cy,width,height,elevation,{name:'Cold Hearth dry village terrace',scale:hearthScale,districts:[hearthPad],baseId:hearthPad.id,wallColor:'#85877e',floorColor:'#a7aea6',roads:[hearthApproach],links:[]})
@@ -42,9 +44,9 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  const pts=outlines[id];if(!pts)return
  const sample=(x:number,z:number)=>elevation(cx+x/width,cy+z/height)
  const contains=(x:number,z:number)=>pts.every(([a,b],i)=>{const [c,d]=pts[(i+1)%pts.length];return (c-a)*(z-b)-(d-b)*(x-a)>=-1e-9})
- const center:Point=id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
+ const center:Point=id==='psd-141'?seismitShift:id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
  let top=sample(...center)
- for(let z=-.66;z<=.66;z+=.025)for(let x=-.72;x<=.72;x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
+ for(let z=id==='psd-141'?-1.17:-.66;z<=.66;z+=.025)for(let x=-.72;x<=(id==='psd-141'?.98:.72);x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
  const boundary:Point[]=[]
  for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(c-a,d-b)/.065);for(let j=0;j<n;j++){const x=THREE.MathUtils.lerp(a,c,j/n),z=THREE.MathUtils.lerp(b,d,j/n);boundary.push([x,z]);top=Math.max(top,sample(x,z))}}
  top+=.018
@@ -64,6 +66,18 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
    tri([center[0],top,center[1]],[u,top,v],[x,top,z],floor,true)
    quad([x,base,z],[u,next,v],[u,rim,v],[x,rim,z],wall)
    quad([x,rim,z],[u,rim,v],[u,top,v],[x,top,z],coping)
+ }
+ // Seismit's original south gate meets the source junction with a narrow
+ // terrain-following approach, never flattening or redrawing the route.
+ if(id==='psd-141'){
+   const {x,half,start,end}=seismitApproach,n=15,bottom=Math.max(sample(x-half,end),sample(x+half,end),sample(x,end))+.009
+   const at=(a:number,t:number):Vertex=>{const z=THREE.MathUtils.lerp(start,end,t);return [a,Math.max(THREE.MathUtils.lerp(top,bottom,t),sample(a,z)+.009),z]}
+   for(let i=0;i<n;i++){
+      const a=at(x-half,i/n),b=at(x+half,i/n),c=at(x+half,(i+1)/n),d=at(x-half,(i+1)/n)
+      tri(a,c,b,floor,true);tri(a,d,c,floor,true)
+      quad([a[0],sample(a[0],a[2])-.008,a[2]],[d[0],sample(d[0],d[2])-.008,d[2]],d,a,wall)
+      quad([b[0],sample(b[0],b[2])-.008,b[2]],b,c,[c[0],sample(c[0],c[2])-.008,c[2]],wall)
+   }
  }
  // Nafaret's market gate overlooks the original road junction. A short
  // masonry staircase descends to the existing ground without moving that road.

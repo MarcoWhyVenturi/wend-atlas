@@ -1,3 +1,4 @@
+import {fitSeismitPlacement} from './seismit-layout'
 import {fitHelziverLevels} from './scene-helziver-terraces'
 import {fitOsgroveLevels} from './scene-osgrove-terraces'
 import {fitRizerialLevels} from './scene-rizerial-terraces'
@@ -784,7 +785,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  // coordinates (not a new route). Laiti's one-sided road lies SW at ~230
  // degrees, Kollos's nearest approach at ~119; neither is a through-road
  // on both sides of the authored landmark anchor.
- const highlandRoadFacing:Record<string,number>={'psd-144':0,'psd-151':44,'psd-177':138,'psd-149':230,'psd-167':119}
+ const highlandRoadFacing:Record<string,number>={'psd-144':0,'psd-151':44,'psd-177':0,'psd-149':230,'psd-167':119}
  const terrainApproachIds=new Set(['psd-149','psd-167']),mapApronGeometries=new Set<THREE.BufferGeometry>()
  function fitLandmarkApron(model:THREE.Group,id:string){
    if(!strategy||mode!=='3d'||!model.visible||!terrainApproachIds.has(id)||model.userData.mapApronFitted)return
@@ -979,6 +980,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
+       if(mode==='3d'&&m.id==='psd-141'&&e.terrace){fitSeismitPlacement(e.model);e.button.dataset.modelNativeFit='seismit-glyph';e.button.dataset.modelScale=e.model.scale.x.toFixed(5)}
        if(mode==='3d'&&(m.id==='psd-144'||m.id==='psd-164'||m.id==='psd-180'||m.id==='psd-179'||m.id==='psd-165'||m.id==='psd-177')&&e.terrace&&'districtTops' in e.terrace&&e.terrace.districtTops){(m.id==='psd-144'?fitEmarittLevels:m.id==='psd-164'?fitRevirriumLevels:m.id==='psd-180'?fitHvellaLevels:m.id==='psd-179'?fitRizerialLevels:m.id==='psd-177'?fitHelziverLevels:fitOsgroveLevels)(e.model,e.terrace.top,e.terrace.districtTops);e.button.dataset.modelDistrictLevels=JSON.stringify(e.terrace.districtTops);e.button.dataset.modelDistrictGround='native-terraces'}
        if(mapData&&(cityKind(k)||sourceRegisteredModels.has(m.id)||terrainApproachIds.has(m.id)||m.id==='psd-172')){
          const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
