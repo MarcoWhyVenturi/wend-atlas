@@ -1,0 +1,27 @@
+.realm-catalogue-launch{display:flex;align-items:center;gap:9px;width:100%;padding:9px;margin:9px 0 10px;border:1px solid #9c8357;background:linear-gradient(105deg,#354849,#192d36);color:#f1dfb7;text-align:left;font:inherit;cursor:pointer}
+.realm-catalogue-launch:hover,.realm-catalogue-launch:focus-visible{border-color:#f1ce80;background:#3f514f}
+.realm-catalogue-launch>span:nth-child(2){flex:1;min-width:0}.realm-catalogue-launch strong,.realm-catalogue-launch small{display:block;line-height:1.25}.realm-catalogue-launch strong{font-size:13px}.realm-catalogue-launch small{font-size:10px;color:#c6b98f;margin-top:3px}.realm-catalogue-launch>span:last-child{font-size:23px}
+.realm-catalogue-crests{display:flex;align-items:center;flex:none;margin:0 2px}.realm-catalogue-crests img{width:25px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 2px #080e12);margin-left:-8px}.realm-catalogue-crests img:first-child{margin-left:0}
+.realm-catalogue-dialog{box-sizing:border-box;width:min(1150px,calc(100vw - 32px));max-height:90dvh;margin:auto;overflow:auto;background:#172b33;border:1px solid #c09a59;padding:0;color:#f3e1b9;box-shadow:0 20px 90px #06151bd9;font-family:Georgia,serif;scrollbar-color:#847153 #152933}
+.realm-catalogue-dialog::backdrop{background:#071017cb}
+.realm-catalogue-header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:21px 25px 15px;background:linear-gradient(115deg,#30434a,#172b33 70%);border-bottom:1px solid #a68753}
+.realm-catalogue-kicker{font:700 10px/1.4 sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#d5b478}
+.realm-catalogue-header h2{font:700 clamp(26px,3.6vw,39px)/1.12 Georgia,serif;margin:6px 0;color:#f6e6c4}.realm-catalogue-header p{margin:7px 0 0;color:#ddcda9;font:15px/1.4 Georgia,serif;max-width:760px}
+.realm-catalogue-header>button{display:grid;place-items:center;flex:none;width:35px;height:35px;font:28px/1 Georgia,serif;color:#f7e4bd;background:#263c44;border:1px solid #a78756;cursor:pointer}
+.realm-catalogue-grid{padding:17px 21px 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.realm-catalogue-card{display:flex;flex-direction:column;min-width:0;padding:0;background:#1e333b;color:#efdfbc;border:1px solid #786749;text-align:left;cursor:pointer;font:inherit;box-shadow:0 3px 10px #0c171e5e;transition:border-color .15s,background .15s}
+.realm-catalogue-card:hover,.realm-catalogue-card:focus-visible{border-color:#e6c07c;background:#294248;outline:1px solid #e6c07c;outline-offset:2px}
+.realm-catalogue-picture{position:relative;display:block;aspect-ratio:16/9;width:100%;isolation:isolate;overflow:hidden;background:#263e43;border-bottom:1px solid #8a724d}.realm-catalogue-art{display:block;width:100%;height:100%;object-fit:cover}
+.realm-catalogue-picture::after{content:"";position:absolute;inset:20% 0 0;background:linear-gradient(transparent 10%,#0c1820b5 62%,#0b171ee8);pointer-events:none}
+.realm-catalogue-title{display:flex;align-items:flex-end;gap:10px;position:absolute;z-index:1;bottom:7px;left:11px;right:10px}.realm-catalogue-crest{width:52px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 4px #071015);flex:none}.realm-catalogue-title strong{font:700 clamp(18px,2vw,24px)/1.1 Georgia,serif;text-shadow:0 1px 4px #070e12;padding-bottom:8px}
+.realm-catalogue-description{display:block;padding:13px 14px 8px;color:#e2d4b8;font:14px/1.44 Georgia,serif;flex:1}
+.realm-catalogue-open{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #635a46;margin:8px 14px 0;padding:10px 0;color:#dcb97b;font:700 11px/1.2 sans-serif;letter-spacing:.02em}
+.realm-catalogue-open>span{font-size:17px;line-height:1}
+@media(max-width:850px){.realm-catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+@media(max-width:520px){.realm-catalogue-dialog{width:calc(100vw - 18px);max-height:94dvh}.realm-catalogue-header{padding:13px 13px 10px}.realm-catalogue-header p{font-size:13px}.realm-catalogue-grid{padding:11px;grid-template-columns:minmax(0,1fr);gap:12px}.realm-catalogue-description{font-size:15px}.realm-catalogue-title strong{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.realm-catalogue-card{transition:none}}
+/* Show the source enamel field, matching the 3D crest contour; text belongs to localized titles. */
+.realm-catalogue-crest,.realm-catalogue-crests img{object-fit:fill;clip-path:polygon(16.5% 32.5%,24% 29%,37% 25.5%,50% 24.6%,63% 25.5%,76% 29%,83.5% 32.5%,81% 52%,74% 70%,63% 85%,50% 98.5%,37% 85%,26% 70%,19% 52%)}
+.realm-catalogue-crest{width:78px;height:78px;margin-left:-10px;margin-right:-13px}
+.realm-catalogue-crests img{height:40px;width:40px;margin-left:-15px;margin-top:-8px}
+.realm-catalogue-crests img:first-child{margin-left:-5px}
