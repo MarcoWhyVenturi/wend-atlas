@@ -1,4 +1,5 @@
 """Native Kerrot source capital, source-mask and actual browser travel regression."""
+from qa_road_projection import road_projection_matches
 from pathlib import Path
 from PIL import Image
 import json,math,os,subprocess,sys
@@ -71,7 +72,7 @@ try:
   assert 0<float(marker.get_attribute('data-model-terrace-max-exposed'))<.4
   levels=json.loads(marker.get_attribute('data-model-district-levels'));assert set(levels)=={'market','west','south'} and len(set(levels.values()))==3 and levels['market']>levels['west'] and levels['market']>levels['south']
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-visual-anchor')),[x+dx/W,y+dz/H]))
-  assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0'
+  assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0'
   assert world.get_attribute('data-field-plots')=='60' and world.get_attribute('data-local-field-suppression-extra')=='5' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
   print('district levels',levels,flush=True)
   page.screenshot(path=str(out/'psd-132-native.png'))

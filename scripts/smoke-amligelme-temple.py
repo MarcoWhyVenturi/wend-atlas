@@ -1,4 +1,5 @@
 """Amligelme native glyph and rope approach: actual source registration and browser checks."""
+from qa_road_projection import road_projection_matches
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from threading import Thread
@@ -82,7 +83,7 @@ try:
         marker=page.locator('.wend-map-marker[data-id=psd-148]');marker.wait_for(state='visible');page.wait_for_function("()=>document.querySelector('.wend-map-marker[data-id=psd-148]')?.dataset.modelGrounded==='true'")
         assert marker.get_attribute('data-model')=='true' and marker.get_attribute('data-model-source')=='native-glyph'
         assert json.loads(marker.get_attribute('data-model-anchor'))==anchor and json.loads(marker.get_attribute('data-model-label-anchor'))==label['xy']
-        world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0'
+        world=page.locator('.wend-world-render');assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0'
         page.wait_for_timeout(3500);page.screenshot(path=str(out/'amligelme-native-glyph.png'))
         page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first;assert canvas.get_attribute('data-archetype')=='amligelme-rope-temple';assert int(canvas.get_attribute('data-triangles'))==11502 and int(canvas.get_attribute('data-animated-banners'))==0
         dialog.screenshot(path=str(out/'amligelme-inspector.png'));page.keyboard.press('Escape');dialog.wait_for(state='hidden');page.locator('#mode2d').click();assert page.locator('#mapFrame').get_attribute('data-mode')=='2d' and marker.get_attribute('data-selected')=='true'

@@ -1,4 +1,5 @@
 """Regression of Community of Ebb / Okfurt / Loda / Nafaret / Eskop / Rata / Shtavern / Rineilan native glyph terraces."""
+from qa_road_projection import road_projection_matches
 from pathlib import Path
 from PIL import Image
 import json,re,sys,os
@@ -83,7 +84,7 @@ try:
             if id=='psd-133':
                 assert marker.get_attribute('data-model-mill-ground')=='native-riverbank'
                 assert .001<float(marker.get_attribute('data-model-wheel-depth'))<.09
-            world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0'
+            world=page.locator('.wend-world-render');assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0'
             assert world.get_attribute('data-local-field-suppression')=='1' and world.get_attribute('data-local-field-suppression-extra')=='5' and int(world.get_attribute('data-field-plots'))==60
             assert json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
             page.screenshot(path=str(out/(id+'-native.png')))

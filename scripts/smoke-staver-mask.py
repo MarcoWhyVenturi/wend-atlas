@@ -1,4 +1,5 @@
 """Exact source-local winter mask repair and actual browser biome regression."""
+from qa_road_projection import road_projection_matches
 from pathlib import Path
 from PIL import Image
 from collections import deque
@@ -49,7 +50,7 @@ try:
   for id,x,y,region in targets+[('real-lake',.56,.57,'sea')]:
    page.goto(f'http://127.0.0.1:{s.server_port}/?mode=3d&lang=en&view={x},{y},36&angle=1.01,-.42&light=day',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden');world=page.locator('.wend-world-render');page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.fineTerrainTiles)>0")
    assert world.get_attribute('data-region')==region,(id,region,world.get_attribute('data-region'))
-   assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-water-anchored-settlements')=='0'
+   assert road_projection_matches(world) and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-water-anchored-settlements')=='0'
    if region=='forest':assert int(world.get_attribute('data-near-trees'))>0
    page.screenshot(path=str(out/(id+'.png')));print('PASS:',id,region,flush=True)
   assert not errors,errors;print('PASS: all five actual browser biomes and genuine lake retained',flush=True);b.close()

@@ -1,4 +1,5 @@
 """Hvella: source-road-clear shaded courts, northern quays, and actual 2D/3D travel."""
+from qa_road_projection import road_projection_matches
 from pathlib import Path
 from PIL import Image
 import json,math,os,re,subprocess,sys
@@ -118,7 +119,7 @@ try:
   assert 0<float(marker.get_attribute('data-model-terrace-max-exposed'))<.19
   assert marker.get_attribute('data-model-grounded')=='true' and marker.get_attribute('data-model-source')=='native-glyph'
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-anchor')),[x,y])) and json.loads(marker.get_attribute('data-model-label-anchor'))==label['xy']
-  world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='60' and world.get_attribute('data-local-field-suppression-extra')=='5' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
+  world=page.locator('.wend-world-render');assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='60' and world.get_attribute('data-local-field-suppression-extra')=='5' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
   page.wait_for_function("document.querySelector('.wend-world-render').dataset.honarPiers==='2'&&document.querySelector('.wend-world-render').dataset.honarPierWalks==='1'")
   page.screenshot(path=str(out/'psd-180-native.png'))
   page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first

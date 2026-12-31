@@ -1,4 +1,5 @@
 """Actual source-coast repair, exact raster delta, and real browser regression."""
+from qa_road_projection import road_projection_matches
 from pathlib import Path
 from PIL import Image
 from collections import deque
@@ -56,7 +57,7 @@ try:
    page.goto(f'http://127.0.0.1:{server.server_port}/?mode=3d&lang=en&view={x/(w-1)},{y/(h-1)},36&angle=1.01,-.42&light=day',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden');world=page.locator('.wend-world-render')
    page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.fineTerrainTiles)>0")
    assert world.get_attribute('data-region')==region,(name,world.get_attribute('data-region'))
-   assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-water-anchored-settlements')=='0'
+   assert road_projection_matches(world) and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-water-anchored-settlements')=='0'
    page.screenshot(path=str(out/(name+'.png')));print('PASS actual browser:',name,region,flush=True)
   assert not errors,errors;b.close()
 finally:server.shutdown();server.server_close()

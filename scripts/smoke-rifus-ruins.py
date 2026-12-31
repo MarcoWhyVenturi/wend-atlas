@@ -1,4 +1,5 @@
 """Real native Rifus ruin grounding and silent Okaime atmosphere regression."""
+from qa_road_projection import road_projection_matches
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -35,7 +36,7 @@ with sync_playwright() as p:
   assert 'Historical ruin' in page.locator('#panelContent').inner_text()
   assert page.locator('#soundBiomeText').inner_text()!='Settlement'
   world=page.locator('.wend-world-render')
-  assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-field-plots')=='60'
+  assert road_projection_matches(world) and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-field-plots')=='60'
   fps=[]
   for i in range(3):
    page.wait_for_timeout(750);fps.append(float(world.get_attribute('data-render-fps')))

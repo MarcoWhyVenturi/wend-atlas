@@ -1,4 +1,5 @@
 """Verd source-registered roofless ruins on the dry western shore."""
+from qa_road_projection import road_projection_matches
 from pathlib import Path
 from PIL import Image
 import json,sys,os
@@ -38,7 +39,7 @@ try:
         marker=page.locator(f'.wend-map-marker[data-id={id}]');marker.wait_for(state='visible');page.wait_for_function("()=>document.querySelector('.wend-map-marker[data-id=psd-135]')?.dataset.modelRuinGround==='native-terrain'")
         assert marker.get_attribute('data-model-grounded')=='true' and marker.get_attribute('data-model-source')=='native-glyph' and int(marker.get_attribute('data-model-ruin-vertices'))==51108
         assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-anchor')),anchor)) and json.loads(marker.get_attribute('data-model-label-anchor'))==label
-        world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='60'
+        world=page.locator('.wend-world-render');assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='60'
         page.screenshot(path=str(out/'verd-native.png'))
         page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first;assert canvas.get_attribute('data-archetype')=='verd-coastal-ruins' and int(canvas.get_attribute('data-triangles'))==17036;page.keyboard.press('Escape');dialog.wait_for(state='hidden')
         def coord(xy):page.wait_for_function("xy=>document.querySelector('#coordsText').textContent.includes('X '+(xy[0]*100).toFixed(1))&&document.querySelector('#coordsText').textContent.includes('Y '+(xy[1]*100).toFixed(1))",arg=xy)
