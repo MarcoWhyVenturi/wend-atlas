@@ -1,0 +1,47 @@
+{
+  "sourceMap": "map/original.webp",
+  "sourceMapSha256": "c01b883b6a755df5f6e88305a3c45983fca82c717a9c70f5b3f499ec074b786b",
+  "terrainSha256": "690607ff1128ef98c7916b0d2ac0938adbc68eed3ba673af1a83a10b1a1189e8",
+  "sourceMask": "elevation.png",
+  "sourceMaskSha256": "6ae0286d834b72b623f1d958f26cc56ce25cc4cb19bf6138f4e5af8a3f27b3f8",
+  "correctedMask": "elevation-v2.png",
+  "correctedMaskSha256": "978b39f873430b9e60e8a4a2e9b32a5dc5b91e4c0c5ac171d45a511fa028b322",
+  "sourceRelief": "eroded-relief-v14.png",
+  "sourceReliefSha256": "f811b90504e3e2790718010b3981e86826ae2f8e62467684de653da68ebf727d",
+  "detail": "eroded-relief-v15.png",
+  "detailSha256": "19f6c93a809f5d5b82595871b442ce47237c1ec17a661cb94f7559c7119a1247",
+  "geographySha256": "588b67a07f4077ddaa745c2d3106fd6a318e4ba1fbdeb08660c88bc354c8955f",
+  "correctedGeography": "geography-v2.png",
+  "correctedGeographySha256": "0aaecbe09e4eb633e0c786f2457e2957e18635af871bc0f84c420984f3dc0249",
+  "snowHintRange": [
+    22.479316507158828,
+    244.46291827941832
+  ],
+  "roadSha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "entry": "psd-176",
+  "glyph": [
+    0.5271,
+    0.188054,
+    0.012207,
+    0.020065
+  ],
+  "seed": [
+    639,
+    124
+  ],
+  "componentBounds": [
+    635,
+    120,
+    657,
+    133
+  ],
+  "nativeChanged": 229,
+  "detailChanged": 916,
+  "detailHeightRange": [
+    0.035,
+    0.035
+  ],
+  "changedOutsideComponent": 0,
+  "riverPixelsChanged": 0,
+  "reason": "The official artwork shows an inland snowfield and a village glyph, not a lake. The source-derived classifier erroneously marked that single isolated component as water."
+}

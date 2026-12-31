@@ -79,7 +79,7 @@ const assetsFor=(x,set)=>{if(typeof x==='string'&&/^(?:map\/|flow\/)[^?#]+\.(?:w
 const optionalJSON=p=>fs.existsSync(path.join(root,p))?json(p):undefined
 const sceneSource=fs.readFileSync(path.join(root,'src/scene.ts'),'utf8')
 const activeRelief=[...sceneSource.matchAll(/loadImg\('(map\/3d\/eroded-relief-v\d+\.png)'\)/g)].map(m=>m[1]).find(p=>fs.existsSync(path.join(root,'public',p)))
-const geometry={coordinateSystem:{origin:'top-left',x:'right',y:'down',unit:'normalized [0,1]',sourcePixels:[raw.map.width,raw.map.height]},map:raw.map,layers:raw.layers,classes:raw.classes,interpretiveRelief:{policy:'Artistic derived terrain, not measured elevation or new geography canon',elevation:'map/3d/elevation.png',geography:'map/3d/geography.png',palette:'map/3d/regional-palette.png',roadProfile:'map/3d/road-profile.png',activeRelief,bridgeAnchors:optionalJSON('src/bridge-anchors.json'),caravanRoutes:optionalJSON('src/caravan-routes.json')}}
+const geometry={coordinateSystem:{origin:'top-left',x:'right',y:'down',unit:'normalized [0,1]',sourcePixels:[raw.map.width,raw.map.height]},map:raw.map,layers:raw.layers,classes:raw.classes,interpretiveRelief:{policy:'Artistic derived terrain, not measured elevation or new geography canon',elevation:'map/3d/elevation-v2.png',geography:'map/3d/geography-v2.png',palette:'map/3d/regional-palette.png',roadProfile:'map/3d/road-profile.png',activeRelief,bridgeAnchors:optionalJSON('src/bridge-anchors.json'),caravanRoutes:optionalJSON('src/caravan-routes.json')}}
 const manifests=[]
 const visibility={
  high:'major story detail; omit entirely from safe pack',

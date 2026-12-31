@@ -9,6 +9,7 @@ import './check-revirrium-geometry.mjs';
 import './check-hvella-geometry.mjs';
 import './check-rizerial-geometry.mjs';
 import './check-osgrove-geometry.mjs';
+import './check-hearth-geometry.mjs';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
@@ -340,6 +341,10 @@ for(const stat of [longitudinalRoads.gradeAudit.globalTracedRoute,longitudinalRo
 const roadRefinement=json('public/map/3d/relief-v14-provenance.json');
 assert.equal(roadRefinement.sourceSha256,longitudinalRoads.detailSha256);
 assert.equal(roadRefinement.detailSha256,createHash('sha256').update(readFileSync('public/map/3d/eroded-relief-v14.png')).digest('hex'));
+const snowfield=json('public/map/3d/relief-v15-provenance.json');
+for(const [p,h] of [['original.webp',snowfield.sourceMapSha256],['terrain.webp',snowfield.terrainSha256],['roads.png',snowfield.roadSha256],['3d/elevation.png',snowfield.sourceMaskSha256],['3d/elevation-v2.png',snowfield.correctedMaskSha256],['3d/geography.png',snowfield.geographySha256],['3d/geography-v2.png',snowfield.correctedGeographySha256],['3d/eroded-relief-v14.png',snowfield.sourceReliefSha256],['3d/eroded-relief-v15.png',snowfield.detailSha256]])assert.equal(createHash('sha256').update(readFileSync('public/map/'+p)).digest('hex'),h);
+assert.equal(snowfield.sourceReliefSha256,roadRefinement.detailSha256);assert.deepEqual(snowfield.glyph,json('src/settlement-glyphs.json')['psd-176']);assert.equal(snowfield.nativeChanged,229);assert.equal(snowfield.detailChanged,916);assert.equal(snowfield.riverPixelsChanged,0);assert.equal(snowfield.changedOutsideComponent,0);
+
 for(const k of ['roadSha256','profileSha256','geographySha256','bridgeAnchorsSha256','caravanRoutesSha256'])assert.equal(roadRefinement[k],longitudinalRoads[k]);
 assert(roadRefinement.hotspots.length===2&&roadRefinement.changedPixels>100&&roadRefinement.changedPixels<2000&&roadRefinement.protectedMaxDelta===0&&roadRefinement.maxCut<.461&&roadRefinement.maxFill<.1);
 for(const stat of [roadRefinement.gradeAudit.globalTracedRoute,roadRefinement.gradeAudit.globalCore])assert(stat.before.n===stat.after.n&&stat.after.max<=stat.before.max&&stat.after.p99<stat.before.p99&&stat.after.over1<stat.before.over1,'Secondary dry road grades improve without increasing global maximum');

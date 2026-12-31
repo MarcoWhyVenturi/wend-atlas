@@ -1,3 +1,4 @@
+import {hearthShiftZ} from './hearth-layout'
 import {osgroveDistricts,osgroveScale} from './osgrove-layout'
 import {rizerialDistricts} from './rizerial-layout'
 import {hvellaDistricts} from './hvella-layout'
@@ -958,6 +959,7 @@ function impColony(g:Sculpt,p:Palette,k:number){
 /** Small, named northern fishing village: warm houses, winter road and
  * fish-drying racks and smokehouse. No assumption about an unseen shrine. */
 function coldHearthVillage(g:Sculpt,p:Palette,k:number){
+ g=g.at(0,0,hearthShiftZ)
  p={...p,snow:true,wall:'#968f80',trim:'#c2bda8',shadow:'#5d655f',roof:'#4b575a',wood:'#6b533b',plaster:'#c4b897',floor:'#969b90'}
  road(g,p,0,0,.125,.63,.08)
  house(g,p,-.19,-.15,.20,.24,.16,.137,-.12,true,k)

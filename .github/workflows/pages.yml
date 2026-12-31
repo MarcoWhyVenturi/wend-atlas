@@ -205,6 +205,8 @@ jobs:
             script: smoke-rizerial.py
           - name: Osgrove native coast and open source road
             script: smoke-osgrove.py
+          - name: Cold Hearth source snowfield and native village
+            script: smoke-hearth.py
           - name: Verd source-registered coastal ruins
             script: smoke-verd-ruins.py
           - name: Yanteym native island harbor

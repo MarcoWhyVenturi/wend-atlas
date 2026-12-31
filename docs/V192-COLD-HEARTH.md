@@ -1,0 +1,8 @@
+# v0.192 - Cold Hearth's source snowfield
+
+The source artwork shows a village beside an inland snowfield, but the derived 3D classification had misread it as an isolated lake. That misplaced the town south onto a separate road. The live map now restores the exact authored settlement glyph, exposes the original road and keeps the real Lake Eye of Latgun. The printed text and all original 2D art/roads/coords, river channels and lore remain unchanged. No lake was removed from the author's map.
+
+- Source-coordinate correction: exactly 229 previously wet native cells in one isolated authored snowfield component, 916 higher-resolution relief cells. Local harmonic interpolation reconstructs existing surrounding height and snow hints. Unchanged pixels outside that component, unchanged red river and blue guide channels. Original elevation/relief/geo files are retained; v2/v15 active derived assets are versioned with exact provenance.
+- The original village sculpt retains 15,413 triangles. The model's footprint is shifted just north within the source glyph, on an anchored 332-triangle terrace; 8,761 unique actual vertices, 642 supported low vertices, 10,201 dry and road-clear foundation samples, 5,151 dry road shoulder samples. Browser confirmed exact coordinates, 0.04879 terrace top, model inspector and mode-aware Travel.
+- Restored 58 original road rendering samples (40,880), 13,476 river samples, 9 bridges and 61 fields unchanged; no afloat settlements. Matched RTX 3070 label and glyph 60 FPS in each of three measured observations.
+- Real updated gallery preview; Android full projection carries corrected derived terrain and source glyph, spoiler-safe projection remains raster-free. Local only.
