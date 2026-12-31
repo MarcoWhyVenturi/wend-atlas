@@ -165,6 +165,8 @@ jobs:
             script: smoke-vigerval-placement.py
           - name: Kerrot source river market and three terraces
             script: smoke-kerrot-placement.py
+          - name: Triumvirate capitals source placement and clear roads
+            script: smoke-triumvirate-placement.py
           - name: Arkheit gate
             script: smoke-arkheit-gate.py
           - name: chimney smoke

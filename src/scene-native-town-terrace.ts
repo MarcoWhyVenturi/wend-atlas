@@ -1,3 +1,4 @@
+import {triumvirateLayouts} from './triumvirate-layout'
 import {createKerrotTerraces} from './scene-kerrot-terraces'
 import {karveOutline,karveShift,karveApproach,karvePierBase,karvePierScale,karvePierX,karvePierCenters} from './karve-layout'
 import {metronusOutline,metronusApproach,metronusShift} from './metronus-layout'
@@ -22,6 +23,7 @@ const yanteymTerrainOutline=yanteymDryOutline.map(([x,z]):Point=>{const a=THREE.
  * These map-only foundations seat the unchanged collection models at their
  * registered graphic rather than letting the buildings occupy road pixels. */
 const outlines:Record<string,Point[]>={
+ ...Object.fromEntries(Object.entries(triumvirateLayouts).map(([id,l])=>[id,l.outline])),
  'psd-141':seismitOutline,
  'psd-181':metronusOutline,
  'psd-173':karveOutline,
@@ -37,7 +39,7 @@ const outlines:Record<string,Point[]>={
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62,'psd-141':1.24,'psd-181':1.40,'psd-173':1.18,'psd-132':.92}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62,'psd-141':1.24,'psd-181':1.40,'psd-173':1.18,'psd-132':.92,'psd-145':1.10,'psd-146':1.55,'psd-147':1.33}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
  if(id==='psd-132')return createKerrotTerraces(cx,cy,width,height,elevation)
  if(id==='psd-177')return createHelziverTerraces(cx,cy,width,height,elevation)
@@ -50,9 +52,9 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  const pts=outlines[id];if(!pts)return
  const sample=(x:number,z:number)=>elevation(cx+x/width,cy+z/height)
  const contains=(x:number,z:number)=>pts.every(([a,b],i)=>{const [c,d]=pts[(i+1)%pts.length];return (c-a)*(z-b)-(d-b)*(x-a)>=-1e-9})
- const center:Point=id==='psd-173'?karveShift:id==='psd-181'?metronusShift:id==='psd-141'?seismitShift:id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
+ const center:Point=triumvirateLayouts[id]?triumvirateLayouts[id].shift:id==='psd-173'?karveShift:id==='psd-181'?metronusShift:id==='psd-141'?seismitShift:id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
  let top=sample(...center)
- for(let z=id==='psd-173'?-.83:id==='psd-181'?-1.36:id==='psd-141'?-1.17:-.66;z<=.66;z+=.025)for(let x=id==='psd-181'?-1.17:-.72;x<=(id==='psd-173'?1.05:id==='psd-141'?.98:.72);x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
+ for(let z=triumvirateLayouts[id]?Math.min(...pts.map(p=>p[1])):id==='psd-173'?-.83:id==='psd-181'?-1.36:id==='psd-141'?-1.17:-.66;z<=(triumvirateLayouts[id]?Math.max(...pts.map(p=>p[1])):.66);z+=.025)for(let x=triumvirateLayouts[id]?Math.min(...pts.map(p=>p[0])):id==='psd-181'?-1.17:-.72;x<=(triumvirateLayouts[id]?Math.max(...pts.map(p=>p[0])):id==='psd-173'?1.05:id==='psd-141'?.98:.72);x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
  const boundary:Point[]=[]
  for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(c-a,d-b)/.065);for(let j=0;j<n;j++){const x=THREE.MathUtils.lerp(a,c,j/n),z=THREE.MathUtils.lerp(b,d,j/n);boundary.push([x,z]);top=Math.max(top,sample(x,z))}}
  top+=.018
@@ -72,6 +74,24 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
    tri([center[0],top,center[1]],[u,top,v],[x,top,z],floor,true)
    quad([x,base,z],[u,next,v],[u,rim,v],[x,rim,z],wall)
    quad([x,rim,z],[u,rim,v],[u,top,v],[x,top,z],coping)
+ }
+ // Individually surveyed capital approaches. Existing road cores stay
+ // clear; the bends follow the dry shoulder with real masonry supports.
+ if(triumvirateLayouts[id]){
+   const {points,half}=triumvirateLayouts[id].approach,legs=points.slice(1).map((b,i)=>Math.hypot(b[0]-points[i][0],b[1]-points[i][1])),total=legs.reduce((a,b)=>a+b,0),end=points[points.length-1],toe=sample(...end)+.010
+   let prior=0
+   const level=(x:number,z:number,d:number)=>Math.max(sample(x,z)+.010,THREE.MathUtils.lerp(top,toe,d/total))
+   for(let j=0;j<legs.length;j++){
+     const [a,b]=points[j],[c,d]=points[j+1],len=legs[j],dx=(c-a)/len,dz=(d-b)/len,n=Math.ceil(len/.023)
+     const point=(t:number,side:number):Point=>[a+(c-a)*t+dz*half*side,b+(d-b)*t-dx*half*side]
+     for(let i=0;i<n;i++){const t=i/n,u=(i+1)/n,l=point(t,-1),r=point(t,1),ll=point(u,-1),rr=point(u,1)
+       const A:Vertex=[l[0],level(...l,prior+t*len),l[1]],B:Vertex=[ll[0],level(...ll,prior+u*len),ll[1]],C:Vertex=[rr[0],level(...rr,prior+u*len),rr[1]],D:Vertex=[r[0],level(...r,prior+t*len),r[1]]
+       tri(A,B,C,floor,true);tri(A,C,D,floor,true)
+       quad([l[0],sample(...l)-.010,l[1]],[ll[0],sample(...ll)-.010,ll[1]],B,A,wall);quad([r[0],sample(...r)-.010,r[1]],D,C,[rr[0],sample(...rr)-.010,rr[1]],wall)
+     }
+     prior+=len
+     if(j<legs.length-1){const [x,z]=points[j+1],y=level(x,z,prior);for(let k=0;k<12;k++){const a=k*Math.PI/6,b=(k+1)*Math.PI/6,x0=x+Math.cos(a)*half,z0=z+Math.sin(a)*half,x1=x+Math.cos(b)*half,z1=z+Math.sin(b)*half;tri([x,y,z],[x1,y,z1],[x0,y,z0],floor,true);quad([x0,sample(x0,z0)-.010,z0],[x1,sample(x1,z1)-.010,z1],[x1,y,z1],[x0,y,z0],wall)}}
+   }
  }
  // Seismit and Metronus meet their source junctions with a narrow
  // terrain-following approach, never flattening or redrawing the route.
