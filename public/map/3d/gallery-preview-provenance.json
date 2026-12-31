@@ -668,6 +668,22 @@
         474
       ],
       "revision": "0.180.0"
+    },
+    "psd-134": {
+      "file": "landmarks/psd-134.webp",
+      "sha256": "a1015aec7a3f77482a71c748f419054017d9c595eb653356f9b854bfabab9197",
+      "sourceCapture": "psd-134-studio.png",
+      "captureSize": [
+        791,
+        499
+      ],
+      "crop": [
+        0,
+        14,
+        791,
+        485
+      ],
+      "revision": "0.181.0"
     }
   }
 }

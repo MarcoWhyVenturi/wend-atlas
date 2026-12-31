@@ -1,0 +1,9 @@
+# v0.181 - Rifus: the ruined arcades of Okaime
+
+The source map glyph is a roofless arcaded ruin among volcanic slopes, not a living city. The old generic block ruins were centered over the printed name (28.7% of projected vertices within two native road pixels) and retained settlement ambience. The corrected model uses the original glyph center [.645752,.6966865] while the 2D record remains [.6478463329452853,.7105116796440489].
+
+- 24 independently ground-fitted pointed arch, broken masonry and rubble fragments. Upper arch shapes are not deformed, while low supporting stone vertices extend to actual native terrain. Actual model 15,748 triangles; 2,808 unique projected positions with zero road (+2 native pixels), wet or river overlap. 17,658 fitted foundation vertices and measured maximum support gap zero in actual runtime.
+- Rifus and Verd remain original city records for map provenance, but display Historical ruin, use terrain ambience, and omit inhabited-city outskirts, lamps and smoke. No new lore claim, original relief, coordinates, roads, rivers and illustrations unchanged.
+- Actual RTX3070 D3D11 matched label25x and glyph36x day views, plus actual night: settled median 60 FPS, 40,822 road triangles, 13,476 river triangles, 9 bridges and 64 fields; cold first sample affected initialization, not claimed as universal performance. Source 2D travel and exact 3D travel verified, actual ruin studio preview, no browser errors.
+- Gallery includes 60 real exhibits, 35 landmarks; source preview provenance retained.
+- Android portable package now exports sourceGlyph for the original drawn glyph, and preferredModelAnchor for the 15 source-registered 3D models, separate from original xy printed coordinate. Both ruins carry scenePresentation {kind: ruin, inhabited: false, ambient: terrain}. These additive metadata fields are checked in both spoiler-safe and full export, without changing their canonical city kind. No public release.

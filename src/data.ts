@@ -1,3 +1,4 @@
+import {isSilentRuin} from './ruin-sites'
 import raw from './atlas-public.json';
 import placeLore from './places-lore.json';
 import placeGeo from './places-geo.json';
@@ -142,7 +143,7 @@ export const normalize=(s:string)=>s.toLocaleLowerCase().replaceAll('ё','е').n
 export function titleFor(e:Entry,l:Lang) { return e.names[l] || e.names.en }
 export function sourceTitle(l:Lang,s:string){return tr(l,s==='author map'?'sourceMap':s==='book'?'sourceBook':s==='Wend bestiary'?'sourceBestiary':'sourceLore')}
 const waterKinds:Record<string,string>={'author-export-82':'river','author-export-3':'unknown-land','author-export-22':'lake','author-export-24':'lake','author-export-52':'lake','author-export-60':'lake','author-export-111':'lake','author-export-128':'lake','author-export-77':'sea-label','author-export-95':'sea-label'}
-export function kindTitle(l:Lang,e:Entry) {return tr(l,waterKinds[e.id]??(e.kind==='lore'?'loreKind':e.kind))}
+export function kindTitle(l:Lang,e:Entry) {return tr(l,isSilentRuin(e.id)?'ruin':waterKinds[e.id]??(e.kind==='lore'?'loreKind':e.kind))}
 export function confidenceTitle(l:Lang,e:Entry) {return tr(l,e.mapVariant?'confidenceVariant':e.confidence==='map-visible'?'confidenceExact':e.confidence==='associated-place'?'confidenceRelated':'confidenceRegion')}
 export const isCity=(e:Entry)=>['capital','city','settlement','fortress'].includes(e.kind);
 export const isLand=(e:Entry)=>['regional','landmark','ocean','major-water','minor-water'].includes(e.kind);

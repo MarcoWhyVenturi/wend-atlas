@@ -30,6 +30,8 @@ const commit=git('rev-parse','HEAD'), version=json('package.json').version
 if(git('status','--porcelain','--untracked-files=no'))throw Error('Commit tracked source changes before exporting; manifest source must be exact')
 const raw=json('src/atlas-public.json')
 const {entries,byId}=load('src/data.ts')
+const {sourceGlyphRect,preferredModelAnchor}=load('src/settlement-placement.ts')
+const {isSilentRuin}=load('src/ruin-sites.ts')
 const {historicalPeople:people}=load('src/historical-people.ts')
 const {historicalRelations:relations}=load('src/historical-relations.ts')
 const {buildEncyclopediaGraph}=load('src/encyclopedia-graph.ts')
@@ -90,7 +92,7 @@ const visibility={
 }
 for(const mode of ['full','safe']){
  const safe=mode==='safe'
- const selected=entries.filter(e=>!safe||publicMapIds.has(e.id)).map(e=>({...clone(e),sourceRecordId:e.id,sourceCollection:e.type==='place'?'atlas-public.labels':'atlas-public.points',sourceName:e.type==='place'?sourceLabelById.get(e.id).sourceName:undefined}))
+ const selected=entries.filter(e=>!safe||publicMapIds.has(e.id)).map(e=>({...clone(e),sourceRecordId:e.id,sourceGlyph:e.type==='place'?sourceGlyphRect(e.id):undefined,preferredModelAnchor:e.type==='place'?preferredModelAnchor(e.id):undefined,scenePresentation:isSilentRuin(e.id)?{kind:'ruin',inhabited:false,ambient:'terrain'}:undefined,sourceCollection:e.type==='place'?'atlas-public.labels':'atlas-public.points',sourceName:e.type==='place'?sourceLabelById.get(e.id).sourceName:undefined}))
  const ps=people.map(p=>{const q=clone(p);if(safe){delete q.spoiler;q.placeIds=q.placeIds.filter(id=>publicMapIds.has(id))}return q})
  const gs=clone(safe?safeGraph:fullGraph)
  gs.nodes=gs.nodes.map(n=>({...n,spoiler:(!safe&&!publicGraphIds.has(n.id))?'high':'none'}))

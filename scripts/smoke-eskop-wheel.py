@@ -33,13 +33,13 @@ with sync_playwright() as p:
  page.screenshot(path=str(OUT/'eskop-native-final.png'))
  page.locator('#brand').click();page.locator('[data-action=model-gallery]').click()
  gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible')
- assert gallery.locator('.model-index-card').count()==59
+ assert gallery.locator('.model-index-card').count()==60
  gallery.locator('[data-model-index-filter=landmarks]').click()
- assert gallery.locator('.model-index-card').count()==34
+ assert gallery.locator('.model-index-card').count()==35
  card=gallery.locator('[data-model-index-id=psd-133]');assert card.count()==1
  assert card.locator('img').evaluate('async e=>{e.loading="eager";await e.decode();return e.naturalWidth===610}')
  for lang in ['uk','ru','en']:
-  gallery.locator(f'[data-model-index-lang={lang}]').click();assert gallery.locator('.model-index-card').count()==34
+  gallery.locator(f'[data-model-index-lang={lang}]').click();assert gallery.locator('.model-index-card').count()==35
   assert card.count()==1
  card.scroll_into_view_if_needed()
  page.screenshot(path=str(OUT/'eskop-gallery.png'))
@@ -48,7 +48,7 @@ with sync_playwright() as p:
  assert canvas.get_attribute('data-archetype')=='river-town' and int(canvas.get_attribute('data-triangles'))==14496
  page.screenshot(path=str(OUT/'eskop-inspector.png'))
  assert not errors,errors
- (OUT/'geometry-evidence.json').write_text(json.dumps(dict(depth=depth,models=59,landmarks=34,triangles=14496,errors=errors),indent=2))
- print('PASS: 59 real gallery exhibits, 34 landmarks, Eskop in EN/UK/RU, native studio geometry and no browser errors',flush=True)
+ (OUT/'geometry-evidence.json').write_text(json.dumps(dict(depth=depth,models=60,landmarks=35,triangles=14496,errors=errors),indent=2))
+ print('PASS: 60 real gallery exhibits, 35 landmarks, Eskop in EN/UK/RU, native studio geometry and no browser errors',flush=True)
  page.close();b.close()
 s.shutdown()

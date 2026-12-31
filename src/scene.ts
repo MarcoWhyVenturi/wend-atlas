@@ -5,6 +5,8 @@ import {createWeather} from './scene-weather'
 import {updateWake} from './scene-wake'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import atlasSource from './atlas-public.json'
+import {isSilentRuin} from './ruin-sites'
+import {sourceRegisteredModels,preferredModelAnchor} from './settlement-placement'
 import localizedNames from './places-names.json'
 import settlementGlyphs from './settlement-glyphs.json'
 import { settlementModel, disposeModel, hasSettlementModel, shipModel as farShipModel, animalModel as farAnimalModel, birdModel as farBirdModel } from './scene-models'
@@ -62,7 +64,7 @@ const nativeLabelClasses=new Set(['world-title','ocean','regional','occupation-l
 const occupationIds=new Set(['author-export-108','author-export-129'])
 const originalAngles:Record<string,number>={'author-export-0':7,'author-export-2':-6,'author-export-3':13,'author-export-25':48,'author-export-34':46,'author-export-67':-47,'author-export-68':35,'author-export-77':-20,'author-export-82':-65,'author-export-84':-18,'author-export-94':17,'author-export-95':-7,'author-export-97':-15,'supp-irvainen-lands':7}
 const glyphRects=settlementGlyphs as Record<string,number[]>
-const sourceRegisteredModels=new Set(['psd-142','psd-148','psd-152','psd-156','psd-166','psd-174','psd-159','psd-140','psd-153','psd-135','psd-163','psd-150','psd-143','psd-133'])
+
 const glyphAnchor=(m:AtlasMarker,zoom:number)=>{const r=glyphRects[m.id];return zoom>=1.45&&r?{x:r[0]+r[2]*.5,y:r[1]+r[3]*.32}:{x:m.x,y:m.y}}
 const nameLookup=localizedNames as Record<string,{ru:string;uk:string}>
 function labelVisible(id:string,level:number,mode:'2d'|'3d',layers:Record<string,boolean>){
@@ -412,7 +414,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    root.dataset.localLanterns=String(picked.length);root.dataset.localLanternTown=chosen?.data.id??'';root.dataset.localLanternSource=picked.length?picked.every(x=>x.priority===2)?'actual-fixtures':'actual-glazing':'none'
  }
  function makeSettlementLights(){
-  const towns=atlasSource.labels.filter(p=>cityKind(p.kind)&&p.id!=='psd-135');const c=document.createElement('canvas');c.width=c.height=64;const cx=c.getContext('2d')!;const g=cx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,228,142,1)');g.addColorStop(.13,'rgba(255,206,111,.95)');g.addColorStop(.38,'rgba(239,146,53,.37)');g.addColorStop(1,'rgba(226,107,22,0)');cx.fillStyle=g;cx.fillRect(0,0,64,64);settlementLightTexture=new THREE.CanvasTexture(c);settlementLightTexture.colorSpace=THREE.SRGBColorSpace
+  const towns=atlasSource.labels.filter(p=>cityKind(p.kind)&&!isSilentRuin(p.id));const c=document.createElement('canvas');c.width=c.height=64;const cx=c.getContext('2d')!;const g=cx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,228,142,1)');g.addColorStop(.13,'rgba(255,206,111,.95)');g.addColorStop(.38,'rgba(239,146,53,.37)');g.addColorStop(1,'rgba(226,107,22,0)');cx.fillStyle=g;cx.fillRect(0,0,64,64);settlementLightTexture=new THREE.CanvasTexture(c);settlementLightTexture.colorSpace=THREE.SRGBColorSpace
   const geom=new THREE.PlaneGeometry(1,1);geom.rotateX(-Math.PI/2);const mat=new THREE.MeshBasicMaterial({map:settlementLightTexture,toneMapped:false,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});settlementLights=new THREE.InstancedMesh(geom,mat,towns.length);settlementLights.frustumCulled=false;settlementLights.renderOrder=4;const dummy=new THREE.Object3D();towns.forEach((town,i)=>{const [sourceX,sourceY]=town.xy;const {x,y}=settlementAnchor(sourceX,sourceY,town.id);const size=town.kind==='capital'?.85:town.kind==='city'?.53:.36;dummy.position.set(worldX(x),elevation(x,y)+.155,worldZ(y));dummy.scale.set(size,1,size);dummy.updateMatrix();settlementLights!.setMatrixAt(i,dummy.matrix)});scene.add(settlementLights);settlementLights.visible=false
  }
  const clearRouteGeometry=()=>{for(const child of [...routeGroup.children]){routeGroup.remove(child);const m=child as THREE.Mesh|THREE.Line;m.geometry?.dispose();if(m.material&&!Array.isArray(m.material))m.material.dispose()}}
@@ -458,7 +460,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  function settlementAnchor(x:number,y:number,id=''){
    // The native 3436 x 1798 PSD marker and its printed label occupy
    // separate pixels. Ground the physical models on the graphic, not the text.
-   if(sourceRegisteredModels.has(id)){const r=glyphRects[id];if(r){x=r[0]+r[2]/2;y=r[1]+r[3]/2}}
+   const preferred=preferredModelAnchor(id);if(preferred){x=preferred[0];y=preferred[1]}
    if(!mapData||land(x,y))return {x,y}
    const key=x+','+y,cached=groundedAnchors.get(key);if(cached)return cached
    const iw=mapDataWidth-1,ih=mapDataHeight-1,ix=Math.round(x*iw),iy=Math.round(y*ih)
@@ -830,6 +832,31 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    })
    model.userData.verdGroundFitted=vertices>0;model.userData.verdGroundVertices=vertices;model.userData.verdGroundCorrection=maxCorrection
  }
+ function fitRifusPieces(model:THREE.Group,id:string){
+   if(!strategy||mode!=='3d'||!model.visible||id!=='psd-134'||model.userData.rifusGroundFitted)return
+   const ruins=model.getObjectByName('rifus-hillside-ruins');if(!ruins)return
+   model.updateMatrixWorld(true);let vertices=0,pieces=0,gap=0;const sy=model.scale.y,v=new THREE.Vector3()
+   for(const piece of ruins.children){
+     const box=new THREE.Box3().setFromObject(piece,true)
+     let top=-Infinity
+     for(let row=0;row<=5;row++)for(let col=0;col<=5;col++){const x=THREE.MathUtils.lerp(box.min.x,box.max.x,col/5),z=THREE.MathUtils.lerp(box.min.z,box.max.z,row/5);top=Math.max(top,elevation(x/W+.5,z/H+.5))}
+     piece.position.y+=(top-model.position.y)/sy;piece.updateMatrixWorld(true);pieces++
+     piece.traverse(o=>{
+       if(!(o instanceof THREE.Mesh))return
+       const geom=o.geometry.clone(),pos=geom.getAttribute('position')
+       for(let i=0;i<pos.count;i++){
+         const ly=pos.getY(i);if(ly>.055)continue
+         v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld)
+         const ground=elevation(v.x/W+.5,v.z/H+.5),blend=1-THREE.MathUtils.smoothstep(ly,.003,.055)
+         const delta=(ground-top)*blend/sy;pos.setY(i,ly+delta);vertices++
+         if(ly<=.003)gap=Math.max(gap,Math.abs(v.y+delta*sy-(ground+ly*sy)))
+       }
+       pos.needsUpdate=true;geom.computeVertexNormals();geom.computeBoundingBox();geom.computeBoundingSphere();o.geometry=geom;mapApronGeometries.add(geom)
+     })
+   }
+   model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model,true);model.userData.atlasLift=bounds.max.y-model.position.y+.085
+   model.userData.rifusGroundFitted=pieces>0;model.userData.rifusPieces=pieces;model.userData.rifusFoundationVertices=vertices;model.userData.rifusSupportGap=gap
+ }
  function fitEskopMill(model:THREE.Group,id:string){
    if(!strategy||mode!=='3d'||!model.visible||id!=='psd-133'||model.userData.eskopGroundFitted)return
    const mill=model.getObjectByName('eskop-bank-mill'),mount=model.getObjectByName('eskop-wheel-mount')
@@ -950,11 +977,11 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
          const px=e.model.position.x/W+.5,py=e.model.position.z/H+.5,grounded=land(px,py)
          if(!grounded)waterAnchored++;else if(!land(m.x,m.y))groundedCorrections++
          e.button.dataset.modelGrounded=grounded?'true':'false'
-         if(m.id==='psd-148'||m.id==='psd-174'||m.id==='psd-172'||m.id==='psd-159'||m.id==='psd-135'||nativeTownCoreRadius[m.id]){e.button.dataset.modelAnchor=JSON.stringify([visual.x,visual.y]);e.button.dataset.modelLabelAnchor=JSON.stringify([m.x,m.y]);e.button.dataset.modelSource=sourceRegisteredModels.has(m.id)?'native-glyph':'authored-label'}
+         if(m.id==='psd-148'||m.id==='psd-174'||m.id==='psd-172'||m.id==='psd-159'||isSilentRuin(m.id)||nativeTownCoreRadius[m.id]){e.button.dataset.modelAnchor=JSON.stringify([visual.x,visual.y]);e.button.dataset.modelLabelAnchor=JSON.stringify([m.x,m.y]);e.button.dataset.modelSource=sourceRegisteredModels.has(m.id)?'native-glyph':'authored-label'}
        }
        if(m.id==='author-export-36'){e.model.visible=mode==='3d'&&layerStates.terrain!==false&&zoom>=1.38;e.model.scale.setScalar(1);root.dataset.yandenPassPieces=String(e.model.visible?e.model.userData.passPieces??0:0);root.dataset.yandenPassTriangles=String(e.model.visible?e.model.userData.passTriangles??0:0)}
        else if(crest){const factor=Math.min(1,2/Math.max(1,zoom));e.model.scale.setScalar(2.85*factor);e.model.rotation.y=controls.getAzimuthalAngle();e.model.userData.atlasLift=2.8*factor}
-       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});fitLandmarkApron(e.model,m.id);fitVerdRuins(e.model,m.id);fitEskopMill(e.model,m.id);if(m.id==='psd-133'&&e.model.userData.eskopGroundFitted){e.button.dataset.modelMillGround='native-riverbank';e.button.dataset.modelMillTop=Number(e.model.userData.eskopMillTop).toFixed(5);e.button.dataset.modelMillWater=Number(e.model.userData.eskopWheelWater).toFixed(5);e.button.dataset.modelWheelDepth=Number(e.model.userData.eskopWheelDepth).toFixed(5)}if(m.id==='psd-135'&&e.model.userData.verdGroundFitted){e.button.dataset.modelRuinGround='native-terrain';e.button.dataset.modelRuinVertices=String(e.model.userData.verdGroundVertices);e.button.dataset.modelRuinCorrection=Number(e.model.userData.verdGroundCorrection).toFixed(4)}if(terrainApproachIds.has(m.id)&&e.model.userData.mapApronFitted){e.button.dataset.modelApron='native-terrain';e.button.dataset.modelApronVertices=String(e.model.userData.mapApronVertices);e.button.dataset.modelApronMaxGap=Number(e.model.userData.mapApronMaxGap).toFixed(5);e.button.dataset.modelApronCorrection=Number(e.model.userData.mapApronCorrection).toFixed(4)}if(highlandRoadFacing[m.id]!==undefined||m.id==='psd-163')e.button.dataset.modelBearing=THREE.MathUtils.radToDeg(e.model.rotation.y).toFixed(1);if(strategy&&!e.contact&&m.id!=='psd-135'&&m.id!=='psd-163'&&m.id!=='psd-133')e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel){wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045;if(m.id==='psd-133')e.button.dataset.modelWheelAngle=wheel.rotation.z.toFixed(4)}}
+       else {alignHarbor(e.model,{...m,x:visual.x,y:visual.y});fitLandmarkApron(e.model,m.id);fitVerdRuins(e.model,m.id);fitRifusPieces(e.model,m.id);fitEskopMill(e.model,m.id);if(m.id==='psd-134'&&e.model.userData.rifusGroundFitted){e.button.dataset.modelRuinGround='native-pieces';e.button.dataset.modelRuinPieces=String(e.model.userData.rifusPieces);e.button.dataset.modelRuinFoundationVertices=String(e.model.userData.rifusFoundationVertices);e.button.dataset.modelRuinSupportGap=Number(e.model.userData.rifusSupportGap).toFixed(5)}if(m.id==='psd-133'&&e.model.userData.eskopGroundFitted){e.button.dataset.modelMillGround='native-riverbank';e.button.dataset.modelMillTop=Number(e.model.userData.eskopMillTop).toFixed(5);e.button.dataset.modelMillWater=Number(e.model.userData.eskopWheelWater).toFixed(5);e.button.dataset.modelWheelDepth=Number(e.model.userData.eskopWheelDepth).toFixed(5)}if(m.id==='psd-135'&&e.model.userData.verdGroundFitted){e.button.dataset.modelRuinGround='native-terrain';e.button.dataset.modelRuinVertices=String(e.model.userData.verdGroundVertices);e.button.dataset.modelRuinCorrection=Number(e.model.userData.verdGroundCorrection).toFixed(4)}if(terrainApproachIds.has(m.id)&&e.model.userData.mapApronFitted){e.button.dataset.modelApron='native-terrain';e.button.dataset.modelApronVertices=String(e.model.userData.mapApronVertices);e.button.dataset.modelApronMaxGap=Number(e.model.userData.mapApronMaxGap).toFixed(5);e.button.dataset.modelApronCorrection=Number(e.model.userData.mapApronCorrection).toFixed(4)}if(highlandRoadFacing[m.id]!==undefined||m.id==='psd-163')e.button.dataset.modelBearing=THREE.MathUtils.radToDeg(e.model.rotation.y).toFixed(1);if(strategy&&!e.contact&&!isSilentRuin(m.id)&&m.id!=='psd-163'&&m.id!=='psd-133')e.contact=settlementContacts.create(visual.x,visual.y,e.model);if(e.contact)e.contact.visible=e.model.visible;const wheel=e.model.getObjectByName('atlas-water-wheel');if(wheel){wheel.rotation.z=reducedMotion.matches?.18:(performance.now()-start)*.00045;if(m.id==='psd-133')e.button.dataset.modelWheelAngle=wheel.rotation.z.toFixed(4)}}
      }
      if(e.model?.visible){if(e.model.userData.bannerCount===undefined){let n=0;e.model.traverse(o=>{if(o instanceof THREE.Mesh&&(o.geometry.getAttribute('bannerBend')||o.geometry.getAttribute('nativeClothBend')))n++});e.model.userData.bannerCount=n}}e.button.dataset.model=e.model?.visible?'true':'false'
      if(!show){e.button.hidden=true;continue}
@@ -1057,7 +1084,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(nx!==controls.target.x||nz!==controls.target.z){camera.position.x+=nx-controls.target.x;camera.position.z+=nz-controls.target.z;controls.target.x=nx;controls.target.z=nz}
    updateAtmosphere();updateLife(t);composite()
    if(now-lastLayout>34){layoutMarkers();sampleLife();notify();root.dataset.detailedLife=String([...ships,...herds,...birds].filter(e=>e.detail&&e.model===e.detail&&e.model.root.visible).length);lastLayout=now}
-   const smoke=townSmoke.update(t,camera.zoom>=12&&mode==='3d'?[...markerRecords.values()].filter(e=>e.model&&cityKind(e.data.kind||'')).map(e=>({model:e.model!,selected:e.button.dataset.selected==='true'})):[],controls.target,camera.zoom,renderer.domElement.height,l.sky,mode==='3d'&&quality!=='low'&&layerStates.mist!==false&&layerStates.labels!==false&&layerStates.terrain!==false,reducedMotion.matches);root.dataset.chimneyCount=String(smoke.chimneys);root.dataset.smokePuffs=String(smoke.puffs);root.dataset.smokeDrift=smoke.drift.toFixed(4);root.dataset.smokeStatic=String(reducedMotion.matches);
+   const smoke=townSmoke.update(t,camera.zoom>=12&&mode==='3d'?[...markerRecords.values()].filter(e=>e.model&&cityKind(e.data.kind||'')&&!isSilentRuin(e.data.id)).map(e=>({model:e.model!,selected:e.button.dataset.selected==='true'})):[],controls.target,camera.zoom,renderer.domElement.height,l.sky,mode==='3d'&&quality!=='low'&&layerStates.mist!==false&&layerStates.labels!==false&&layerStates.terrain!==false,reducedMotion.matches);root.dataset.chimneyCount=String(smoke.chimneys);root.dataset.smokePuffs=String(smoke.puffs);root.dataset.smokeDrift=smoke.drift.toFixed(4);root.dataset.smokeStatic=String(reducedMotion.matches);
    updateTownLanterns(t,l.sky);updateModelShadows(now);renderer.render(scene,camera);framesRendered++;root.dataset.smokeRenderTick=String(++smokeRenderTick)
    if(now-statsStart>=1000){root.dataset.renderFps=(framesRendered*1000/(now-statsStart)).toFixed(1);root.dataset.renderTriangles=String(renderer.info.render.triangles);root.dataset.renderCalls=String(renderer.info.render.calls);framesRendered=0;statsStart=now}
  }

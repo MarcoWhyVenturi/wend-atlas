@@ -1,3 +1,4 @@
+import {isSilentRuin} from './ruin-sites'
 import './style.css';
 import './navigator.css';
 import './atlas-refinement.css';
@@ -641,6 +642,7 @@ function showPopup(next:typeof popup){
 function nearestBiome(exactRegion?:Biome):Biome{
   const nearest=places.slice().sort((a,b)=>Math.hypot(a.xy[0]-view.x,a.xy[1]-view.y)-Math.hypot(b.xy[0]-view.x,b.xy[1]-view.y))[0];
   const d=nearest?Math.hypot(nearest.xy[0]-view.x,nearest.xy[1]-view.y):1;
+  if(nearest&&d<.035&&isSilentRuin(nearest.id))return exactRegion??'mountain';
   if(nearest&&d<.035&&isCity(nearest))return 'city';
   if(exactRegion)return exactRegion;
   if(nearest&&/Ocean|Sea|Harbor|Ponds|Lake|Crossing/i.test(nearest.names.en)&&d<.075)return 'sea';
