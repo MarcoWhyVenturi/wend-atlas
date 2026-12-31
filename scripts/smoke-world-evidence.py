@@ -15,8 +15,11 @@ args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swi
 if os.getenv('WEND_HARDWARE')=='1':args=['--no-sandbox','--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist','--disable-software-rasterizer','--mute-audio']
 with sync_playwright() as p:
  b=p.chromium.launch(**({'executable_path':os.environ['WEND_CHROMIUM']} if os.getenv('WEND_CHROMIUM') else {}),headless=True,args=args)
- page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce');page.set_default_timeout(20000)
- page.add_init_script("localStorage.setItem('wend-atlas-graphics','high');localStorage.setItem('wend-atlas-sound-enabled','false')")
+ # Software runners use a smaller still-3D viewport and balanced graphics for
+ # this political/UI test; full high-quality WebGL is exercised separately.
+ hardware=os.getenv('WEND_HARDWARE')=='1'
+ page=b.new_page(viewport={'width':1440 if hardware else 1200,'height':900 if hardware else 800},reduced_motion='reduce');page.set_default_timeout(180000)
+ page.add_init_script("localStorage.setItem('wend-atlas-graphics','"+('high' if hardware else 'balanced')+"');localStorage.setItem('wend-atlas-sound-enabled','false')")
  page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:errors.append(f'{r.status} {r.url}') if r.status>=400 and 'favicon' not in r.url else None)
  try:
   page.goto(url+'?mode=2d&lang=en&view=.6,.55,1.8',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden',timeout=180000)
@@ -59,4 +62,7 @@ with sync_playwright() as p:
   assert not errors,errors
   print('PASS 2D/3D actual world evidence, 3 languages, five political categories, three era states, spoiler and mobile; marker present',flush=True)
  except Exception:
-  traceback.print_exc();page.screenshot(path=str(out/'error.png'));raise
+  traceback.print_exc()
+  try:page.screenshot(path=str(out/'error.png'),timeout=30000)
+  except Exception:pass
+  raise
