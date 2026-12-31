@@ -1983,6 +1983,43 @@ function tradePortCapital(g:Sculpt,p:Palette,k:number,cream=false,authoredGate=f
    }
  }
 }
+/** Shtavern's source glyph sits in Kotenton's wooded corridor, not in
+ * the lake. Steep slate roofs and a tall watchtower distinguish the town. */
+function shtavernForestTown(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#8e9894',trim:'#bac1b5',shadow:'#566560',roof:'#3d5661',wood:'#604c3b',plaster:'#a6ada2',floor:'#989d8c'}
+ house(g,p,-.075,-.195,.24,.19,.202,.145,0,true,k)
+ squareTower(g,p,.17,-.18,.119,.333,true,k+1)
+ house(g,{...p,roof:'#5b6662'},-.245,-.095,.135,.16,.15,.105,-.05,true,k+2)
+ house(g,p,.222,-.045,.145,.12,.142,.105,.08,true,k+3)
+ road(g,p,.027,-.047,.093,.21)
+ wall(g,p,[-.315,-.31],[.30,-.31],.078,.026)
+ wall(g,p,[-.315,-.31],[-.315,.065],.078,.026)
+ wall(g,p,[.30,-.31],[.30,-.02],.078,.026)
+ wall(g,p,[-.315,.065],[-.044,.061],.078,.026)
+ wall(g,p,[.30,-.02],[.112,.053],.078,.026)
+ gate(g,p,.033,.059,.158,.156,.052)
+ for(const x of [-.11,.12])g.b('wood',p.wood,x,.036,-.005,.05,.045,.035)
+}
+/** Rata's warm Indram townscape is a compact civic court, with public
+ * arcades and shelter for travelers evoking the recorded refuge story. */
+function rataCivicTown(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#b9aa90',trim:'#d6c2a1',shadow:'#8b7f6d',roof:'#935d46',wood:'#765540',plaster:'#cfc1a7',floor:'#b3a083'}
+ arcadedHouse(g,p,.055,-.19,.24,.205,.185,1)
+ colonnade(g,p,.055,-.079,3,.064,.110)
+ squareTower(g,{...p,roof:'#8c5946'},.255,-.18,.103,.31,true,k+2)
+ house(g,p,-.185,-.19,.145,.17,.142,.091,-.06,false,k)
+ house(g,{...p,roof:'#b07855'},.21,.056,.147,.132,.142,.087,0,false,k+1)
+ road(g,p,.045,.025,.11,.25)
+ g.b('wood',p.wood,-.035,.026,.058,.07,.024,.028)
+ for(const x of [-.016,.033])g.c('wood','#92785c',x,.036,.015,.018,.063)
+ wall(g,p,[-.29,-.31],[.33,-.31],.088,.026)
+ wall(g,p,[.33,-.31],[.33,.12],.088,.026)
+ wall(g,p,[.33,.12],[.135,.17],.088,.026)
+ wall(g,p,[-.29,-.31],[-.29,-.13],.088,.026)
+ wall(g,p,[-.29,-.13],[-.19,.015],.088,.026)
+ wall(g,p,[-.19,.015],[-.035,.142],.088,.026)
+ gate(g,p,.052,.16,.173,.164,.048)
+}
 function lakesideTown(g:Sculpt,p:Palette,k:number){
  road(g,p,0,.02,.16,.60)
  house(g,p,-.18,-.16,.22,.24,.19,.125,-.16,true,k)
@@ -2611,7 +2648,7 @@ function ludvilRefugeTown(g:Sculpt,p:Palette,k:number){
 
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'amligelme-rope-temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'rifus-highland-ruins','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'lakeside-town','psd-161':'indram-port','psd-163':'yanteym-island-harbor','psd-164':'revirrium-port','psd-170':'lakeside-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'rifus-highland-ruins','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'rata-civic-town','psd-161':'indram-port','psd-163':'yanteym-island-harbor','psd-164':'revirrium-port','psd-170':'shtavern-forest-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -2630,6 +2667,8 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='ludvil-refuge-town')ludvilRefugeTown(g,p,k)
   else if(arch==='woodland-hall')woodlandHall(g,p,k)
   else if(arch==='lakeside-town')lakesideTown(g,p,k)
+  else if(arch==='rata-civic-town')rataCivicTown(g,p,k)
+  else if(arch==='shtavern-forest-town')shtavernForestTown(g,p,k)
   else if(arch==='mountain-town')mountainTown(g,p,k,id)
   else if(arch==='honar-academy')honarAcademy(g,p,k)
   else if(arch==='honar-town'||arch==='honar-port')honarTown(g,p,k,arch==='honar-port',id)
