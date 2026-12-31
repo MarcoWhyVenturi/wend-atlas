@@ -2,7 +2,7 @@ import {collectionEntries,collectionWords,type CollectionEntry} from './model-co
 import {type Entry,type Lang,titleFor,kindTitle,src} from './data'
 import {icon} from './ui-icons'
 import './model-gallery.css'
-export const signatureLandmarkIds=['psd-131','psd-137','psd-141','psd-145','psd-146','psd-147','psd-162','psd-168','psd-173','psd-181','psd-183','psd-144','psd-151','psd-177','psd-179','psd-180','psd-182','psd-142','psd-152','psd-156','psd-166','psd-143','psd-150','psd-133','psd-134','psd-160','psd-170','psd-149','psd-167','psd-171','psd-176','psd-178','supp-irvainen-north-city','supp-irvainen-east-village','supp-irvainen-innereast-village','supp-irvainen-west-village','supp-irvainen-south-village'] as const
+export const signatureLandmarkIds=['psd-131','psd-137','psd-141','psd-145','psd-146','psd-147','psd-162','psd-168','psd-173','psd-181','psd-183','psd-144','psd-151','psd-177','psd-179','psd-180','psd-182','psd-142','psd-152','psd-156','psd-166','psd-143','psd-150','psd-133','psd-134','psd-154','psd-160','psd-170','psd-149','psd-167','psd-171','psd-176','psd-178','supp-irvainen-north-city','supp-irvainen-east-village','supp-irvainen-innereast-village','supp-irvainen-west-village','supp-irvainen-south-village'] as const
 type Category='all'|'life'|'landmarks'|'heraldry'
 type Exhibit={id:string;group:Exclude<Category,'all'>;image:string;entry?:Entry;life?:CollectionEntry;name:string;kind:string}
 const words={

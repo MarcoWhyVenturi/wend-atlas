@@ -74,7 +74,7 @@ const heraldicIds=labels.filter(e=>e.kind==='country-heraldry').map(e=>e.id);
 assert.equal(heraldicIds.length,13);
 for(const id of heraldicIds)hasAsset('map/3d/crests/'+id+'.png');
 for(const id of ['psd-131',...labels.filter(e=>e.kind==='capital').map(e=>e.id)])hasAsset('map/3d/landmarks/'+id+'.webp');
-hasAsset('map/3d/landmarks/psd-131-hero.webp');for(const id of ['psd-183','psd-144','psd-151','psd-177','psd-179','psd-180','psd-182','psd-143','psd-150','psd-133','psd-134','psd-160','psd-170','psd-149','psd-167','psd-171','psd-176','psd-178'])hasAsset('map/3d/landmarks/'+id+'.webp');
+hasAsset('map/3d/landmarks/psd-131-hero.webp');for(const id of ['psd-183','psd-144','psd-151','psd-177','psd-179','psd-180','psd-182','psd-143','psd-150','psd-133','psd-134','psd-154','psd-160','psd-170','psd-149','psd-167','psd-171','psd-176','psd-178'])hasAsset('map/3d/landmarks/'+id+'.webp');
 hasAsset('map/navigator.webp');
 hasAsset('map/3d/geography.png');hasAsset('map/3d/celestial-sky.webp');
 for(const name of ['meadow','granite','dry-earth'])hasAsset('map/3d/materials/'+name+'.webp');
@@ -166,7 +166,7 @@ const honarModel=JSON.parse(honarBytes.subarray(20,20+honarBytes.readUInt32LE(12
 const asaliyManifest=json('public/map/3d/landmarks/wend-asaliy-district-modules-manifest.json');
 const asaliyBytes=readFileSync('public/map/3d/landmarks/'+asaliyManifest.file);assert.equal(asaliyBytes.length,asaliyManifest.bytes);assert.equal(createHash('sha256').update(asaliyBytes).digest('hex'),asaliyManifest.sha256);assert.ok(sculptureArtHistory(asaliyManifest.sourceArtwork,asaliyManifest.sourceArtworkSha256),'Native source painting provenance must remain in the revision history');
 const asaliyModel=JSON.parse(asaliyBytes.subarray(20,20+asaliyBytes.readUInt32LE(12)).toString());assert.equal(asaliyModel.meshes.length,asaliyManifest.surfaces);assert.equal(asaliyModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+asaliyModel.accessors[p.indices].count/3,0),0),asaliyManifest.triangles);assert.ok(asaliyManifest.triangles<12500&&asaliyModel.asset.copyright.includes('WEND'));
-const galleryProvenance=json('public/map/3d/gallery-preview-provenance.json');assert.equal(Object.keys(galleryProvenance.entries).length,46);
+const galleryProvenance=json('public/map/3d/gallery-preview-provenance.json');assert.equal(Object.keys(galleryProvenance.entries).length,47);
 for(const item of Object.values(galleryProvenance.entries)){const content=readFileSync('public/map/3d/'+item.file);assert.equal(createHash('sha256').update(content).digest('hex'),item.sha256)}
 for(const id of ['asaliy-council-hall','karve-winter-hall']){
  const manifest=json('public/map/3d/landmarks/'+id+'-manifest.json'),buf=readFileSync('public/map/3d/landmarks/'+manifest.file);assert.equal(buf.length,manifest.bytes);assert.equal(createHash('sha256').update(buf).digest('hex'),manifest.sha256);

@@ -2020,6 +2020,25 @@ function rataCivicTown(g:Sculpt,p:Palette,k:number){
  wall(g,p,[-.19,.015],[-.035,.142],.088,.026)
  gate(g,p,.052,.16,.173,.164,.048)
 }
+
+/** Bassena's eastern city has a compact pale masonry skyline on its native
+ * inland glyph. No pier or water-facing layout is implied by the coast. */
+function rineilanBassenaTown(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#c3b69e',trim:'#e3d1b0',shadow:'#918779',roof:'#82604e',wood:'#71523d',plaster:'#d1c6ae',floor:'#b9a790'}
+ squareTower(g,{...p,roof:'#66534d'},-.186,-.178,.146,.39,true,k)
+ arcadedHouse(g,p,.073,-.205,.24,.21,.185,1)
+ colonnade(g,p,.073,-.087,3,.066,.108)
+ house(g,{...p,roof:'#94664a'},.224,-.055,.125,.16,.144,.104,0,false,k+1)
+ house(g,{...p,roof:'#71665e'},-.225,-.018,.117,.13,.141,.09,0,false,k+2)
+ road(g,p,.025,.03,.12,.22)
+ wall(g,p,[-.31,-.31],[.31,-.31],.095,.027)
+ wall(g,p,[-.31,-.31],[-.31,.12],.095,.027)
+ wall(g,p,[.31,-.31],[.31,.12],.095,.027)
+ wall(g,p,[-.31,.12],[-.048,.12],.095,.027)
+ wall(g,p,[.31,.12],[.10,.12],.095,.027)
+ gate(g,p,.026,.12,.168,.177,.053)
+}
+
 function lakesideTown(g:Sculpt,p:Palette,k:number){
  road(g,p,0,.02,.16,.60)
  house(g,p,-.18,-.16,.22,.24,.19,.125,-.16,true,k)
@@ -2648,7 +2667,7 @@ function ludvilRefugeTown(g:Sculpt,p:Palette,k:number){
 
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'amligelme-rope-temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'rifus-highland-ruins','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'indram-port','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'rata-civic-town','psd-161':'indram-port','psd-163':'yanteym-island-harbor','psd-164':'revirrium-port','psd-170':'shtavern-forest-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'rifus-highland-ruins','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'mountain-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'rineilan-bassena-town','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'rata-civic-town','psd-161':'indram-port','psd-163':'yanteym-island-harbor','psd-164':'revirrium-port','psd-170':'shtavern-forest-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -2667,6 +2686,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='ludvil-refuge-town')ludvilRefugeTown(g,p,k)
   else if(arch==='woodland-hall')woodlandHall(g,p,k)
   else if(arch==='lakeside-town')lakesideTown(g,p,k)
+  else if(arch==='rineilan-bassena-town')rineilanBassenaTown(g,p,k)
   else if(arch==='rata-civic-town')rataCivicTown(g,p,k)
   else if(arch==='shtavern-forest-town')shtavernForestTown(g,p,k)
   else if(arch==='mountain-town')mountainTown(g,p,k,id)

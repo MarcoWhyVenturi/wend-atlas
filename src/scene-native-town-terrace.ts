@@ -11,6 +11,7 @@ const yanteymTerrainOutline=yanteymDryOutline.map(([x,z]):Point=>{const a=THREE.
 const outlines:Record<string,Point[]>={
  'psd-140':[[-.55,-.48],[.41,-.48],[.55,-.02],[.53,.37],[.13,.49],[-.13,.49],[-.53,.37],[-.55,-.02]],
  'psd-163':yanteymTerrainOutline,
+ 'psd-154':[[-.41,-.42],[.41,-.42],[.43,-.20],[.42,.20],[-.41,.20]],
  'psd-170':[[-.42,-.42],[.43,-.42],[.46,-.19],[.38,.03],[.13,.12],[-.37,.14],[-.43,-.07]],
  'psd-160':[[-.40,-.42],[.40,-.42],[.44,-.13],[.40,.22],[.18,.24],[-.055,.235],[-.215,.075],[-.41,-.15]],
  'psd-133':[[.29,-.36],[.70,-.36],[.71,-.16],[.70,.25],[.52,.30],[.17,.30],[.17,-.16]],
@@ -18,7 +19,7 @@ const outlines:Record<string,Point[]>={
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
  const pts=outlines[id];if(!pts)return
  const sample=(x:number,z:number)=>elevation(cx+x/width,cy+z/height)
@@ -29,7 +30,7 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  const boundary:Point[]=[]
  for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(c-a,d-b)/.065);for(let j=0;j<n;j++){const x=THREE.MathUtils.lerp(a,c,j/n),z=THREE.MathUtils.lerp(b,d,j/n);boundary.push([x,z]);top=Math.max(top,sample(x,z))}}
  top+=.018
- const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-140'||id==='psd-150'||id==='psd-143'||id==='psd-170',coastal=id==='psd-163'
+ const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-140'||id==='psd-150'||id==='psd-143'||id==='psd-170',coastal=id==='psd-163'||id==='psd-154'
  const wall=new THREE.MeshStandardMaterial({color:woodland?'#6b7160':coastal?'#86775d':'#98836b',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.004,roughness:.95,side:THREE.DoubleSide})
  const coping=new THREE.MeshStandardMaterial({color:woodland?'#838373':coastal?'#b8a688':'#ab9880',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.003,roughness:.95,side:THREE.DoubleSide})
  const floor=new THREE.MeshStandardMaterial({color:woodland?'#787b6a':coastal?'#a39578':'#9c8d76',map:paving?.map,bumpMap:paving?.bumpMap,bumpScale:.003,roughness:.96,side:THREE.DoubleSide})
@@ -78,8 +79,8 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  }
  // The two source-registered inland gates connect to lightly sloped,
  // terrain-following stone approaches; no timber landing on dry grass.
- if(id==='psd-160'||id==='psd-170'){
-   const center=id==='psd-160'?.0606:.0385,half=.060,start=id==='psd-160'?.235:.120,end=id==='psd-160'?.465:.340,n=10
+ if(id==='psd-160'||id==='psd-170'||id==='psd-154'){
+   const center=id==='psd-160'?.0606:id==='psd-154'?.0303:.0385,half=.060,start=id==='psd-160'?.235:id==='psd-154'?.200:.120,end=id==='psd-160'?.465:id==='psd-154'?.430:.340,n=10
    const bottom=Math.max(sample(center-half,end),sample(center+half,end),sample(center,end))+.009
    const at=(x:number,t:number):Vertex=>{const z=THREE.MathUtils.lerp(start,end,t),y=Math.max(THREE.MathUtils.lerp(top,bottom,t),sample(x,z)+.009);return [x,y,z]}
    for(let i=0;i<n;i++){
