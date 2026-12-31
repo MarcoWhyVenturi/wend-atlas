@@ -42,7 +42,7 @@ try:
   marker=page.locator('.wend-map-marker[data-id=psd-172]');marker.wait_for(state='visible');page.wait_for_function("()=>document.querySelector('.wend-map-marker[data-id=psd-172]')?.dataset.modelGrounded==='true'")
   assert marker.get_attribute('data-model')=='true' and marker.get_attribute('data-model-source')=='authored-label'
   assert json.loads(marker.get_attribute('data-model-anchor'))==anchor and json.loads(marker.get_attribute('data-model-label-anchor'))==label['xy']
-  world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40880' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13476'
+  world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40886' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13480'
   page.screenshot(path=str(out/'shtirn-map.png'));page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible')
   canvas=dialog.locator('canvas').first;assert canvas.get_attribute('data-archetype')=='shtirn-school';assert 1000<int(canvas.get_attribute('data-triangles'))<15000
   dialog.screenshot(path=str(out/'shtirn-inspector.png'));page.keyboard.press('Escape');dialog.wait_for(state='hidden');page.locator('#mode2d').click();assert page.locator('#mapFrame').get_attribute('data-mode')=='2d'

@@ -75,7 +75,7 @@ function decodeMaskPNG(buf){
  }
  return {rgba,w,h};
 }
-const real=decodeMaskPNG(readFileSync(process.env.WEND_SHORE_MASK||new URL('../public/map/3d/elevation-v2.png',import.meta.url)));
+const real=decodeMaskPNG(readFileSync(process.env.WEND_SHORE_MASK||new URL('../public/map/3d/elevation-v3.png',import.meta.url)));
 const report=verify(real.rgba,real.w,real.h,'actual source mask');
 assert.equal(report.exact,real.w*real.h);
 console.log('Shoreline coverage verified from production function: '+report.exact+' exact native samples, '+report.homogeneous+' homogeneous cells, '+report.mixed+' mixed cells; all midpoint bounds preserved.');

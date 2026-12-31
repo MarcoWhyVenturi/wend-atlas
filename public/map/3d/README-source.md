@@ -9,3 +9,5 @@ These assets derive from the author-approved WEND atlas (4608 × 2411). Land, wa
 Procedural ships, herds, wildlife and birds are atmospheric interpretations, not historical troop positions, settlements or routes.
 
 - elevation-v2.png, geography-v2.png and eroded-relief-v15.png: source-verified Cold Hearth snowfield classification correction. Exact provenance and original rasters retained; only the mistaken isolated 3D water and associated relief/snow hint are corrected, with source river channels unchanged.
+
+- elevation-v3.png, geography-v3.png, eroded-relief-v16.png: five source-audited winter false-water components (four conifer groups and a snowbank) repaired precisely; five genuine lakes and all original rasters/river channels unchanged.

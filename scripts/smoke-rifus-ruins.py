@@ -35,7 +35,7 @@ with sync_playwright() as p:
   assert 'Historical ruin' in page.locator('#panelContent').inner_text()
   assert page.locator('#soundBiomeText').inner_text()!='Settlement'
   world=page.locator('.wend-world-render')
-  assert world.get_attribute('data-roads')=='40880' and world.get_attribute('data-rivers')=='13476' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-field-plots')=='61'
+  assert world.get_attribute('data-roads')=='40886' and world.get_attribute('data-rivers')=='13480' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-field-plots')=='61'
   fps=[]
   for i in range(3):
    page.wait_for_timeout(750);fps.append(float(world.get_attribute('data-render-fps')))

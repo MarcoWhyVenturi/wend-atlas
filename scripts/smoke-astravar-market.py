@@ -51,7 +51,7 @@ try:
   page.goto(url,wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden')
   marker=page.locator('.wend-map-marker[data-id=psd-138]');marker.wait_for(state='visible');page.wait_for_function("()=>document.querySelector('.wend-map-marker[data-id=psd-138]')?.dataset.modelGrounded==='true'")
   assert marker.get_attribute('data-model')=='true'
-  world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40880' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13476'
+  world=page.locator('.wend-world-render');assert world.get_attribute('data-roads')=='40886' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13480'
   page.screenshot(path=str(out/'astravar-map.png'));page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible')
   canvas=dialog.locator('canvas').first;assert canvas.get_attribute('data-archetype')=='astravar-market';assert int(canvas.get_attribute('data-triangles'))==12962
   dialog.screenshot(path=str(out/'astravar-inspector.png'));page.keyboard.press('Escape');dialog.wait_for(state='hidden');page.locator('#mode2d').click();assert page.locator('#mapFrame').get_attribute('data-mode')=='2d'

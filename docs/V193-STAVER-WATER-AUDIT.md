@@ -1,0 +1,8 @@
+# v0.193 - Five audited false water components in Staver
+
+A source-image audit of every isolated wet component of at least 12 native samples identified five real painted lakes and five mistaken snowy features: four conifer crowns/groups and one snowbank. The latter five are restored to land, with their woodland and snow guides; five real lakes are byte-for-byte unchanged. This is a correction to the interpretive 3D classification, not a change to any original map, geography, labels or canon.
+
+- 371 native cells recovered, 1,484 exact high-resolution relief cells corrected; 331 forest-guide cells restored. All updates are confined to the five exact connected components. Red river and blue geography guide channels remain exact. Original and all previous derived raster revisions are retained with hash provenance.
+- Browser verified four actual forest biomes, one plains/snowbank biome and a genuine lake still classified as sea/water. Original rendering samples recovered: roads 40,886 (+6); rivers 13,480 (+4) because corrected land permits existing source samples to render; source roads/rivers unchanged. Nine bridges, 61 fields and zero afloat settlements retained. No new routes or lakes.
+- Scene-wide trees 7,451 → 7,488 on the four measured RTX 3070 views. Two steady observations in every matched view were 60 FPS before and after; initial observations included equivalent loading transients (west 1.5 → 1.4, east 49.3 → 49.3). The final screenshot frames show restored snowy land and conifers rather than false lakes.
+- Actual source 2D layer hashes, trilingual content and all historical images unchanged; full Android projection uses the same active derived masks, safe projection still excludes map rasters. Local only.

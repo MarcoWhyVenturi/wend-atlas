@@ -1,0 +1,124 @@
+{
+  "sourceMapSha256": "c01b883b6a755df5f6e88305a3c45983fca82c717a9c70f5b3f499ec074b786b",
+  "terrainSha256": "690607ff1128ef98c7916b0d2ac0938adbc68eed3ba673af1a83a10b1a1189e8",
+  "roadSha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "sourceMask": "elevation-v2.png",
+  "sourceMaskSha256": "978b39f873430b9e60e8a4a2e9b32a5dc5b91e4c0c5ac171d45a511fa028b322",
+  "mask": "elevation-v3.png",
+  "maskSha256": "f6a7b42de6d054b8505e1564f4bb510a24f13e9b8121c60ac628f59d95e7c8c3",
+  "sourceRelief": "eroded-relief-v15.png",
+  "sourceReliefSha256": "19f6c93a809f5d5b82595871b442ce47237c1ec17a661cb94f7559c7119a1247",
+  "detail": "eroded-relief-v16.png",
+  "detailSha256": "a5dfe399888b651ab19822c31ec6b01ab58270e854cd448d9cc9c70cdcc6f8ab",
+  "sourceGeography": "geography-v2.png",
+  "sourceGeographySha256": "0aaecbe09e4eb633e0c786f2457e2957e18635af871bc0f84c420984f3dc0249",
+  "geography": "geography-v3.png",
+  "geographySha256": "321a0b508ba585340cae099039c323cf1c5a398304cb7ce057e30a99e916564a",
+  "nativeChanged": 371,
+  "detailChanged": 1484,
+  "forestCells": 331,
+  "changedOutsideComponent": 0,
+  "riverPixelsChanged": 0,
+  "patches": [
+    {
+      "id": "west-conifers",
+      "seed": [
+        614,
+        118
+      ],
+      "bounds": [
+        608,
+        118,
+        620,
+        129
+      ],
+      "nativeCells": 105,
+      "detailCells": 420,
+      "forestGuideRestored": true,
+      "heightRange": [
+        0.035,
+        0.035
+      ]
+    },
+    {
+      "id": "karve-west-conifers",
+      "seed": [
+        713,
+        118
+      ],
+      "bounds": [
+        712,
+        118,
+        724,
+        125
+      ],
+      "nativeCells": 80,
+      "detailCells": 320,
+      "forestGuideRestored": true,
+      "heightRange": [
+        0.035,
+        0.035
+      ]
+    },
+    {
+      "id": "zerut-north-conifers",
+      "seed": [
+        657,
+        145
+      ],
+      "bounds": [
+        652,
+        145,
+        663,
+        153
+      ],
+      "nativeCells": 79,
+      "detailCells": 316,
+      "forestGuideRestored": true,
+      "heightRange": [
+        0.035,
+        0.035
+      ]
+    },
+    {
+      "id": "east-staver-conifers",
+      "seed": [
+        773,
+        149
+      ],
+      "bounds": [
+        770,
+        149,
+        780,
+        156
+      ],
+      "nativeCells": 67,
+      "detailCells": 268,
+      "forestGuideRestored": true,
+      "heightRange": [
+        0.035,
+        0.035
+      ]
+    },
+    {
+      "id": "karve-snowbank",
+      "seed": [
+        734,
+        116
+      ],
+      "bounds": [
+        733,
+        116,
+        739,
+        122
+      ],
+      "nativeCells": 40,
+      "detailCells": 160,
+      "forestGuideRestored": false,
+      "heightRange": [
+        0.035,
+        0.035
+      ]
+    }
+  ]
+}
