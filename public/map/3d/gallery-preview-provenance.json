@@ -748,6 +748,22 @@
         510
       ],
       "revision": "0.186.0"
+    },
+    "psd-139": {
+      "file": "landmarks/psd-139.webp",
+      "sha256": "cd879ddefc426c7b33f2952b9e14507edc19eb1d74972c5661eb333cbec9b886",
+      "sourceCapture": "psd-139-studio.png",
+      "captureSize": [
+        791,
+        551
+      ],
+      "crop": [
+        0,
+        50,
+        791,
+        551
+      ],
+      "revision": "0.187.0"
     }
   }
 }

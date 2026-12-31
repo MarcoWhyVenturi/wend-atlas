@@ -53,8 +53,8 @@ with sync_playwright() as p:
   page.goto(base+f'?mode=2d&lang={lang}&entry=psd-135&view=.661377,.76528,3',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden')
   assert page.locator('#soundBiomeText').inner_text() not in ['Settlement','Поселение','Поселення']
  page.locator('#brand').click();page.locator('[data-action=model-gallery]').click()
- gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible');assert gallery.locator('.model-index-card').count()==63
- gallery.locator('[data-model-index-filter=landmarks]').click();assert gallery.locator('.model-index-card').count()==38
+ gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible');assert gallery.locator('.model-index-card').count()==64
+ gallery.locator('[data-model-index-filter=landmarks]').click();assert gallery.locator('.model-index-card').count()==39
  card=gallery.locator('[data-model-index-id=psd-134]');assert card.count()==1
  assert card.locator('img').evaluate('async e=>{e.loading="eager";await e.decode();return e.naturalWidth===610}')
  gallery.locator('[data-model-index-lang=en]').click();assert card.locator('small').text_content().strip()=='Historical ruin';card.scroll_into_view_if_needed();assert gallery.locator('.model-index-card img').evaluate_all("async es=>{await Promise.all(es.map(e=>{e.loading='eager';return e.decode()}));return es.every(e=>e.naturalWidth>0)}");page.screenshot(path=str(OUT/'rifus-gallery.png'))
