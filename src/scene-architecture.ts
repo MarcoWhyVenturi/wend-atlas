@@ -1,3 +1,4 @@
+import {osgroveDistricts,osgroveScale} from './osgrove-layout'
 import {rizerialDistricts} from './rizerial-layout'
 import {hvellaDistricts} from './hvella-layout'
 import {revirriumDistricts} from './revirrium-layout'
@@ -2188,6 +2189,40 @@ function rineilanBassenaTown(g:Sculpt,p:Palette,k:number){
 
 /** The renowned village on the Evr: weathered timber around a shared
  * river-country yard, with no invented river crossing or offshore deck. */
+
+/** Osgrove is a small coastal village in the succession account, not a
+ * royal castle. Cottages occupy the real narrow dry ground on either
+ * side of the source road; no platform extends into the sea. */
+function osgroveCoastalHamlet(p:Palette,k:number){
+ p={...p,wall:'#bba78c',trim:'#d8c7a5',shadow:'#86745e',roof:'#815041',wood:'#725138',cloth:'#77836e',floor:'#ac9b81'}
+ const root=new THREE.Group();root.name='osgrove-districts'
+ const models=osgroveDistricts.map(d=>{
+   const g=new Sculpt();g.b('stone',p.shadow,0,.008,0,d.w,.016,d.d)
+   g.b('paving',p.floor,0,.017,0,d.w-.004,.006,d.d-.004);return {d,g}
+ })
+ const west=models[0].g.at(0,.020,0),east=models[1].g.at(0,.020,0)
+ house(west,p,0,-.136,.118,.150,.143,.080,0,false,k)
+ house(west,{...p,roof:'#596760'},0,.100,.113,.145,.112,.064,0,false,k+1)
+ west.b('wood',p.wood,0,.022,.004,.095,.025,.045,0,true)
+ for(const x of [-.057,.057])west.b('wood',p.shadow,x,.026,.003,.009,.052,.055)
+ // Small weathered cottage and open supply rack, not a fabricated harbour.
+ house(east,p,-.008,-.028,.141,.141,.13,.075,0,false,k+2)
+ const rack=east.at(0,0,.065)
+ for(const x of [-.052,.052])rack.b('wood',p.wood,x,.037,0,.010,.074,.010)
+ rack.b('wood',p.wood,0,.077,0,.116,.012,.012)
+ rack.b('wood',p.trim,0,.037,0,.095,.014,.027)
+ for(const x of [-.04,.04])rack.c('wood',p.wood,x,.016,.038,.014,.032)
+ for(const {d,g} of models){const b=bake(g.root);b.name='osgrove-district-'+d.id;b.position.set(d.x,d.studioY,d.z);root.add(b)}
+ // A display-only road bends between the houses. The live map uses
+ // the original road and real surveyed shoulder approaches instead.
+ const studio=new Sculpt()
+ road(studio,p,.02,-.08/osgroveScale,.18,.30/osgroveScale,-.26)
+ road(studio,p,-.05/osgroveScale,.14/osgroveScale,.18,.24/osgroveScale,-.26)
+ studio.b('paving',p.floor,-.25/osgroveScale,.006,-.07/osgroveScale,.20/osgroveScale,.012,.07)
+ studio.b('paving',p.floor,.195/osgroveScale,.006,.215/osgroveScale,.29/osgroveScale,.012,.07)
+ const b=bake(studio.root);b.name='osgrove-studio-road';root.add(b);return root
+}
+
 function evrRiverHamlet(g:Sculpt,p:Palette,k:number){
  p={...p,wall:'#a49781',trim:'#c0b397',shadow:'#716b58',roof:'#46545a',wood:'#66513b',plaster:'#b7ab8d',cloth:'#81785f',floor:'#9d9278'}
  house(g,p,-.108,-.114,.235,.184,.155,.104,0,true,k)
@@ -2863,7 +2898,7 @@ function ludvilRefugeTown(g:Sculpt,p:Palette,k:number){
 
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'amligelme-rope-temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'rifus-highland-ruins','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-139':'evr-river-hamlet','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'emaritt-mining-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'rineilan-bassena-town','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'rata-civic-town','psd-161':'indram-port','psd-163':'yanteym-island-harbor','psd-164':'revirrium-split-port','psd-170':'shtavern-forest-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'rizerial-academy-courts','psd-180':'hvella-terraced-courts','psd-182':'ulgenton-coastal-ward'}
+const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'rifus-highland-ruins','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-139':'evr-river-hamlet','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'emaritt-mining-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'rineilan-bassena-town','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'rata-civic-town','psd-161':'indram-port','psd-163':'yanteym-island-harbor','psd-164':'revirrium-split-port','psd-165':'osgrove-coastal-hamlet','psd-170':'shtavern-forest-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'rizerial-academy-courts','psd-180':'hvella-terraced-courts','psd-182':'ulgenton-coastal-ward'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -2882,6 +2917,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='astravar-market')astravarMarket(g,p,k)
   else if(arch==='ludvil-refuge-town')ludvilRefugeTown(g,p,k)
   else if(arch==='woodland-hall')woodlandHall(g,p,k)
+  else if(arch==='osgrove-coastal-hamlet'){}
   else if(arch==='evr-river-hamlet')evrRiverHamlet(g,p,k)
   else if(arch==='lakeside-town')lakesideTown(g,p,k)
   else if(arch==='rineilan-bassena-town')rineilanBassenaTown(g,p,k)
@@ -2934,7 +2970,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='rifus-highland-ruins'){}else if(arch==='verd-coastal-ruins')verdRuins(g,p,k);else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='emaritt-mining-town'||arch==='revirrium-split-port'||arch==='hvella-terraced-courts'||arch==='rizerial-academy-courts'){const city=arch==='emaritt-mining-town'?emarittMiningTown(p,k):arch==='revirrium-split-port'?revirriumSplitPort(p,k):arch==='hvella-terraced-courts'?hvellaTerracedCourts(p,k):rizerialAcademyCourts(p,k);baked.add(city);for(const d of city.children){for(const a of d.userData.lanternAnchors??[])baked.userData.lanternAnchors.push({position:[a.position[0]+d.position.x,a.position[1]+d.position.y,a.position[2]+d.position.z],priority:a.priority});for(const a of d.userData.chimneyAnchors??[])baked.userData.chimneyAnchors.push([a[0]+d.position.x,a[1]+d.position.y,a[2]+d.position.z])}}if(arch==='river-town')baked.add(eskopBankMill(p,k));if(arch==='rifus-highland-ruins')baked.add(rifusHighlandRuins(p,k));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port','samora-dry-town','imp-colony','irbil-sailors-village','yanteym-island-harbor'].includes(arch);templates.set(key,baked)
+  const baked=bake(g.root);if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='emaritt-mining-town'||arch==='revirrium-split-port'||arch==='hvella-terraced-courts'||arch==='rizerial-academy-courts'||arch==='osgrove-coastal-hamlet'){const city=arch==='emaritt-mining-town'?emarittMiningTown(p,k):arch==='revirrium-split-port'?revirriumSplitPort(p,k):arch==='hvella-terraced-courts'?hvellaTerracedCourts(p,k):arch==='rizerial-academy-courts'?rizerialAcademyCourts(p,k):osgroveCoastalHamlet(p,k);baked.add(city);for(const d of city.children){for(const a of d.userData.lanternAnchors??[])baked.userData.lanternAnchors.push({position:[a.position[0]+d.position.x,a.position[1]+d.position.y,a.position[2]+d.position.z],priority:a.priority});for(const a of d.userData.chimneyAnchors??[])baked.userData.chimneyAnchors.push([a[0]+d.position.x,a[1]+d.position.y,a[2]+d.position.z])}}if(arch==='river-town')baked.add(eskopBankMill(p,k));if(arch==='rifus-highland-ruins')baked.add(rifusHighlandRuins(p,k));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port','samora-dry-town','imp-colony','irbil-sailors-village','yanteym-island-harbor'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

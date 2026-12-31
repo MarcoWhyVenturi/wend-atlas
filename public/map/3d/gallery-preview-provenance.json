@@ -796,6 +796,22 @@
         543
       ],
       "revision": "0.189.0"
+    },
+    "psd-165": {
+      "file": "landmarks/psd-165.webp",
+      "sha256": "019ec14e10835a03629b5ea36c809a7de55ce3d77f49d488b23b0f5d4cf4a7cb",
+      "sourceCapture": "psd-165-studio.png",
+      "captureSize": [
+        791,
+        569
+      ],
+      "crop": [
+        0,
+        50,
+        791,
+        569
+      ],
+      "revision": "0.191.0"
     }
   }
 }

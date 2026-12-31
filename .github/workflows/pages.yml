@@ -203,6 +203,8 @@ jobs:
             script: smoke-hvella.py
           - name: Rizerial native Ignites academy and open source street
             script: smoke-rizerial.py
+          - name: Osgrove native coast and open source road
+            script: smoke-osgrove.py
           - name: Verd source-registered coastal ruins
             script: smoke-verd-ruins.py
           - name: Yanteym native island harbor
