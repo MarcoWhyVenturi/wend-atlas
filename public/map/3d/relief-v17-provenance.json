@@ -1,0 +1,68 @@
+{
+  "sourceMapSha256": "c01b883b6a755df5f6e88305a3c45983fca82c717a9c70f5b3f499ec074b786b",
+  "terrainSha256": "690607ff1128ef98c7916b0d2ac0938adbc68eed3ba673af1a83a10b1a1189e8",
+  "roadSha256": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+  "sourceMask": "elevation-v3.png",
+  "sourceMaskSha256": "f6a7b42de6d054b8505e1564f4bb510a24f13e9b8121c60ac628f59d95e7c8c3",
+  "mask": "elevation-v4.png",
+  "maskSha256": "a92a3398be04937c86f91aa888dbddef520ba40adeb25cd6a4dfacd734b13843",
+  "sourceRelief": "eroded-relief-v16.png",
+  "sourceReliefSha256": "a5dfe399888b651ab19822c31ec6b01ab58270e854cd448d9cc9c70cdcc6f8ab",
+  "detail": "eroded-relief-v17.png",
+  "detailSha256": "ff128c6bceb38ff9d21b56dfdf1688920e2a11e7285f8db927a953d60d1d1a0e",
+  "sourceGeography": "geography-v3.png",
+  "sourceGeographySha256": "321a0b508ba585340cae099039c323cf1c5a398304cb7ce057e30a99e916564a",
+  "geography": "geography-v4.png",
+  "geographySha256": "07af18fa20f733dc1156daddb0ce605d70a1aee2d6f0eadc9c069367394ad337",
+  "nativeChanged": 449,
+  "detailChanged": 1796,
+  "changedOutsideComponent": 0,
+  "riverPixelsChanged": 0,
+  "componentSeed": [
+    576,
+    125
+  ],
+  "componentCells": 443,
+  "isolatedRimCells": [
+    [
+      558,
+      122
+    ],
+    [
+      560,
+      119
+    ],
+    [
+      562,
+      110
+    ],
+    [
+      563,
+      108
+    ],
+    [
+      563,
+      123
+    ],
+    [
+      574,
+      112
+    ]
+  ],
+  "bounds": [
+    558,
+    108,
+    594,
+    138
+  ],
+  "sourceColorThreshold": [
+    95,
+    105,
+    0.88
+  ],
+  "heightRange": [
+    0.025,
+    0.10202132589284348
+  ],
+  "reason": "A large continuous pale snowfield on the original Karve Lattun peninsula was erroneously classified as ocean. Only bright source-verified snow and dry rim cells are restored, with original coastline water, river and road layers unchanged."
+}

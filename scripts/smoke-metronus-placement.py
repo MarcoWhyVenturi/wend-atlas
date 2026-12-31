@@ -13,7 +13,7 @@ assert label['xy']==[.1920838183934808,.6696329254727474] and glyph==[.177002,.6
 x,y=glyph[0]+glyph[2]/2,glyph[1]+glyph[3]/2;W,H=120,120*2411/4608
 layer=next(l for l in json.loads((m/'layers.json').read_text(encoding='utf8')) if l['id']=='roads')
 assert (layer['x'],layer['y'],layer['width'],layer['height'])==(690,479,3349,1507)
-land=Image.open(m/'3d/elevation-v3.png').convert('RGBA');geo=Image.open(m/'3d/geography-v3.png').convert('RGBA');roads=Image.open(m/'roads.png').convert('RGBA');rel=Image.open(m/'3d/eroded-relief-v16.png').convert('RGBA')
+land=Image.open(m/'3d/elevation-v4.png').convert('RGBA');geo=Image.open(m/'3d/geography-v4.png').convert('RGBA');roads=Image.open(m/'roads.png').convert('RGBA');rel=Image.open(m/'3d/eroded-relief-v17.png').convert('RGBA')
 pix=lambda im,x,y:im.getpixel((round(x*(im.width-1)),round(y*(im.height-1))))
 def mask(lx,lz,margin=2):
  xx=x+lx/W;yy=y+lz/H;u,v=round(xx*4608-layer['x']),round(yy*2411-layer['y'])
@@ -69,7 +69,7 @@ try:
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-anchor')),[x,y])) and json.loads(marker.get_attribute('data-model-label-anchor'))==label['xy']
   assert 0<float(marker.get_attribute('data-model-terrace-max-exposed'))<.35
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-visual-anchor')),[x+dx/W,y+dz/H]))
-  assert world.get_attribute('data-roads')=='40886' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13480' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='60' and world.get_attribute('data-local-field-suppression-extra')=='5' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
+  assert world.get_attribute('data-roads')=='40946' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='60' and world.get_attribute('data-local-field-suppression-extra')=='5' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
   page.screenshot(path=str(out/'psd-181-native.png'))
   page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first
   print('studio',canvas.evaluate('e=>({...e.dataset})'),flush=True)

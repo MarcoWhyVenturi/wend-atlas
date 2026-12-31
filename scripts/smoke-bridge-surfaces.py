@@ -16,7 +16,7 @@ with sync_playwright() as p:
  page.goto(url,wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden');r=page.locator('.wend-world-render')
  ck(int(r.get_attribute('data-bridges'))==9,'Nine original crossings remain')
  ck(int(r.get_attribute('data-bridge-approaches'))==1,'Only the dry crossing-08 approach is reprofiled')
- ck(r.get_attribute('data-road-surface')=='terrain-integrated' and int(r.get_attribute('data-roads'))==40886,'Source roads use the ground material without raised overlay mesh')
+ ck(r.get_attribute('data-road-surface')=='terrain-integrated' and int(r.get_attribute('data-roads'))==40946,'Source roads use the ground material without raised overlay mesh')
  profile=json.loads(r.get_attribute('data-bridge-approach-profile'))
  ck(profile['id']=='crossing-08' and abs(profile['west']-profile['oldWest'])<.001 and abs(profile['center']-profile['oldCenter'])<.001,'Original west abutment and central arch clearance unchanged')
  ck(profile['east']>profile['oldEast'] and abs(profile['end']-profile['endNative'])<.001 and profile['maxGrade']<.1,'Raised east apron blends into original road')
