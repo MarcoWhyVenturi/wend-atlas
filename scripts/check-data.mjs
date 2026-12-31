@@ -64,7 +64,8 @@ for (const e of [...labels,...points]){
     hasAsset(e.preview);
   }
 }
-for(const [id,asset] of Object.entries(art)){assert.ok(ids.has(id),id);hasAsset(asset)}
+assert.equal(Object.keys(art).length,ids.size,'Every map and chronicle record requires a painting');
+for(const id of ids){const asset=art[id];assert.ok(asset?.startsWith('map/illustrations/')&&!asset.includes('/thumbs/'),id+' must have a painted illustration, not a map crop');hasAsset(asset);hasAsset(asset.replace('map/illustrations/','map/illustrations/thumbs/'))}
 const boundaryData=json('src/boundary-lines.json');
 assert.equal(boundaryData.points.length,873);assert.equal(boundaryData.edges.length,872);
 assert.equal(createHash('sha256').update(readFileSync(boundaryData.source)).digest('hex'),boundaryData.sourceSha256);

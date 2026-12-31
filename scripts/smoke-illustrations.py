@@ -27,6 +27,27 @@ with sync_playwright() as p:
   result=page.evaluate('''async batch=>Promise.all(batch.map(async e=>{const im=new Image(); im.src='map/'+e.path; await im.decode(); return [im.naturalWidth,im.naturalHeight]}))''',batch)
   assert result==[[x['width'],x['height']] for x in batch],(batch,result)
  print('Decoded all',len(files),'images, dimensions exact',flush=True)
+ # Chronicle and index cards must render actual paintings, never map excerpts.
+ def check_painted_cards(selector,count):
+  cards=page.locator(selector)
+  assert cards.count()==count,(selector,cards.count(),count)
+  images=cards.locator('img')
+  assert images.count()==count
+  got=images.evaluate_all("async imgs=>Promise.all(imgs.map(async im=>{im.loading='eager';await im.decode();return [im.getAttribute('src'),im.naturalWidth]}))")
+  assert all('/map/illustrations/thumbs/' in src and width>0 for src,width in got),got
+ page.locator('[data-tab=chronicles]').click()
+ check_painted_cards('.history-list .list-card',16)
+ page.screenshot(path=str(out/'chronicle-painted-cards.png'))
+ page.locator('.history-switches [data-layer=spoilers]').click()
+ check_painted_cards('.history-list .list-card',19)
+ page.locator('.history-switches [data-layer=spoilers]').click()
+ page.locator('[data-tab=index]').click()
+ page.locator('[data-filter=all]').click()
+ check_painted_cards('.index-list .list-card',103)
+ page.locator('[data-filter=history]').click()
+ check_painted_cards('.index-list .list-card',16)
+ page.locator('[data-tab=world]').click()
+ print('Verified painted cards for all 122 map and chronicle records',flush=True)
  page.locator('[data-action=illustrated]').click();page.locator('[data-action=art-index]').click()
  gallery=page.locator('dialog.art-index-dialog');gallery.wait_for(state='visible')
  assert gallery.locator('.gallery-full-card').count()==expected_gallery_count()

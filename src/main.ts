@@ -249,7 +249,7 @@ function renderLayers(){
   $('layerOptions').innerHTML=Object.entries(groups).map(([key,items])=>`<section class="layer-list"><h3>${t(key)}</h3>${items.map(id=>`<button type="button" class="layer-row" role="switch" aria-checked="${layers[id]}" data-layer="${id}"><span>${t(id)}</span><span class="art-toggle" aria-hidden="true"></span></button>`).join('')}</section>`).join('');
 }
 function renderCard(entry:Entry,compact=false) {
-  return `<button type="button" data-entry="${e(entry.id)}" class="list-card ${compact?'compact':''} ${selected?.id===entry.id?'is-selected':''}"><img loading="lazy" src="${e(src(entry.art??entry.image))}" alt=""><span class="list-card-info"><span class="list-card-tag">${icon(iconFor(entry))}${e(kindTitle(lang,entry))}</span><strong>${e(title(entry))}</strong></span>${icon('chevr','list-chevron')}</button>`;
+  return `<button type="button" data-entry="${e(entry.id)}" class="list-card ${compact?'compact':''} ${selected?.id===entry.id?'is-selected':''}">${entry.art?`<img loading="lazy" decoding="async" src="${e(src(entry.art.replace('map/illustrations/','map/illustrations/thumbs/')))}" alt="">`:''}<span class="list-card-info"><span class="list-card-tag">${icon(iconFor(entry))}${e(kindTitle(lang,entry))}</span><strong>${e(title(entry))}</strong></span>${icon('chevr','list-chevron')}</button>`;
 }
 const matchingChronicles=(entry:Entry)=>chronicles.filter(c=>c.id!==entry.id && canReveal(c) && Math.hypot(c.xy[0]-entry.xy[0],c.xy[1]-entry.xy[1])<.038).sort((a,b)=>Math.hypot(a.xy[0]-entry.xy[0],a.xy[1]-entry.xy[1])-Math.hypot(b.xy[0]-entry.xy[0],b.xy[1]-entry.xy[1])).slice(0,3);
 function destinationCard(action:string, art:string, heading:string, subtitle:string, glyph:string, wide=false){
