@@ -560,12 +560,18 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
   vertexShader:`
    varying vec2 mapUV; varying vec3 pWorld;uniform float time,waves;uniform vec2 worldSize;uniform sampler2D guide;
    attribute vec4 waveEdge;attribute float waveEdgeMix;
-   ${glslNoise}
+   // Integer-valued lattice arithmetic stays in the exact highp float range.
+float waveHash21(vec2 p){
+ vec2 a=mod(p,251.);float n=mod(a.x*73.+a.y*173.+19.,251.);
+ return mod(n*n*17.+n*19.+23.,251.)/251.;
+}
+float waveNoise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(waveHash21(i),waveHash21(i+vec2(1,0)),f.x),mix(waveHash21(i+vec2(0,1)),waveHash21(i+vec2(1,1)),f.x),f.y);}
+float waveFbm(vec2 p){return waveNoise2(p)*.57+waveNoise2(p*2.11+11.4)*.29+waveNoise2(p*4.18-6.1)*.14;}
    float waterHeight(vec2 xz){
      vec2 uv=xz/worldSize+.5,drift=vec2(time*.13,-time*.08);
      vec4 sampleMap=texture2D(guide,clamp(uv,0.,1.));
      float lake=smoothstep(.72,.97,sampleMap.g)*(1.-smoothstep(.3,.55,sampleMap.r));
-     float phase=fbm(xz*.095)*4.2;
+     float phase=waveFbm(xz*.095)*4.2;
      float swell=sin(dot(xz,vec2(.86,.35))+time*.58+phase)*.041
         +sin(dot(xz,vec2(-.22,.74))-time*.45+phase*.7)*.031;
      float small=sin(dot(xz,vec2(2.22,3.33))+time*1.34+phase*.9)*.011
@@ -577,7 +583,7 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
      float wet=1.-smoothstep(.28,.66,sampleMap.r);
      float offshore=sampleMap.a*255.*wet;
      float shoreAmplitude=mix(.035,1.,smoothstep(.25,9.5,offshore))*wet;
-     return waves*(swell+small+.052*(fbm(xz*.73+drift)-.5))*(1.-lake*.82)*shoreAmplitude;
+     return waves*(swell+small+.052*(waveFbm(xz*.73+drift)-.5))*(1.-lake*.82)*shoreAmplitude;
    }
    void main(){
      mapUV=position.xz/worldSize+.5;vec3 p=position;
@@ -1046,19 +1052,22 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
  })
  const rivers=new THREE.Mesh(riverGeometry,riverMaterial);rivers.name='Animated freshwater channels traced from the original chart';rivers.renderOrder=2
  const clearSurface=(x:number,y:number)=>{const k=idx(x,y);return (roadDistance?.[k]??1e6)<2.8||(riverDistance?.[k]??1e6)<2.8}
- const waveHash=(x:number,z:number)=>{const a=Math.sin(x*127.1+z*311.7)*43758.5453;return a-Math.floor(a)}
+ const waveMod=(v:number)=>((v%251)+251)%251
+ const waveHash=(x:number,z:number)=>{const n=waveMod(waveMod(x)*73+waveMod(z)*173+19);return waveMod(n*n*17+n*19+23)/251}
  const waveNoise=(x:number,z:number)=>{const ix=Math.floor(x),iz=Math.floor(z);let u=x-ix,v=z-iz;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(waveHash(ix,iz),waveHash(ix+1,iz),u),mix(waveHash(ix,iz+1),waveHash(ix+1,iz+1),u),v)}
  const waveFbm=(x:number,z:number)=>waveNoise(x,z)*.57+waveNoise(x*2.11+11.4,z*2.11+11.4)*.29+waveNoise(x*4.18-6.1,z*4.18-6.1)*.14
- const guideSample=(x:number,y:number,c:number)=>{const a=clamp(x)*(w-1),b=clamp(y)*(h-1),i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,k=Math.min(w-1,i+1),l=Math.min(h-1,j+1);return mix(mix(surface[(j*w+i)*4+c],surface[(j*w+k)*4+c],u),mix(surface[(l*w+i)*4+c],surface[(l*w+k)*4+c],u),v)/255}
- const waterSurface=(x:number,y:number,time:number,waves:boolean)=>{
-  if(!waves)return -.09
-  const px=(x-.5)*width,pz=(y-.5)*height,r=guideSample(x,y,0),green=guideSample(x,y,1),alpha=guideSample(x,y,3)
+ const guideSample=(x:number,y:number,c:number)=>{const a=clamp(x*w-.5,0,w-1),b=clamp(y*h-.5,0,h-1),i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,k=Math.min(w-1,i+1),l=Math.min(h-1,j+1);return mix(mix(surface[(j*w+i)*4+c],surface[(j*w+k)*4+c],u),mix(surface[(l*w+i)*4+c],surface[(l*w+k)*4+c],u),v)/255}
+ const waveDisplacement=(px:number,pz:number,time:number,waves:boolean)=>{
+  if(!waves)return 0
+  const x=px/width+.5,y=pz/height+.5,r=guideSample(x,y,0),green=guideSample(x,y,1),alpha=guideSample(x,y,3)
   const lake=smooth(.72,.97,green)*(1-smooth(.3,.55,r)),phase=waveFbm(px*.095,pz*.095)*4.2
   const swell=Math.sin(px*.86+pz*.35+time*.58+phase)*.041+Math.sin(-px*.22+pz*.74-time*.45+phase*.7)*.031
   const small=Math.sin(px*2.22+pz*3.33+time*1.34+phase*.9)*.011+Math.sin(-px*3.32+pz*1.11-time*1.04+phase*.7)*.008
   const wet=1-smooth(.28,.66,r),off=alpha*255*wet,shoreAmplitude=mix(.035,1,smooth(.25,9.5,off))*wet
-  return -.09+(swell+small+.052*(waveFbm(px*.73+time*.13,pz*.73-time*.08)-.5))*(1-lake*.82)*shoreAmplitude
+  return (swell+small+.052*(waveFbm(px*.73+time*.13,pz*.73-time*.08)-.5))*(1-lake*.82)*shoreAmplitude
  }
+ // Sample the triangles actually selected by the rendered water LOD, including stitched edges.
+ const waterSurface=(x:number,y:number,time:number,waves:boolean)=>waves?waterTiles.sampleWorld((x-.5)*width,(y-.5)*height,(px,pz)=>waveDisplacement(px,pz,time,true)):-.09
  const setHarborLights=(lights:THREE.Vector4[])=>{uniforms.harborLightCount.value=Math.min(4,lights.length);for(let i=0;i<uniforms.harborLightCount.value;i++)uniforms.harborLight.value[i].copy(lights[i])}
  const setCloudBanks=(banks:THREE.Vector4[],shapes:THREE.Vector4[])=>{uniforms.cloudCount.value=Math.min(12,banks.length,shapes.length);for(let i=0;i<uniforms.cloudCount.value;i++){uniforms.cloudBanks.value[i].copy(banks[i]);uniforms.cloudShapes.value[i].copy(shapes[i])}}
  const update=(time:number,waves:boolean|number,clouds=true)=>{uniforms.time.value=time;uniforms.waves.value=waves?1:0;uniforms.cloudsOn.value=clouds?1:0}

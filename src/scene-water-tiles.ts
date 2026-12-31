@@ -38,5 +38,22 @@ export function createWaterTiles(width:number,height:number,material:THREE.Shade
   if(cached>cacheLimit){const stale=tiles.filter(t=>t.high&&t.lastWanted!==frame).sort((a,b)=>(a.lastWanted??0)-(b.lastWanted??0));for(const t of stale){if(cached<=cacheLimit)break;t.high!.removeFromParent();t.high!.geometry.dispose();t.high=undefined;cached--;evicted++}}
   return count
  }
- return {root,update,count:tiles.length,get cachedFineTiles(){return cached},get evictedFineTiles(){return evicted},cacheLimit,dispose(){overviewGeo.dispose();for(const t of tiles){t.low.geometry.dispose();t.high?.geometry.dispose()}root.removeFromParent();root.clear()}}
+ // PlaneGeometry's indexed triangle split is (a,b,d), (b,c,d).
+ // Read Float32 vertex and stitched-edge attributes, not a second ideal mesh.
+ function sampleWorld(x:number,z:number,displacement:(x:number,z:number)=>number){
+  const i=Math.min(nx-1,Math.max(0,Math.floor((x+w*.5)/tw))),j=Math.min(ny-1,Math.max(0,Math.floor((z+h*.5)/th))),tile=tiles[j*nx+i]
+  const mesh=overview.visible?overview:tile.high?.visible?tile.high:tile.low
+  const gx=overview.visible?nx*sx:mesh===tile.high?sx*4:sx,gy=overview.visible?ny*sy:mesh===tile.high?sy*4:sy
+  const px=overview.visible?(x+w*.5)/w*gx:(x+w*.5-i*tw)/tw*gx
+  const pz=overview.visible?(z+h*.5)/h*gy:(z+h*.5-j*th)/th*gy
+  const col=Math.min(gx-1,Math.max(0,Math.floor(px))),row=Math.min(gy-1,Math.max(0,Math.floor(pz))),u=THREE.MathUtils.clamp(px-col,0,1),v=THREE.MathUtils.clamp(pz-row,0,1)
+  const points=mesh.geometry.getAttribute('position'),edges=mesh.geometry.getAttribute('waveEdge'),edgeMix=mesh.geometry.getAttribute('waveEdgeMix')
+  function at(k:number){
+   const mix=edgeMix.getX(k)
+   return points.getY(k)+(mix<0?displacement(points.getX(k),points.getZ(k)):THREE.MathUtils.lerp(displacement(edges.getX(k),edges.getY(k)),displacement(edges.getZ(k),edges.getW(k)),mix))
+  }
+  const a=row*(gx+1)+col,b=a+gx+1,d=a+1,c=b+1
+  return root.position.y+(u+v<=1?at(a)*(1-u-v)+at(b)*v+at(d)*u:at(c)*(u+v-1)+at(b)*(1-u)+at(d)*(1-v))
+ }
+ return {root,update,sampleWorld,count:tiles.length,get cachedFineTiles(){return cached},get evictedFineTiles(){return evicted},cacheLimit,dispose(){overviewGeo.dispose();for(const t of tiles){t.low.geometry.dispose();t.high?.geometry.dispose()}root.removeFromParent();root.clear()}}
 }
