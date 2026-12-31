@@ -195,6 +195,8 @@ jobs:
             script: smoke-native-town-terraces.py
           - name: Emaritt independent mining terraces
             script: smoke-emaritt.py
+          - name: Ulgenton native fortified city and real quays
+            script: smoke-ulgenton.py
           - name: Verd source-registered coastal ruins
             script: smoke-verd-ruins.py
           - name: Yanteym native island harbor

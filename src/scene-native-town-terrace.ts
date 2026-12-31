@@ -1,3 +1,4 @@
+import {ulgentonTerraceOutline,ulgentonRoadApproach,ulgentonQuayWalk} from './ulgenton-layout'
 import {createEmarittTerraces} from './scene-emaritt-terraces'
 import * as THREE from 'three'
 import {getArchitecturalSurface} from './scene-architecture'
@@ -12,6 +13,7 @@ const yanteymTerrainOutline=yanteymDryOutline.map(([x,z]):Point=>{const a=THREE.
 const outlines:Record<string,Point[]>={
  'psd-140':[[-.55,-.48],[.41,-.48],[.55,-.02],[.53,.37],[.13,.49],[-.13,.49],[-.53,.37],[-.55,-.02]],
  'psd-163':yanteymTerrainOutline,
+ 'psd-182':ulgentonTerraceOutline,
  'psd-154':[[-.41,-.42],[.41,-.42],[.43,-.20],[.42,.20],[-.41,.20]],
  'psd-170':[[-.42,-.42],[.43,-.42],[.46,-.19],[.38,.03],[.13,.12],[-.37,.14],[-.43,-.07]],
  'psd-160':[[-.40,-.42],[.40,-.42],[.44,-.13],[.40,.22],[.18,.24],[-.055,.235],[-.215,.075],[-.41,-.15]],
@@ -20,7 +22,7 @@ const outlines:Record<string,Point[]>={
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
  if(id==='psd-144')return createEmarittTerraces(cx,cy,width,height,elevation)
  const pts=outlines[id];if(!pts)return
@@ -32,7 +34,7 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  const boundary:Point[]=[]
  for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(c-a,d-b)/.065);for(let j=0;j<n;j++){const x=THREE.MathUtils.lerp(a,c,j/n),z=THREE.MathUtils.lerp(b,d,j/n);boundary.push([x,z]);top=Math.max(top,sample(x,z))}}
  top+=.018
- const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-140'||id==='psd-150'||id==='psd-143'||id==='psd-170',coastal=id==='psd-163'||id==='psd-154'
+ const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-140'||id==='psd-150'||id==='psd-143'||id==='psd-170',coastal=id==='psd-163'||id==='psd-154'||id==='psd-182'
  const wall=new THREE.MeshStandardMaterial({color:woodland?'#6b7160':coastal?'#86775d':'#98836b',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.004,roughness:.95,side:THREE.DoubleSide})
  const coping=new THREE.MeshStandardMaterial({color:woodland?'#838373':coastal?'#b8a688':'#ab9880',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.003,roughness:.95,side:THREE.DoubleSide})
  const floor=new THREE.MeshStandardMaterial({color:woodland?'#787b6a':coastal?'#a39578':'#9c8d76',map:paving?.map,bumpMap:paving?.bumpMap,bumpScale:.003,roughness:.96,side:THREE.DoubleSide})
@@ -81,8 +83,8 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  }
  // The two source-registered inland gates connect to lightly sloped,
  // terrain-following stone approaches; no timber landing on dry grass.
- if(id==='psd-160'||id==='psd-170'||id==='psd-154'){
-   const center=id==='psd-160'?.0606:id==='psd-154'?.0303:.0385,half=.060,start=id==='psd-160'?.235:id==='psd-154'?.200:.120,end=id==='psd-160'?.465:id==='psd-154'?.430:.340,n=10
+ if(id==='psd-160'||id==='psd-170'||id==='psd-154'||id==='psd-182'){
+   const center=id==='psd-182'?ulgentonRoadApproach.x:id==='psd-160'?.0606:id==='psd-154'?.0303:.0385,half=.060,start=id==='psd-182'?ulgentonRoadApproach.start:id==='psd-160'?.235:id==='psd-154'?.200:.120,end=id==='psd-182'?ulgentonRoadApproach.end:id==='psd-160'?.465:id==='psd-154'?.430:.340,n=10
    const bottom=Math.max(sample(center-half,end),sample(center+half,end),sample(center,end))+.009
    const at=(x:number,t:number):Vertex=>{const z=THREE.MathUtils.lerp(start,end,t),y=Math.max(THREE.MathUtils.lerp(top,bottom,t),sample(x,z)+.009);return [x,y,z]}
    for(let i=0;i<n;i++){
@@ -90,6 +92,33 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
      tri(l0,r1,r0,floor,true);tri(l0,l1,r1,floor,true)
      quad([l0[0],sample(l0[0],l0[2])-.008,l0[2]],[l1[0],sample(l1[0],l1[2])-.008,l1[2]],l1,l0,wall)
      quad([r0[0],sample(r0[0],r0[2])-.008,r0[2]],r0,r1,[r1[0],sample(r1[0],r1[2])-.008,r1[2]],wall)
+   }
+ }
+
+ // Ulgenton's seaward gate descends along the dry western shore to the
+ // real center timber quay. The stepped bend avoids an abrupt cliff drop.
+ if(id==='psd-182'){
+   const {points,half}=ulgentonQuayWalk,legs=[0,1].map(i=>Math.hypot(points[i+1][0]-points[i][0],points[i+1][1]-points[i][1])),total=legs[0]+legs[1]
+   const [ex,ez]=points[2],bottom=Math.max(.066,sample(ex,ez)+.012)
+   const level=(distance:number,x:number,z:number)=>Math.max(THREE.MathUtils.lerp(top,bottom,distance/total),sample(x,z)+.012)
+   for(let j=0;j<2;j++){
+      const [a,b]=points[j],[c,d]=points[j+1],len=legs[j],dx=(c-a)/len,dz=(d-b)/len,n=Math.ceil(len/.027),base=j===0?0:legs[0]
+      const point=(t:number,side:number):Point=>[a+(c-a)*t+dz*half*side,b+(d-b)*t-dx*half*side]
+      for(let i=0;i<n;i++){
+         const v=i/n,w=(i+1)/n,l=point(v,-1),r=point(v,1),ll=point(w,-1),rr=point(w,1)
+         const y=Math.max(level(base+v*len,...l),level(base+v*len,...r),level(base+w*len,...ll),level(base+w*len,...rr)),next=level(base+w*len,...point(w,0))
+         const a:Vertex=[l[0],y,l[1]],b:Vertex=[ll[0],y,ll[1]],c:Vertex=[rr[0],y,rr[1]],d:Vertex=[r[0],y,r[1]]
+         tri(a,b,c,floor,true);tri(a,c,d,floor,true)
+         quad([ll[0],next,ll[1]],[rr[0],next,rr[1]],c,b,wall)
+         quad([l[0],sample(...l)-.008,l[1]],[ll[0],sample(...ll)-.008,ll[1]],b,a,wall)
+         quad([r[0],sample(...r)-.008,r[1]],d,c,[rr[0],sample(...rr)-.008,rr[1]],wall)
+      }
+   }
+   const [x,z]=points[1],y=level(legs[0],x,z),rad=half*1.15
+   for(let j=0;j<12;j++){
+     const a=j*Math.PI/6,b=(j+1)*Math.PI/6,x0=x+Math.cos(a)*rad,z0=z+Math.sin(a)*rad,x1=x+Math.cos(b)*rad,z1=z+Math.sin(b)*rad
+     tri([x,y,z],[x1,y,z1],[x0,y,z0],floor,true)
+     quad([x0,sample(x0,z0)-.008,z0],[x1,sample(x1,z1)-.008,z1],[x1,y,z1],[x0,y,z0],wall)
    }
  }
  let triangles=0

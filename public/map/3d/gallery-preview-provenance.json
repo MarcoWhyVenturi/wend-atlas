@@ -732,6 +732,22 @@
         477
       ],
       "revision": "0.184.0"
+    },
+    "psd-182": {
+      "file": "landmarks/psd-182.webp",
+      "sha256": "a51ad87ad476dd108afebb300a7e752b2abd2dc94cc34c8433013d494ecb1965",
+      "sourceCapture": "psd-182-studio.png",
+      "captureSize": [
+        901,
+        510
+      ],
+      "crop": [
+        0,
+        50,
+        901,
+        510
+      ],
+      "revision": "0.186.0"
     }
   }
 }

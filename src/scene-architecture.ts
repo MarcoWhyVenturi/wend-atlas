@@ -1924,19 +1924,47 @@ function honarTown(g:Sculpt,p:Palette,k:number,coastal=false,id=''){
   for(const x of [-.23,.23]){g.b('stone',p.shadow,x,.026,.42,.15,.052,.13);g.b('paving',p.floor,x,.055,.42,.135,.012,.115)}
   return
  }
- // Ulgenton: terracotta basin with a distinct fortified stone quay and sheds.
- const hill=terrace(g,p,0,-.28,.66,.38,.116),quay=terrace(g,p,0,.13,.83,.33,.061)
- honarBellTower(hill,p,-.22,-.075,.30,k);arcadedHouse(hill,p,.09,-.055,.27,.22,.163,k+1)
- for(const side of [-1,1]){
-  arcadedHouse(quay,p,side*.24,-.014,.22,.18,.145,k+side+2);colonnade(quay,p,side*.24,.094,2,.088,.095)
-  wall(g,p,[side*.41,-.22],[side*.41,.23],.111,.05);squareTower(g,p,side*.41,.26,.10,.27,false,k+side)
-  smallTree(hill,p,side*.295,.13,true,k+side)
+
+}
+/** Fortified Ulgenton: an open terracotta coastal ward, watchtower and a
+ * small, interpretive arcaded working court for its documented mages.
+ * Quays are separate, genuinely shore-registered map structures. */
+function ulgentonWard(g:Sculpt,p:Palette,k:number){
+ p={...p,wall:'#c3a580',trim:'#e0c49c',shadow:'#90765e',roof:'#a45c3a',cloth:'#b2b8a5',floor:'#b6a083',metal:'#a98c60'}
+ // Continuous inset paving is visible both on the surveyed foundation and
+ // in the collection view rather than leaving a hole through the courtyard.
+ const outline=[[-.30,-.25],[.12,-.25],[.24,-.09],[.25,.23],[-.29,.24],[-.34,.08],[-.34,-.14]],ps:number[]=[]
+ for(let i=0;i<outline.length;i++){const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length];ps.push(0,.002,0,u,.002,v,x,.002,z)}
+ g.mesh(geom(ps),'paving',p.floor)
+ honarBellTower(g,p,-.202,-.175,.31,k)
+ arcadedHouse(g,p,.044,-.158,.190,.155,.155,k+1)
+ colonnade(g,p,.044,-.064,3,.048,.104)
+ // A modest open circular work court alludes to the coastal magical
+ // endeavour without inventing its method, name or historical outcome.
+ const court=g.at(.115,0,.059)
+ court.c('paving',p.floor,0,.005,0,.076,.012)
+ court.c('stone',p.trim,0,.017,0,.057,.018)
+ court.add(new THREE.TorusGeometry(.047,.003,5,24),'metal',p.metal,0,.029,0,1,1,1,Math.PI/2)
+ for(let j=0;j<4;j++){
+   const a=j*Math.PI*.5,x=Math.cos(a)*.065,z=Math.sin(a)*.065
+   court.b('stone',p.shadow,x,.025,z,.022,.05,.022,0,true)
+   court.b('stone',p.trim,x,.053,z,.026,.012,.026,0,true)
  }
- road(quay,p,0,.07,.20,.32);stairway(g,p,0,.28,.19,.17,.065,5)
- for(const x of [-.29,0,.29]){
-  g.b('stone',p.wall,x,.026,.40,.17,.052,.15,0,true);g.b('paving',p.floor,x,.055,.40,.15,.012,.13)
-  for(let j=0;j<3;j++)g.b('wood',p.wood,x-.04+j*.04,.083,.40,.031,.052,.035,0,true)
- }
+ house(g,{...p,roof:'#98543b'},-.22,.038,.125,.135,.13,.072,0,false,k+2)
+ squareTower(g,p,.225,.19,.083,.26,false,k+3)
+ roundTower(g,p,-.275,.215,.042,.173,false,k+4)
+ road(g,p,-.034,.118,.106,.28)
+ road(g,p,-.206,.105,.22,.075,Math.PI/2)
+ wall(g,p,[-.30,-.27],[.12,-.27],.105,.028)
+ wall(g,p,[.12,-.27],[.247,-.10],.105,.028)
+ wall(g,p,[.247,-.10],[.27,.22],.108,.027)
+ wall(g,p,[.27,.22],[.035,.255],.10,.028)
+ wall(g,p,[-.30,-.27],[-.36,-.15],.108,.028)
+ wall(g,p,[-.36,-.15],[-.36,.041],.105,.028)
+ wall(g,p,[-.36,.171],[-.29,.255],.10,.028)
+ wall(g,p,[-.29,.255],[-.105,.255],.10,.028)
+ gate(g,p,-.035,.255,.14,.147,.043)
+ gate(g.at(-.36,0,.103,-Math.PI/2),p,0,0,.135,.153,.041)
 }
 function tradePortCapital(g:Sculpt,p:Palette,k:number,cream=false,authoredGate=false){
  if(authoredGate)p={...p,roof:'#344552',wood:'#594b40',cloth:'#263947',wall:'#8f9691',trim:'#c0bca9'}
@@ -2693,7 +2721,7 @@ function ludvilRefugeTown(g:Sculpt,p:Palette,k:number){
 
 const landmarks:Record<string,string>={'psd-136':'harbor','psd-148':'amligelme-rope-temple','psd-149':'laiti-frontier-outpost','psd-150':'loda-border-outpost','psd-156':'indram-peak-tower','psd-166':'imp-colony','psd-167':'kollos-azur-gate','psd-169':'palace','psd-172':'shtirn-school','psd-174':'staden-refuge-lodge','psd-183':'ruin','author-export-36':'yanden-pass'}
 const capitals:Record<string,string>={'psd-137':'arkheit-harbor-capital','psd-141':'seismit-trade-city','psd-145':'asaliy-council','psd-146':'fer-military-citadel','psd-147':'mirr-old-market','psd-162':'asgin-island-capital','psd-168':'vegeliad-court','psd-173':'karve-harbor','psd-181':'metronus-terraces'}
-const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'rifus-highland-ruins','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'emaritt-mining-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'rineilan-bassena-town','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'rata-civic-town','psd-161':'indram-port','psd-163':'yanteym-island-harbor','psd-164':'revirrium-port','psd-170':'shtavern-forest-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'honar-port'}
+const cityArchetypes:Record<string,string>={'raven-grave-b':'raven-march-village','psd-131':'tall-gothic-city','psd-132':'walled-market','psd-133':'river-town','psd-134':'rifus-highland-ruins','psd-135':'verd-coastal-ruins','psd-138':'astravar-market','psd-140':'woodland-hall','psd-142':'hidden-ponds-village','psd-143':'nafaret-curio-town','psd-144':'emaritt-mining-town','psd-151':'mountain-town','psd-152':'arnill-ponds-village','psd-153':'gothic','psd-154':'rineilan-bassena-town','psd-155':'walled-market','psd-157':'samora-dry-town','psd-158':'indram-port','psd-159':'ludvil-refuge-town','psd-160':'rata-civic-town','psd-161':'indram-port','psd-163':'yanteym-island-harbor','psd-164':'revirrium-port','psd-170':'shtavern-forest-town','psd-171':'irbil-sailors-village','psd-176':'cold-hearth-village','psd-177':'mountain-town','psd-178':'urnas-hunting-village','psd-179':'honar-academy','psd-180':'honar-port','psd-182':'ulgenton-coastal-ward'}
 const regionalArches=new Set(['asaliy-council','fer-military-citadel','mirr-old-market','vegeliad-court','arkheit-harbor-capital','asgin-island-capital','revirrium-port','woodland-hall','lakeside-town','mountain-town','honar-town','honar-academy','honar-port','indram-port'])
 const templates=new Map<string,THREE.Group>()
 export function hasSettlementModel(kind:string,id=''){return ['city','capital','settlement','fortress'].includes(kind)||!!landmarks[id]}
@@ -2718,6 +2746,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='emaritt-mining-town'){}
   else if(arch==='mountain-town')mountainTown(g,p,k,id)
   else if(arch==='honar-academy')honarAcademy(g,p,k)
+  else if(arch==='ulgenton-coastal-ward')ulgentonWard(g,p,k)
   else if(arch==='honar-town'||arch==='honar-port')honarTown(g,p,k,arch==='honar-port',id)
   else if(arch==='samora-dry-town')samoraDryTown(g,p,k)
   else if(arch==='indram-port')indramPort(g,p,k)
