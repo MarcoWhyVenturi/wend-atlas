@@ -217,6 +217,8 @@ jobs:
             script: smoke-staver-mask.py
           - name: Karve source-audited snowy peninsula and preserved bays
             script: smoke-karve-mask.py
+          - name: Karve source-registered city and three western jetties
+            script: smoke-karve-placement.py
           - name: Verd source-registered coastal ruins
             script: smoke-verd-ruins.py
           - name: Yanteym native island harbor

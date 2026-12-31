@@ -12,6 +12,7 @@ import './check-osgrove-geometry.mjs';
 import './check-helziver-geometry.mjs';
 import './check-seismit-placement.mjs';
 import './check-metronus-placement.mjs';
+import './check-karve-placement.mjs';
 import './check-hearth-geometry.mjs';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import ts from 'typescript';

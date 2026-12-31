@@ -1,3 +1,4 @@
+import {fitKarvePlacement} from './karve-layout'
 import {fitMetronusPlacement} from './metronus-layout'
 import {fitSeismitPlacement} from './seismit-layout'
 import {fitHelziverLevels} from './scene-helziver-terraces'
@@ -981,6 +982,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        const crest=e.model.userData.isHeraldry===true
        e.model.visible=mode==='3d'&&show&&(crest||zoom>=1.38)
        e.model.position.set(worldX(visual.x),y+.015,worldZ(visual.y))
+       if(mode==='3d'&&m.id==='psd-173'&&e.terrace){fitKarvePlacement(e.model,e.terrace.top);e.button.dataset.modelNativeFit='karve-glyph';e.button.dataset.modelScale=e.model.scale.x.toFixed(5)}
        if(mode==='3d'&&m.id==='psd-181'&&e.terrace){fitMetronusPlacement(e.model);e.button.dataset.modelNativeFit='metronus-glyph';e.button.dataset.modelScale=e.model.scale.x.toFixed(5)}
        if(mode==='3d'&&m.id==='psd-141'&&e.terrace){fitSeismitPlacement(e.model);e.button.dataset.modelNativeFit='seismit-glyph';e.button.dataset.modelScale=e.model.scale.x.toFixed(5)}
        if(mode==='3d'&&(m.id==='psd-144'||m.id==='psd-164'||m.id==='psd-180'||m.id==='psd-179'||m.id==='psd-165'||m.id==='psd-177')&&e.terrace&&'districtTops' in e.terrace&&e.terrace.districtTops){(m.id==='psd-144'?fitEmarittLevels:m.id==='psd-164'?fitRevirriumLevels:m.id==='psd-180'?fitHvellaLevels:m.id==='psd-179'?fitRizerialLevels:m.id==='psd-177'?fitHelziverLevels:fitOsgroveLevels)(e.model,e.terrace.top,e.terrace.districtTops);e.button.dataset.modelDistrictLevels=JSON.stringify(e.terrace.districtTops);e.button.dataset.modelDistrictGround='native-terraces'}

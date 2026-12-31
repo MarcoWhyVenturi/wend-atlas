@@ -1,3 +1,4 @@
+import {karveOutline,karveShift,karveApproach,karvePierBase,karvePierScale,karvePierX,karvePierCenters} from './karve-layout'
 import {metronusOutline,metronusApproach,metronusShift} from './metronus-layout'
 import {seismitOutline,seismitApproach,seismitShift} from './seismit-layout'
 import {createHelziverTerraces} from './scene-helziver-terraces'
@@ -22,6 +23,7 @@ const yanteymTerrainOutline=yanteymDryOutline.map(([x,z]):Point=>{const a=THREE.
 const outlines:Record<string,Point[]>={
  'psd-141':seismitOutline,
  'psd-181':metronusOutline,
+ 'psd-173':karveOutline,
  'psd-140':[[-.55,-.48],[.41,-.48],[.55,-.02],[.53,.37],[.13,.49],[-.13,.49],[-.53,.37],[-.55,-.02]],
  'psd-163':yanteymTerrainOutline,
  'psd-139':[[-.29,-.25],[.29,-.25],[.29,.18],[-.29,.18]],
@@ -34,7 +36,7 @@ const outlines:Record<string,Point[]>={
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62,'psd-141':1.24,'psd-181':1.40}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62,'psd-141':1.24,'psd-181':1.40,'psd-173':1.18}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
  if(id==='psd-177')return createHelziverTerraces(cx,cy,width,height,elevation)
  if(id==='psd-176')return createIndependentTerraces(cx,cy,width,height,elevation,{name:'Cold Hearth dry village terrace',scale:hearthScale,districts:[hearthPad],baseId:hearthPad.id,wallColor:'#85877e',floorColor:'#a7aea6',roads:[hearthApproach],links:[]})
@@ -46,16 +48,16 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  const pts=outlines[id];if(!pts)return
  const sample=(x:number,z:number)=>elevation(cx+x/width,cy+z/height)
  const contains=(x:number,z:number)=>pts.every(([a,b],i)=>{const [c,d]=pts[(i+1)%pts.length];return (c-a)*(z-b)-(d-b)*(x-a)>=-1e-9})
- const center:Point=id==='psd-181'?metronusShift:id==='psd-141'?seismitShift:id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
+ const center:Point=id==='psd-173'?karveShift:id==='psd-181'?metronusShift:id==='psd-141'?seismitShift:id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
  let top=sample(...center)
- for(let z=id==='psd-181'?-1.36:id==='psd-141'?-1.17:-.66;z<=.66;z+=.025)for(let x=id==='psd-181'?-1.17:-.72;x<=(id==='psd-141'?.98:.72);x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
+ for(let z=id==='psd-173'?-.83:id==='psd-181'?-1.36:id==='psd-141'?-1.17:-.66;z<=.66;z+=.025)for(let x=id==='psd-181'?-1.17:-.72;x<=(id==='psd-173'?1.05:id==='psd-141'?.98:.72);x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
  const boundary:Point[]=[]
  for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(c-a,d-b)/.065);for(let j=0;j<n;j++){const x=THREE.MathUtils.lerp(a,c,j/n),z=THREE.MathUtils.lerp(b,d,j/n);boundary.push([x,z]);top=Math.max(top,sample(x,z))}}
  top+=.018
  const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-139'||id==='psd-140'||id==='psd-150'||id==='psd-143'||id==='psd-170',coastal=id==='psd-181'||id==='psd-163'||id==='psd-154'||id==='psd-182'
- const wall=new THREE.MeshStandardMaterial({color:woodland?'#6b7160':coastal?'#86775d':'#98836b',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.004,roughness:.95,side:THREE.DoubleSide})
- const coping=new THREE.MeshStandardMaterial({color:woodland?'#838373':coastal?'#b8a688':'#ab9880',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.003,roughness:.95,side:THREE.DoubleSide})
- const floor=new THREE.MeshStandardMaterial({color:woodland?'#787b6a':coastal?'#a39578':'#9c8d76',map:paving?.map,bumpMap:paving?.bumpMap,bumpScale:.003,roughness:.96,side:THREE.DoubleSide})
+ const wall=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#7e8888':woodland?'#6b7160':coastal?'#86775d':'#98836b',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.004,roughness:.95,side:THREE.DoubleSide})
+ const coping=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#a9b5b6':woodland?'#838373':coastal?'#b8a688':'#ab9880',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.003,roughness:.95,side:THREE.DoubleSide})
+ const floor=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#929d9f':woodland?'#787b6a':coastal?'#a39578':'#9c8d76',map:paving?.map,bumpMap:paving?.bumpMap,bumpScale:.003,roughness:.96,side:THREE.DoubleSide})
  const group=new THREE.Group();group.name='Source-registered town retaining terrace '+id;group.position.set((cx-.5)*width,0,(cy-.5)*height)
  type Vertex=[number,number,number]
  const batches=new Map<THREE.MeshStandardMaterial,{p:number[];uv:number[]}>()
@@ -71,8 +73,8 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  }
  // Seismit and Metronus meet their source junctions with a narrow
  // terrain-following approach, never flattening or redrawing the route.
- if(id==='psd-141'||id==='psd-181'){
-   const {x,half,start,end}=id==='psd-181'?metronusApproach:seismitApproach,n=15,bottom=Math.max(sample(x-half,end),sample(x+half,end),sample(x,end))+.009
+ if(id==='psd-141'||id==='psd-181'||id==='psd-173'){
+   const {x,half,start,end}=id==='psd-173'?karveApproach:id==='psd-181'?metronusApproach:seismitApproach,n=15,bottom=Math.max(sample(x-half,end),sample(x+half,end),sample(x,end))+.009
    const at=(a:number,t:number):Vertex=>{const z=THREE.MathUtils.lerp(start,end,t),toe=id==='psd-181'?sample(a,end)+.009:bottom;return [a,Math.max(THREE.MathUtils.lerp(top,toe,t),sample(a,z)+.009),z]}
    for(let i=0;i<n;i++){
       const a=at(x-half,i/n),b=at(x+half,i/n),c=at(x+half,(i+1)/n),d=at(x-half,(i+1)/n)
@@ -151,7 +153,24 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
      quad([x0,sample(x0,z0)-.008,z0],[x1,sample(x1,z1)-.008,z1],[x1,y,z1],[x0,y,z0],wall)
    }
  }
+ if(id==='psd-173'){
+   const deck=karvePierBase+.0595*karvePierScale
+   const piling=new THREE.MeshStandardMaterial({color:'#543d30',roughness:.96,side:THREE.DoubleSide})
+   for(const z of karvePierCenters){
+     const half=.052,start=-.113,end=-.169,steps=3
+     for(let i=0;i<steps;i++){
+       const a=THREE.MathUtils.lerp(start,end,i/steps),b=THREE.MathUtils.lerp(start,end,(i+1)/steps),y=THREE.MathUtils.lerp(top,deck,(i+1)/steps)
+       tri([a,y,z-half],[b,y,z-half],[b,y,z+half],floor,true);tri([a,y,z-half],[b,y,z+half],[a,y,z+half],floor,true)
+       quad([a,y,z-half],[a,y,z+half],[a,THREE.MathUtils.lerp(top,deck,i/steps),z+half],[a,THREE.MathUtils.lerp(top,deck,i/steps),z-half],coping)
+       for(const edge of [z-half,z+half])quad([a,sample(a,edge)-.008,edge],[b,sample(b,edge)-.008,edge],[b,y,edge],[a,y,edge],wall)
+     }
+     for(let p=.396;p<=.64;p+=.075)for(const side of [-1,1]){
+       const x=karvePierX-(p-.354)*karvePierScale,zz=z+side*.06*karvePierScale,rad=.009*karvePierScale
+       for(let k=0;k<8;k++){const a=k*Math.PI/4,b=(k+1)*Math.PI/4,x0=x+rad*Math.cos(a),z0=zz+rad*Math.sin(a),x1=x+rad*Math.cos(b),z1=zz+rad*Math.sin(b);quad([x0,-.18,z0],[x1,-.18,z1],[x1,karvePierBase+.025,z1],[x0,karvePierBase+.025,z0],piling)}
+     }
+   }
+ }
  let triangles=0
  for(const [m,b]of batches){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,m);mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);triangles+=b.p.length/9}
- return {group,top,triangles,maxExposed,dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});[wall,coping,floor].forEach(m=>m.dispose())}}
+ return {group,top,triangles,maxExposed,dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});for(const m of batches.keys())m.dispose()}}
 }
