@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import routes from './caravan-routes.json'
 import { animalModel } from './scene-life-v3'
+import {batchStaticChildren,countMeshPrimitives} from './scene-static-batches'
 import { createRiggedFauna,faunaReady,faunaFailed,preloadFauna,type FaunaQuality } from './scene-fauna'
 
 /** Decorative merchant traffic. Paths are reconstructed over the existing
@@ -30,7 +31,7 @@ export function createCaravans(width:number,height:number,surface:(x:number,y:nu
   const box=new THREE.BoxGeometry(1,1,1),rimGeo=new THREE.TorusGeometry(.053,.006,8,32),hubGeo=new THREE.CylinderGeometry(.013,.013,.024,12),bagGeo=new THREE.SphereGeometry(1,14,10),pinGeo=new THREE.SphereGeometry(.0028,8,6),barrelGeo=new THREE.CylinderGeometry(.025,.023,.054,14)
   geom.push(box,rimGeo,hubGeo,bagGeo,pinGeo,barrelGeo)
   const piece=(root:THREE.Group,x:number,y:number,z:number,sx:number,sy:number,sz:number,m:THREE.Material,rz=0)=>{const o=new THREE.Mesh(box,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.z=rz;root.add(o);return o}
-  function makeWagon(index:number){
+  function buildWagon(index:number){
     const g=new THREE.Group(),wheels:THREE.Group[]=[]
     piece(g,0,.072,0,.142,.028,.245,wood)
     // Real axle beams, suspension brackets and riveted undercarriage.
@@ -45,7 +46,7 @@ export function createCaravans(width:number,height:number,surface:(x:number,y:nu
     }
     piece(g,0,.107,-.123,.142,.046,.016,wood)
     for(const z of [-.077,.077])for(const side of [-1,1]){
-      const wheel=new THREE.Group();wheel.position.set(side*.082,.057,z)
+      const wheel=new THREE.Group();wheel.name='Articulated wagon wheel';wheel.position.set(side*.082,.057,z)
       const outer=new THREE.Mesh(rimGeo,rim);outer.rotation.y=Math.PI/2;wheel.add(outer)
       const inner=new THREE.Mesh(rimGeo,oak);inner.rotation.y=Math.PI/2;inner.scale.set(.85,.85,.85);wheel.add(inner)
       for(let j=0;j<8;j++){const a=j*Math.PI/4,spoke=piece(wheel,0,Math.cos(a)*.024,Math.sin(a)*.024,.008,.050,.006,oak);spoke.rotation.x=a}
@@ -84,7 +85,24 @@ export function createCaravans(width:number,height:number,surface:(x:number,y:nu
       const lid=new THREE.Mesh(hubGeo,wood);lid.scale.set(1.8,.12,1.8);lid.position.set(.020,.153,.078);g.add(lid)
       for(const z of [-.09,.09])piece(g,0,.122,z,.150,.006,.006,rim)
     }
+    const source=countMeshPrimitives(g)
+    // Each wheel remains an independent rotating group; only its static
+    // pieces and the separate body are baked into shared material batches.
+    for(const wheel of wheels)geom.push(...batchStaticChildren(wheel))
+    geom.push(...batchStaticChildren(g));const batched=countMeshPrimitives(g)
+    if(source.triangles!==batched.triangles)throw new Error('Wagon triangle invariant failed')
+    g.userData.wagonBatchStats={sourceMeshes:source.meshes,batchMeshes:batched.meshes,triangles:batched.triangles}
     return {root:g,wheels}
+  }
+  const wagonTemplates=new Map<string,ReturnType<typeof buildWagon>>()
+  function makeWagon(index:number){
+    // Only three existing design variants: covered red, covered linen, cargo.
+    // Reuse immutable baked geometry/material across moving instances and
+    // clone the transform hierarchy so every wheel keeps its own rotation.
+    const key=index%3===1?'cargo':index%4===0?'covered-red':'covered-linen';let model=wagonTemplates.get(key)
+    if(!model){model=buildWagon(index);wagonTemplates.set(key,model)}
+    const root=model.root.clone(true),wheels=root.children.filter((o):o is THREE.Group=>o instanceof THREE.Group&&o.name==='Articulated wagon wheel')
+    return {root,wheels}
   }
   type Point={x:number;y:number}
   type Route={p:Point[];cum:number[];length:number}
@@ -203,7 +221,8 @@ export function createCaravans(width:number,height:number,surface:(x:number,y:nu
     animate(0);return {root:m.root,animate}
   }
   function dispose(){world.removeFromParent();geom.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());for(const h of createdHorses)h.rig?.dispose();/* Original low-poly animal geometry is cached and shared with wildlife. */}
-  return {world,update,dispose,count:traced.length,getSample:()=>sample,getRigCount:()=>rigCount,getTraceError:()=>traceError,study}
+  function getWagonStats(){const out={sourceMeshes:0,batchMeshes:0,triangles:0,templates:wagonTemplates.size};if(!world.visible)return out;for(const c of convoys)if(c.model?.root.visible){const s=c.model.wagon.root.userData.wagonBatchStats;out.sourceMeshes+=s.sourceMeshes;out.batchMeshes+=s.batchMeshes;out.triangles+=s.triangles}return out}
+  return {world,update,dispose,count:traced.length,getSample:()=>sample,getRigCount:()=>rigCount,getTraceError:()=>traceError,getWagonStats,study}
 }
 
 export function createCaravanStudy(index:number){
