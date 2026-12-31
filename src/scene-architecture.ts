@@ -1,3 +1,4 @@
+import {kerrotZone,kerrotZoneIds,kerrotCutX,kerrotCutZ} from './kerrot-layout'
 import {helziverScale,helziverDistricts} from './helziver-layout'
 import {hearthShiftZ} from './hearth-layout'
 import {osgroveDistricts,osgroveScale} from './osgrove-layout'
@@ -746,6 +747,47 @@ function gothicFortress(g:Sculpt,p:Palette,k:number){
 function walledMarket(g:Sculpt,p:Palette,k:number){
  district(g,p,k,true);cityRamparts(g,p,k,1.04)
  for(const sx of [-1,1])flag(g,p,sx*.20,.34,.59)
+}
+/** Kerrot's original glyph occupies a slender riverbank, not its printed
+ * label. This map-only fabrication preserves the warm roofs and walled
+ * market identity, with a compact riverside street and an actual east gate.
+ * The independent archival studio model is untouched. */
+let kerrotMapTemplate:THREE.Group|undefined
+export function kerrotMapModel(){
+ if(!kerrotMapTemplate){
+  const wards=Object.fromEntries(kerrotZoneIds.map(id=>[id,new Sculpt()])) as Record<string,Sculpt>,p:Palette={...palette('psd-132','walled-market'),wall:'#b2a183',trim:'#d1bfa0',shadow:'#776957',roof:'#8d4d38',wood:'#614939',plaster:'#c5ad91',metal:'#9c8056',cloth:'#7c3436',floor:'#b3a58c',snow:false}
+  const scaled=(x:number,z:number,s:number,f:(q:Sculpt)=>void,ry=0)=>{const q=wards[kerrotZone(x,z)].at(x,0,z,ry);q.root.scale.setScalar(s);f(q)}
+  // The ramparts follow the taper of the real dry site. Each building is
+  // rigid and separately modeled; nothing is squashed into the river.
+  const boundary:[number,number][]=[[-.65,-.215],[-.45,-.263],[-.232,-.197],[-.121,-.120],[-.110,-.044],[-.110,.104],[-.158,.236],[-.297,.503],[-.407,.588],[-.625,.546],[-.688,.299],[-.677,-.050]]
+  for(let i=0;i<boundary.length;i++){if(i===4)continue;const a=boundary[i],b=boundary[(i+1)%boundary.length],dx=b[0]-a[0],dz=b[1]-a[1],cuts=[0,1];for(const t of [dx?(kerrotCutX-a[0])/dx:-1,dz?(kerrotCutZ-a[1])/dz:-1])if(t>.02&&t<.98)cuts.push(t);cuts.sort((a,b)=>a-b)
+    for(let j=0;j<cuts.length-1;j++){const t=cuts[j],u=cuts[j+1],A=[a[0]+dx*t,a[1]+dz*t],B=[a[0]+dx*u,a[1]+dz*u],x=(A[0]+B[0])/2,z=(A[1]+B[1])/2;scaled(x,z,.51,q=>wall(q,p,[(A[0]-x)/.51,(A[1]-z)/.51],[(B[0]-x)/.51,(B[1]-z)/.51],.18,.047))}
+  }
+  for(const [i,pt]of boundary.entries())if([0,2,7,9].includes(i))scaled(pt[0],pt[1],.51,q=>roundTower(q,p,0,0,.071,.29,true,i))
+  // Main arch and paired square gate houses look east to the real trade road.
+  scaled(-.110,.030,.53,q=>gate(q,p,0,0,.275,.245,.105),Math.PI/2)
+  for(const z of [-.050,.110])scaled(-.145,z,.49,q=>squareTower(q,p,0,0,.122,.26,false,5))
+  // A paved cross-street connects the eastern arch to the market square.
+  road(wards.market,p,-.290,.030,.36,.092)
+  road(wards.market,p,-.426,.177,.083,.30)
+  road(wards.market,p,-.426,-.080,.083,.23)
+  road(wards.south,p,-.426,.462,.083,.21)
+  const dwellings:[number,number,number,number,number,number,number,boolean][]=[
+   [-.547,-.124,.196,.205,.204,.132,.09,true],[-.319,-.120,.17,.19,.19,.11,-.10,false],
+   [-.562,.075,.184,.21,.19,.12,.02,true],[-.560,.250,.17,.20,.18,.11,-.03,true],
+   [-.322,.258,.174,.19,.21,.13,.06,false],[-.550,.432,.19,.17,.17,.10,-.08,true],
+   [-.365,.449,.165,.17,.18,.10,.13,true]
+  ]
+  dwellings.forEach(([x,z,w,d,h,rh,ry,half],i)=>scaled(x,z,.53,q=>house(q,p,0,0,w,d,h,rh,ry,half,i+2)))
+  // Tall civic hall with clerestory and an open market courtyard.
+  scaled(-.427,-.147,.53,q=>house(q,{...p,roof:'#a56346'},0,0,.190,.234,.25,.132,Math.PI/2,false,9))
+  scaled(-.42,-.198,.46,q=>squareTower(q,p,0,0,.108,.382,true,2))
+  scaled(-.305,.149,.44,q=>market(q,p,0,0,4),Math.PI/2)
+  for(const z of [-.05,.11])scaled(-.126,z,.47,q=>flag(q,p,0,.31,0,.045,.105),Math.PI/2)
+  kerrotMapTemplate=new THREE.Group();kerrotMapTemplate.userData.lanternAnchors=[];kerrotMapTemplate.userData.chimneyAnchors=[];for(const id of kerrotZoneIds){const part=bake(wards[id].root);part.name='kerrot-ward-'+id;kerrotMapTemplate.add(part);kerrotMapTemplate.userData.lanternAnchors.push(...(part.userData.lanternAnchors??[]));kerrotMapTemplate.userData.chimneyAnchors.push(...(part.userData.chimneyAnchors??[]))}kerrotMapTemplate.userData.modelArchetype='kerrot-river-market';kerrotMapTemplate.userData.harborFacing=false;kerrotMapTemplate.userData.architectureV3=true;kerrotMapTemplate.userData.mapVisualOffset=[-.395,.17];kerrotMapTemplate.userData.bannerRealm='psd-76';kerrotMapTemplate.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner('psd-76',p.cloth)})
+  const b=new THREE.Box3().setFromObject(kerrotMapTemplate);kerrotMapTemplate.userData.atlasLift=b.max.y+.085;kerrotMapTemplate.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)
+ }
+ return kerrotMapTemplate.clone(true)
 }
 function harbor(g:Sculpt,p:Palette,k:number,fortified=false){
  road(g,p,0,-.09,.61,.40)

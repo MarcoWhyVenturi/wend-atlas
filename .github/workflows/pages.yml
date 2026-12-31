@@ -163,6 +163,8 @@ jobs:
             script: smoke-vigerval-cathedral.py
           - name: Vigerval source-registered cliff and road approach
             script: smoke-vigerval-placement.py
+          - name: Kerrot source river market and three terraces
+            script: smoke-kerrot-placement.py
           - name: Arkheit gate
             script: smoke-arkheit-gate.py
           - name: chimney smoke

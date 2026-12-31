@@ -28,7 +28,7 @@ function grouped(root:THREE.Group) {
   return out
 }
 // Regional settlement meshes are generated and batched in their own module.
-export { settlementModel, hasSettlementModel } from './scene-architecture'
+export { settlementModel, hasSettlementModel, kerrotMapModel } from './scene-architecture'
 const octagon=new THREE.CylinderGeometry(1,1,1,8)
 type HullSection={z:number;w:number;top:number;keel:number}
 const hullCache=new Map<string,{shell:THREE.BufferGeometry;deck:THREE.BufferGeometry;sections:HullSection[]}>()
