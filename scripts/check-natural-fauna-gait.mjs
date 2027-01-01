@@ -5,26 +5,31 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const settings={
- horse:[1.06,.64,[0,.5,.77,.27],.65,.46,.51,.32,[.35,.46,0,.13]],
- stag:[1.04,.61,[0,.5,.80,.30],.63,.45,.56,.30,[.32,.46,0,.12]],
- wolf:[1.08,.67,[0,.5,.76,.26],.62,.47,.50,.30,[.42,.29,0,.13]],
- boar:[.89,.69,[0,.5,.70,.20],.54,.48,.54,.37,[.34,.45,0,.13]],
- camel:[1.4,.66,[0,.5,.92,.42],.86,.47,.70,.34,[.36,.48,0,.16]],
- bear:[1.35,.73,[0,.5,.72,.22],.82,.62,.68,.43,[.35,.45,0,.11]],
- snowcat:[1.28,.73,[0,.5,.78,.28],.70,.47,.60,.27,[.50,.36,0,.14]],
+ horse:[1.06,.64,[0,.5,.77,.27],.65,.46,.51,.34,[.35,.46,0,.13]],
+ stag:[1.04,.61,[0,.5,.80,.30],.63,.45,.56,.34,[.32,.46,0,.12]],
+ wolf:[1.08,.67,[0,.5,.76,.26],.62,.47,.50,.35,[.42,.29,0,.13]],
+ boar:[.89,.69,[0,.5,.70,.20],.54,.48,.54,.42,[.34,.45,0,.13]],
+ camel:[1.4,.66,[0,.5,.92,.42],.86,.47,.70,.37,[.36,.48,0,.16]],
+ bear:[1.35,.73,[0,.5,.72,.22],.82,.62,.68,.45,[.35,.45,0,.11]],
+ snowcat:[1.28,.73,[0,.5,.78,.28],.70,.47,.60,.35,[.50,.36,0,.14]],
 };
 const names=['frontToeL','frontToeR','rearToeL','rearToeR'],mod=v=>((v%1)+1)%1;
-const baseline=process.argv.find(a=>a.startsWith('--baseline='))?.split('=')[1];
+const baseline=process.argv.find(a=>a.startsWith('--baseline='))?.split('=')[1],candidate=process.argv.find(a=>a.startsWith('--candidate='))?.slice(12);
 function parse(buf){const len=buf.readUInt32LE(12),off=20+len,n=buf.readUInt32LE(off);return {doc:JSON.parse(buf.subarray(20,off)),bin:buf.subarray(off+8,off+8+n)}}
 async function loadWithoutTextures(doc,bin){const d=structuredClone(doc);delete d.images;delete d.textures;delete d.materials;for(const m of d.meshes)for(const p of m.primitives)delete p.material;const j=Buffer.from(JSON.stringify(d)),pad=(4-j.length%4)%4;const h=Buffer.alloc(20);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(20+j.length+pad+8+bin.length,8);h.writeUInt32LE(j.length+pad,12);h.writeUInt32LE(0x4e4f534a,16);const b=Buffer.alloc(8);b.writeUInt32LE(bin.length);b.writeUInt32LE(0x004e4942,4);const out=Buffer.concat([h,j,Buffer.alloc(pad,32),b,bin]);return new GLTFLoader().parseAsync(out.buffer.slice(out.byteOffset,out.byteOffset+out.length),'')}
 function footSamples(scene,h){const meshes=[];scene.traverse(x=>{if(x.isSkinnedMesh)meshes.push(x)});return names.map(name=>{const toe=scene.getObjectByName(name),parts=new Set([toe,toe.parent,toe.parent.parent]),samples=[];for(const mesh of meshes){const i=mesh.geometry.getAttribute('skinIndex'),w=mesh.geometry.getAttribute('skinWeight'),ids=new Set(mesh.skeleton.bones.flatMap((b,n)=>parts.has(b)?[n]:[]));const p=new THREE.Vector3(),low=[];for(let j=0;j<i.count;j++){let score=0;for(let k=0;k<4;k++)if(ids.has(i.getComponent(j,k)))score+=w.getComponent(j,k);if(score>.55){mesh.getVertexPosition(j,p).applyMatrix4(mesh.matrixWorld);low.push([j,p.y])}}const min=Math.min(...low.map(x=>x[1])),a=low.filter(x=>x[1]<=min+.04*h).sort((a,b)=>a[1]-b[1]),count=Math.min(26,a.length);if(count)samples.push({mesh,ids:Array.from({length:count},(_,n)=>a[Math.floor(n*a.length/count)][0])})}assert(samples.length,name);return {toe,samples}})}
 function sole(leg){let y=Infinity;const p=new THREE.Vector3();for(const s of leg.samples)for(const i of s.ids){s.mesh.getVertexPosition(i,p).applyMatrix4(s.mesh.matrixWorld);y=Math.min(y,p.y)}return y}
 for(const [species,[walk,walkDuty,footfall,trot,trotDuty,run,runDuty,runOffsets]] of Object.entries(settings))for(const lod of ['map','study']){
- const file='public/map/3d/rigged/'+species+'-'+lod+'.glb',raw=fs.readFileSync(new URL('../'+file,import.meta.url)),{doc,bin}=parse(raw);assert.equal(doc.extras.wendNaturalGait,1);assert.equal(doc.extras.wendContactGait,2);
- if(baseline){const old=parse(execFileSync('git',['show',baseline+':'+file],{maxBuffer:15000000}));assert(bin.subarray(0,old.bin.length).equals(old.bin),'original binary bytes');for(const k of ['nodes','skins','meshes','images','textures','materials'])assert.deepEqual(doc[k],old.doc[k],file+' '+k);for(const a of old.doc.animations.filter(a=>!['walk','run','canter','idle'].includes(a.name)))assert.deepEqual(doc.animations.find(b=>b.name===a.name),a,file+' '+a.name+' source clip');}
+ const file='public/map/3d/rigged/'+species+'-'+lod+'.glb',raw=fs.readFileSync(candidate?candidate+'/'+species+'-'+lod+'.glb':new URL('../'+file,import.meta.url)),{doc,bin}=parse(raw);assert.equal(doc.extras.wendNaturalGait,1);assert.equal(doc.extras.wendContactGait,3);assert.equal(doc.extras.wendAnatomicalSkin,1);
+ if(baseline){const old=parse(execFileSync('git',['show',baseline+':'+file],{maxBuffer:15000000}));// Only source JOINTS_0 and WEIGHTS_0 were intentionally repaired.
+ // Verify every other original byte, including source geometry and texture.
+ const ranges=[];for(const mesh of old.doc.meshes)for(const p of mesh.primitives)for(const key of ['JOINTS_0','WEIGHTS_0']){
+  const a=old.doc.accessors[p.attributes[key]],v=old.doc.bufferViews[a.bufferView],width=4*({5121:1,5123:2,5126:4}[a.componentType]),start=(v.byteOffset??0)+(a.byteOffset??0),stride=v.byteStride??width;
+  if(stride===width)ranges.push([start,start+a.count*width]);else for(let i=0;i<a.count;i++)ranges.push([start+i*stride,start+i*stride+width]);
+ }ranges.sort((a,b)=>a[0]-b[0]);let pos=0;for(const [a,b] of ranges){if(a>pos)assert(bin.subarray(pos,a).equals(old.bin.subarray(pos,a)),file+' bytes outside skin weights');pos=Math.max(pos,b)}assert(bin.subarray(pos,old.bin.length).equals(old.bin.subarray(pos)),file+' trailing original bytes');for(const k of ['nodes','skins','meshes','images','textures','materials'])assert.deepEqual(doc[k],old.doc[k],file+' '+k);for(const a of old.doc.animations.filter(a=>!['walk','run','canter','idle'].includes(a.name)))assert.deepEqual(doc.animations.find(b=>b.name===a.name),a,file+' '+a.name+' source clip');}
  const gltf=await loadWithoutTextures(doc,bin),scene=gltf.scene;scene.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(scene),h=box.max.y-box.min.y,ground=box.min.y,feet=footSamples(scene,h),mx=new THREE.AnimationMixer(scene),results={};
  const gaits=[['walk',walk,walkDuty,footfall],['trot',trot,trotDuty,species==='camel'?[0,.5,.94,.44]:species==='bear'?[0,.5,.72,.22]:[0,.5,.5,0]],['run',run,runDuty,runOffsets]];
- if(species==='horse')gaits.push(['canter',.76,.39,[.23,.45,.23,0]]);
+ if(species==='horse')gaits.push(['canter',.76,.42,[.23,.45,.23,0]]);
  for(const [name,duration,duty,offsets] of gaits){
   const contact=doc.extras.wendGaitContacts[name];assert.equal(contact.duty,duty);assert.deepEqual(contact.footfalls,offsets);assert(contact.nominalSpeed>0);
   const clip=gltf.animations.find(a=>a.name===name);assert(clip);assert(Math.abs(clip.duration-duration)<1e-5);

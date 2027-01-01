@@ -4,15 +4,15 @@ export type LandFaunaSpecies='horse'|'stag'|'wolf'|'boar'|'camel'|'bear'|'snowca
 export type WildlifeRegion='sea'|'mountain'|'forest'|'plains'|string
 export type WildlifeClimate={dry:number;ash:number;cold:number}
 // Relative to standing model height per second; walk/trot rates were
-// measured from the baked sole-contact distance, duty cycle and duration; fast clips are retimed from native strides.
+// measured from baked sole-contact distance, duty cycle and duration for all gaits.
 export const faunaProfiles={
- horse:{height:.22,size:.79,walk:.634,trot:1.578,run:4.105,canter:2.024,peak:2.72,cadence:.28,threshold:.03,rest:'browse',habitat:'meadow'},
- stag:{height:.27,size:.72,walk:.574,trot:1.391,run:3.341,canter:0,peak:2.70,cadence:.34,threshold:.13,rest:'browse',habitat:'temperate-woodland'},
- wolf:{height:.18,size:.64,walk:.608,trot:1.858,run:4.8,canter:0,peak:3.35,cadence:.21,threshold:-.14,rest:'sniff',habitat:'northern-woodland'},
- boar:{height:.14,size:.87,walk:.554,trot:1.649,run:2.753,canter:0,peak:2.10,cadence:.35,threshold:.18,rest:'sniff',habitat:'forest-floor'},
- camel:{height:.32,size:.79,walk:.498,trot:1.392,run:3.109,canter:0,peak:1.60,cadence:.18,threshold:-.03,rest:'idle-chew',habitat:'arid-steppe'},
- bear:{height:.22,size:.95,walk:.345,trot:.944,run:2.155,canter:0,peak:1.22,cadence:.23,threshold:.23,rest:'idle',habitat:'boreal-woodland'},
- snowcat:{height:.17,size:.78,walk:.460,trot:1.421,run:3.889,canter:0,peak:2.75,cadence:.26,threshold:.25,rest:'idle',habitat:'alpine'},
+ horse:{height:.22,size:.79,walk:.634,trot:1.488,run:2.653,canter:1.535,peak:2.72,cadence:.28,threshold:.03,rest:'browse',habitat:'meadow'},
+ stag:{height:.27,size:.72,walk:.574,trot:1.392,run:2.416,canter:0,peak:2.70,cadence:.34,threshold:.13,rest:'browse',habitat:'temperate-woodland'},
+ wolf:{height:.18,size:.64,walk:.608,trot:1.854,run:2.971,canter:0,peak:3.35,cadence:.21,threshold:-.14,rest:'sniff',habitat:'northern-woodland'},
+ boar:{height:.14,size:.87,walk:.554,trot:1.505,run:1.499,canter:0,peak:1.90,cadence:.35,threshold:.18,rest:'sniff',habitat:'forest-floor'},
+ camel:{height:.32,size:.79,walk:.498,trot:1.237,run:2.124,canter:0,peak:1.60,cadence:.18,threshold:-.03,rest:'idle-chew',habitat:'arid-steppe'},
+ bear:{height:.22,size:.95,walk:.345,trot:.826,run:1.111,canter:0,peak:1.22,cadence:.23,threshold:.23,rest:'idle',habitat:'boreal-woodland'},
+ snowcat:{height:.17,size:.78,walk:.428,trot:1.231,run:2.381,canter:0,peak:2.75,cadence:.26,threshold:.25,rest:'idle',habitat:'alpine'},
 } as const
 export type WildlifeMember={species:LandFaunaSpecies;group:number;index:number;size:number;cx:number;cy:number;rx:number;ry:number;phase:number;speed:number;lateral:number;longitudinal:number;cadence:number;offset:number;threshold:number}
 export type WildlifeTerrain={width:number;height:number;region:(x:number,y:number)=>WildlifeRegion;climate:(x:number,y:number)=>WildlifeClimate;land:(x:number,y:number)=>boolean;elevation:(x:number,y:number)=>number;clear:(x:number,y:number)=>boolean}
@@ -95,6 +95,6 @@ export function wildlifePose(h:WildlifeMember,t:number,width:number,height:numbe
 }
 export function wildlifeGait(s:LandFaunaSpecies,relative:number,index:number){
  const p=faunaProfiles[s];if(relative<.045)return {clip:index%3===0?'idle':p.rest,rate:.83+(index%7)*.045,still:true}
- const clip=s==='horse'?(relative>3.05?'run':relative>1.84?'canter':relative>p.walk*1.60?'trot':'walk'):(relative>p.trot*(s==='bear'?1.68:s==='camel'?1.65:1.37)?'run':relative>p.walk*1.60?'trot':'walk'),native=clip==='run'?p.run:clip==='canter'?p.canter:clip==='trot'?p.trot:p.walk
+ const clip=s==='horse'?(relative>2.12?'run':relative>1.64?'canter':relative>p.walk*1.60?'trot':'walk'):(relative>Math.min(p.trot*1.30,(p.trot+p.run)*.5)?'run':relative>p.walk*1.60?'trot':'walk'),native=clip==='run'?p.run:clip==='canter'?p.canter:clip==='trot'?p.trot:p.walk
  return {clip,rate:clamp(relative/native,.035,1.65),still:false}
 }

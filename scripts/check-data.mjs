@@ -458,4 +458,5 @@ await import('./check-free-travel.mjs');
 await import('./check-bestiary.mjs');
 await import('./check-epoch-comparison.mjs');
 await import('./check-natural-fauna-gait.mjs');
+await import('./check-land-skin-quality.mjs');
 await import('./check-fallback-fauna-gait.mjs');
