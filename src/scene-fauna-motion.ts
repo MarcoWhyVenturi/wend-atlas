@@ -3,16 +3,16 @@
 export type LandFaunaSpecies='horse'|'stag'|'wolf'|'boar'|'camel'|'bear'|'snowcat'
 export type WildlifeRegion='sea'|'mountain'|'forest'|'plains'|string
 export type WildlifeClimate={dry:number;ash:number;cold:number}
-// Relative to standing model height per second; walk/run/canter rates were
-// measured from each GLB's actual low-height moving toe-joint stance frames.
+// Relative to standing model height per second; walk/trot rates were
+// measured from the baked sole-contact distance, duty cycle and duration; fast clips are retimed from native strides.
 export const faunaProfiles={
- horse:{height:.22,size:.79,walk:1.172,run:6.856,canter:3.064,peak:2.72,cadence:.28,threshold:.03,rest:'browse',habitat:'meadow'},
- stag:{height:.27,size:.72,walk:.947,run:5.514,canter:0,peak:2.70,cadence:.34,threshold:.13,rest:'browse',habitat:'temperate-woodland'},
- wolf:{height:.18,size:.64,walk:1.277,run:7.271,canter:0,peak:3.35,cadence:.21,threshold:-.14,rest:'sniff',habitat:'northern-woodland'},
- boar:{height:.14,size:.87,walk:1.324,run:5.234,canter:0,peak:2.10,cadence:.35,threshold:.18,rest:'sniff',habitat:'forest-floor'},
- camel:{height:.32,size:.79,walk:1.486,run:8.706,canter:0,peak:1.60,cadence:.18,threshold:-.03,rest:'idle-chew',habitat:'arid-steppe'},
- bear:{height:.22,size:.95,walk:1.396,run:7.278,canter:0,peak:1.22,cadence:.23,threshold:.23,rest:'idle',habitat:'boreal-woodland'},
- snowcat:{height:.17,size:.78,walk:1.088,run:7.274,canter:0,peak:2.75,cadence:.26,threshold:.25,rest:'idle',habitat:'alpine'},
+ horse:{height:.22,size:.79,walk:.575,trot:1.342,run:4.48,canter:2.15,peak:2.72,cadence:.28,threshold:.03,rest:'browse',habitat:'meadow'},
+ stag:{height:.27,size:.72,walk:.514,trot:1.158,run:3.94,canter:0,peak:2.70,cadence:.34,threshold:.13,rest:'browse',habitat:'temperate-woodland'},
+ wolf:{height:.18,size:.64,walk:.608,trot:1.615,run:5.82,canter:0,peak:3.35,cadence:.21,threshold:-.14,rest:'sniff',habitat:'northern-woodland'},
+ boar:{height:.14,size:.87,walk:.554,trot:1.359,run:3.63,canter:0,peak:2.10,cadence:.35,threshold:.18,rest:'sniff',habitat:'forest-floor'},
+ camel:{height:.32,size:.79,walk:.498,trot:1.165,run:4.66,canter:0,peak:1.60,cadence:.18,threshold:-.03,rest:'idle-chew',habitat:'arid-steppe'},
+ bear:{height:.22,size:.95,walk:.345,trot:.946,run:4.01,canter:0,peak:1.22,cadence:.23,threshold:.23,rest:'idle',habitat:'boreal-woodland'},
+ snowcat:{height:.17,size:.78,walk:.414,trot:1.212,run:4.55,canter:0,peak:2.75,cadence:.26,threshold:.25,rest:'idle',habitat:'alpine'},
 } as const
 export type WildlifeMember={species:LandFaunaSpecies;group:number;index:number;size:number;cx:number;cy:number;rx:number;ry:number;phase:number;speed:number;lateral:number;longitudinal:number;cadence:number;offset:number;threshold:number}
 export type WildlifeTerrain={width:number;height:number;region:(x:number,y:number)=>WildlifeRegion;climate:(x:number,y:number)=>WildlifeClimate;land:(x:number,y:number)=>boolean;elevation:(x:number,y:number)=>number;clear:(x:number,y:number)=>boolean}
@@ -94,7 +94,7 @@ export function wildlifePose(h:WildlifeMember,t:number,width:number,height:numbe
  return {...p,speed,activity,travel,relative:speed/(faunaProfiles[h.species].height*h.size)}
 }
 export function wildlifeGait(s:LandFaunaSpecies,relative:number,index:number){
- const p=faunaProfiles[s];if(relative<.025)return {clip:index%3===0?'idle':p.rest,rate:.83+(index%7)*.045,still:true}
- const clip=s==='horse'&&relative>4.20?'run':s==='horse'&&relative>1.62?'canter':relative>p.walk*1.65?'run':'walk',native=clip==='run'?p.run:clip==='canter'?p.canter:p.walk
- return {clip,rate:clamp(relative/native,.035,1.40),still:false}
+ const p=faunaProfiles[s];if(relative<.045)return {clip:index%3===0?'idle':p.rest,rate:.83+(index%7)*.045,still:true}
+ const clip=s==='horse'?(relative>3.30?'run':relative>1.95?'canter':relative>p.walk*1.55?'trot':'walk'):(relative>p.trot*1.55?'run':relative>p.walk*1.55?'trot':'walk'),native=clip==='run'?p.run:clip==='canter'?p.canter:clip==='trot'?p.trot:p.walk
+ return {clip,rate:clamp(relative/native,.035,1.65),still:false}
 }

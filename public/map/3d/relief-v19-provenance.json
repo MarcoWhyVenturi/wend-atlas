@@ -84,9 +84,9 @@
     "public/map/3d/elevation-v4.png": "a92a3398be04937c86f91aa888dbddef520ba40adeb25cd6a4dfacd734b13843",
     "public/map/3d/eroded-relief-v18.png": "8a9ac7047e5843499dabf776592656d920b7f15f220df917497200cd5a1febb0",
     "public/map/3d/eroded-relief-v19.png": "3eab19349151ff4ddabee77c374d953983ef7739f6a8abc7a135bb9cafc7c6d2",
-    "src/atlas-public.json": "c5804af636fe54a9db2d214cbd9ccea7aad8caac5d597b189f9af023fdad654c",
+    "src/atlas-public.json": "433b342785af83a4358fa84712b252aaa067887961eb031a4d21575549b767f1",
     "src/settlement-glyphs.json": "e766381d9b31a62b837df5bec845d00cb46dd39a46ed7a3f88b0909a49b1fb91",
-    "src/bridge-anchors.json": "cde4bae06fc121725a38f5ce9eed8c2dea6942120a89a6c612257fba3dc6c4ec",
-    "src/caravan-routes.json": "40c9728727900629f3c0cfe1d218161909dc688169df7f6aca738442df693994"
+    "src/bridge-anchors.json": "4b8f5b5ef75fcaf6251790a701268473b2faaf9fb323542cb957acdaf39746a9",
+    "src/caravan-routes.json": "46e5b561711412910de05e1275862b6d3d0564aa2ffff095e1d17a74cea22838"
   }
 }

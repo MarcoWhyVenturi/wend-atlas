@@ -63,62 +63,62 @@
     },
     "deer": {
       "file": "collection/deer.webp",
-      "sha256": "6e251529f3885e004b0e0ce9c56c053037ce1f4df28cef9bc4bf41ff91ce5b64",
+      "sha256": "e1aa6d78c6b2c4452a4bc4bc32f8399b1cc7c3ceda0224a9afb790c32165ffb7",
       "sourceCapture": "deer-studio.png",
       "crop": [
-        193,
-        110,
-        1095,
-        732
+        150,
+        205,
+        810,
+        660
       ],
       "captureSize": [
-        1289,
-        843
+        1280,
+        800
       ]
     },
     "gull": {
       "file": "collection/gull.webp",
-      "sha256": "2ab649e7c48e4d1e0fce4e482542a2fe6cf3ec9e2c2c690f3cc401f7a0f5bb49",
-      "sourceCapture": "gull-studio.png",
+      "sha256": "cc37544892f25ee6bc1c85beec851a1df33bd879b392b350dc336947103166d6",
+      "sourceCapture": "gull-canvas.png",
       "crop": [
-        83,
-        4,
-        1205,
-        779
+        104,
+        34,
+        754,
+        482
       ],
       "captureSize": [
-        1289,
-        843
+        859,
+        543
       ]
     },
     "hawk": {
       "file": "collection/hawk.webp",
-      "sha256": "954c9f3e5a6e69894d5f0e0681eef5b106804ee5af748913d4434de8370c49d4",
-      "sourceCapture": "hawk-studio.png",
+      "sha256": "a6a49945246b244e767daed6db777b8fd3aa14538972a7a9eeb87e601bd9eac9",
+      "sourceCapture": "hawk-canvas.png",
       "crop": [
-        83,
-        4,
-        1205,
-        779
+        104,
+        34,
+        754,
+        482
       ],
       "captureSize": [
-        1289,
-        843
+        859,
+        543
       ]
     },
     "horse": {
       "file": "collection/horse.webp",
-      "sha256": "6635576571aebcaf208a5e082c9b9274726853cc7c332fddbce4cc227a67d61c",
+      "sha256": "2dcdd62995976b240e6cfa4583b043d103852283e8a68ba47c2d333c16a26d97",
       "sourceCapture": "horse-studio.png",
       "crop": [
-        193,
-        110,
-        1095,
-        732
+        150,
+        205,
+        810,
+        660
       ],
       "captureSize": [
-        1289,
-        843
+        1280,
+        800
       ]
     },
     "ketch": {
@@ -306,32 +306,32 @@
     },
     "raven": {
       "file": "collection/raven.webp",
-      "sha256": "41d0dda412e01623202240b0cdae8c3ba108bf2b9801af07c5f7d4d5bc9e3d42",
-      "sourceCapture": "raven-studio.png",
+      "sha256": "a503ef84d06ba151a157f8a8b3127b3aa953bc6a27dcaf9cf95059e23ca38133",
+      "sourceCapture": "raven-canvas.png",
       "crop": [
-        83,
-        4,
-        1205,
-        779
+        104,
+        34,
+        754,
+        482
       ],
       "captureSize": [
-        1289,
-        843
+        859,
+        543
       ]
     },
     "wolf": {
       "file": "collection/wolf.webp",
-      "sha256": "4d24ea132bd32cd76b90e31405330bbe92c2158a3e7df0f78eb8a554f208faa0",
+      "sha256": "5324cd44598bbd06e4e6c4a3bdf69752220cd5abfc6d7e0acba34a2797ca399e",
       "sourceCapture": "wolf-studio.png",
       "crop": [
-        193,
-        110,
-        1095,
-        732
+        150,
+        205,
+        810,
+        660
       ],
       "captureSize": [
-        1289,
-        843
+        1280,
+        800
       ]
     },
     "psd-141": {
@@ -815,62 +815,62 @@
     },
     "boar": {
       "file": "collection/boar.webp",
-      "sha256": "94a5271721fbbec3f5948c20d5c816793e9b5b47d993572cf432a34b13c2adc3",
+      "sha256": "27ce092155423e0134dcb8fc7486defe8d76318aec130eb89ac32ef034fdcc58",
       "sourceCapture": "boar-studio.png",
       "crop": [
-        80,
-        30,
-        779,
-        512
+        150,
+        205,
+        810,
+        660
       ],
       "captureSize": [
-        859,
-        562
+        1280,
+        800
       ]
     },
     "camel": {
       "file": "collection/camel.webp",
-      "sha256": "a32fae415d7ae11e75bd6d2c5f43caf938f87f5d405ec49088eb1633e74e0a87",
+      "sha256": "cfeead03ed140271a43eed4a6164bfb079828b5a9f01c55b812f2bff277e061b",
       "sourceCapture": "camel-studio.png",
       "crop": [
-        80,
-        30,
-        779,
-        512
+        150,
+        205,
+        810,
+        660
       ],
       "captureSize": [
-        859,
-        562
+        1280,
+        800
       ]
     },
     "bear": {
       "file": "collection/bear.webp",
-      "sha256": "df6b28470449e2d84c3bf0bfdc73c3fb8e18a00a0d782d088583379261ccf57f",
+      "sha256": "38b86f1cb4607038a0fa21eacc6dda5c77951f79b24ed872784401c6dd4aa0c1",
       "sourceCapture": "bear-studio.png",
       "crop": [
-        80,
-        30,
-        779,
-        512
+        150,
+        205,
+        810,
+        660
       ],
       "captureSize": [
-        859,
-        562
+        1280,
+        800
       ]
     },
     "snowcat": {
       "file": "collection/snowcat.webp",
-      "sha256": "c2fa0d2ef98506f98f554d084bd5daabd97ef2496faa5108bcb4163540b38237",
+      "sha256": "261789e2fff960c76efb8f0e1b3fc6a20bf3fb6fc7f5dd4284ce88b03027bb22",
       "sourceCapture": "snowcat-studio.png",
       "crop": [
-        80,
-        30,
-        779,
-        512
+        150,
+        205,
+        810,
+        660
       ],
       "captureSize": [
-        859,
-        562
+        1280,
+        800
       ]
     }
   }

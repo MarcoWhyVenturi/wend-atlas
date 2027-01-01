@@ -32,9 +32,11 @@ const raw=json('src/atlas-public.json')
 const {entries,byId}=load('src/data.ts')
 const {faunaProfiles,wildlifeSeeds}=load('src/scene-fauna-motion.ts')
 const {collectionEntries}=load('src/model-collection.ts')
+const {bestiaryEntries,surveyedLandHabitat,surveyedAvianHabitat}=load('src/bestiary-data.ts')
+const {travelLinks}=load('src/free-travel-network.ts')
 const {avianHabitats,avianScalePolicy}=load('src/scene-avian-ecology.ts')
 const avianSource={hawk:'https://vinish-models.pages.dev/eagles-hawks-and-owls/red-tailed-hawk.glb',gull:'https://vinish-models.pages.dev/birds/herring-gull.glb',raven:'https://vinish-characters.pages.dev/premium-birds/raven.glb'}
-const faunaData={schemaVersion:1,policy:'Interpretive ambient wildlife; not canonical population claims. Verify all seed placements against source land, water, relief, climate and roads.',species:collectionEntries.filter(e=>e.category==='animal').map(e=>({...e,profile:faunaProfiles[e.species],mapModel:'map/3d/rigged/'+e.species+'-map.glb',studyModel:'map/3d/rigged/'+e.species+'-study.glb',preview:'map/3d/collection/'+e.id+'.webp',license:'CC0',source:'Grab3D'})),preferredRanges:wildlifeSeeds,avians:{habitats:avianHabitats,scalePolicy:avianScalePolicy,species:collectionEntries.filter(e=>e.category==='bird').map(e=>({...e,mapModel:'map/3d/rigged/'+e.species+'-map.glb',studyModel:'map/3d/rigged/'+e.species+'-study.glb',preview:'map/3d/collection/'+e.id+'.webp',creator:'vinish.dev',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',sourceUrl:avianSource[e.species],modifications:'Blender mesh decimation and texture resizing; original rig and clips retained.'}))}}
+const faunaData={schemaVersion:1,policy:'Interpretive ambient wildlife; not canonical population claims. Verify all seed placements against source land, water, relief, climate and roads.',species:collectionEntries.filter(e=>e.category==='animal').map(e=>({...e,profile:faunaProfiles[e.species],mapModel:'map/3d/rigged/'+e.species+'-map.glb',studyModel:'map/3d/rigged/'+e.species+'-study.glb',preview:'map/3d/collection/'+e.id+'.webp',license:'CC0',source:'Grab3D'})),preferredRanges:wildlifeSeeds,avians:{habitats:avianHabitats,scalePolicy:avianScalePolicy,species:collectionEntries.filter(e=>e.category==='bird').map(e=>({...e,mapModel:'map/3d/rigged/'+e.species+'-map.glb',studyModel:'map/3d/rigged/'+e.species+'-study.glb',preview:'map/3d/collection/'+e.id+'.webp',creator:'vinish.dev',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',sourceUrl:avianSource[e.species],modifications:'Blender mesh decimation and texture resizing; original rigs and grounded clips retained, airborne leg postures and transitions refined.'}))}}
 const {sourceGlyphRect,preferredModelAnchor}=load('src/settlement-placement.ts')
 const {isSilentRuin}=load('src/ruin-sites.ts')
 const {historicalPeople:people}=load('src/historical-people.ts')
@@ -125,7 +127,11 @@ for(const mode of ['full','safe']){
  const nodeIds=new Set(gs.nodes.map(x=>x.id));for(const e of gs.edges)assert(nodeIds.has(e.a)&&nodeIds.has(e.b),'Broken graph edge '+e.a+' '+e.b)
  if(safe){assert(!gs.nodes.some(n=>fullGraphIds.has(n.id)&&!publicGraphIds.has(n.id)),'Hidden graph node');assert(ps.every(p=>!p.spoiler),'Person spoiler leak')}
  for(const c of ds){const ids=new Set(c.nodes.map(n=>n.id));assert(ids.has(c.startNodeId),'Broken conversation '+c.id);for(const n of c.nodes)for(const choice of n.choices??[])assert(ids.has(choice.next),'Broken choice '+c.id+'/'+choice.id)}
+ const bestiary=bestiaryEntries.filter(e=>!safe||!e.source||publicMapIds.has(e.source)).map(e=>({...clone(e),places:e.places.filter(id=>!safe||publicMapIds.has(id))}));const beastIds=new Set(bestiary.map(e=>e.id));for(const e of bestiary)if(e.related)e.related=e.related.filter(id=>beastIds.has(id));
+ const freeTravel=travelLinks.filter(l=>!safe||publicMapIds.has(l.from)&&publicMapIds.has(l.to));
  const data={
+  'bestiary.json':{schemaVersion:1,entries:bestiary,observationAreas:[...surveyedLandHabitat,...surveyedAvianHabitat]},
+  'free-travel.json':{schemaVersion:1,unit:'1% of chart width; aspect-corrected, not world distance',policy:'Map-derived road traces and exploratory water courses, not confirmed service schedules or permission to travel.',links:freeTravel},
   'map-entries.json':{schemaVersion:1,entries:selected},
   'fauna-ecology.json':faunaData,
   'map-geometry.json':safe?{coordinateSystem:geometry.coordinateSystem,sourceRasterPolicy:'excluded from spoiler-safe projection'}:geometry,
@@ -155,7 +161,7 @@ for(const mode of ['full','safe']){
  const dir=path.join(out,mode);fs.mkdirSync(dir,{recursive:true})
  const write=(name,obj)=>{const content=JSON.stringify(obj,null,2)+'\n';fs.writeFileSync(path.join(dir,name),content,'utf8');return {path:name,sha256:sha(content),bytes:Buffer.byteLength(content)}}
  const files=Object.entries(data).map(([k,v])=>write(k,v))
- const counts={mapEntries:selected.length,worldEvidence:es.records.length,journeys:js.journeys.length,journeyStops:js.journeys.reduce((n,j)=>n+j.stops.length,0),people:ps.length,relations:rs.length,graphNodes:gs.nodes.length,graphEdges:gs.edges.length,codex:cs.length,deities:gods.length,artworks:data['artworks.json'].artworks.length,dialogues:ds.length,dialogueNodes:ds.reduce((n,c)=>n+c.nodes.length,0),assets:assets.length}
+ const counts={bestiary:bestiary.length,freeTravelLinks:freeTravel.length,mapEntries:selected.length,worldEvidence:es.records.length,journeys:js.journeys.length,journeyStops:js.journeys.reduce((n,j)=>n+j.stops.length,0),people:ps.length,relations:rs.length,graphNodes:gs.nodes.length,graphEdges:gs.edges.length,codex:cs.length,deities:gods.length,artworks:data['artworks.json'].artworks.length,dialogues:ds.length,dialogueNodes:ds.reduce((n,c)=>n+c.nodes.length,0),assets:assets.length}
  const manifest={format:'wend-portable-knowledge',schemaVersion:1,source:{version,commit},projection:mode,locales,visibility,counts,assetsIncluded:copy,files}
  const m=write('manifest.json',manifest);manifests.push({mode,...m,counts})
 }

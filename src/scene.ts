@@ -34,7 +34,7 @@ import {flightPose,birdScaleFactor,planAvianFlights,avianHabitats} from './scene
 import {createFaunaShadows} from './scene-fauna-shadows'
 import {createRiggedFauna,preloadFauna,faunaReady,faunaFailed} from './scene-fauna'
 import {planWildlife,wildlifePose,wildlifeGait,faunaProfiles,type WildlifeMember} from './scene-fauna-motion'
-import {faunaMapFallback} from './scene-fauna-silhouettes'
+import {faunaMapFallback,animateFallbackFauna} from './scene-fauna-silhouettes'
 import { createEcology } from './scene-ecology'
 import { createBridges } from './scene-bridges'
 import { createBoundaryLines } from './scene-boundaries'
@@ -62,7 +62,7 @@ export type AtlasView={x:number;y:number;zoom:number;region?:AtlasRegion;maxZoom
 export type AtlasLoadingPhase='source'|'relief'|'life'|'labels'|'ready'
 export type AtlasCallbacks={onSelect?:(id:string)=>void;onLifeSelect?:(id:string)=>void;onView?:(view:AtlasView)=>void;onReady?:()=>void;onProgress?:(phase:AtlasLoadingPhase)=>void}
 export interface AtlasScene {
- setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;focusPlace?(id:string,x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
+ setMarkers(markers:AtlasMarker[]):void;focus(x:number,y:number,zoom?:number,durationMs?:number):void;focusPlace?(id:string,x:number,y:number,zoom?:number,durationMs?:number):void;setRoute?(points:AtlasRoutePoint[],activeIndex?:number,markerIndices?:number[],breakIndices?:number[]):void;zoomBy(factor:number):void;panBy(dx:number,dy:number):void;
  cancelMotion?():void;getRegionAt?(x:number,y:number):AtlasRegion;is3dSupported?():boolean;setLocale?(lang:AtlasLocale):void;setLayer(id:string,visible:boolean):void;setLayers?(patch:Record<string,boolean>):void;setMode(mode:'2d'|'3d'):void;setOrbitEnabled?(enabled:boolean):void;setLighting?(light:AtlasLight):void;setGraphics?(quality:AtlasGraphics):void;captureFrame?(options:CaptureOptions):Promise<Blob|null>;getView?():AtlasView;getFootprint?():AtlasRoutePoint[];getAngle?():{phi:number;theta:number};setAngle?(phi:number,theta:number,duration?:number):void;reset():void;dispose():void
 }
 type MapLayer={id:string;src:string;x:number;y:number;width:number;height:number;default?:boolean}
@@ -223,13 +223,13 @@ function fallbackScene(container:HTMLElement,callbacks:AtlasCallbacks,rootParts?
  const stage=document.createElement('div');setStyle(stage,{position:'absolute',transformOrigin:'center',pointerEvents:'none'});root.insertBefore(stage,markerLayer)
  const routeSvg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  routeSvg.setAttribute('viewBox','0 0 4608 2411');routeSvg.setAttribute('aria-hidden','true');Object.assign(routeSvg.style,{position:'absolute',left:0,top:0,width:'4608px',height:'2411px',pointerEvents:'none',zIndex:'4'});stage.append(routeSvg)
- const routeSet=(points:AtlasRoutePoint[],index=0)=>{
+ const routeSet=(points:AtlasRoutePoint[],index=0,markerIndices?:number[],breakIndices?:number[])=>{
   routeSvg.replaceChildren();if(points.length<1)return
   const add=(tag:string,attrs:Record<string,string>)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);routeSvg.append(el)}
-  const pts=points.map(p=>[p.x*4608,p.y*2411].join(',')).join(' ')
+  const bounds=[0,...(breakIndices??[]),points.length];for(let part=0;part<bounds.length-1;part++){const segment=points.slice(bounds[part],bounds[part+1]);if(segment.length<2)continue;const pts=segment.map(p=>[p.x*4608,p.y*2411].join(',')).join(' ')
   add('polyline',{points:pts,fill:'none',stroke:'#152020','stroke-width':'7','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke',opacity:'.8'})
-  add('polyline',{points:pts,fill:'none',stroke:'#f6cc83','stroke-width':'2.6','stroke-dasharray':'6 6','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'})
-  points.forEach((p,k)=>add('circle',{cx:String(p.x*4608),cy:String(p.y*2411),r:k===index?'25':'16',fill:k===index?'#9e503c':'#342b20',stroke:'#f7d28b','stroke-width':'2','vector-effect':'non-scaling-stroke'}))
+  add('polyline',{points:pts,fill:'none',stroke:'#f6cc83','stroke-width':'2.6','stroke-dasharray':'6 6','stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'})}
+  points.forEach((p,k)=>{if(markerIndices&&!markerIndices.includes(k))return;add('circle',{cx:String(p.x*4608),cy:String(p.y*2411),r:k===index?'25':'16',fill:k===index?'#9e503c':'#342b20',stroke:'#f7d28b','stroke-width':'2','vector-effect':'non-scaling-stroke'})})
  }
  let mask:ImageData|null=null
  const regionAt=(x:number,y:number):AtlasRegion=>{
@@ -371,7 +371,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
  scene.add(worldObjects,shipGroup,birdGroup,herdGroup)
  const townSmoke=createTownSmoke(scene)
  const routeGroup=new THREE.Group();routeGroup.name='Interpretive tour itinerary';scene.add(routeGroup)
- let routePoints:AtlasRoutePoint[]=[],routeActive=0,ecology:ReturnType<typeof createEcology>|null=null,bridges:ReturnType<typeof createBridges>|null=null,vigervalCauseway:ReturnType<typeof createVigervalCauseway>|null=null,caravans:ReturnType<typeof createCaravans>|null=null
+ let routePoints:AtlasRoutePoint[]=[],routeActive=0,routeMarkerIndices:number[]|undefined,routeBreakIndices:number[]|undefined,ecology:ReturnType<typeof createEcology>|null=null,bridges:ReturnType<typeof createBridges>|null=null,vigervalCauseway:ReturnType<typeof createVigervalCauseway>|null=null,caravans:ReturnType<typeof createCaravans>|null=null
  let vigervalPlatform:ReturnType<typeof createVigervalPlatform>|null=null;let vigervalPlatformXY:{x:number;y:number}|null=null;
  let settlementLights:THREE.InstancedMesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>|null=null,settlementLightTexture:THREE.CanvasTexture|null=null
  // Only two nearby actual source-geometry light fixtures cast warm local light.
@@ -414,17 +414,17 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
   const geom=new THREE.PlaneGeometry(1,1);geom.rotateX(-Math.PI/2);const mat=new THREE.MeshBasicMaterial({map:settlementLightTexture,toneMapped:false,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});settlementLights=new THREE.InstancedMesh(geom,mat,towns.length);settlementLights.frustumCulled=false;settlementLights.renderOrder=4;const dummy=new THREE.Object3D();towns.forEach((town,i)=>{const [sourceX,sourceY]=town.xy;const {x,y}=settlementAnchor(sourceX,sourceY,town.id);const size=town.kind==='capital'?.85:town.kind==='city'?.53:.36;dummy.position.set(worldX(x),elevation(x,y)+.155,worldZ(y));dummy.scale.set(size,1,size);dummy.updateMatrix();settlementLights!.setMatrixAt(i,dummy.matrix)});scene.add(settlementLights);settlementLights.visible=false
  }
  const clearRouteGeometry=()=>{for(const child of [...routeGroup.children]){routeGroup.remove(child);const m=child as THREE.Mesh|THREE.Line;m.geometry?.dispose();if(m.material&&!Array.isArray(m.material))m.material.dispose()}}
- function setRoute(points:AtlasRoutePoint[],activeIndex=0){
-   routePoints=points;routeActive=activeIndex
-   if(fallback){fallback.setRoute?.(points,activeIndex);return}
+ function setRoute(points:AtlasRoutePoint[],activeIndex=0,markerIndices?:number[],breakIndices?:number[]){
+   routePoints=points;routeActive=activeIndex;routeMarkerIndices=markerIndices;routeBreakIndices=breakIndices
+   if(fallback){fallback.setRoute?.(points,activeIndex,markerIndices,breakIndices);return}
    clearRouteGeometry()
    if(!points.length)return
-   const vertices:THREE.Vector3[]=[]
-   for(let i=0;i<points.length-1;i++){const a=points[i],b=points[i+1];const steps=Math.max(3,Math.ceil(Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)*4));for(let j=0;j<=steps;j++){if(i&&j===0)continue;const t=j/steps,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;vertices.push(new THREE.Vector3(worldX(x),(mode==='3d'?elevation(x,y):0)+.24,worldZ(y)))}}
+   const bounds=[0,...(breakIndices??[]),points.length];for(let part=0;part<bounds.length-1;part++){const segment=points.slice(bounds[part],bounds[part+1]),vertices:THREE.Vector3[]=[];
+   for(let i=0;i<segment.length-1;i++){const a=segment[i],b=segment[i+1];const steps=Math.max(3,Math.ceil(Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)*4));for(let j=0;j<=steps;j++){if(i&&j===0)continue;const t=j/steps,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;vertices.push(new THREE.Vector3(worldX(x),(mode==='3d'?elevation(x,y):0)+.24,worldZ(y)))}}
    if(vertices.length>1){
      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(vertices),new THREE.LineDashedMaterial({color:'#f8ce8b',dashSize:.26,gapSize:.18,transparent:true,opacity:.94,depthTest:false}));line.computeLineDistances();line.renderOrder=9;routeGroup.add(line)
-   }
-   points.forEach((p,k)=>{const ring=new THREE.Mesh(new THREE.RingGeometry(k===activeIndex?.20:.13,k===activeIndex?.32:.21,32),new THREE.MeshBasicMaterial({color:k===activeIndex?'#fcdb91':'#b99862',side:THREE.DoubleSide,transparent:true,opacity:.92,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.position.set(worldX(p.x),(mode==='3d'?elevation(p.x,p.y):0)+.3,worldZ(p.y));ring.renderOrder=10;routeGroup.add(ring)})
+   }}
+   points.forEach((p,k)=>{if(markerIndices&&!markerIndices.includes(k))return;const ring=new THREE.Mesh(new THREE.RingGeometry(k===activeIndex?.20:.13,k===activeIndex?.32:.21,32),new THREE.MeshBasicMaterial({color:k===activeIndex?'#fcdb91':'#b99862',side:THREE.DoubleSide,transparent:true,opacity:.92,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.position.set(worldX(p.x),(mode==='3d'?elevation(p.x,p.y):0)+.3,worldZ(p.y));ring.renderOrder=10;routeGroup.add(ring)})
  }
  let boundaries:ReturnType<typeof createBoundaryLines>|null=null,farmland:ReturnType<typeof createFarmland>|null=null,districts:ReturnType<typeof createDistricts>|null=null
  const weather=createWeather();scene.add(weather.points)
@@ -606,7 +606,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
      const d=Math.max(90,camera.position.distanceTo(controls.target));const v=new THREE.Vector3().setFromSpherical(new THREE.Spherical(d,savedAngle.phi,savedAngle.theta));camera.position.copy(controls.target).add(v)
    }
    if(m==='3d'&&savedCloseZoom>controls.maxZoom&&Math.abs(camera.zoom-controls.maxZoom)<.08){camera.zoom=savedCloseZoom;camera.updateProjectionMatrix()}
-   if(m==='3d')savedCloseZoom=0;mode=m;clearLifeHover();if(m==='2d'){modelShadowActive=false;sun.castShadow=false;strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off'}controls.maxZoom=m==='3d'?MAX_3D_ZOOM:maximumFlatZoom();controls.minZoom=m==='3d'?.72:flatMinZoom(controls.maxZoom);if(m==='3d')flatCartography.hide();if(camera.zoom>controls.maxZoom){camera.zoom=controls.maxZoom;camera.updateProjectionMatrix()}syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive);composite();notify(true)
+   if(m==='3d')savedCloseZoom=0;mode=m;clearLifeHover();if(m==='2d'){modelShadowActive=false;sun.castShadow=false;strategy?.setStructureShadow(null,sun.shadow.matrix,false);root.dataset.modelShadows='off'}controls.maxZoom=m==='3d'?MAX_3D_ZOOM:maximumFlatZoom();controls.minZoom=m==='3d'?.72:flatMinZoom(controls.maxZoom);if(m==='3d')flatCartography.hide();if(camera.zoom>controls.maxZoom){camera.zoom=controls.maxZoom;camera.updateProjectionMatrix()}syncGraphics();controls.update();resize();root.dataset.sceneMode=m;syncWorldMode();lastDrawState='';if(routePoints.length)setRoute(routePoints,routeActive,routeMarkerIndices,routeBreakIndices);composite();notify(true)
  }
  type LODEntry<M extends {root:THREE.Group}>={model:M;far:M;detail?:M;index:number;size:number}
  type ShipModel=ReturnType<typeof shipModel>|ReturnType<typeof farShipModel>
@@ -702,7 +702,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
     }
     root.dataset.shipScaleMax=shipMaxScale.toFixed(4);root.dataset.shipScaleMin=(Number.isFinite(shipMinScale)?shipMinScale:0).toFixed(4);root.dataset.shipWaterlineError=shipMaxWaterError.toFixed(5);root.dataset.shipWaterSample=JSON.stringify(shipSample.map(x=>Number(x.toFixed(5))))
     root.dataset.visibleWakes=String(shipGroup.visible?ships.filter(s=>s.model.root.visible).length:0)
-    let riggedCount=0,restingCount=0,riggedMaxHeight=0,riggedMaxGroundError=0,terrainTiltMax=0,terrainTiltCount=0;const gaitCounts={walk:0,canter:0,run:0,rest:0},visibleSpecies:Record<string,number>={};let gaitMin=Infinity,gaitMax=0,stationaryFauna=0;const samples:{id:string;species:string;activity:number;position:number[];clip:string}[]=[]
+    let riggedCount=0,restingCount=0,riggedMaxHeight=0,riggedMaxGroundError=0,terrainTiltMax=0,terrainTiltCount=0;const gaitCounts={walk:0,trot:0,canter:0,run:0,rest:0},visibleSpecies:Record<string,number>={};let gaitMin=Infinity,gaitMax=0,stationaryFauna=0;const samples:{id:string;species:string;activity:number;position:number[];clip:string}[]=[]
     if(herdGroup.visible)for(const h of herds){
        const pose=wildlifePose(h,t,W,H),{activity,travel,x,y,heading}=pose
        const visible=land(x,y)&&!strategy?.clearSurface(x,y)&&Math.abs(x-v.x)<limX&&Math.abs(y-v.y)<limY,close=camera.zoom>=(quality==='low'?5.5:3.0)
@@ -716,9 +716,9 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
        else h.model.root.rotation.set(0,heading,0)
        if(rigged&&'setClip' in h.model){
         const height=faunaProfiles[h.species].height*h.size,still=gait.still;h.model.animate(t,h.phase,gait.clip,gait.rate);riggedCount++;riggedMaxHeight=Math.max(riggedMaxHeight,height);riggedMaxGroundError=Math.max(riggedMaxGroundError,Math.abs(h.model.root.userData.groundError??0));if(still)restingCount++
-        const actual=String(h.model.root.userData.mapGait??gait.clip),actualPace=Number(h.model.root.userData.mapPace??gait.rate);gaitCounts[actual==='walk'||actual==='canter'||actual==='run'?actual:'rest']++;gaitMin=Math.min(gaitMin,actualPace);gaitMax=Math.max(gaitMax,actualPace)
+        const actual=String(h.model.root.userData.mapGait??gait.clip),actualPace=Number(h.model.root.userData.mapPace??gait.rate);gaitCounts[actual==='walk'||actual==='trot'||actual==='canter'||actual==='run'?actual:'rest']++;gaitMin=Math.min(gaitMin,actualPace);gaitMax=Math.max(gaitMax,actualPace)
         if(activity<.0001){stationaryFauna++;samples.push({id:h.species+':'+h.group+':'+h.index,species:h.species,activity,position:[x,y],clip:actual})}
-       }else{const profile=faunaProfiles[h.species],stride=travel*h.speed*Math.hypot(h.rx*W,h.ry*H)/Math.SQRT2/(profile.height*h.size*profile.walk*.68)*Math.PI*2+h.index*.35;h.model.legs.forEach((l,i)=>{const p=stride+([0,1.6,3.2,4.8][i]);l.pivot.rotation.x=gait.still?0:Math.sin(p)*.45;l.shin.rotation.x=gait.still?0:Math.max(0,Math.sin(p-.8))*.34});h.model.tail.rotation.x=gait.still?.02:Math.sin(stride*.6)*.14;h.model.animate?.(gait.still?t*.10:travel,h.phase)}
+       }else animateFallbackFauna(h.model,h.species,h.index,t,gait.clip,reducedMotion.matches?0:pose.relative)
     }
     root.dataset.visibleFaunaSpecies=JSON.stringify(visibleSpecies);root.dataset.riggedFauna=String(riggedCount);root.dataset.restingFauna=String(restingCount);root.dataset.maxFaunaHeight=riggedMaxHeight.toFixed(4);root.dataset.maxFaunaGroundError=riggedMaxGroundError.toFixed(4);root.dataset.faunaTerrainTilt=terrainTiltMax.toFixed(5);root.dataset.faunaTerrainAligned=String(terrainTiltCount);root.dataset.mapGaits=JSON.stringify(gaitCounts);root.dataset.gaitMin=Number.isFinite(gaitMin)?gaitMin.toFixed(3):'0';root.dataset.gaitMax=gaitMax.toFixed(3);root.dataset.stationaryFauna=String(stationaryFauna);root.dataset.stationaryFaunaSample=JSON.stringify(samples)
     let riggedBirds=0,bankLeft=0,bankRight=0,clearanceMin=Infinity,pitchMax=0,birdScaleMin=Infinity,birdScaleMax=0;const flightSamples:{id:number;species:string;direction:number;x:number;y:number;height:number;bank:number;pitch:number;turn:number;clearance:number;clip:string;scaleFactor:number}[]=[]
@@ -1135,7 +1135,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
       makeLife()
       ecology=createEcology({width:W,height:H,bark:treeBark??undefined,barkHeight:treeBarkHeight??undefined,granite:materialMaps?.granite,riverBank:strategy.riverBank,shoreBank:strategy.shoreBank,freshwaterBank:strategy.freshwaterBank,roadDistance:strategy.roadDistance,elevation,region:getRegionAt,climate:strategy.climate,clearSurface:strategy.clearSurface,urbanGround:(x,y)=>kerrotGround(x,y)||!!districts?.isClearance(x,y),excluded:atlasSource.labels.filter(p=>cityKind(p.kind)||p.kind==='landmark').map(p=>{const a=(cityKind(p.kind)||sourceRegisteredModels.has(p.id))?settlementAnchor(p.xy[0],p.xy[1],p.id):{x:p.xy[0],y:p.xy[1]};return [a.x,a.y] as [number,number]})})
       scene.add(ecology.vegetation,ecology.mist,ecology.outcrops);root.dataset.rockOutcrops=String(ecology.rockCount);root.dataset.cragOutcrops=String(ecology.cragCount);root.dataset.riparianClumps=String(ecology.bankClumps);strategy.setCloudBanks(ecology.cloudBanks,ecology.cloudShapes);root.dataset.trees=String(ecology.treeCount);root.dataset.mediterraneanTrees=String(ecology.mediterraneanTotal);root.dataset.winterFirTotal=String(ecology.winterFirTotal);root.dataset.alpineFirTotal=String(ecology.alpineFirTotal);root.dataset.alpineExcluded=String(ecology.alpineExcluded);root.dataset.helziverFirTotal=String(ecology.helziverFirTotal);root.dataset.helziverMaxTreeSlope=String(ecology.maxHelzSlope.toFixed(3));root.dataset.strataTotal=String(ecology.strataTotal);root.dataset.deadTreeCount=String(ecology.deadTreeCount);root.dataset.mist=String(ecology.mistCount);root.dataset.volumetricClouds=String(ecology.volumetricCloudCount)
-      if(routePoints.length)setRoute(routePoints,routeActive)
+      if(routePoints.length)setRoute(routePoints,routeActive,routeMarkerIndices,routeBreakIndices)
       phase('labels');await yieldPaint();if(disposed)return
       const overlays=await optionalOverlayLoads;for(const pair of overlays)if(pair)overlayImages.set(pair[0],pair[1]);if(!overlayImages.has('roads')&&roadLayer){try{overlayImages.set('roads',await loadImg(roadLayer.src))}catch{/* Optional layer unavailable */}}
       if(disposed)return
@@ -1143,7 +1143,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    }catch(error){
       console.warn('Terrain renderer switched to 2D fallback:',error);if(disposed)return
       cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.dispose();renderer.domElement.remove()
-      markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v);fallback.setRoute?.(routePoints,routeActive)
+      markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v);fallback.setRoute?.(routePoints,routeActive,routeMarkerIndices,routeBreakIndices)
    }
  }
  async function captureFrame(options:CaptureOptions){
@@ -1157,7 +1157,7 @@ export function createAtlasScene(container:HTMLElement,callbacks:AtlasCallbacks=
    if(options.labels&&mode==='2d')flatCartography.capture(shot.ctx)
    paintMarkers(root,shot,options.labels);decorateCapture(shot,options);return captureBlob(shot)
  }
- let lossHandler=()=>{if(disposed||fallback)return;cancelAnimationFrame(frame);controls.dispose();ro.disconnect();renderer.dispose();renderer.domElement.remove();markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v);fallback.setRoute?.(routePoints,routeActive)}
+ let lossHandler=()=>{if(disposed||fallback)return;cancelAnimationFrame(frame);controls.dispose();ro.disconnect();renderer.dispose();renderer.domElement.remove();markerLayer.replaceChildren();fallback=fallbackScene(container,callbacks,{root,markerLayer});fallback.setLocale?.(locale);fallback.setMarkers([...markerRecords.values()].map(e=>e.data));for(const [k,v]of Object.entries(layerStates))fallback.setLayer(k,v);fallback.setRoute?.(routePoints,routeActive,routeMarkerIndices,routeBreakIndices)}
  renderer.domElement.addEventListener('webglcontextlost',lossHandler,{once:true})
  frame=requestAnimationFrame(animate);void init()
  return {

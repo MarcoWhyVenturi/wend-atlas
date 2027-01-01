@@ -1,0 +1,21 @@
+.atlas-intro-card{position:relative;border:1px solid #b1945d;margin:12px 0 18px;background:linear-gradient(135deg,#34434a,#1c303a);padding:14px;box-shadow:inset 0 0 0 2px #172c35,0 4px 10px #07101644}
+.atlas-intro-card-copy small,.atlas-intro-head small{font:700 10px/1.4 sans-serif;letter-spacing:.15em;color:#d5b36f}
+.atlas-intro-card-copy h2{font:600 22px/1.15 Georgia,serif;color:#f4ddb2;margin:5px 0}
+.atlas-intro-card-copy p{font:14px/1.5 Georgia,serif;color:#e2d0af;margin:6px 0 10px}
+.atlas-intro-actions{display:grid;gap:6px}
+.atlas-intro-actions button,.atlas-intro-replay button,.atlas-intro-head button{box-sizing:border-box;min-height:38px;border:1px solid #a68b5b;background:linear-gradient(130deg,#59413c,#293b40);color:#f7e2b8;padding:8px 10px;font:600 13px/1.3 Georgia,serif;text-align:left;cursor:pointer}
+.atlas-intro-actions button[data-intro-dismiss],.atlas-intro-actions button[data-intro-skip]{background:#1b313b;border-color:#827451;text-align:center;font-weight:400}
+.atlas-intro-actions button span,.atlas-intro-replay button span{float:right}
+.atlas-intro-actions button:hover,.atlas-intro-replay button:hover{border-color:#ecd19a;background:#3a4b4e}
+.atlas-intro-actions button:focus-visible,.atlas-intro-replay button:focus-visible,.atlas-intro-head button:focus-visible{outline:2px solid #ffe0a6;outline-offset:2px}
+.atlas-intro-replay{padding-top:12px;margin-top:12px;border-top:1px solid #9f855966}.atlas-intro-replay p{margin:0 0 8px}.atlas-intro-replay button{width:100%}
+.atlas-intro-dialog{box-sizing:border-box;max-height:92dvh;width:min(590px,calc(100vw - 26px));padding:0;color:#ead7b6;border:1px solid #b99763;background:linear-gradient(145deg,#2b4048,#162833);overflow:auto;font-family:Georgia,serif;box-shadow:0 0 0 3px #17232b,0 14px 55px #081319cc}
+.atlas-intro-dialog::backdrop{background:#071018c3}
+.atlas-intro-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;background:#1a303a;border-bottom:1px solid #a18657}
+.atlas-intro-head h2{font:500 clamp(24px,4vw,32px)/1.12 Georgia,serif;margin:5px 0;color:#f3dfb6}
+.atlas-intro-head button{min-width:38px;flex:none;text-align:center;font:24px/1 Georgia,serif;background:#223b46}
+.atlas-intro-art{display:block;width:100%;aspect-ratio:16/7;max-height:28dvh;object-fit:cover;object-position:center 48%;border-bottom:1px solid #806b48}
+.atlas-intro-body{padding:14px 18px 18px}.atlas-intro-body p{font:15px/1.5 Georgia,serif;margin:0 0 12px}.atlas-intro-body ol{counter-reset:intro;list-style:none;padding:0;margin:0 0 12px;display:grid;gap:9px}
+.atlas-intro-body li{display:grid;grid-template-columns:26px 1fr;align-items:start;gap:10px;line-height:1.45;font-size:14px}.atlas-intro-body li:before{counter-increment:intro;content:counter(intro);display:grid;place-items:center;min-height:26px;width:26px;background:#142b35;color:#dfc38c;border:1px solid #ac925f;font:600 13px Georgia,serif}
+.atlas-intro-body>small{display:block;padding:8px 0 12px;color:#bfb299;font-size:12px}
+@media(max-width:600px){.atlas-intro-actions button,.atlas-intro-replay button,.atlas-intro-head button{min-height:44px}.atlas-intro-head{padding:10px 12px}.atlas-intro-body{padding:10px 12px 12px}.atlas-intro-art{max-height:22dvh}}

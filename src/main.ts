@@ -4,7 +4,7 @@ import './navigator.css';
 import './atlas-refinement.css';
 import {createNavigator} from './navigator';
 import {FLAT_MAP_WIDTH,flatZoomLimit,flatDetailZoom,flatMinZoom} from './map-pixel-limit';
-import {createAtlasScene,createFlatAtlasScene,graphicsModes,MAX_3D_ZOOM,type AtlasGraphics,type AtlasLoadingPhase,type AtlasView} from './scene';
+import {createAtlasScene,createFlatAtlasScene,graphicsModes,MAX_3D_ZOOM,type AtlasGraphics,type AtlasLoadingPhase,type AtlasView,type AtlasRoutePoint} from './scene';
 import {lightingModes,type AtlasLight} from './scene-lighting';
 import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
@@ -24,6 +24,12 @@ import {createArtGallery,artWords,illustratedPlaces} from './art-gallery';
 import {historicalPeople,type HistoricalPerson} from './historical-people';
 import {createChronologyUI,archiveWords,personWords} from './chronology-ui';
 import {createWorldEvidenceUI} from './world-evidence-ui';
+import {createEpochComparison} from './epoch-comparison';
+import {createAtlasIntro} from './atlas-intro';
+import {createTravelerJournal,type JournalRecord,type JournalRoute} from './traveler-journal';
+import {createFreeTravelUI,freeTravelWords} from './free-travel';
+import {travelPlaceIds} from './free-travel-network';
+import {createBestiaryUI,bestiaryWords} from './bestiary-ui';
 import {createPantheonUI} from './pantheon-ui';
 import {pantheon,pantheonCopy,type Deity} from './pantheon';
 import './ui-edition.css';
@@ -39,7 +45,7 @@ let mode:'2d'|'3d'='3d';
 let orbitEnabled=false;let scenicFrom:{view:{x:number;y:number;zoom:number};angle:{phi:number;theta:number};orbit:boolean}|null=null;
 let atlasGraphics:AtlasGraphics=graphicsModes.includes(storage.get('wend-atlas-graphics') as AtlasGraphics)?storage.get('wend-atlas-graphics') as AtlasGraphics:matchMedia('(max-width: 800px)').matches?'balanced':'high';
 let atlasLight:AtlasLight=lightingModes.includes(sharedLight)?sharedLight:lightingModes.includes(storage.get('wend-atlas-light') as AtlasLight)?storage.get('wend-atlas-light') as AtlasLight:'day';
-let tab:'world'|'chronicles'|'index'|'journeys'='world';
+let tab:'world'|'chronicles'|'index'|'journeys'|'journal'='world';
 let journeyGroup:'geographic'|'hero'|'event'='geographic';
 let chronicleView:'events'|'codex'|'stories'='events';
 type CodexEntry=(typeof codexEntries)[number];
@@ -145,7 +151,7 @@ app.innerHTML=`
         </div>
         <aside id="layersPanel" class="map-popover decorative-panel" hidden>
           <div class="popover-head"><div><small class="small-label" data-t="atlas"></small><h2 data-t="layerTitle"></h2></div><button id="closeLayers" class="icon-control" data-title="close">${icon('cross')}</button></div>
-          <section id="lensOptions" class="layer-list lens-options"></section><section id="worldEvidenceOptions" class="layer-list world-evidence-options" hidden></section><section id="graphicsOptions" class="layer-list graphics-options"><h3 data-t="graphicsTitle"></h3><div class="graphics-switch" role="group" aria-label="Graphics quality">${graphicsModes.map(k=>`<button type="button" data-graphics="${k}" aria-pressed="false" data-t="graphics-${k}"></button>`).join('')}</div><p class="layer-caption" id="graphicsHint"></p></section><div id="layerOptions"></div>
+          <section id="lensOptions" class="layer-list lens-options"></section><section id="worldEvidenceOptions" class="layer-list world-evidence-options" hidden></section><section id="epochComparisonOptions" class="layer-list epoch-compare-panel" hidden></section><section id="graphicsOptions" class="layer-list graphics-options"><h3 data-t="graphicsTitle"></h3><div class="graphics-switch" role="group" aria-label="Graphics quality">${graphicsModes.map(k=>`<button type="button" data-graphics="${k}" aria-pressed="false" data-t="graphics-${k}"></button>`).join('')}</div><p class="layer-caption" id="graphicsHint"></p></section><div id="layerOptions"></div>
           <p class="layer-caption relief-only-note" id="reliefNote" data-t="reliefEffects" hidden></p>
           <p class="layer-caption" data-t="layerInfo"></p>
           <button id="resetLayers" class="text-control" data-t="resetLayers"></button>
@@ -194,6 +200,21 @@ const modelGallery=createModelGallery({getLang:()=>lang,setLang:next=>{lang=next
 const divineUI=createPantheonUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getSpoilers:()=>layers.spoilers,lookup:id=>byId.get(id),onPlace:entry=>selectEntry(entry)});
 const worldNavigator=createNavigator({host:$('mapFrame'),getLang:()=>lang,getView:()=>view,getFootprint:()=>scene?.getFootprint?.()??[],initial:storage.get('atlas-navigator')==='open'||(storage.get('atlas-navigator')===null&&matchMedia('(min-width: 1200px)').matches),onOpen:open=>storage.set('atlas-navigator',open?'open':'closed'),onTravel:(x,y)=>{if(journey?.playing)setJourneyPlaying(false);scene?.focus(x,y,Math.max(2.2,view.zoom));}});
 const worldEvidence=createWorldEvidenceUI({container:$('worldEvidenceOptions'),getLang:()=>lang,getLens:()=>mapLens,getSpoilers:()=>layers.spoilers,lookup:id=>{const x=byId.get(id);return x&&canReveal(x)?x:undefined},onChange:()=>setLens(mapLens),onTravel:entry=>{showPopup(null);selectEntry(entry)}});
+const epochComparison=createEpochComparison({container:$('epochComparisonOptions'),getLang:()=>lang,getLens:()=>mapLens,getSpoilers:()=>layers.spoilers,lookup:id=>{const x=byId.get(id);return x&&canReveal(x)?x:undefined},onChange:()=>setLens('history'),onTravel:entry=>{showPopup(null);selectEntry(entry)}});
+const atlasIntro=createAtlasIntro({panel:$('panelContent'),guide:$<HTMLDialogElement>('guideDialog'),getLang:()=>lang,onStart:()=>{const r=allRoutes.find(x=>x.id==='heartlands');if(r)beginJourney(r)}});
+const journal=createTravelerJournal();
+const journalImage=(path:string)=>src(path.startsWith('map/illustrations/')&&!path.includes('/thumbs/')?path.replace('map/illustrations/','map/illustrations/thumbs/'):path);
+const journalRecords=():JournalRecord[]=>[...entries.filter(x=>x.kind!=='world-title'&&canReveal(x)).map(x=>({key:'entry:'+x.id,title:title(x),kind:x.type,subtitle:kindTitle(lang,x),image:journalImage(x.art??x.image)})),...codexEntries.filter(canRevealCodex).map(x=>({key:'codex:'+x.id,title:x.title[lang],kind:'codex' as const,image:journalImage(x.art)}))];
+const journalRoutes=():JournalRoute[]=>allRoutes.map(r=>({id:r.id,title:r.title[lang],stops:journeyEntries(r).map(x=>({id:x.id,title:title(x)}))})).filter(r=>r.stops.length);
+function showFreePath(points:AtlasRoutePoint[],markers:number[],breaks:number[]=[]){
+  if(points.length<2)return;clearJourneyState();selected=null;activeCodex=null;tab='journeys';showPopup(null);renderPanel();refreshMarkers(true);updateStatus();
+  scene?.setRoute?.(points,0,markers,breaks);const xs=points.map(p=>p.x),ys=points.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  let x=(x0+x1)/2,y=(y0+y1)/2,z=Math.min(7,Math.max(.9,.55/Math.max(x1-x0,(y1-y0)*1.45,.04)));
+  if(mode==='2d'){const frame=$('atlasScene').getBoundingClientRect(),fit=Math.min(frame.width/4608,frame.height/2411),spanX=Math.max(.04,x1-x0),spanY=Math.max(.04,y1-y0);if(fit>0){z=Math.min(view.maxZoom??14,7,Math.max(flatMinZoom(view.maxZoom??14,fallback?.8:.72),.76*Math.min(frame.width/(4608*fit*spanX),frame.height/(2411*fit*spanY))));const hx=frame.width/(4608*fit*z)*.5,hy=frame.height/(2411*fit*z)*.5;x=hx>=.5?.5:Math.min(1-hx,Math.max(hx,x));y=hy>=.5?.5:Math.min(1-hy,Math.max(hy,y));}}
+  scene?.focus(x,y,z,matchMedia('(prefers-reduced-motion: reduce)').matches?0:900);if(matchMedia('(max-width: 800px)').matches)closeDrawer();
+}
+const freeTravel=createFreeTravelUI({getLang:()=>lang,lookup:id=>byId.get(id),canReveal,onShowLeg:leg=>showFreePath(leg.points,[0,leg.points.length-1]),onShowRoute:plan=>{const points:AtlasRoutePoint[]=[],markers:number[]=[],breaks:number[]=[];for(const leg of plan.legs){if(points.length)breaks.push(points.length);markers.push(points.length);points.push(...leg.points);markers.push(points.length-1)}showFreePath(points,markers,breaks)},onClearMap:()=>{if(!journey)scene?.setRoute?.([])}});
+const bestiary=createBestiaryUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,onPlace:entry=>selectEntry(entry),inspectLife:id=>modelInspector.openCollection(id),canInspect:()=>!fallback,onHabitat:(x,y)=>{clearJourneyState();selected=null;activeCodex=null;tab='world';if(!layers.wildlife)toggleLayer('wildlife',true);if(!layers.birds)toggleLayer('birds',true);renderPanel();refreshMarkers(true);updateStatus();scene?.focus(x,y,mode==='3d'&&!fallback?17:Math.min(view.maxZoom??14,9),900);if(matchMedia('(max-width: 800px)').matches)closeDrawer()}});
 const chronologyUI=createChronologyUI({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},lookup:id=>byId.get(id),canReveal,getSpoilers:()=>layers.spoilers,setSpoilers:v=>toggleLayer('spoilers',v),onPlace:entry=>selectEntry(entry),hasJourney:id=>!!historicalRouteFor('hero',id),onJourney:id=>{const r=historicalRouteFor('hero',id);if(r)beginJourney(r)}});
 const artGallery=createArtGallery({getLang:()=>lang,setLang:next=>{lang=next;storage.set('wend-atlas-language',lang);applyLocale()},getEntries:()=>illustratedPlaces(entries,canReveal).sort((a,b)=>title(a).localeCompare(title(b),lang)),onPlace:entry=>selectEntry(entry)});
 narrative=createNarrativeUI({
@@ -222,10 +243,10 @@ function applyLocale(){
   renderPanel();
   renderSearch();
   refreshMarkers(true);
-  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();modelGallery.refresh();artGallery.refresh();divineUI.refresh();chronologyUI.refresh();worldNavigator.refresh();
+  updateStatus();renderJourneyHUD(true);narrative?.refresh();modelInspector.updateLocale();modelGallery.refresh();artGallery.refresh();divineUI.refresh();chronologyUI.refresh();worldNavigator.refresh();freeTravel.refresh();bestiary.refresh();
 }
 function updateStatus(){
-  $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:(worldEvidence.status()??t('over'));
+  $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:(epochComparison.status()??worldEvidence.status()??t('over'));
   updateMobileDrawerUI();
   $('coordsText').textContent=`X ${(view.x*100).toFixed(1)} · Y ${(view.y*100).toFixed(1)}`;
   $('zoomText').textContent=`${Math.round(view.zoom*100)}%`;
@@ -240,7 +261,7 @@ function updateRegionLabel(){
 }
 function renderLayers(){
   const w=lensWords[lang];$('lensOptions').innerHTML='<h3>'+w.title+'<small>'+w[mapLens]+'</small></h3><div class="lens-grid">'+lensKinds.map(k=>'<button type="button" data-lens="'+k+'" aria-pressed="'+String(mapLens===k)+'">'+icon(lensIcons[k])+'<span><strong>'+w[k]+'</strong><small>'+w[k+'Sub' as keyof typeof w]+'</small></span></button>').join('')+'</div>';
-  worldEvidence.render();
+  worldEvidence.render();epochComparison.render();
   $('reliefNote').hidden=mode==='3d'&&!fallback;
   $('graphicsOptions').hidden=mode!=='3d'||fallback;
   $('graphicsOptions').querySelector('.graphics-switch')?.setAttribute('aria-label',t('graphicsTitle'));
@@ -263,7 +284,10 @@ function renderWelcome(){
     <div class="welcome-introduction"><p>${t('intro')}</p></div>
     <div class="atlas-numbers"><div>${metalIcon('location')}<span><strong>${places.length}</strong><small>${t('places')}</small></span></div><div>${metalIcon('book')}<span><strong>${chronicles.length}</strong><small>${t('stories')}</small></span></div></div>
     <div class="section-heading"><span>${({en:'Discover the atlas',ru:'Исследуйте атлас',uk:'Дослідіть атлас'})[lang]}</span><b>◆</b></div>
+    ${journal.renderShortcut(lang,journalRecords())}
     <div class="atlas-destinations">
+    ${destinationCard('free-travel','map/illustrations/thumbs/yanden-crossing.webp',freeTravelWords[lang].title,freeTravelWords[lang].sub,'route',true)}
+    ${destinationCard('bestiary','map/illustrations/thumbs/dense-idle-forest.webp',bestiaryWords[lang].title,bestiaryWords[lang].subtitle,'book')}
     ${destinationCard('journeys','map/illustrations/thumbs/eskop.webp',t('tourTitle'),allRoutes.filter(r=>journeyEntries(r).length).length+' · '+t('journeys'),'route',true)}
     ${narrative?destinationCard('stories','map/illustrations/thumbs/shtirn.webp',({en:'Voices of Wend',ru:'Голоса Вэнда',uk:'Голоси Венда'})[lang],({en:'18 branching dialogues',ru:'18 разветвленных диалогов',uk:'18 розгалужених діалогів'})[lang],'book',true):''}
     ${destinationCard('illustrated','map/illustrations/thumbs/helziver.webp',artWords[lang].title,illustratedPlaces(entries,canReveal).length+' · '+({en:'Paintings',ru:'Иллюстрации',uk:'Ілюстрації'})[lang],'maximize')}
@@ -293,7 +317,7 @@ function renderJourneyList(){
   const groups=[['geographic','journeyGeographic'],['hero','journeyHeroes'],['event','journeyEvents']] as const;
   return `<div class="index-head journey-index-head"><div class="small-label accent">${icon('route')} ${t(isHistory?'historicalJourney':'tourLabel')}</div><h1>${t('tourTitle')}</h1><p>${t(isHistory?'historyJourneyIntro':'tourIntro')}</p></div>
     <div class="journey-kind-tabs" role="group" aria-label="${e(t('journeys'))}">${groups.map(([id,key])=>`<button type="button" data-journey-group="${id}" aria-pressed="${journeyGroup===id}">${e(t(key))}</button>`).join('')}</div>
-    ${isHistory?renderSpoilerControl():''}
+    ${isHistory?renderSpoilerControl():destinationCard('free-travel','map/illustrations/thumbs/yanden-crossing.webp',freeTravelWords[lang].title,freeTravelWords[lang].sub,'route',true)}
     <div class="journey-cards">${visible.length?visible.map(renderJourneyCard).join(''):`<p class="empty-results">${e(t('historyJourneyEmpty'))}</p>`}</div>
     ${isHistory?'':`<p class="journey-note">${icon('compass')}${t('tourNotice')}</p>`}`;
 }
@@ -373,6 +397,7 @@ function renderCodexDetail(entry:CodexEntry){
     <figure class="record-figure"><img src="${e(src(entry.art))}" alt="${e(entry.title[lang])}"></figure>
     ${hidden?`<p class="spoiler-warning">${t('spoilerWarning')}</p><button data-action="revealCodex" type="button" class="primary-button">${t('showDetails')}</button>`:
       `<div class="record-text codex-text">${entry.body[lang].trim().split(/\n+/).filter(Boolean).map(p=>`<p>${e(p)}</p>`).join('')}</div>`}
+    ${!hidden?journal.renderTools(lang,'codex:'+entry.id):''}
     ${!hidden&&related.length?`<div class="section-heading" id="codex-map-links"><span>${t('codexPlaces')}</span><b>◆</b></div><div class="entry-list">${related.map(item=>renderCard(item,true)).join('')}</div>`:''}
     ${!hidden?narrative?.renderCodexLinks(entry.id)??'':''}`;
 }
@@ -384,6 +409,8 @@ function renderDetail(entry:Entry){
   return `<div class="detail-head"><button class="back-link" type="button" data-action="clear">${icon('chevr')} ${t('back')}</button><div class="small-label accent">${icon(iconFor(entry))} ${t(chronicle?'chapter':'detailsTitle')}</div><h1>${e(title(entry))}</h1><div class="record-kind">${e(kindTitle(lang,entry))}</div></div>
   <figure class="record-figure">${entry.art&&!hidden?`<button class="record-art-button" type="button" data-art-open="${e(entry.id)}" aria-label="${e(artWords[lang].expand)}"><img src="${e(src(entry.art))}" alt="${e(title(entry))}"><span class="record-art-expand">${icon('maximize')}</span></button>`:`<img src="${e(src(hidden?entry.image:entry.art??entry.image))}" alt="${e(title(entry))}">`}</figure>
   <div class="record-text">${hidden?`<p class="spoiler-warning">${t('spoilerWarning')}</p><button data-action="reveal" type="button" class="primary-button">${t('showDetails')}</button>`:(entry.description?.[lang]??t('mapDescription')).split(/\n\s*\n/).map(paragraph=>`<p>${e(paragraph)}</p>`).join('')}</div>
+  ${!hidden?journal.renderTools(lang,'entry:'+entry.id):''}
+  ${!hidden&&travelPlaceIds.includes(entry.id)?`<button type="button" class="model-inspect focus-button" data-action="free-travel">${icon('route')}${e(freeTravelWords[lang].title)}${icon('arrow')}</button>`:''}
   <button type="button" class="primary-button focus-button" data-action="focus">${icon('location')}${t('focus')}${icon('arrow')}</button>
   ${historyRoute&&journeyEntries(historyRoute).length?`<button class="archive-history-launch" type="button" data-journey-start="${e(historyRoute.id)}">${icon('route')}${e(t('historyJourneyBegin'))}${icon('arrow')}</button>`:''}
   ${!hidden&&mode==='3d'&&!fallback&&(entry.kind==='country-heraldry'||hasSettlementModel(entry.kind,entry.id==="great-yanden-crossing"?"author-export-36":entry.id))?`<button type="button" class="model-inspect focus-button" data-action="model-focus">${icon('shape')}${t('inspectModel')}${icon('plus')}</button>`: ''}
@@ -414,9 +441,11 @@ function renderIndex(){
   ${filter==='illustrated'?`<button type="button" class="art-index-open-btn" data-action="art-index">${icon('maximize')} ${({en:"Open full gallery",ru:"Открыть большую галерею",uk:"Відкрити велику галерею"})[lang]}</button><div class="gallery-list">${list.map(item=>`<button type="button" class="gallery-card" data-art-open="${e(item.id)}"><img loading="lazy" alt="" src="${e(src(item.art!.replace('map/illustrations/','map/illustrations/thumbs/')))}"><span class="gallery-card-text"><small>${e(kindTitle(lang,item))}</small><strong>${e(title(item))}</strong></span>${icon('maximize')}</button>`).join('')}</div>`:`<div class="entry-list index-list">${list.map(item=>renderCard(item,true)).join('')}</div>`}`;
 }
 function renderPanel(){
-  document.querySelectorAll<HTMLElement>('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
+  document.querySelectorAll<HTMLElement>('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===(tab==='journal'?'world':tab))));
   const panel=$('panelContent');const active=(document.activeElement instanceof HTMLElement&&panel.contains(document.activeElement))?document.activeElement.dataset.tourAction:null;
-  panel.innerHTML=journey?renderActiveJourney(journey):activeCodex?renderCodexDetail(activeCodex):selected?renderDetail(selected):tab==='chronicles'?renderChronicles():tab==='index'?renderIndex():tab==='journeys'?renderJourneyList():renderWelcome();
+  if(activeCodex&&canRevealCodex(activeCodex))journal.visit('codex:'+activeCodex.id);else if(selected&&canReveal(selected)&&selected.kind!=='world-title')journal.visit('entry:'+selected.id);
+  panel.innerHTML=journey?renderActiveJourney(journey):activeCodex?renderCodexDetail(activeCodex):selected?renderDetail(selected):tab==='chronicles'?renderChronicles():tab==='index'?renderIndex():tab==='journeys'?renderJourneyList():tab==='journal'?journal.renderPanel(lang,journalRecords(),journalRoutes()):renderWelcome();
+  atlasIntro.render();
   if(active)panel.querySelector<HTMLElement>('[data-tour-action="'+active+'"]')?.focus({preventScroll:true});
   updateJourneyProgress();
 }
@@ -496,20 +525,21 @@ function focusJourneyStop(entry:Entry){
 function moveJourneyStop(next:number){
   const state=journey;if(!state||next<0||next>=state.stops.length)return;
   state.index=next;state.elapsed=0;state.complete=false;state.lastTick=performance.now();
-  selected=state.stops[next];activeCodex=null;tab='journeys';
+  selected=state.stops[next];activeCodex=null;tab='journeys';if(canReveal(selected))journal.recordStop(state.route.id,selected.id);
   renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateTourLine();renderJourneyHUD(true);updateStatus();
   focusJourneyStop(selected);
   if(state.playing)startJourneyTimer();else stopJourneyTimer();
   $('announce').textContent=`${state.index+1} / ${state.stops.length} · ${title(selected)}`;
 }
-function beginJourney(route:JourneyRoute){
+function beginJourney(route:JourneyRoute,resumeStopId?:string){
   const stops=journeyEntries(route);
   if(!stops.length){$('announce').textContent=t('tourUnavailable');return;}
-  clearJourneyState();
-  activeCodex=null;tab='journeys';journeyGroup=route.history?.subject.kind??'geographic';journey={route,stops,index:0,playing:!route.history&&!matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed:0,lastTick:performance.now(),complete:false};
+  freeTravel.clearPreview();clearJourneyState();
+  const resumeIndex=Math.max(0,stops.findIndex(stop=>stop.id===resumeStopId));
+  activeCodex=null;tab='journeys';journeyGroup=route.history?.subject.kind??'geographic';journey={route,stops,index:resumeIndex,playing:!resumeStopId&&!route.history&&!matchMedia('(prefers-reduced-motion: reduce)').matches,elapsed:0,lastTick:performance.now(),complete:false};
   if(matchMedia('(max-width: 800px)').matches)closeDrawer();else openDrawer();
   showPopup(null);$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false');
-  moveJourneyStop(0);
+  moveJourneyStop(resumeIndex);
 }
 /** Recompute a route immediately when spoiler visibility changes. No hidden
  * chapter/art/camera target stays selected even if its place itself is public. */
@@ -553,7 +583,7 @@ function selectCodex(entry:CodexEntry){
 function handleSceneSelect(id:string){
   const idx=journey?.stops.findIndex(stop=>stop.id===id)??-1;
   if(journey&&idx>=0){setJourneyPlaying(false);if(idx!==journey.index)moveJourneyStop(idx);else openDrawer();return;}
-  if(worldEvidence.selectMarker(id))return;
+  if(epochComparison.selectMarker(id)||worldEvidence.selectMarker(id))return;
   const entry=byId.get(id);if(entry)selectEntry(entry);
 }
 
@@ -579,7 +609,7 @@ function setTab(next:typeof tab){
   clearJourneyState();activeCodex=null;selected=null;tab=next;openDrawer();renderPanel();$('panelContent').scrollTop=0;updateStatus();refreshMarkers(true);
 }
 function clearSelection(){clearJourneyState();selected=null;activeCodex=null;renderPanel();updateStatus();refreshMarkers(true);}
-function resetMap(){scenicFrom=null;updateCameraUI();clearJourneyState();selected=null;activeCodex=null;tab='world';scene?.reset();renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
+function resetMap(){freeTravel.clearPreview();scenicFrom=null;updateCameraUI();clearJourneyState();selected=null;activeCodex=null;tab='world';scene?.reset();renderPanel();$('panelContent').scrollTop=0;refreshMarkers(true);updateStatus();}
 function refreshMarkers(force=false){
   if(!scene)return;
   const detailZoom=mode==='2d'?flatDetailZoom(view.zoom,view.maxZoom??14):view.zoom;const zoomLevel=detailZoom>=5?4:detailZoom>=3?3:detailZoom>=1.9?2:detailZoom>=1.35?1:0;
@@ -595,7 +625,7 @@ function refreshMarkers(force=false){
     if(zoomLevel===0)return false;
     return entry.zoom<=zoomLevel+1;
   }).sort((a,b)=>b.priority-a.priority);
-  const extra=journey?[]:worldEvidence.markers();
+  const extra=journey?[]:epochComparison.active()?epochComparison.markers():worldEvidence.markers();
   const sig=lang+':'+extra.map(v=>v.id).join(',')+':'+visible.map(v=>v.id).join(',')+':'+(journey?.route.id??'')+':'+(selected?.id??'')+':'+(activeCodex?.id??'');
   if(sig===markerSignature&&!force)return;
   markerSignature=sig;
@@ -607,8 +637,8 @@ function refreshMarkers(force=false){
     else{delete button.dataset.tour;delete button.dataset.tourOrder;button.removeAttribute('aria-hidden');button.tabIndex=0;}
   });
 }
-function lensLabelValues(){return {...Object.fromEntries(labelLensKinds.map(id=>[id,labelLensVisible(mapLens,id)])),...worldEvidence.labelOverrides()}}
-function effectiveLensLayers(next:Exclude<Lens,'custom'>):Partial<Record<Layer,boolean>>{return {...lensLayers[next],...worldEvidence.overrides(next)}}
+function lensLabelValues(){return {...Object.fromEntries(labelLensKinds.map(id=>[id,labelLensVisible(mapLens,id)])),...worldEvidence.labelOverrides(),...epochComparison.labelOverrides()}}
+function effectiveLensLayers(next:Exclude<Lens,'custom'>):Partial<Record<Layer,boolean>>{return {...lensLayers[next],...worldEvidence.overrides(next),...epochComparison.overrides(next)}}
 function applyLensLabels(){scene?.setLayers?.(lensLabelValues())}
 function setLens(next:Lens){if(next==='custom')return;mapLens=next;for(const [id,v] of Object.entries(effectiveLensLayers(next)))layers[id as Layer]=v;scene?.setLayers?.({...effectiveLensLayers(next),...lensLabelValues()});if(!layers.lore&&selected?.type==='chronicle'&&!journey)selected=null;renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();$('mapFrame').dataset.lens=mapLens;$('announce').textContent=lensWords[lang][mapLens]}
 function toggleLayer(id:Layer,value=!layers[id]){
@@ -617,7 +647,7 @@ function toggleLayer(id:Layer,value=!layers[id]){
   if(id==='lore'&&!value&&selected?.type==='chronicle'&&!journey)selected=null;
   if(id==='spoilers'&&!value&&selected?.spoiler==='high'&&!journey)selected=null;
   if(id==='spoilers'&&!value&&activeCodex?.spoiler)activeCodex=null;
-  if(id==='spoilers')reconcileJourneyVisibility();
+  if(id==='spoilers'){reconcileJourneyVisibility();freeTravel.refresh();bestiary.refresh();}
   renderLayers();renderPanel();refreshMarkers(true);renderSearch();updateStatus();renderJourneyHUD(true);
 }
 function updateAudioUI(){
@@ -758,7 +788,7 @@ async function shareView(){
   url.searchParams.set('lang',lang);url.searchParams.set('mode',mode);
   if(mode==='3d'){url.searchParams.set('light',atlasLight);const angle=scene?.getAngle?.();if(angle)url.searchParams.set('angle',[angle.phi.toFixed(4),angle.theta.toFixed(4)].join(','));}
   if(selected&&canReveal(selected))url.searchParams.set('entry',selected.id);
-  if(mapLens!=='living'&&mapLens!=='custom')url.searchParams.set('lens',mapLens);worldEvidence.share(url.searchParams);if(!layers.labels)url.searchParams.set('labels','0');if(layers.weather&&mode==='3d')url.searchParams.set('weather','1');
+  if(mapLens!=='living'&&mapLens!=='custom')url.searchParams.set('lens',mapLens);worldEvidence.share(url.searchParams);epochComparison.share(url.searchParams);if(!layers.labels)url.searchParams.set('labels','0');if(layers.weather&&mode==='3d')url.searchParams.set('weather','1');
   const input=$<HTMLInputElement>('photoLink');input.value=url.href;input.hidden=false;
   try{await navigator.clipboard.writeText(url.href);$('photoHint').textContent=t('viewCopied')}
   catch{input.focus();input.select();$('photoHint').textContent=t('viewCopyManual')}
@@ -783,7 +813,7 @@ function restoreSharedView(){
   if(!valid&&!entry)return false;
   initialViewSet=true;
   setMode(!fallback&&sharedParams.get('mode')==='3d'?'3d':sharedParams.get('mode')==='2d'||fallback?'2d':mode);
-  worldEvidence.restore(sharedParams.get('epoch'),sharedParams.get('politics'));
+  worldEvidence.restore(sharedParams.get('epoch'),sharedParams.get('politics'));epochComparison.restore(sharedParams);
   const lens=sharedParams.get('lens');if(lens&&lensKinds.includes(lens as typeof lensKinds[number]))setLens(lens as Lens);
   if(sharedParams.get('weather')==='1'&&mode==='3d'){layers.weather=true;scene?.setLayer('weather',true);renderLayers()}
   if(sharedParams.get('labels')==='0'){layers.labels=false;scene?.setLayer('labels',false);renderLayers();refreshMarkers(true)}
@@ -851,7 +881,7 @@ function bind(){
   $('musicVolume').addEventListener('input',()=>{musicVolume=Number($<HTMLInputElement>('musicVolume').value);storage.set('wend-atlas-music-volume',String(musicVolume));audio?.setMusicVolume(musicVolume);updateAudioUI()});
   $('natureVolume').addEventListener('input',()=>{natureVolume=Number($<HTMLInputElement>('natureVolume').value);storage.set('wend-atlas-nature-volume',String(natureVolume));audio?.setNatureVolume(natureVolume);updateAudioUI()});
   $('volume').addEventListener('input',()=>{soundVolume=Number($<HTMLInputElement>('volume').value);storage.set('wend-atlas-volume',String(soundVolume));audio?.setVolume(soundVolume);updateAudioUI()});
-  $('resetLayers').addEventListener('click',()=>{worldEvidence.reset();mapLens='living';$('mapFrame').dataset.lens=mapLens;applyLensLabels();layers={...initialLayers};for(const [k,v] of Object.entries(layers))scene?.setLayer(k,v);renderLayers();renderPanel();refreshMarkers(true)});
+  $('resetLayers').addEventListener('click',()=>{worldEvidence.reset();epochComparison.reset();mapLens='living';$('mapFrame').dataset.lens=mapLens;applyLensLabels();layers={...initialLayers};for(const [k,v] of Object.entries(layers))scene?.setLayer(k,v);renderLayers();renderPanel();refreshMarkers(true)});
   $('searchInput').addEventListener('input',()=>renderSearch(true));
   $('searchInput').addEventListener('focus',()=>{if(journey?.playing)setJourneyPlaying(false);renderSearch(true)});
   $('searchInput').addEventListener('keydown',searchKeyboard);
@@ -870,6 +900,7 @@ function bind(){
   $('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)void document.exitFullscreen();else void $('mapSection').requestFullscreen().catch(()=>{})});
   $('mobileOpen').addEventListener('click',()=>{if(drawerOpen)closeDrawer();else openDrawer()});$('mobileClose').addEventListener('click',closeDrawer);
   app.addEventListener('click',ev=>{
+    if((ev.target as Element).closest('[data-journal-action]')){journal.handleClick(ev,{records:journalRecords(),routes:journalRoutes(),onJournal:()=>setTab('journal'),onBack:()=>setTab('world'),onJourneys:()=>setTab('journeys'),onChange:renderPanel,onOpen:r=>{const id=r.key.slice(r.key.indexOf(':')+1);if(r.kind==='codex'){const x=codexEntries.find(e=>e.id===id);if(x&&canRevealCodex(x))selectCodex(x)}else{const x=byId.get(id);if(x&&canReveal(x))selectEntry(x)}},onResume:(r,stopId)=>{const route=routesById.get(r.id);if(route)beginJourney(route,stopId)}});return;}
     const el=(ev.target as HTMLElement).closest<HTMLElement>('[data-lang],[data-tab],[data-layer],[data-entry],[data-filter],[data-action],[data-journey-start],[data-journey-group],[data-tour-action],[data-tour-stop],[data-codex],[data-chronicle-view],[data-narrative-open],[data-art-open],[data-person]');
     if(!el)return;
     if(el.dataset.artOpen){const item=byId.get(el.dataset.artOpen);if(item&&canReveal(item)){if(journey?.playing)setJourneyPlaying(false);artGallery.open(item)}}
@@ -893,6 +924,8 @@ function bind(){
     else if(el.dataset.action==='chronology'){if(journey?.playing)setJourneyPlaying(false);chronologyUI.open();}
     else if(el.dataset.action==='pantheon'){if(journey?.playing)setJourneyPlaying(false);divineUI.open();}
     else if(el.dataset.action==='journeys')setTab('journeys');
+    else if(el.dataset.action==='free-travel'){if(journey?.playing)setJourneyPlaying(false);showPopup(null);freeTravel.open(selected?.id);}
+    else if(el.dataset.action==='bestiary'){if(journey?.playing)setJourneyPlaying(false);showPopup(null);bestiary.open();}
     else if(el.dataset.action==='model-gallery'&&!fallback){if(journey?.playing)setJourneyPlaying(false);modelGallery.open();}
     else if(el.dataset.action==='collection'&&!fallback){if(journey?.playing)setJourneyPlaying(false);modelInspector.openCollection();}
     else if(el.dataset.action==='stories'){chronicleView='stories';setTab('chronicles');}
@@ -903,7 +936,7 @@ function bind(){
     else if(el.dataset.action==='model-focus'&&selected&&mode==='3d'&&!fallback&&canReveal(selected)&&(selected.kind==='country-heraldry'||hasSettlementModel(selected.kind,selected.id==="great-yanden-crossing"?"author-export-36":selected.id))){if(journey?.playing)setJourneyPlaying(false);modelInspector.open({id:selected.id==="great-yanden-crossing"?"author-export-36":selected.id,recordId:selected.id,kind:selected.kind,title:title(selected),art:selected.art??selected.image,description:selected.description,xy:selected.xy});}
     else if(el.dataset.action==='reveal'&&selected){layers.spoilers=true;renderLayers();renderPanel();refreshMarkers(true)}
   });
-  document.addEventListener('click',ev=>{const path=ev.composedPath();const inSelector=(selector:string)=>path.some(node=>node instanceof Element&&node.matches(selector));if(!inSelector('.search-container')){$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false')}if(popup&&!inSelector('.map-popover,#openLayers,#openSound,.world-evidence-dialog'))showPopup(null)});
+  document.addEventListener('click',ev=>{const path=ev.composedPath();const inSelector=(selector:string)=>path.some(node=>node instanceof Element&&node.matches(selector));if(!inSelector('.search-container')){$('searchResults').hidden=true;$('searchInput').setAttribute('aria-expanded','false')}if(popup&&!inSelector('.map-popover,#openLayers,#openSound,.world-evidence-dialog,.epoch-compare-dialog'))showPopup(null)});
   // Mouse press and touch release are trusted activation events. Opening the
   // mixer or using map camera buttons also unlocks sound; the master switch
   // itself remains an explicit mute/re-enable action.

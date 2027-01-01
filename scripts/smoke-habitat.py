@@ -49,7 +49,7 @@ try:
    print('PASS:',name,'local weather shares paused animation clock',flush=True)
    if name=='horse':
     with page.expect_download(timeout=120000) as exported:dia.locator('[data-model-action=export]').click()
-    data=exported.value.path().read_bytes();n=struct.unpack_from('<I',data,12)[0];g=json.loads(data[20:20+n]);assert len(g['skins'])==1 and len(g['animations'])==6
+    data=exported.value.path().read_bytes();n=struct.unpack_from('<I',data,12)[0];g=json.loads(data[20:20+n]);assert len(g['skins'])==1 and len(g['animations'])==7
     assert not any('habitat' in str(x.get('name','')).lower() for x in g['nodes'])
     print('PASS: habitat motion and original skinned GLB kept independent',flush=True)
    button.click();assert canvas.get_attribute('data-habitat')=='studio' and canvas.get_attribute('data-habitat-atmosphere')=='0' and canvas.get_attribute('data-habitat-understory')=='0'
@@ -67,11 +67,11 @@ try:
   seen=set();samples=[];start=time.monotonic()
   while time.monotonic()-start<35 and len(seen)<2:
    gait=json.loads(root.get_attribute('data-map-gaits'));lo=float(root.get_attribute('data-gait-min'));hi=float(root.get_attribute('data-gait-max'))
-   # A true stop now decelerates toward the deliberate 0.10 playback
+   # A true stop now decelerates toward the deliberate 0.035 playback
    # floor, rather than sliding at the old 0.52 minimum. Keep the actual
    # bounded rate and require multiple observed gaits below; the dedicated
    # stationary check additionally compares positions across rendered frames.
-   assert .099<=lo<=hi<=1.421,(gait,lo,hi)
+   assert .034<=lo<=hi<=1.671,(gait,lo,hi)
    seen.update(k for k,v in gait.items() if v);samples.append((gait,lo,hi))
    page.wait_for_timeout(1100)
   assert len(seen)>=2,samples
@@ -80,7 +80,7 @@ try:
   page.close();page=b.new_page(viewport={'width':1250,'height':800},reduced_motion='reduce')
   page.goto(base+'?mode=3d&lang=en&view=.71,.465,17&angle=.72,-.25',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden');root=page.locator('.wend-world-render')
   page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.riggedFauna)>0",timeout=120000)
-  gait=json.loads(root.get_attribute('data-map-gaits'));assert not any(gait[k] for k in ['run','canter','walk']) and gait['rest']>0,gait
+  gait=json.loads(root.get_attribute('data-map-gaits'));assert not any(gait[k] for k in ['run','canter','trot','walk']) and gait['rest']>0,gait
   print('PASS: reduced-motion map wildlife stays in rest poses',flush=True)
   assert not errors,errors;print('PASS: no unexpected browser errors',flush=True);b.close()
 finally:server.shutdown()

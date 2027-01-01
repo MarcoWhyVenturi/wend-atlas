@@ -17,6 +17,11 @@ const occupations=new Set(['author-export-108','author-export-129'])
 export const flatLabelLayers=new Set(['world-title','ocean','regional','occupation-labels','city','historic-site','settlement','major-water','capital','minor-water','landmark'])
 const priority:Record<string,number>={capital:100,city:90,settlement:83,landmark:80,'historic-site':75,'major-water':70,'minor-water':66,regional:50,ocean:45,'occupation-labels':40}
 const isPlaque=(kind:string)=>['capital','city','landmark','settlement'].includes(kind)
+const isNamedLake=(e:{name:string;kind:string})=>e.kind.includes('water')&&e.name.includes('Lake')
+// Lake lettering has a much smaller set of honest positions than movable
+// settlement plaques. At detail scale reserve that water space after cities
+// and capitals, then find another nearby plaque position around its glyph.
+const labelPriority=(e:{name:string;kind:string},level:number)=>isNamedLake(e)&&level>=2?84:(priority[e.kind]??0)
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 const box=(x:number,y:number,w:number,h:number):FlatBox=>({l:x-w/2,r:x+w/2,t:y-h/2,b:y+h/2})
 export const flatBoxesIntersect=(a:FlatBox,b:FlatBox)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t
@@ -64,13 +69,13 @@ export function layoutFlatLabels(ctx:CanvasRenderingContext2D,o:RenderOptions){
  const placed:FlatLabel[]=[];let hidden=0
  const entries=atlasSource.labels.map(e=>({...e,kind:occupations.has(e.id)?'occupation-labels':e.kind}))
    .filter(e=>flatLabelVisible(e.kind,o.level,o.layers))
-   .sort((a,b)=>(Number(selected.has(b.id))*1000+(priority[b.kind]??0))-(Number(selected.has(a.id))*1000+(priority[a.kind]??0))||a.id.localeCompare(b.id))
+   .sort((a,b)=>(Number(selected.has(b.id))*1000+labelPriority(b,o.level))-(Number(selected.has(a.id))*1000+labelPriority(a,o.level))||a.id.localeCompare(b.id))
  function canPlace(b:FlatBox){return b.l>=5&&b.r<=o.width-5&&b.t>=5&&b.b<=o.height-5&&!blocked.some(v=>flatBoxesIntersect(v,b))}
  for(const e of entries){
    const p=o.project(e.xy[0],e.xy[1]);if(p.x<-20||p.x>o.width+20||p.y<-20||p.y>o.height+20)continue
    const name=o.locale==='en'?e.name:localized[e.id]?.[o.locale]??e.name
    if(!name)continue
-   const kind=e.kind,plaque=isPlaque(kind),lake=e.name.includes('Lake')&&kind.includes('water')
+   const kind=e.kind,plaque=isPlaque(kind),lake=isNamedLake(e)
    // Native typography stays legible on high-DPI phones without enlarging
    // low-resolution terrain: vector text is re-rasterized at screen density.
    const base=kind==='capital'?31:kind==='city'?27:kind==='settlement'?24:kind==='landmark'?25:kind==='ocean'?46:kind==='major-water'?(lake?23:29):kind==='regional'?27:25
@@ -102,8 +107,41 @@ export function layoutFlatLabels(ctx:CanvasRenderingContext2D,o:RenderOptions){
      const wet=(x:number,y:number)=>{const a=x-origin.x,b=y-origin.y;return Math.abs(det)>1e-8&&o.isWater!((a*vy-b*vx)/det,(b*ux-a*uy)/det)}
      const score=(c:Point)=>Number(wet(c.x,c.y))*3+Number(wet(c.x-Math.cos(angle)*tw*.23,c.y-Math.sin(angle)*tw*.23))+Number(wet(c.x+Math.cos(angle)*tw*.23,c.y+Math.sin(angle)*tw*.23))
      const water=available.filter(c=>score(c)>=3)
+     if(lake&&!water.length&&wet(p.x,p.y)){
+       // Font metrics vary across OS fonts and DPR. The old axial/diagonal
+       // offsets could skip a perfectly free spot inside the same lake.
+       // Search that local wet area at independent x/y intervals. An adjacent
+       // shoreline or another pond is not eligible: every step must remain
+       // in the original water classification, sampled along its length.
+       const step=Math.max(2,Math.min(4,o.scale*6)),radius=Math.max(limit,Math.min(108,o.scale*220)),n=Math.ceil(radius/step)
+       const queue:[number,number][]=[[0,0]],seen=new Set<number>([(n)*(2*n+1)+n])
+       for(let i=0;i<queue.length;i++){
+         const [ix,iy]=queue[i],x=p.x+ix*step,y=p.y+iy*step
+         if(canPlace(box(x,y,aw,ah))&&score({x,y})>=3)water.push({x,y})
+         for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+           const nx=ix+dx,ny=iy+dy,key=(ny+n)*(2*n+1)+nx+n
+           if(Math.hypot(nx*step,ny*step)>radius||seen.has(key))continue
+           if(![.25,.5,.75,1].every(t=>wet(x+dx*step*t,y+dy*step*t)))continue
+           seen.add(key);queue.push([nx,ny])
+         }
+       }
+     }
      water.sort((a,b)=>(Math.hypot(a.x-p.x,a.y-p.y)+(5-score(a))*14)-(Math.hypot(b.x-p.x,b.y-p.y)+(5-score(b))*14))
      available.splice(0,available.length,...water)
+   }
+   if(plaque&&!available.length&&glyph){
+     // A glyph and its original text anchor are not always coincident.
+     // A nearby free position relative to the actual architecture is valid,
+     // even when the old source label happened to be further to one side.
+     // Use the denser search only after all regular positions are exhausted.
+     const center={x:(glyph.l+glyph.r)/2,y:(glyph.t+glyph.b)/2},radius=Math.min(72,limit+10),step=3,n=Math.ceil(radius/step)
+     const near:Point[]=[]
+     for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){
+       const x=center.x+i*step,y=center.y+j*step
+       if(Math.hypot(i*step,j*step)<=radius&&canPlace(box(x,y,aw,ah)))near.push({x,y})
+     }
+     near.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||Math.hypot(a.x-center.x,a.y-center.y)-Math.hypot(b.x-center.x,b.y-center.y))
+     available.push(...near)
    }
    const chosen=available[0]
    if(!chosen){hidden++;continue}

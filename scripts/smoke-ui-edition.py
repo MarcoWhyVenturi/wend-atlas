@@ -42,7 +42,18 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
  watch(page);ready(page,'en')
  check(check_heading(page,'World'),'Desktop actual illustrated hero and self-hosted Latin heading load')
- check(page.locator('.atlas-destination[data-action=model-gallery] small').inner_text().startswith('66'),'Model gallery count reflects actual exhibits')
+ # Compare the welcome count to the actual rendered, unfiltered gallery.
+ # New exhibits update this assertion automatically; a stale counter,
+ # duplicate card or missing record still fails the test.
+ gallery_card=page.locator('.atlas-destination[data-action=model-gallery]')
+ advertised=int(gallery_card.locator('small').inner_text().split()[0])
+ gallery_card.click()
+ gallery=page.locator('dialog.model-index-dialog[open]')
+ gallery.wait_for(state='visible')
+ actual=gallery.locator('.model-index-card').count()
+ gallery_ids=gallery.locator('.model-index-card [data-model-index-id]').evaluate_all("(buttons)=>buttons.map(b=>b.dataset.modelIndexId)")
+ check(advertised==actual==len(set(gallery_ids)) and actual>0,'Model gallery count reflects all unique actual exhibits')
+ gallery.locator('.model-index-close').click()
  check(page.locator('.workspace').evaluate('e=>e.scrollWidth<=e.clientWidth+2'),'Map and reading panel fit desktop')
  shot(page,'edition-desktop')
  page.locator('#openLayers').click()

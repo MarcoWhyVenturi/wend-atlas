@@ -6,6 +6,76 @@ import {animalModel as detailedAnimalSilhouette} from './scene-models'
 const oval=new THREE.SphereGeometry(1,10,6),taper=new THREE.ConeGeometry(1,1,6),colors=new Map<string,THREE.MeshStandardMaterial>()
 function mat(c:string){let m=colors.get(c);if(!m){m=new THREE.MeshStandardMaterial({color:c,roughness:1});colors.set(c,m)}return m}
 function piece(g:THREE.Group,c:string,x:number,y:number,z:number,w:number,h:number,d:number,cone=false,rx=0,rz=0){const m=new THREE.Mesh(cone?taper:oval,mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);m.rotation.set(rx,0,rz);g.add(m);return m}
+
+type SimpleLeg={pivot:THREE.Group;shin:THREE.Group}
+type SimpleAnimal={root:THREE.Group;legs:SimpleLeg[];tail:THREE.Group;animate?:(t:number,phase?:number)=>void;animateSecondary?:(t:number,phase?:number)=>void}
+type FallbackLeg={leg:SimpleLeg;upper:number;lower:number;upperAngle:number;lowerAngle:number;down:number;forward:number}
+type FallbackState={inner:THREE.Object3D;innerY:number;innerScale:number;legs:FallbackLeg[];phase:number;secondary:number;strideCap:number;speedWeight:number;last:number;lastX:number;lastZ:number;duty:number;offsets:number[];stride:number;lift:number}
+const fallbackStates=new WeakMap<THREE.Object3D,FallbackState>();
+const tau=2*Math.PI,unit=(v:number)=>((v%1)+1)%1;
+const fallbackStyle={
+ horse:{walk:[1.06,.64,.43,.065],trot:[.65,.52,.54,.083],offsets:[.5,0,.27,.77],roll:.012},
+ stag:{walk:[1.04,.61,.39,.095],trot:[.63,.52,.45,.110],offsets:[.5,0,.30,.80],roll:.010},
+ wolf:{walk:[1.08,.67,.44,.044],trot:[.62,.52,.56,.075],offsets:[.5,0,.26,.76],roll:.009},
+ boar:{walk:[.89,.69,.34,.036],trot:[.54,.56,.46,.055],offsets:[.5,0,.20,.70],roll:.008},
+ camel:{walk:[1.40,.66,.46,.075],trot:[.86,.54,.58,.100],offsets:[.5,0,.42,.92],roll:.015},
+ bear:{walk:[1.35,.73,.34,.034],trot:[.82,.58,.45,.058],offsets:[.5,0,.22,.72],roll:.013},
+ snowcat:{walk:[1.28,.73,.43,.043],trot:[.70,.53,.52,.075],offsets:[.5,0,.28,.78],roll:.008},
+} satisfies Record<LandFaunaSpecies,{walk:number[];trot:number[];offsets:number[];roll:number}>
+function prepareFallback(m:SimpleAnimal,index:number,t:number,s:LandFaunaSpecies):FallbackState{
+ const inner=m.root.children[0],innerScale=inner.scale.y,style=fallbackStyle[s];
+ // Actual lowest part of each hoof/paw in the shin's local frame, including
+ // the detailed horse/stag silhouettes with nonzero fetlock offsets.
+ m.root.updateWorldMatrix(true,true);
+ const legs=m.legs.map(leg=>{
+  const inv=new THREE.Matrix4().copy(leg.shin.matrixWorld).invert(),mat=new THREE.Matrix4(),b=new THREE.Box3();let lowest=Infinity,forward=0;
+  leg.shin.traverse(o=>{if(o instanceof THREE.Mesh){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(!o.geometry.boundingBox)return;mat.multiplyMatrices(inv,o.matrixWorld);b.copy(o.geometry.boundingBox).applyMatrix4(mat);if(b.min.y<lowest){lowest=b.min.y;forward=(b.min.z+b.max.z)*.5}}});
+  const a=leg.shin.position,by=Number.isFinite(lowest)?lowest:a.y,bz=forward;
+  return {leg,upper:Math.hypot(a.y,a.z),lower:Math.hypot(by,bz),upperAngle:Math.atan2(-a.z,-a.y),lowerAngle:Math.atan2(-bz,-by),down:-a.y-by,forward:a.z+bz}
+ });
+ const state={inner,innerY:inner.position.y,innerScale,legs,phase:unit(index*.173),secondary:unit(index*.173)*tau/5.7,strideCap:Math.min(...legs.map(l=>(l.upper+l.lower)*.58*innerScale/faunaProfiles[s].height)),last:t,lastX:m.root.position.x,lastZ:m.root.position.z,speedWeight:0,duty:style.walk[1],offsets:[...style.offsets],stride:style.walk[2],lift:style.walk[3]};
+ fallbackStates.set(m.root,state);return state
+}
+/** Distance-driven two-link IK for far silhouettes and asset-unavailable
+ * fallback. Each stance travels backward linearly, while curved swing
+ * matches velocity at takeoff/landing. No additional meshes or matrix
+ * calculations per frame. */
+export function animateFallbackFauna(m:SimpleAnimal,s:LandFaunaSpecies,index:number,t:number,clip:string,relative:number,synthetic=false){
+ if(!m.legs.length)return;
+ const style=fallbackStyle[s],state=fallbackStates.get(m.root)??prepareFallback(m,index,t,s),dt=t-state.last,elapsed=Math.min(.25,Math.max(0,dt)),p=faunaProfiles[s],nominalHeight=p.height,worldHeight=nominalHeight*Math.max(.001,m.root.scale.x);
+ const fast=clip==='run'||clip==='canter'||clip==='trot',moving=clip==='walk'||fast,mode=fast?style.trot:style.walk;
+ let stride=mode[2],lift=mode[3],duty=mode[1],offsets=fast?(s==='camel'?[.5,0,.47,.97]:[.5,0,0,.5]):style.offsets;
+ if(clip==='run'||clip==='canter'){stride*=1.13;lift*=1.15;duty=Math.max(.48,duty-.045);if(clip==='run'&&s!=='camel')offsets=[.47,.34,.06,0];if(clip==='canter')offsets=[.52,.69,.09,0]}
+ const blend=dt<0?1:1-Math.exp(-elapsed*8);
+ state.duty+=(duty-state.duty)*blend;state.stride+=(stride-state.stride)*blend;state.lift+=(lift-state.lift)*blend;
+ for(let i=0;i<4;i++){const delta=unit(offsets[i]-state.offsets[i]+.5)-.5;state.offsets[i]=unit(state.offsets[i]+delta*blend)}
+ const desired=moving?THREE.MathUtils.smoothstep(relative,.02,.19):0;
+ state.speedWeight+=(desired-state.speedWeight)*(dt<0?1:1-Math.exp(-elapsed*9));
+ const measured=dt<0?0:Math.hypot(m.root.position.x-state.lastX,m.root.position.z-state.lastZ)/worldHeight;
+ const distance=synthetic?relative*elapsed:Math.min(measured,Math.max(0,relative)*Math.min(2,Math.max(0,dt))*1.65+.025);
+ const effectiveStride=Math.min(state.stride,state.strideCap),advance=moving?distance*state.duty/Math.max(.10,effectiveStride*Math.max(.22,state.speedWeight)):0;
+ if(dt<0){state.phase=unit(index*.173);state.secondary=state.phase*tau/5.7}else{state.phase+=advance;state.secondary+=moving?advance*tau/5.7:elapsed*.11}
+ state.last=t;state.lastX=m.root.position.x;state.lastZ=m.root.position.z;
+ const weight=state.speedWeight,phase=state.phase,innerScale=state.innerScale,
+    crouch=(.057+Math.min(.016,state.lift*.15))*nominalHeight*weight,
+    bob=Math.cos(phase*tau*2+.3)*style.roll*nominalHeight*weight;
+ state.inner.position.y=state.innerY-crouch+bob;
+ (m.animateSecondary??m.animate)?.(state.secondary,index*.19);
+ for(let i=0;i<state.legs.length;i++){
+  const l=state.legs[i],{pivot,shin}=l.leg,step=unit(phase-state.offsets[i]),stance=step<state.duty,u=THREE.MathUtils.clamp((step-state.duty)/(1-state.duty),0,1);
+  const v=-(1-state.duty)/state.duty,swing=u*u*(3-2*u)+v*(2*u*u*u-3*u*u+u);
+  const stroke=effectiveStride*nominalHeight/innerScale;
+  const z=l.forward+stroke*weight*(stance?.5-step/state.duty:-.5+swing),raised=stance?0:state.lift*nominalHeight/innerScale*Math.sin(Math.PI*u)**2*weight,P=state.inner.position.y-state.innerY;
+  const down=Math.max(.025,l.down+P/innerScale-raised),d=Math.max(Math.abs(l.upper-l.lower)+.0003,Math.min(l.upper+l.lower-.0003,Math.hypot(down,z)));
+  const dir=Math.atan2(-z,down),a=Math.acos(THREE.MathUtils.clamp((l.upper*l.upper+d*d-l.lower*l.lower)/(2*l.upper*d),-1,1)),b=Math.PI-Math.acos(THREE.MathUtils.clamp((l.upper*l.upper+l.lower*l.lower-d*d)/(2*l.upper*l.lower),-1,1)),sign=i<2?1:-1;
+  const targetUpper=(dir-sign*a-l.upperAngle)*weight,targetLower=(sign*b+l.upperAngle-l.lowerAngle)*weight,k=dt<0?1:1-Math.exp(-elapsed*32),limit=dt<0?Math.PI:elapsed*26;
+  pivot.rotation.x+=THREE.MathUtils.clamp((targetUpper-pivot.rotation.x)*k,-limit,limit);
+  shin.rotation.x+=THREE.MathUtils.clamp((targetLower-shin.rotation.x)*k,-limit,limit);
+ }
+ m.tail.rotation.x=Math.sin(phase*tau-.3)*(s==='snowcat'?.16:.08)*weight;
+ m.root.userData.fallbackGait=clip;m.root.userData.fallbackMotionWeight=weight;
+}
+
 export function faunaSilhouette(s:LandFaunaSpecies,index:number){
  const root=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group(),tail=new THREE.Group();root.add(body,head,tail)
  const camel=s==='camel',bear=s==='bear',boar=s==='boar',cat=s==='snowcat',wolf=s==='wolf',deer=s==='stag'
@@ -33,8 +103,8 @@ export function faunaSilhouette(s:LandFaunaSpecies,index:number){
  }
  root.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(root),h=box.max.y-box.min.y,scale=faunaProfiles[s].height/h
  const inner=new THREE.Group();while(root.children.length)inner.add(root.children[0]);inner.scale.setScalar(scale);inner.position.y=-box.min.y*scale;root.add(inner);root.userData.atlasScale=1;root.userData.nominalMapHeight=faunaProfiles[s].height
- function animate(t:number,phase=0){const a=t*5.7+phase;head.rotation.x=Math.sin(a*2+.3)*(camel?.025:bear?.055:.042);tail.rotation.y=Math.sin(a*.6)*.20;body.scale.y=1+.012*Math.sin(a*2)}
- return {root,legs,tail,animate}
+ function animateSecondary(t:number,phase=0){const a=t*5.7+phase;head.rotation.x=Math.sin(a*2+.3)*(camel?.025:bear?.055:.042);tail.rotation.y=Math.sin(a*.6)*.20;body.scale.y=1+.012*Math.sin(a*2)}
+ const model={root,legs,tail,animateSecondary,animate:(t:number,_phase=0)=>animateFallbackFauna(model,s,index,t,'walk',faunaProfiles[s].walk,true)};return model
 }
 
 /** Preserve the original, anatomically detailed horse/stag far silhouettes.

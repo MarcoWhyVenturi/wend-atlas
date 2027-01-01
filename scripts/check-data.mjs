@@ -298,7 +298,7 @@ for(const c of collectionEntries){loc(c.title,c.id);loc(c.description,c.id);hasA
 // Verify every portable skinned model, clip, and both LOD budgets as actual GLB.
 for(const [species,joints] of [['horse',53],['stag',48],['wolf',34]])for(const [lod,limit] of [['study',50000],['map',10000]]){
  const f=readFileSync(`public/map/3d/rigged/${species}-${lod}.glb`);assert.equal(f.subarray(0,4).toString('ascii'),'glTF');assert.equal(f.readUInt32LE(4),2);assert.equal(f.readUInt32LE(8),f.length);
- const model=JSON.parse(f.subarray(20,20+f.readUInt32LE(12)).toString());assert.equal(model.skins.length,1);assert.equal(model.skins[0].joints.length,joints);assert.equal(model.animations.length,6);assert.ok(model.animations.some(c=>c.name===(species==='wolf'?'sniff':'browse')));assert.ok(model.animations.every(c=>c.channels.length>=joints));const tris=model.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+model.accessors[p.indices].count/3,0);assert.ok(tris<=limit&&tris>=limit*.97);assert.ok(model.images.length>=2);assert.ok(model.meshes.some(m=>m.primitives.some(p=>p.attributes.JOINTS_0!==undefined&&p.attributes.WEIGHTS_0!==undefined)));
+ const model=JSON.parse(f.subarray(20,20+f.readUInt32LE(12)).toString());assert.equal(model.skins.length,1);assert.equal(model.skins[0].joints.length,joints);assert.equal(model.animations.length,7);assert.ok(model.animations.some(c=>c.name==="trot"));assert.equal(model.extras?.wendNaturalGait,1);assert.ok(model.animations.some(c=>c.name===(species==='wolf'?'sniff':'browse')));assert.ok(model.animations.every(c=>c.channels.length>=joints));const tris=model.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+model.accessors[p.indices].count/3,0);assert.ok(tris<=limit&&tris>=limit*.97);assert.ok(model.images.length>=2);assert.ok(model.meshes.some(m=>m.primitives.some(p=>p.attributes.JOINTS_0!==undefined&&p.attributes.WEIGHTS_0!==undefined)));
 }
 hasAsset('map/3d/eroded-relief-v2.png');hasAsset('map/3d/eroded-relief-v3.png');hasAsset('ui/atlas-leather.webp');for(const asset of ['woodland-floor.webp','coastal-sediment.webp','snow-crust.webp','bark.webp','bark-height.png'])hasAsset('map/3d/materials/'+asset);for(const material of ['stone','slate','paving']){hasAsset('map/3d/materials/architecture/'+material+'.webp');hasAsset('map/3d/materials/architecture/'+material+'-height.png')}
 hasAsset('flow/index.html');hasAsset('flow/flow.js');hasAsset('flow/flow.css');
@@ -322,6 +322,7 @@ for(const species of ['hawk','gull','raven'])for(const lod of ['map','study']){
  const f=readFileSync(`public/map/3d/rigged/${species}-${lod}.glb`);assert.equal(f.subarray(0,4).toString('ascii'),'glTF');assert.equal(f.readUInt32LE(8),f.length);
  const j=JSON.parse(f.subarray(20,20+f.readUInt32LE(12)).toString());assert.ok(j.asset.copyright.includes('vinish.dev')&&j.asset.copyright.includes('CC BY 4.0'));
  assert.ok(j.skins.length>=1&&j.animations.some(a=>a.name==='Fly')&&j.animations.some(a=>a.name==='Glide'));
+ assert.equal(j.asset.extras?.wendFlightAnatomy,'avian-flight-anatomy-v2');const binStart=20+f.readUInt32LE(12)+8;for(const a of j.animations.filter(v=>['Fly','Glide'].includes(v.name)))for(const c of a.channels.filter(v=>v.target.path==='rotation')){const acc=j.accessors[a.samplers[c.sampler].output],view=j.bufferViews[acc.bufferView];assert.equal(acc.componentType,5126);assert.equal(acc.type,'VEC4');for(let k=0;k<acc.count;k++){const i=binStart+(view.byteOffset??0)+(acc.byteOffset??0)+k*(view.byteStride??16);const q=[0,4,8,12].map(o=>f.readFloatLE(i+o));assert(q.every(Number.isFinite)&&Math.abs(Math.hypot(...q)-1)<.003,`${species} ${lod} ${a.name} quaternion`)}}
  const tris=j.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+j.accessors[p.indices].count/3,0),0);assert.ok(tris<=(lod==='map'?9500:51000));
 }
 for(const id of heraldicIds){hasAsset('map/3d/crest-relief/'+id+'.png');hasAsset('map/3d/crest-enamel/'+id+'.webp');hasAsset('map/3d/crest-preview/'+id+'.webp')}
@@ -366,10 +367,12 @@ for(const [p,h] of [['original.webp',karveMask.sourceMapSha256],['terrain.webp',
 assert.equal(karveMask.sourceMaskSha256,staverMask.maskSha256);assert.equal(karveMask.sourceGeographySha256,staverMask.geographySha256);assert.equal(karveMask.sourceReliefSha256,staverMask.detailSha256);assert.equal(karveMask.nativeChanged,449);assert.equal(karveMask.detailChanged,1796);assert.equal(karveMask.componentCells,443);assert.equal(karveMask.isolatedRimCells.length,6);assert.equal(karveMask.riverPixelsChanged,0);assert.equal(karveMask.changedOutsideComponent,0);
 
 
+// Canonical LF for JSON source inputs makes the same committed content stable on Windows and Linux. Binary maps remain byte-exact.
+const roadGradeHash=p=>createHash('sha256').update(p.startsWith('src/')&&p.endsWith('.json')?readFileSync(p,'utf8').replace(/\r\n/g,'\n'):readFileSync(p)).digest('hex');
 const mountainRoadGrade=json('public/map/3d/relief-v18-provenance.json');
-for(const [p,h] of Object.entries(mountainRoadGrade.hashes))assert.equal(createHash('sha256').update(readFileSync(p)).digest('hex'),h);
+for(const [p,h] of Object.entries(mountainRoadGrade.hashes))assert.equal(roadGradeHash(p),h,p);
 const staverRoadGrade=json('public/map/3d/relief-v19-provenance.json');
-for(const [p,h] of Object.entries(staverRoadGrade.hashes))assert.equal(createHash('sha256').update(readFileSync(p)).digest('hex'),h);
+for(const [p,h] of Object.entries(staverRoadGrade.hashes))assert.equal(roadGradeHash(p),h,p);
 assert.equal(staverRoadGrade.hashes['public/map/3d/eroded-relief-v18.png'],mountainRoadGrade.hashes['public/map/3d/eroded-relief-v18.png']);
 assert.equal(staverRoadGrade.changedPixels,1005);assert(staverRoadGrade.maxChange<.062);
 for(const scale of ['4','8','16'])for(let i=0;i<3;i++)assert(staverRoadGrade.after[scale][i]<staverRoadGrade.before[scale][i]);
@@ -441,3 +444,10 @@ await import('./check-pine-needles.mjs');
 await import('./check-district-variety.mjs');
 
 await import('./check-district-foundations.mjs');
+
+await import('./check-traveler-journal.mjs');
+await import('./check-free-travel.mjs');
+await import('./check-bestiary.mjs');
+await import('./check-epoch-comparison.mjs');
+await import('./check-natural-fauna-gait.mjs');
+await import('./check-fallback-fauna-gait.mjs');

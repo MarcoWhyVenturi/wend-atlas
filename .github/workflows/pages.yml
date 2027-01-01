@@ -308,12 +308,39 @@ jobs:
         run: python scripts/smoke-native-place-navigation.py
       - name: Verify scenic journeys, layout and independent 2D mode
         run: python scripts/smoke-journey.py
+  exploration:
+    name: Verify traveler journal and world exploration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install -r scripts/requirements-smoke.txt
+          python -m playwright install --with-deps chromium
+      - name: Verify bestiary, travel planner, era comparison and traveler journal
+        run: |
+          python scripts/smoke-bestiary.py
+          python scripts/smoke-free-travel.py
+          python scripts/smoke-epoch-intro.py
+          python scripts/smoke-traveler-journal.py
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: [build, architecture, life, habitats, regional, detail, photography]
+    needs: [build, architecture, life, habitats, regional, detail, photography, exploration]
     steps:
       - name: Deploy
         id: deployment

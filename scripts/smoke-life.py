@@ -46,9 +46,10 @@ try:
             assert dia.locator('.model-render-error').is_hidden()
             assert int(canvas.get_attribute('data-triangles'))==50000
             assert int(canvas.get_attribute('data-joints'))==joints
-            assert len(canvas.get_attribute('data-clips').split(','))==6
+            assert len(canvas.get_attribute('data-clips').split(','))==7 and 'trot' in canvas.get_attribute('data-clips').split(',')
             still=rendered_pose(page,canvas)
-            dia.locator('[data-model-action=motion]').click()
+            assert dia.locator('[data-fauna-clip]').input_value()=='idle'
+            dia.locator('[data-fauna-clip]').select_option('walk')
             moving=rendered_pose(page,canvas,still)
             assert len(still)>10000 and len(moving)>10000 and still!=moving
             dia.locator('[data-model-action=motion]').click()
@@ -64,9 +65,9 @@ try:
             n,kind=struct.unpack_from('<I4s',data,12);model=json.loads(data[20:20+n])
             assert magic==b'glTF' and version==2 and total==len(data) and kind==b'JSON'
             assert len(model.get('skins',[]))==1 and len(model['skins'][0]['joints'])==joints
-            assert len(model.get('animations',[]))==6 and all(len(a['channels'])>=joints for a in model['animations'])
+            assert len(model.get('animations',[]))==7 and all(len(a['channels'])>=joints for a in model['animations'])
             assert any(a['name']==('sniff' if species=='wolf' else 'browse') for a in model['animations'])
-            print('PASS:',name,'downloaded skinned GLB, all six named animation clips',flush=True)
+            print('PASS:',name,'downloaded skinned GLB, all seven named animation clips',flush=True)
         for species,clips in [('hawk',6),('raven',16),('gull',6)]:
             dia.locator('[data-life-id='+species+']').click()
             canvas=dia.locator('canvas[data-rigged-fauna='+species+']');canvas.wait_for(state='visible')
