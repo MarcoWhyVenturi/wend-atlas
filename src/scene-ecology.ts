@@ -119,7 +119,7 @@ function branchCrown(kind:number){
 /** Detailed broadleaf crowns use layered individual leaf surfaces woven
  * into irregular clusters. They share the far-tree footprint / LOD matrices;
  * no billboard or separate world positions are introduced. */
-function leafyBroadleaf(willow=false){
+function leafyBroadleaf(willow=false,packets=24){
  const r=mulberry(willow?69301:38521),p:number[]=[],c:number[]=[],idx:number[]=[],tau=Math.PI*2
  const addLeaf=(cx:number,cy:number,cz:number,a:number,b:number,l:number,w:number,tint:number)=>{
    const axis=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)),side=new THREE.Vector3(-Math.sin(a),0,Math.cos(a)),normal=new THREE.Vector3().crossVectors(axis,side).normalize(),o=new THREE.Vector3(cx,cy,cz),n=p.length/3
@@ -132,7 +132,7 @@ function leafyBroadleaf(willow=false){
   const h=.31+level*.103,rad=(willow?.22:.19)*Math.sin((level+.86)/5.9*Math.PI),branches=level===4?4:6
   for(let j=0;j<branches;j++){
    const a=j*tau/branches+level*1.8+r()*.25,d=rad*(.66+r()*.44),x=Math.cos(a)*d,z=Math.sin(a)*d,y=h+(r()-.5)*.08
-   for(let k=0;k<24;k++){
+   for(let k=0;k<packets;k++){
     let u=r()*tau,vertical=(r()-.5)*2,edge=Math.sqrt(1-vertical*vertical),rr=.026+r()*.049,xx=x+Math.cos(u)*edge*rr,zz=z+Math.sin(u)*edge*rr,yy=y+vertical*rr*(willow?1.7:1.0)
     const l=.029+r()*.048,w=l*(willow?.31:.61);addLeaf(xx,yy,zz,u+r()*.8,(r()-.5)*1.6,l,w,.53+level*.065+r()*.22)
    }
@@ -287,6 +287,8 @@ export function createEcology(coords:AtlasCoords){
  const winterFir=createWinterFir()
  const mediterranean=createMediterraneanTrees()
  const leafGeos=[pineGeometry(),deciduousGeometry(),pineGeometry(true),deciduousGeometry(true),...mediterranean.map(t=>t.far),winterFir.far],nearLeafGeos=[branchCrown(0),leafyBroadleaf(false),branchCrown(2),leafyBroadleaf(true),...mediterranean.map(t=>t.near),winterFir.near],nearStemGeos=[...[0,1,2,3].map(detailedStem),...mediterranean.map(t=>t.detailStem),detailedStem(2)],stemGeo=new THREE.CylinderGeometry(.015,.024,.23,5);stemGeo.translate(0,.115,0)
+ // Intermediate crowns retain layered leaf silhouettes outside the close-detail zone.
+ const mediumLeafGeos=[leafyBroadleaf(false,10),leafyBroadleaf(true,10)]
  const farStems=[stemGeo,stemGeo,stemGeo,stemGeo,...mediterranean.map(t=>t.stem),winterFir.stem]
  const canopyTexture=canopyShadow(),canopyGeo=new THREE.PlaneGeometry(.75,.75);canopyGeo.rotateX(-Math.PI/2)
  const depthProxyMaterial=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.FrontSide});
@@ -317,7 +319,7 @@ export function createEcology(coords:AtlasCoords){
    `);
  }
  const winterMaterial=leafMaterial.clone();winterMaterial.color.set('#ffffff');winterMaterial.onBeforeCompile=leafMaterial.onBeforeCompile;
- const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number;kind:number;alpine:boolean;helziver:boolean;variant:number;near:boolean;trunkDetail:boolean;scanned:boolean;scanTier?:number;colors:THREE.Color[];positions:THREE.Vector3[];original:Float32Array;originalShadows:Float32Array;indices:number[]|null;selectionStamp:string;matrixStamp:string;twig?:THREE.InstancedMesh;depthProxy?:THREE.InstancedMesh}[]=[]
+ const batches:{mesh:THREE.InstancedMesh;trunk:THREE.InstancedMesh;shadow:THREE.InstancedMesh;cx:number;cy:number;total:number;kind:number;alpine:boolean;helziver:boolean;variant:number;near:boolean;mediumProxy?:boolean;trunkDetail:boolean;scanned:boolean;scanTier?:number;colors:THREE.Color[];positions:THREE.Vector3[];original:Float32Array;originalShadows:Float32Array;indices:number[]|null;selectionStamp:string;matrixStamp:string;twig?:THREE.InstancedMesh;depthProxy?:THREE.InstancedMesh}[]=[]
  for(const [key,trees] of treeGroups){
    const [tx,ty,kind]=key.split(',').map(Number),isHelziver=key.split(',')[3]==='2',batchRand=isHelziver?helziverRng:rng
    // Deterministic instance order allows an even density reduction at far zoom.
@@ -535,7 +537,7 @@ export function createEcology(coords:AtlasCoords){
  const cullSphere=new THREE.Sphere(new THREE.Vector3(),.63),white=new THREE.Color('#ffffff')
  function update(time:number,view:{x:number;y:number;zoom:number},enabled:boolean,treesOn:boolean,mistOn:boolean,lighting?:LightingState,quality=1,frustum?:THREE.Frustum,cameraStamp='',cloudFrustum?:THREE.Frustum){
 
-   vegetation.visible=enabled&&treesOn;mist.visible=enabled&&mistOn;outcrops.visible=enabled&&view.zoom>=2.45;wind.value=time;let nearTrees=0,branchedTrees=0,scannedTrees=0,broadleafTrees=0,mediumPines=0,mediumBroadleaf=0,scannedRocks=0,scannedCliffs=0,coldRocks=0,scanBudget=260,broadleafBudget=view.zoom>=30?76:60,culledTrees=0,shadowBudget=1200,shadowCasters=0,mediterraneanVisible=0,mediterraneanNear=0,winterFirVisible=0,alpineFirVisible=0,alpineFirNear=0,winterFirNear=0,helziverFirVisible=0,helziverFirNear=0,snowScannedTrees=0,snowScanBudget=180
+   vegetation.visible=enabled&&treesOn;mist.visible=enabled&&mistOn;outcrops.visible=enabled&&view.zoom>=2.45;wind.value=time;let nearTrees=0,branchedTrees=0,scannedTrees=0,broadleafTrees=0,mediumPines=0,mediumBroadleaf=0,mediumProxyBroadleaf=0,mediumProxyBudget=320,scannedRocks=0,scannedCliffs=0,coldRocks=0,scanBudget=260,broadleafBudget=view.zoom>=30?76:60,culledTrees=0,shadowBudget=1200,shadowCasters=0,mediterraneanVisible=0,mediterraneanNear=0,winterFirVisible=0,alpineFirVisible=0,alpineFirNear=0,winterFirNear=0,helziverFirVisible=0,helziverFirNear=0,snowScannedTrees=0,snowScanBudget=180
    if(enabled&&view.zoom>=7.5&&quality>=.75&&!getNaturalAssets()&&!naturalAssetsFailed())void preloadNaturalAssets();const scanned=getNaturalAssets();if(scanned)makeNaturalDetails(scanned);const scannedOn=!!scanned&&enabled&&view.zoom>=9.2&&quality>=.75;rockMesh.visible=!scannedOn;naturalRocks.visible=naturalCliffs.visible=scannedOn
    if(scannedOn){for(const b of rockDetailBatches){b.mesh.visible=Math.abs(b.cx-view.x)<.55/view.zoom+.06&&Math.abs(b.cy-view.y)<.75/view.zoom+.08;if(b.mesh.visible){scannedRocks+=b.mesh.count;if(b.mode===1)coldRocks+=b.mesh.count}}for(const b of cliffBatches){b.mesh.visible=Math.abs(b.cx-view.x)<.55/view.zoom+.06&&Math.abs(b.cy-view.y)<.75/view.zoom+.08;if(b.mesh.visible)scannedCliffs+=b.mesh.count}}
    if(vegetation.visible)for(const b of (view.zoom>=12.4?batches.slice().sort((a,b)=>Math.hypot(a.cx-view.x,a.cy-view.y)-Math.hypot(b.cx-view.x,b.cy-view.y)):batches)){
@@ -546,16 +548,19 @@ export function createEcology(coords:AtlasCoords){
      const fraction=(view.zoom<1.6?.43:view.zoom<2.6?.66:view.zoom<3.5?.84:1)*quality
      const drawCount=visible?Math.max(1,Math.round(selected*fraction)):0;if(compact&&broadVisible)culledTrees+=b.total-selected
      const near=visible&&view.zoom>=9.2&&quality>=.75&&Math.abs(b.cx-view.x)<.075&&Math.abs(b.cy-view.y)<.095
+     // Cap extra triangles across the entire visible footprint, without changing any tree matrix.
+     const mediumProxy=visible&&!near&&(b.kind===1||b.kind===3)&&quality>=.99&&view.zoom>=13.5&&drawCount<=mediumProxyBudget;
+     if(mediumProxy){mediumProxyBudget-=drawCount;mediumProxyBroadleaf+=drawCount}
      const conifer=b.kind===0||b.kind===2;const useBroadleaf=!!scanned?.broadleaf&&near&&(b.kind===1||b.kind===3)&&quality>=.99&&view.zoom>=18&&drawCount<=broadleafBudget;
      const useWinterScan=b.kind===6&&winterScans.length>0&&near&&quality>=.99&&view.zoom>=12.4&&drawCount<=snowScanBudget;
       const useScan=!!scanned&&near&&quality>=.99&&view.zoom>=12.4&&((conifer&&drawCount<=scanBudget)||useBroadleaf||useWinterScan)
      const mediumScan=useScan&&!useWinterScan&&view.zoom<30&&!!(useBroadleaf?scanned?.broadleafMedium:scanned?.pinesMedium),scanTier=useWinterScan?3:useScan?(mediumScan?1:2):0;
      const branched=near&&quality>=.99&&view.zoom>=13.5;if(useWinterScan)snowScanBudget-=drawCount;else if(useBroadleaf)broadleafBudget-=drawCount;else if(useScan)scanBudget-=drawCount
-     if(near!==b.near||branched!==b.trunkDetail||useScan!==b.scanned||scanTier!==b.scanTier){
+     if(near!==b.near||mediumProxy!==!!b.mediumProxy||branched!==b.trunkDetail||useScan!==b.scanned||scanTier!==b.scanTier){
        if(useScan&&scanned){const variant=useWinterScan?winterScans[b.variant%winterScans.length]:useBroadleaf?(mediumScan?scanned.broadleafMedium!:scanned.broadleaf!):(mediumScan?scanned.pinesMedium!:scanned.pines)[Math.floor(b.cx*23+b.cy*17+b.kind)%3];b.mesh.geometry=variant.needles.geometry;b.mesh.material=variant.needles.material;b.trunk.geometry=variant.bark.geometry;b.trunk.material=variant.bark.material;if(!b.twig){b.twig=new THREE.InstancedMesh(variant.twig.geometry,variant.twig.material,b.total);b.twig.instanceMatrix.array.set(b.mesh.instanceMatrix.array);b.twig.instanceMatrix.needsUpdate=true;b.twig.computeBoundingSphere();vegetation.add(b.twig)}else{b.twig.geometry=variant.twig.geometry;b.twig.material=variant.twig.material}}
-       else{b.mesh.geometry=near?nearLeafGeos[b.kind]:leafGeos[b.kind];b.mesh.material=b.kind===6?winterMaterial:leafMaterial;b.trunk.geometry=branched?nearStemGeos[b.kind]:farStems[b.kind];b.trunk.material=trunkMaterial}
+       else{b.mesh.geometry=near?nearLeafGeos[b.kind]:mediumProxy?mediumLeafGeos[b.kind===3?1:0]:leafGeos[b.kind];b.mesh.material=b.kind===6?winterMaterial:leafMaterial;b.trunk.geometry=branched?nearStemGeos[b.kind]:farStems[b.kind];b.trunk.material=trunkMaterial}
        b.matrixStamp=''
-       b.near=near;b.trunkDetail=branched;b.scanned=useScan;b.scanTier=scanTier
+       b.near=near;b.mediumProxy=mediumProxy;b.trunkDetail=branched;b.scanned=useScan;b.scanTier=scanTier
      }
      b.mesh.visible=visible;if(b.twig)b.twig.visible=useScan&&visible;b.trunk.visible=visible&&view.zoom>=3.4;b.shadow.visible=visible&&view.zoom>=2.5&&quality>=.7
      const useDepth=visible&&view.zoom>=9.0&&quality>=.99&&drawCount<=shadowBudget;
@@ -606,8 +611,8 @@ export function createEcology(coords:AtlasCoords){
      const c=item.bank,mesh=c.volume.mesh;cloudBanks.push(bankSlots[cloudBanks.length].set(mesh.position.x,mesh.position.z,Math.min(1,c.opacity*c.volume.opacityFactor*1.42),mesh.position.y));cloudShapes.push(shapeSlots[cloudShapes.length].set(1/mesh.scale.x,1/mesh.scale.z,Math.cos(mesh.rotation.y),Math.sin(mesh.rotation.y)))
      if(item.visible&&item.opacity>.026){mesh.visible=true;c.volume.update(time,item.opacity,lighting,quality>=1?(zoom<2?(c.volume.form===0?9:8):zoom<5?(c.volume.form===0?10:8):zoom<8?(c.volume.form===0?12:10):item.opacity<.15?9:14):quality>=.7?9:7);cloudDraws++;cloudMaxOpacity=Math.max(cloudMaxOpacity,item.opacity);cloudSample.push([c.id,+mesh.position.x.toFixed(4),+mesh.position.y.toFixed(4),+mesh.position.z.toFixed(4),+item.opacity.toFixed(3)])}
    }
-   const desert=honar.update(time,view,vegetation.visible,quality);const groundPlants=groundcover.update(time,view,vegetation.visible,quality),deadTrees=ashwood.update(view,vegetation.visible,quality),shelves=strata.update(view,outcrops.visible,quality);return {desert,nearTrees,branchedTrees,groundPlants,detailedShrubs:groundcover.detailCount(),regionalMicroflora:groundcover.microCount(),scannedTrees,broadleafTrees,mediumPines,mediumBroadleaf,scannedRocks,scannedCliffs,coldRocks,rockContactMaxGap,rockContactSamples,culledTrees,deadTrees,shadowCasters,mediterraneanVisible,mediterraneanNear,winterFirVisible,winterFirNear,alpineFirVisible,alpineFirNear,helziverFirVisible,helziverFirNear,snowScannedTrees,strataVisible:shelves.count,strataTriangles:shelves.triangles,cloudDraws,cloudMaxOpacity,cloudSample,cloudBanks,cloudShapes}
+   const desert=honar.update(time,view,vegetation.visible,quality);const groundPlants=groundcover.update(time,view,vegetation.visible,quality),deadTrees=ashwood.update(view,vegetation.visible,quality),shelves=strata.update(view,outcrops.visible,quality);return {desert,nearTrees,branchedTrees,groundPlants,detailedShrubs:groundcover.detailCount(),mediumShrubs:groundcover.mediumCount(),regionalMicroflora:groundcover.microCount(),scannedTrees,broadleafTrees,mediumPines,mediumBroadleaf,mediumProxyBroadleaf,scannedRocks,scannedCliffs,coldRocks,rockContactMaxGap,rockContactSamples,culledTrees,deadTrees,shadowCasters,mediterraneanVisible,mediterraneanNear,winterFirVisible,winterFirNear,alpineFirVisible,alpineFirNear,helziverFirVisible,helziverFirNear,snowScannedTrees,strataVisible:shelves.count,strataTriangles:shelves.triangles,cloudDraws,cloudMaxOpacity,cloudSample,cloudBanks,cloudShapes}
  }
- function dispose(){winterScans.forEach(p=>{p.twig.material.dispose();p.needles.material.dispose()});honar.dispose();strata.dispose();groundcover.dispose();ashwood.dispose();[...rockDetailBatches,...cliffBatches].forEach(b=>b.mesh.dispose());naturalRocks.removeFromParent();naturalCliffs.removeFromParent();leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());nearStemGeos.forEach(g=>g.dispose());coords.bark?.dispose();coords.barkHeight?.dispose();stemGeo.dispose();mediterranean.forEach(t=>t.stem.dispose());leafMaterial.dispose();winterMaterial.dispose();winterFir.stem.dispose();trunkMaterial.dispose();depthProxyMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose();b.twig?.dispose();b.depthProxy?.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();climateRockMaterials.forEach(m=>m.dispose());rockGeo.dispose();rockMat.dispose();rockMesh.dispose();cragGeo.dispose();cragMat.dispose();cragBatches.forEach(c=>c.mesh.dispose());bankBatches.forEach(c=>c.mesh.dispose());reedGeo.dispose();reedMaterial.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
+ function dispose(){winterScans.forEach(p=>{p.twig.material.dispose();p.needles.material.dispose()});honar.dispose();strata.dispose();groundcover.dispose();ashwood.dispose();[...rockDetailBatches,...cliffBatches].forEach(b=>b.mesh.dispose());naturalRocks.removeFromParent();naturalCliffs.removeFromParent();leafGeos.forEach(g=>g.dispose());nearLeafGeos.forEach(g=>g.dispose());mediumLeafGeos.forEach(g=>g.dispose());nearStemGeos.forEach(g=>g.dispose());coords.bark?.dispose();coords.barkHeight?.dispose();stemGeo.dispose();mediterranean.forEach(t=>t.stem.dispose());leafMaterial.dispose();winterMaterial.dispose();winterFir.stem.dispose();trunkMaterial.dispose();depthProxyMaterial.dispose();batches.forEach(b=>{b.mesh.dispose();b.trunk.dispose();b.shadow.dispose();b.twig?.dispose();b.depthProxy?.dispose()});canopyGeo.dispose();canopyMat.dispose();canopyTexture.dispose();climateRockMaterials.forEach(m=>m.dispose());rockGeo.dispose();rockMat.dispose();rockMesh.dispose();cragGeo.dispose();cragMat.dispose();cragBatches.forEach(c=>c.mesh.dispose());bankBatches.forEach(c=>c.mesh.dispose());reedGeo.dispose();reedMaterial.dispose();outcrops.removeFromParent();mistMap.dispose();clouds.forEach(c=>c.sprite.material.dispose());volumes.forEach(c=>c.volume.dispose());vegetation.removeFromParent();mist.removeFromParent()}
  return {vegetation,mist,outcrops,rockCount:rocks.length,cragCount:[...cragGroups.values()].reduce((n,g)=>n+g.length,0),bankClumps,treeCount,mediterraneanTotal,winterFirTotal,alpineFirTotal,alpineExcluded,helziverFirTotal,maxHelzSlope,strataTotal:strata.total,deadTreeCount:ashwood.total,mistCount:clouds.length+volumes.length,volumetricCloudCount:volumes.length,cloudBanks,cloudShapes,update,dispose}
 }

@@ -47,7 +47,7 @@ with sync_playwright() as p:
  click_home(page,'model-gallery')
  gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible')
  gallery.locator('.model-index-hero img').evaluate('e=>e.decode()')
- check(gallery.locator('.model-index-card').count()==66,'Real model cabinet has all 66 exhibits')
+ check(gallery.locator('.model-index-card').count()==70,'Real model cabinet has all 70 exhibits')
  snap(page,'model-gallery')
  gallery.locator('[data-model-index-filter=landmarks]').click()
  gallery.locator('[data-model-index-lang=uk]').click()

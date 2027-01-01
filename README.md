@@ -9,7 +9,7 @@ An interactive dark fantasy cartographic experience set in the world of **WEND: 
 ## World & exploration
 
 - Interactive 2D cartography and real-time 3D terrain, with political, historical and natural map layers.
-- 122 locations and historical sites, 179 illustrations, an interactive encyclopedia, guided journeys and branching dialogues.
+- 122 locations and historical sites, 181 illustrations, an interactive encyclopedia, guided journeys and branching dialogues.
 - Animated ships, wildlife and merchant traffic, regional architecture, dynamic lighting, clouds, flowing rivers and ocean surfaces.
 - Rotatable 3D model gallery, responsive desktop and mobile interface, and a cartographic photography mode.
 

@@ -81,7 +81,7 @@ try:
    assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-anchor')),[x,y])) and json.loads(marker.get_attribute('data-model-label-anchor'))==labelxy
    assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-visual-anchor')),[x+dx/W,y+dz/H]))
    assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0'
-   assert world.get_attribute('data-field-plots')=='60' and world.get_attribute('data-local-field-suppression-extra')=='5' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
+   assert world.get_attribute('data-field-plots')=='50' and world.get_attribute('data-local-field-suppression-extra')=='15' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-137','psd-151','psd-153','psd-155','psd-155','psd-158','psd-160','psd-161','psd-162','psd-162','psd-162','psd-168','psd-179','psd-180','psd-181']
    page.wait_for_timeout(1500);print(id,'FPS',world.get_attribute('data-render-fps'),flush=True);page.screenshot(path=str(out/(id+'-native.png')))
    page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first
    print(id,'studio',canvas.get_attribute('data-triangles'),canvas.get_attribute('data-archetype'),flush=True)

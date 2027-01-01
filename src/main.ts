@@ -3,12 +3,12 @@ import './style.css';
 import './navigator.css';
 import './atlas-refinement.css';
 import {createNavigator} from './navigator';
-import {FLAT_MAP_WIDTH,flatZoomLimit,flatDetailZoom} from './map-pixel-limit';
+import {FLAT_MAP_WIDTH,flatZoomLimit,flatDetailZoom,flatMinZoom} from './map-pixel-limit';
 import {createAtlasScene,createFlatAtlasScene,graphicsModes,MAX_3D_ZOOM,type AtlasGraphics,type AtlasLoadingPhase,type AtlasView} from './scene';
 import {lightingModes,type AtlasLight} from './scene-lighting';
 import {hasSettlementModel} from './scene-architecture';
 import {createAtlasAudio} from './sound';
-import {entries,places,chronicles,byId,initialLayers,langs,src,tr,titleFor,kindTitle,confidenceTitle,localizedEra,sourceTitle,normalize,isCity,isLand,type Entry,type Lang,type Layer,type Biome} from './data';
+import {entries,places,chronicles,byId,initialLayers,langs,src,tr,titleFor,kindTitle,localizedEra,sourceTitle,normalize,isCity,isLand,type Entry,type Lang,type Layer,type Biome} from './data';
 import {icon,metalIcon} from './ui-icons';
 import {lensKinds,lensWords,lensIcons,lensLayers,lensVisible,labelLensKinds,labelLensVisible,type Lens} from './map-lenses';
 import {routes,allRoutes,historicalRoutes,historicalRouteFor,routesById,availableRouteEntries,journeyStopMs,journeyPhrase,type JourneyRoute} from './journeys';
@@ -167,7 +167,7 @@ app.innerHTML=`
           <p id="soundHint" class="layer-caption" role="status" aria-live="polite"></p>
         </aside>
       </div>
-      <div class="map-foot"><span class="foot-dot"></span><span id="statusLine" data-t="over"></span><span class="foot-hint" id="gestureHint"></span><button id="mobileOpen" class="mobile-explore" type="button">${metalIcon('book')} <span data-t="index"></span></button></div>
+      <div class="map-foot"><span class="foot-dot"></span><span id="statusLine" data-t="over"></span><span class="foot-hint" id="gestureHint"></span><button id="mobileOpen" class="mobile-explore" type="button" aria-controls="inspector" aria-expanded="false">${metalIcon('book')} <span data-t="index"></span></button></div>
     </section>
     <aside class="inspector decorative-panel" id="inspector" aria-label="Atlas entries">
       <div class="mobile-grab"></div>
@@ -226,11 +226,11 @@ function applyLocale(){
 }
 function updateStatus(){
   $('statusLine').textContent=journey?`${journey.route.title[lang]} · ${journey.index+1}/${journey.stops.length}`:activeCodex?`${t('codexSelect')} · ${activeCodex.title[lang]}`:selected?`${t('locationSelected')} · ${title(selected)}`:(worldEvidence.status()??t('over'));
-  $('mobileOpen').querySelector('span')!.textContent=t(journey?'journeys':'index');
+  updateMobileDrawerUI();
   $('coordsText').textContent=`X ${(view.x*100).toFixed(1)} · Y ${(view.y*100).toFixed(1)}`;
   $('zoomText').textContent=`${Math.round(view.zoom*100)}%`;
   $('zoomIn').toggleAttribute('disabled',view.zoom>=(mode==='3d'&&!fallback?MAX_3D_ZOOM:(view.maxZoom??14))-.005);
-  $('zoomOut').toggleAttribute('disabled',view.zoom<=(fallback?.801:.721));
+  $('zoomOut').toggleAttribute('disabled',view.zoom<=(mode==='2d'?flatMinZoom(view.maxZoom??14,fallback?.8:.72)+.001:.721));
 }
 function updateRegionLabel(){
   const key=region==='city'?'cityBiome':region;
@@ -295,7 +295,7 @@ function renderJourneyList(){
     <div class="journey-kind-tabs" role="group" aria-label="${e(t('journeys'))}">${groups.map(([id,key])=>`<button type="button" data-journey-group="${id}" aria-pressed="${journeyGroup===id}">${e(t(key))}</button>`).join('')}</div>
     ${isHistory?renderSpoilerControl():''}
     <div class="journey-cards">${visible.length?visible.map(renderJourneyCard).join(''):`<p class="empty-results">${e(t('historyJourneyEmpty'))}</p>`}</div>
-    <p class="journey-note">${icon('compass')}${t(isHistory?'historyJourneyNotice':'tourNotice')}</p>`;
+    ${isHistory?'':`<p class="journey-note">${icon('compass')}${t('tourNotice')}</p>`}`;
 }
 function journeyProgress(state:JourneyState){
   return `<div class="journey-progress" role="progressbar" aria-label="${e(t('tourProgress'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-journey-progress><div class="journey-progress-fill"></div></div>`;
@@ -323,11 +323,11 @@ function renderActiveJourney(state:JourneyState){
     <div class="journey-panel-controls"><div class="journey-state-line"><span class="journey-status-dot" data-journey-dot></span><span data-journey-status>${journeyStatus(state)}</span><span class="journey-timer" data-journey-time></span></div>
       ${journeyProgress(state)}${journeyControls(state)}${mode==='3d'&&!fallback?`<button class="journey-camera-choice" type="button" data-tour-action="cinematic" aria-pressed="${journeyCinematic}">${metalIcon('mountain')}<span>${({en:'Scenic camera',ru:'Пейзажная камера',uk:'Пейзажна камера'})[lang]}</span><i></i></button>`:''}</div>
     <figure class="record-figure journey-art"><img src="${e(src(image))}" alt="${e(title(current))}"></figure>
-    ${historical&&chapter?`<section class="record-text historical-episode"><div class="small-label accent">${icon('book')} ${e(t('historyEpisode'))}</div><p>${e(chapter.episode[lang])}</p><details class="source-section"><summary>${icon('book')}${e(t('historyJourneyRead'))}</summary><ul>${historical.sourceRefs.map(s=>`<li>${e(historySourceTitle(lang,s))}</li>`).join('')}</ul></details></section>`:`<div class="record-text"><p>${e(current.description?.[lang]??t('mapDescription'))}</p></div>`}
+    ${historical&&chapter?`<section class="record-text historical-episode"><div class="small-label accent">${icon('book')} ${e(t('historyEpisode'))}</div><p>${e(chapter.episode[lang])}</p><details class="source-section"><summary>${icon('book')}${e(t('historyJourneyRead'))}</summary><ul>${historical.sourceRefs.map(s=>`<li>${e(historySourceTitle(lang,s))}</li>`).join('')}</ul><p>${e(t('historyJourneyNotice'))}</p></details></section>`:`<div class="record-text"><p>${e(current.description?.[lang]??t('mapDescription'))}</p></div>`}
     <button type="button" data-tour-action="detail" class="primary-button journey-detail-button">${icon('book')}${t('tourDetails')}${icon('arrow')}</button>
     <div class="section-heading"><span>${t('tourItinerary')}</span><b>◆</b></div>
     <ol class="journey-stop-list">${state.stops.map((stop,index)=>`<li><button type="button" data-tour-stop="${index}" ${state.index===index?'aria-current="step"':''} class="${index===state.index?'current':index<state.index?'visited':''}"><span class="journey-stop-number">${String(index+1).padStart(2,'0')}</span><span><strong>${e(title(stop))}</strong><small>${e(kindTitle(lang,stop))}</small></span>${icon(index===state.index?'location':'chevr')}</button></li>`).join('')}</ol>
-    <p class="journey-note">${icon('compass')}${t(historical?'historyJourneyNotice':'tourNotice')}</p>`;
+    ${historical?'':`<p class="journey-note">${icon('compass')}${t('tourNotice')}</p>`}`;
 }
 function renderJourneyHUD(force=false){
   const hud=$('journeyHud');const state=journey;
@@ -383,12 +383,11 @@ function renderDetail(entry:Entry){
   const related=matchingChronicles(entry);
   return `<div class="detail-head"><button class="back-link" type="button" data-action="clear">${icon('chevr')} ${t('back')}</button><div class="small-label accent">${icon(iconFor(entry))} ${t(chronicle?'chapter':'detailsTitle')}</div><h1>${e(title(entry))}</h1><div class="record-kind">${e(kindTitle(lang,entry))}</div></div>
   <figure class="record-figure">${entry.art&&!hidden?`<button class="record-art-button" type="button" data-art-open="${e(entry.id)}" aria-label="${e(artWords[lang].expand)}"><img src="${e(src(entry.art))}" alt="${e(title(entry))}"><span class="record-art-expand">${icon('maximize')}</span></button>`:`<img src="${e(src(hidden?entry.image:entry.art??entry.image))}" alt="${e(title(entry))}">`}</figure>
-  <div class="record-text">${hidden?`<p class="spoiler-warning">${t('spoilerWarning')}</p><button data-action="reveal" type="button" class="primary-button">${t('showDetails')}</button>`:`<p>${e(entry.description?.[lang]??t('mapDescription'))}</p>`}</div>
+  <div class="record-text">${hidden?`<p class="spoiler-warning">${t('spoilerWarning')}</p><button data-action="reveal" type="button" class="primary-button">${t('showDetails')}</button>`:(entry.description?.[lang]??t('mapDescription')).split(/\n\s*\n/).map(paragraph=>`<p>${e(paragraph)}</p>`).join('')}</div>
   <button type="button" class="primary-button focus-button" data-action="focus">${icon('location')}${t('focus')}${icon('arrow')}</button>
   ${historyRoute&&journeyEntries(historyRoute).length?`<button class="archive-history-launch" type="button" data-journey-start="${e(historyRoute.id)}">${icon('route')}${e(t('historyJourneyBegin'))}${icon('arrow')}</button>`:''}
   ${!hidden&&mode==='3d'&&!fallback&&(entry.kind==='country-heraldry'||hasSettlementModel(entry.kind,entry.id==="great-yanden-crossing"?"author-export-36":entry.id))?`<button type="button" class="model-inspect focus-button" data-action="model-focus">${icon('shape')}${t('inspectModel')}${icon('plus')}</button>`: ''}
   <dl class="detail-facts">
-    <div><dt>${t('location')}</dt><dd>${e(confidenceTitle(lang,entry))}</dd></div>
     ${chronicle?`<div><dt>${t('era')}</dt><dd>${e(localizedEra(lang,entry.era))}</dd></div>`:''}
     <div><dt>${t('coordinates')}</dt><dd>${(entry.xy[0]*100).toFixed(2)} · ${(entry.xy[1]*100).toFixed(2)}</dd></div>
   </dl>
@@ -421,8 +420,32 @@ function renderPanel(){
   if(active)panel.querySelector<HTMLElement>('[data-tour-action="'+active+'"]')?.focus({preventScroll:true});
   updateJourneyProgress();
 }
-function openDrawer(){if(photoOpen)return;drawerOpen=true;$('inspector').classList.add('is-open');app.classList.add('drawer-open')}
-function closeDrawer(){drawerOpen=false;$('inspector').classList.remove('is-open');app.classList.remove('drawer-open')}
+const phoneReader=matchMedia('(max-width: 600px)');
+function updateMobileDrawerUI(){
+  const button=$('mobileOpen');
+  const expanded=String(drawerOpen);
+  if(button.getAttribute('aria-expanded')!==expanded){
+    button.setAttribute('aria-expanded',expanded);
+    button.innerHTML=metalIcon(drawerOpen?'map':'book')+' <span></span>';
+  }
+  const label=t(drawerOpen?'map':journey?'journeys':'index');
+  const span=button.querySelector('span')!;
+  if(span.textContent!==label)span.textContent=label;
+  // On a phone the full reading sheet replaces the view, but not its canvas size
+  // or camera. The hidden map must also be excluded from keyboard navigation.
+  $('mapFrame').inert=phoneReader.matches&&drawerOpen;
+}
+function openDrawer(){
+  if(photoOpen)return;
+  if(phoneReader.matches)showPopup(null);
+  drawerOpen=true;$('inspector').classList.add('is-open');app.classList.add('drawer-open');updateMobileDrawerUI();
+}
+function closeDrawer(){
+  const returnFocus=phoneReader.matches&&$('inspector').contains(document.activeElement);
+  drawerOpen=false;$('inspector').classList.remove('is-open');app.classList.remove('drawer-open');updateMobileDrawerUI();
+  if(returnFocus)$('mobileOpen').focus({preventScroll:true});
+}
+phoneReader.addEventListener('change',updateMobileDrawerUI);
 function updateJourneyProgress(){
   const state=journey;if(!state)return;
   const fraction=Math.max(0,Math.min(1,state.elapsed/journeyStopMs));
@@ -621,7 +644,7 @@ async function setSound(value:boolean,persist:boolean){
   if(persist)storage.set('wend-atlas-sound-enabled',String(value));
   soundPending=true;soundError=false;if(!value)soundEnabled=false;updateAudioUI();
   try{
-    if(!audio)audio=createAtlasAudio(err=>{soundError=true;updateAudioUI();$('announce').textContent=t('audioError');console.warn('Atlas soundscape unavailable',err)});
+    if(!audio)audio=createAtlasAudio(err=>{soundError=true;updateAudioUI();$('announce').textContent=t('audioError');console.warn('Atlas soundscape unavailable',err)},()=>{if(soundError){soundError=false;updateAudioUI();$('announce').textContent=$('soundHint').textContent}});
     audio.setVolume(soundVolume);audio.setMusicVolume(musicVolume);audio.setNatureVolume(natureVolume);audio.setMusicEnabled(musicEnabled);audio.setNatureEnabled(natureEnabled);
     audio.setRegion(region,Math.min(1,view.zoom/3));await audio.setEnabled(value);soundEnabled=value;
   }catch(err){soundEnabled=false;soundError=true;console.warn('Audio unavailable',err)}
@@ -809,7 +832,7 @@ function installFallback(){
   const fallbackScene={
     setMarkers:(markers:{id:string,x:number,y:number,label:string,kind?:string}[])=>{$('fallbackMarkers').innerHTML=markers.map(m=>`<button type="button" class="fallback-marker" data-marker="${e(m.id)}" title="${e(m.label)}" style="left:${m.x*100}%;top:${m.y*100}%">◆</button>`).join('')},
     focus:(x:number,y:number,zoom=3)=>{z=zoom;update();scroll.scrollTo({left:x*map.clientWidth-scroll.clientWidth/2,top:y*map.clientHeight-scroll.clientHeight/2,behavior:'smooth'});onView({x,y,zoom:z,maxZoom:maxZoom()});},
-    setLayer:()=>{},setMode:()=>{},reset:()=>{z=1;update();scroll.scrollTo(0,0);onView({x:.5,y:.5,zoom:z,maxZoom:maxZoom()});},dispose:()=>ro.disconnect(),zoomBy:(factor:number)=>{z=Math.max(1,Math.min(maxZoom(),z*factor));update();onView({...view,zoom:z,maxZoom:maxZoom()})},panBy:(dx:number,dy:number)=>scroll.scrollBy(dx*map.clientWidth,dy*map.clientHeight),
+    setLayer:()=>{},setMode:()=>{},reset:()=>{z=1;update();scroll.scrollTo(0,0);onView({x:.5,y:.5,zoom:z,maxZoom:maxZoom()});},dispose:()=>ro.disconnect(),zoomBy:(factor:number)=>{z=Math.max(Math.min(1,maxZoom()),Math.min(maxZoom(),z*factor));update();onView({...view,zoom:z,maxZoom:maxZoom()})},panBy:(dx:number,dy:number)=>scroll.scrollBy(dx*map.clientWidth,dy*map.clientHeight),
   };
   scene=fallbackScene as ReturnType<typeof createAtlasScene>;const ro=new ResizeObserver(()=>{update();onView({...view,zoom:z,maxZoom:maxZoom()})});ro.observe(scroll);update();onView({...view,zoom:z,maxZoom:maxZoom()});refreshMarkers(true);$('sceneLoading').hidden=true;initialMobileView();
   scroll.addEventListener('wheel',ev=>{ev.preventDefault();fallbackScene.zoomBy(ev.deltaY<0?1.2:1/1.2)},{passive:false});

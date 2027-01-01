@@ -1,0 +1,92 @@
+{
+  "sourceCenterline": {
+    "valid": 247,
+    "samples": 254,
+    "coverage": 0.9724409448818898,
+    "region": [
+      0.544,
+      0.571
+    ]
+  },
+  "before": {
+    "4": [
+      0.9400491180800081,
+      0.6826837729325788,
+      0.44110012290139045
+    ],
+    "8": [
+      0.7954018278007348,
+      0.6676556397850852,
+      0.43997301473348016
+    ],
+    "16": [
+      0.6373163293776574,
+      0.6082111594828722,
+      0.42988946370513575
+    ]
+  },
+  "after": {
+    "4": [
+      0.8140549760124353,
+      0.5759198786961328,
+      0.42858963103560394
+    ],
+    "8": [
+      0.5928275441060809,
+      0.5600604395305739,
+      0.4277290210787463
+    ],
+    "16": [
+      0.5578190472223968,
+      0.5459671664644387,
+      0.41855219473218613
+    ]
+  },
+  "sigma": 18,
+  "width": 0.38,
+  "changedPixels": 1005,
+  "maxChange": 0.06159304188601511,
+  "globalCore": {
+    "before": {
+      "n": 5468,
+      "max": 2.5457891386332836,
+      "p99": 0.9320018595972056,
+      "over1": 40
+    },
+    "after": {
+      "n": 5468,
+      "max": 2.5457891386332836,
+      "p99": 0.9265539975667422,
+      "over1": 40
+    }
+  },
+  "affectedCore": {
+    "before": {
+      "n": 69,
+      "max": 1.0333442345205308,
+      "p99": 1.0000940962344231,
+      "over1": 1
+    },
+    "after": {
+      "n": 69,
+      "max": 1.0214695749124398,
+      "p99": 0.8786409054111122,
+      "over1": 1
+    }
+  },
+  "method": "Alpha-weighted centerline from original roads raster, longitudinal Gaussian smoothing in a bounded dry corridor; no change to route coordinates or source map.",
+  "hashes": {
+    "public/map/original.webp": "c01b883b6a755df5f6e88305a3c45983fca82c717a9c70f5b3f499ec074b786b",
+    "public/map/terrain.webp": "690607ff1128ef98c7916b0d2ac0938adbc68eed3ba673af1a83a10b1a1189e8",
+    "public/map/roads.png": "2bc8629f215400b99295bf9d2c9eb5aac0cf676a1e563b9c359986186e56c4c8",
+    "public/map/3d/road-profile.png": "4e33f0c05e0c1252361e0285888720c32bec6a4f41a23f431af2921bdeb7b371",
+    "public/map/3d/geography-v4.png": "07af18fa20f733dc1156daddb0ce605d70a1aee2d6f0eadc9c069367394ad337",
+    "public/map/3d/elevation-v4.png": "a92a3398be04937c86f91aa888dbddef520ba40adeb25cd6a4dfacd734b13843",
+    "public/map/3d/eroded-relief-v18.png": "8a9ac7047e5843499dabf776592656d920b7f15f220df917497200cd5a1febb0",
+    "public/map/3d/eroded-relief-v19.png": "3eab19349151ff4ddabee77c374d953983ef7739f6a8abc7a135bb9cafc7c6d2",
+    "src/atlas-public.json": "c5804af636fe54a9db2d214cbd9ccea7aad8caac5d597b189f9af023fdad654c",
+    "src/settlement-glyphs.json": "e766381d9b31a62b837df5bec845d00cb46dd39a46ed7a3f88b0909a49b1fb91",
+    "src/bridge-anchors.json": "cde4bae06fc121725a38f5ce9eed8c2dea6942120a89a6c612257fba3dc6c4ec",
+    "src/caravan-routes.json": "40c9728727900629f3c0cfe1d218161909dc688169df7f6aca738442df693994"
+  }
+}

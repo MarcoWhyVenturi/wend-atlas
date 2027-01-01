@@ -1,3 +1,5 @@
+import {createArkheitTerraces} from './scene-arkheit-terraces'
+import {surveyedTownLayouts,surveyedHarborPiers,southernCoastalQuays} from './surveyed-town-layout'
 import {triumvirateLayouts} from './triumvirate-layout'
 import {createKerrotTerraces} from './scene-kerrot-terraces'
 import {karveOutline,karveShift,karveApproach,karvePierBase,karvePierScale,karvePierX,karvePierCenters} from './karve-layout'
@@ -15,6 +17,24 @@ import {createEmarittTerraces} from './scene-emaritt-terraces'
 import * as THREE from 'three'
 import {getArchitecturalSurface} from './scene-architecture'
 type Point=[number,number]
+type HarborPoint=(t:number,w:number)=>Point
+// Cargo is placed on the existing surveyed deck, not on an invented shore.
+// Keep the centre clear and use the existing two batched timber materials.
+function loadHarborDeck(shapes:Map<THREE.Material,number[]>,at:HarborPoint,length:number,half:number,y:number,ordinal:number,boards:THREE.Material,beams:THREE.Material){
+ const append=(source:THREE.BufferGeometry,m:THREE.Material,p:Point,height:number)=>{const g=source.index?source.toNonIndexed():source;g.translate(p[0],height,p[1]);const v=g.getAttribute('position'),a=shapes.get(m)??[];for(let k=0;k<v.count;k++)a.push(v.getX(k),v.getY(k),v.getZ(k));shapes.set(m,a);g.dispose();if(g!==source)source.dispose()}
+ const box=(p:Point,level:number,w:number,h:number,d:number,m:THREE.Material)=>append(new THREE.BoxGeometry(w,h,d),m,p,level)
+ const side=ordinal%2===0?1:-1,offset=side*half*.55,size=half*.66,barrelR=half*.30
+ const crate=at(length*.32,offset),crateH=size*.92
+ box(crate,y+crateH*.5,size,crateH,size,boards)
+ // Dark frame and two timber lid battens; all inside the crate footprint.
+ for(const dx of [-1,1])box([crate[0]+dx*size*.40,crate[1]],y+crateH+.001,size*.13,.003,size,beams)
+ if(half>=.055&&ordinal%2===0)box(crate,y+crateH+size*.32,size*.69,size*.64,size*.69,beams)
+ const barrel=at(length*.66,-offset),h=barrelR*2.5
+ append(new THREE.CylinderGeometry(barrelR*.86,barrelR,h,9),boards,barrel,y+h*.5)
+ for(const t of [.22,.78])append(new THREE.CylinderGeometry(barrelR*.96,barrelR*.96,h*.09,9),beams,barrel,y+h*t)
+ return 2+(half>=.055&&ordinal%2===0?1:0)
+}
+
 export const yanteymHarborBearing=120
 const yanteymScale=.87*1.34
 export const yanteymDryOutline:Point[]=[[-.29,-.31],[.27,-.31],[.35,-.13],[.32,.11],[.15,.19],[-.32,.14],[-.36,-.08]]
@@ -23,7 +43,7 @@ const yanteymTerrainOutline=yanteymDryOutline.map(([x,z]):Point=>{const a=THREE.
  * These map-only foundations seat the unchanged collection models at their
  * registered graphic rather than letting the buildings occupy road pixels. */
 const outlines:Record<string,Point[]>={
- ...Object.fromEntries(Object.entries(triumvirateLayouts).map(([id,l])=>[id,l.outline])),
+ ...Object.fromEntries(Object.entries({...triumvirateLayouts,...surveyedTownLayouts}).map(([id,l])=>[id,l.outline])),
  'psd-141':seismitOutline,
  'psd-181':metronusOutline,
  'psd-173':karveOutline,
@@ -39,8 +59,9 @@ const outlines:Record<string,Point[]>={
  'psd-143':[[-.43,-.44],[-.13,-.50],[.13,-.50],[.43,-.44],[.43,.345],[-.43,.345]],
  'psd-153':[[-.65,-.44],[0,-.56],[.65,-.44],[.70,.27],[.55,.55],[.43,.61],[.15,.63],[-.15,.63],[-.43,.61],[-.55,.55],[-.70,.27]],
 }
-export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62,'psd-141':1.24,'psd-181':1.40,'psd-173':1.18,'psd-132':.92,'psd-145':1.10,'psd-146':1.55,'psd-147':1.33}
+export const nativeTownCoreRadius:Record<string,number>={'psd-140':.77,'psd-153':.95,'psd-163':.62,'psd-150':.67,'psd-143':.65,'psd-133':.88,'psd-160':.69,'psd-170':.67,'psd-154':.65,'psd-144':.66,'psd-182':.70,'psd-139':.43,'psd-164':.90,'psd-180':.64,'psd-179':.92,'psd-165':.62,'psd-176':.65,'psd-177':.62,'psd-141':1.24,'psd-181':1.40,'psd-173':1.18,'psd-132':.92,'psd-145':1.10,'psd-146':1.55,'psd-147':1.33,'psd-138':1.05,'psd-151':1.03,'psd-178':.86,'psd-137':2.20,'psd-161':1.18,'psd-162':1.55,'psd-171':.46,'psd-175':.48,'psd-155':1.56,'psd-157':1.17,'psd-158':1.4,'psd-168':1.48}
 export function createNativeTownTerrace(id:string,cx:number,cy:number,width:number,height:number,elevation:(x:number,y:number)=>number){
+ if(id==='psd-137')return createArkheitTerraces(cx,cy,width,height,elevation)
  if(id==='psd-132')return createKerrotTerraces(cx,cy,width,height,elevation)
  if(id==='psd-177')return createHelziverTerraces(cx,cy,width,height,elevation)
  if(id==='psd-176')return createIndependentTerraces(cx,cy,width,height,elevation,{name:'Cold Hearth dry village terrace',scale:hearthScale,districts:[hearthPad],baseId:hearthPad.id,wallColor:'#85877e',floorColor:'#a7aea6',roads:[hearthApproach],links:[]})
@@ -52,16 +73,18 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  const pts=outlines[id];if(!pts)return
  const sample=(x:number,z:number)=>elevation(cx+x/width,cy+z/height)
  const contains=(x:number,z:number)=>pts.every(([a,b],i)=>{const [c,d]=pts[(i+1)%pts.length];return (c-a)*(z-b)-(d-b)*(x-a)>=-1e-9})
- const center:Point=triumvirateLayouts[id]?triumvirateLayouts[id].shift:id==='psd-173'?karveShift:id==='psd-181'?metronusShift:id==='psd-141'?seismitShift:id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
+ const surveyed=triumvirateLayouts[id]??surveyedTownLayouts[id]
+ const junction=['psd-155','psd-157','psd-158','psd-168'].includes(id)
+ const center:Point=junction?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:surveyed?surveyed.shift:id==='psd-173'?karveShift:id==='psd-181'?metronusShift:id==='psd-141'?seismitShift:id==='psd-133'?[pts.reduce((sum,p)=>sum+p[0],0)/pts.length,pts.reduce((sum,p)=>sum+p[1],0)/pts.length]:[0,0]
  let top=sample(...center)
- for(let z=triumvirateLayouts[id]?Math.min(...pts.map(p=>p[1])):id==='psd-173'?-.83:id==='psd-181'?-1.36:id==='psd-141'?-1.17:-.66;z<=(triumvirateLayouts[id]?Math.max(...pts.map(p=>p[1])):.66);z+=.025)for(let x=triumvirateLayouts[id]?Math.min(...pts.map(p=>p[0])):id==='psd-181'?-1.17:-.72;x<=(triumvirateLayouts[id]?Math.max(...pts.map(p=>p[0])):id==='psd-173'?1.05:id==='psd-141'?.98:.72);x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
+ for(let z=surveyed?Math.min(...pts.map(p=>p[1])):id==='psd-173'?-.83:id==='psd-181'?-1.36:id==='psd-141'?-1.17:-.66;z<=(surveyed?Math.max(...pts.map(p=>p[1])):.66);z+=.025)for(let x=surveyed?Math.min(...pts.map(p=>p[0])):id==='psd-181'?-1.17:-.72;x<=(surveyed?Math.max(...pts.map(p=>p[0])):id==='psd-173'?1.05:id==='psd-141'?.98:.72);x+=.025)if(contains(x,z))top=Math.max(top,sample(x,z))
  const boundary:Point[]=[]
  for(let i=0;i<pts.length;i++){const [a,b]=pts[i],[c,d]=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(c-a,d-b)/.065);for(let j=0;j<n;j++){const x=THREE.MathUtils.lerp(a,c,j/n),z=THREE.MathUtils.lerp(b,d,j/n);boundary.push([x,z]);top=Math.max(top,sample(x,z))}}
  top+=.018
- const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-139'||id==='psd-140'||id==='psd-150'||id==='psd-143'||id==='psd-170',coastal=id==='psd-181'||id==='psd-163'||id==='psd-154'||id==='psd-182'
- const wall=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#7e8888':woodland?'#6b7160':coastal?'#86775d':'#98836b',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.004,roughness:.95,side:THREE.DoubleSide})
- const coping=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#a9b5b6':woodland?'#838373':coastal?'#b8a688':'#ab9880',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.003,roughness:.95,side:THREE.DoubleSide})
- const floor=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#929d9f':woodland?'#787b6a':coastal?'#a39578':'#9c8d76',map:paving?.map,bumpMap:paving?.bumpMap,bumpScale:.003,roughness:.96,side:THREE.DoubleSide})
+ const stone=getArchitecturalSurface('stone'),paving=getArchitecturalSurface('paving'),woodland=id==='psd-175'||id==='psd-178'||id==='psd-139'||id==='psd-140'||id==='psd-150'||id==='psd-143'||id==='psd-170',coastal=id==='psd-162'||id==='psd-171'||id==='psd-161'||id==='psd-138'||id==='psd-181'||id==='psd-163'||id==='psd-154'||id==='psd-182'
+ const wall=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#7e8888':id==='psd-178'?'#807c64':woodland?'#6b7160':coastal?'#86775d':'#98836b',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.004,roughness:.95,side:THREE.DoubleSide})
+ const coping=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#a9b5b6':id==='psd-178'?'#a7a58b':woodland?'#838373':coastal?'#b8a688':'#ab9880',map:stone?.map,bumpMap:stone?.bumpMap,bumpScale:.003,roughness:.95,side:THREE.DoubleSide})
+ const floor=new THREE.MeshStandardMaterial({color:id==='psd-173'?'#929d9f':id==='psd-178'?'#b1ac95':woodland?'#787b6a':coastal?'#a39578':'#9c8d76',map:paving?.map,bumpMap:paving?.bumpMap,bumpScale:.003,roughness:.96,side:THREE.DoubleSide})
  const group=new THREE.Group();group.name='Source-registered town retaining terrace '+id;group.position.set((cx-.5)*width,0,(cy-.5)*height)
  type Vertex=[number,number,number]
  const batches=new Map<THREE.MeshStandardMaterial,{p:number[];uv:number[]}>()
@@ -77,8 +100,8 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
  }
  // Individually surveyed capital approaches. Existing road cores stay
  // clear; the bends follow the dry shoulder with real masonry supports.
- if(triumvirateLayouts[id]){
-   const {points,half}=triumvirateLayouts[id].approach,legs=points.slice(1).map((b,i)=>Math.hypot(b[0]-points[i][0],b[1]-points[i][1])),total=legs.reduce((a,b)=>a+b,0),end=points[points.length-1],toe=sample(...end)+.010
+ if(surveyed?.approach){
+   const {points,half}=surveyed.approach,legs=points.slice(1).map((b,i)=>Math.hypot(b[0]-points[i][0],b[1]-points[i][1])),total=legs.reduce((a,b)=>a+b,0),end=points[points.length-1],toe=sample(...end)+.010
    let prior=0
    const level=(x:number,z:number,d:number)=>Math.max(sample(x,z)+.010,THREE.MathUtils.lerp(top,toe,d/total))
    for(let j=0;j<legs.length;j++){
@@ -192,7 +215,66 @@ export function createNativeTownTerrace(id:string,cx:number,cy:number,width:numb
      }
    }
  }
- let triangles=0
+ // Virminyon's coastal walls remain on dry ground. Two separate, mapped
+ // quays descend to timber landings; the deck supports are the only wet work.
+ const harbor=new THREE.Group();harbor.name='Surveyed wet harbor '+id;harbor.userData.cargoProps=0;const harborMaterials:THREE.Material[]=[]
+ if(id==='psd-161'||id==='psd-162'||id==='psd-171'){
+   const pierSpecs=surveyedHarborPiers[id];
+   const deckY=.075,half=id==='psd-171'?.043:.060,boards=new THREE.MeshStandardMaterial({color:'#8c6a47',roughness:.93}),beams=new THREE.MeshStandardMaterial({color:'#4f3929',roughness:.97});harborMaterials.push(boards,beams)
+   const shapes=new Map<THREE.Material,number[]>();
+   function box(x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material){const g=new THREE.BoxGeometry(w,h,d).toNonIndexed();g.translate(x,y,z);const v=g.getAttribute('position'),a=shapes.get(m)??[];for(let k=0;k<v.count;k++)a.push(v.getX(k),v.getY(k),v.getZ(k));shapes.set(m,a);g.dispose()}
+   for(const [ordinal,{z,start,root,end,fromDeck}] of pierSpecs.entries()){const startLevel=fromDeck?deckY:top;
+     const n=Math.max(5,Math.ceil(Math.abs(root-start)/.032));for(let j=0;j<n;j++){const a=THREE.MathUtils.lerp(start,root,j/n),b=THREE.MathUtils.lerp(start,root,(j+1)/n),y=THREE.MathUtils.lerp(startLevel,deckY,(j+1)/n),prior=THREE.MathUtils.lerp(startLevel,deckY,j/n);const h=Math.max(y,sample(b,z-half)+.009,sample(b,z+half)+.009),old=Math.max(prior,sample(a,z-half)+.009,sample(a,z+half)+.009);
+       tri([a,h,z-half],[b,h,z-half],[b,h,z+half],floor,true);tri([a,h,z-half],[b,h,z+half],[a,h,z+half],floor,true);quad([a,old,z-half],[a,h,z-half],[a,h,z+half],[a,old,z+half],coping);
+       for(const edge of [z-half,z+half])quad([a,sample(a,edge)-.010,edge],[b,sample(b,edge)-.010,edge],[b,h,edge],[a,h,edge],wall)
+     }
+     const steps=Math.ceil(Math.abs(end-root)/.037),step=(end-root)/steps;
+     for(let j=0;j<steps;j++){box(root+(j+.5)*step,deckY-.008,z,Math.abs(step)*.94,.016,half*2,boards)}
+     for(const edge of [z-half*.69,z+half*.69])box((root+end)/2,deckY-.025,edge,Math.abs(end-root),.020,.012,beams)
+     for(let i=0;i<6;i++){const x=THREE.MathUtils.lerp(root+Math.sign(end-root)*.025,end-Math.sign(end-root)*.025,i/5);for(const side of [-1,1]){const bottom=Math.min(-.20,sample(x,z+side*half*.72)-.05);box(x,(deckY-bottom)/2+bottom,z+side*half*.72,.018,deckY-bottom,.018,beams)}}
+     for(const side of [-1,1])box(end-Math.sign(end-root)*.025,deckY+.020,z+side*half*.72,.022,.045,.022,beams)
+     harbor.userData.cargoProps+=loadHarborDeck(shapes,(t,w)=>[root+Math.sign(end-root)*t,z+w],Math.abs(end-root),half,deckY,ordinal+(id==='psd-162'?1:0),boards,beams)
+   }
+   if(id==='psd-162'){
+     // The old studio-only piers no longer occupy the dry forecourt.
+     // Small cargo piles flank the shore approach; the middle stays open.
+     // Both lie in the removed dock footprints on the original upper paving.
+     harbor.userData.yardProps=0
+     for(const [i,z0] of [-.18,.78].entries()){
+       harbor.userData.yardProps+=loadHarborDeck(shapes,(t,w)=>[-.60+w,z0+t],.20,.10,top,i,boards,beams)
+     }
+     const x=-1.65;for(let j=0;j<17;j++){const a=.10+.50*j/17,b=.10+.50*(j+1)/17,y=Math.max(deckY,sample(x-half,a)+.008,sample(x+half,a)+.008,sample(x-half,b)+.008,sample(x+half,b)+.008);
+       tri([x-half,y,a],[x-half,y,b],[x+half,y,b],floor,true);tri([x-half,y,a],[x+half,y,b],[x+half,y,a],floor,true);for(const u of [x-half,x+half])quad([u,sample(u,a)-.010,a],[u,sample(u,b)-.010,b],[u,y,b],[u,y,a],wall)
+     }
+   }
+   for(const [mat,vertices] of shapes){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;harbor.add(mesh)}
+   group.add(harbor)
+ }
+ if(southernCoastalQuays[id]){
+   const deckY=.075,boards=new THREE.MeshStandardMaterial({color:'#98734e',roughness:.94}),beams=new THREE.MeshStandardMaterial({color:'#58402c',roughness:.97});harborMaterials.push(boards,beams)
+   const shapes=new Map<THREE.Material,number[]>()
+   function box(x:number,y:number,z:number,w:number,h:number,d:number,m:THREE.Material){const g=new THREE.BoxGeometry(w,h,d).toNonIndexed();g.translate(x,y,z);const v=g.getAttribute('position'),a=shapes.get(m)??[];for(let k=0;k<v.count;k++)a.push(v.getX(k),v.getY(k),v.getZ(k));shapes.set(m,a);g.dispose()}
+   for(const [ordinal,{path:[a,b],end,half,terrace}] of southernCoastalQuays[id].entries()){
+     const len=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len,n=Math.ceil(len/.024),startY=terrace?top:sample(...a)+.012
+     const pt=(t:number,w:number):Point=>[a[0]+(b[0]-a[0])*t+dz*w,a[1]+(b[1]-a[1])*t-dx*w]
+     const Y=(p:Point,t:number)=>Math.max(sample(...p)+.010,THREE.MathUtils.lerp(startY,deckY,t))
+     for(let i=0;i<n;i++){const t=i/n,u=(i+1)/n,l=pt(t,-half),r=pt(t,half),ll=pt(u,-half),rr=pt(u,half),A:Vertex=[l[0],Y(l,t),l[1]],B:Vertex=[ll[0],Y(ll,u),ll[1]],C:Vertex=[rr[0],Y(rr,u),rr[1]],D:Vertex=[r[0],Y(r,t),r[1]]
+       tri(A,B,C,floor,true);tri(A,C,D,floor,true);quad([l[0],sample(...l)-.01,l[1]],[ll[0],sample(...ll)-.01,ll[1]],B,A,wall);quad([r[0],sample(...r)-.01,r[1]],D,C,[rr[0],sample(...rr)-.01,rr[1]],wall)
+     }
+     const L=Math.hypot(end[0]-b[0],end[1]-b[1]),ux=(end[0]-b[0])/L,uz=(end[1]-b[1])/L,alongX=Math.abs(ux)>.9,steps=Math.ceil(L/.035),ds=L/steps
+     const deck=(t:number,w:number):Point=>[b[0]+ux*t+uz*w,b[1]+uz*t-ux*w]
+     const slab=(t:number,w:number,span:number,depth:number,y:number,h:number,m:THREE.Material)=>{const p=deck(t,w);box(p[0],y,p[1],alongX?depth:span,h,alongX?span:depth,m)}
+     for(let j=0;j<steps;j++)slab((j+.5)*ds,0,half*2,ds*.94,deckY-.008,.016,boards)
+     for(const side of [-1,1]){slab(L*.5,side*half*.72,.012,L,deckY-.025,.019,beams)
+       for(let j=0;j<6;j++){const t=.030+(L-.060)*j/5,w=side*half*.72,p=deck(t,w),bottom=Math.min(-.20,sample(...p)-.05);box(p[0],(bottom+deckY)/2,p[1],.016,deckY-bottom,.016,beams)}
+       slab(L-.035,side*half*.72,.020,.020,deckY+.020,.045,beams)
+     }
+     harbor.userData.cargoProps+=loadHarborDeck(shapes,deck,L,half,deckY,ordinal+(id==='psd-158'?1:0),boards,beams)
+   }
+   for(const [mat,vertices] of shapes){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;harbor.add(mesh)}
+   group.add(harbor)
+ }
+ let triangles=harbor.children.reduce((n,o)=>n+(o as THREE.Mesh).geometry.getAttribute('position').count/3,0)
  for(const [m,b]of batches){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,m);mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);triangles+=b.p.length/9}
- return {group,top,triangles,maxExposed,dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});for(const m of batches.keys())m.dispose()}}
+ return {group,top,triangles,maxExposed,dispose(){group.removeFromParent();group.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose()});for(const m of [...batches.keys(),...harborMaterials])m.dispose()}}
 }

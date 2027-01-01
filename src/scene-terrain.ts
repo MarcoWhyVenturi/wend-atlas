@@ -309,17 +309,26 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       grassy=mix(grassy,drySoil,dry*.93);
       grassy=mix(grassy,ashSoil,ash*.94);
       grassy=mix(grassy,vec3(.45,.48,.41),cold*.36);
-      vec3 deepWood=mix(vec3(.087,.163,.130),vec3(.275,.326,.205),smoothstep(.15,.82,coarse));
+      // Forests read as a mosaic of sheltered moss, leaf litter and sunny
+      // clearings rather than the same dark grey-green everywhere. Reuse the
+      // existing world-scale fields so the broad patches remain stable at
+      // strategic zoom and cost no additional texture or noise samples.
+      float woodlandOpen=smoothstep(.32,.74,broadPatch*.68+meadowPatch*.32);
+      float litter=smoothstep(.39,.72,meadowPatch*.58+patches*.42)*(1.-woodlandOpen*.65);
+      vec3 moss=mix(vec3(.105,.193,.145),vec3(.255,.342,.171),smoothstep(.15,.82,coarse));
+      vec3 leafMould=mix(vec3(.185,.169,.107),vec3(.365,.299,.157),coarse);
+      vec3 deepWood=mix(moss,leafMould,litter*.72);
+      deepWood=mix(deepWood,vec3(.345,.387,.198)*(.87+.24*coarse),woodlandOpen*.56);
       deepWood=mix(deepWood,vec3(.37,.32,.18),dry*.70);
       deepWood=mix(deepWood,vec3(.22,.215,.18),ash*.77);
       deepWood=mix(deepWood,vec3(.31,.37,.32),cold*.60);
       vec3 base=mix(grassy,deepWood,wood*.86);
       float rock=smoothstep(.16,.58,slope)*.91+smoothstep(.62,2.75,alt)*.45;
       rock=clamp(rock+(grain-.5)*.19,0.,1.);
-      float sediment=fbm(vec2(p.x*2.4,pWorld.y*4.2+p.y*.68));
-      float fissures=1.-abs(noise2(vec2(p.x*3.7+p.y*1.4,pWorld.y*7.2+p.y*.82))*2.-1.);
+      float sediment=fbm(vec2(dot(p,vec2(2.15,1.05)),alt*3.7+dot(p,vec2(.82,-.47)))+warp*.52);
+      float fissures=1.-abs(noise2(vec2(dot(p,vec2(3.2,1.7)),alt*6.7+dot(p,vec2(.9,-.64)))+warp*.75)*2.-1.);
       float cliff=smoothstep(.23,.66,slope);
-      vec3 stone=mix(vec3(.12,.17,.20),vec3(.43,.43,.40),smoothstep(.10,.93,grain*.38+sediment*.62));
+      vec3 stone=mix(vec3(.12,.17,.20),vec3(.43,.43,.40),smoothstep(.10,.93,grain*.14+sediment*.86));
       float mineral=fbm(vec2(p.x*1.6+p.y*.6,alt*2.2+p.y*.32));
       stone=mix(stone,vec3(.29,.35,.36),smoothstep(.33,.75,mineral)*cliff*.27);
       stone*=1.-smoothstep(.67,.96,fissures)*cliff*.31*microFade;
@@ -327,11 +336,13 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       stone=mix(stone,mix(vec3(.16,.15,.15),vec3(.33,.29,.27),grain),ash*.85);
       // Weathered bedding seams and broken mineral veins, projected in 3D
       // so steep cliffs have vertical depth without smearing a flat texture.
-      float bed=noise2(vec2(pWorld.y*8.+5.*noise2(p*.85),p.x*1.1+p.y*.7));
+      float geologyBend=noise2(p*.58+7.3)-.5;
+      vec2 beddingUV=vec2(dot(p,vec2(1.24,.79)),(alt+dot(p,vec2(.22,-.14)))*7.8+geologyBend*1.85);
+      float bed=noise2(beddingUV);
       float strata=bed*2.-1.;
-      float seam=smoothstep(.34,.70,strata)*smoothstep(.34,.75,grain);
-      stone*=1.-seam*.27*microFade;
-      stone+=vec3(.037,.034,.025)*smoothstep(.36,.75,-strata)*microFade;
+      float seam=smoothstep(.34,.72,strata)*smoothstep(.22,.73,sediment)*cliff;
+      stone*=1.-seam*.32*microFade;
+      stone+=vec3(.043,.042,.035)*smoothstep(.36,.75,-strata)*cliff*microFade;
       // Irregular fracture sheets span several real 3D triangles without
       // repeating along a planar texture. Subtle warm and cold mineral bands
       // reveal the folds and ledges of exposed cliff faces.
@@ -365,6 +376,9 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       // authoritative; this is local terrain interpretation.
       float exposure=smoothstep(.35,.82,slope)*smoothstep(.32,.78,fbm(vec2(p.x*1.5+p.y*.43,pWorld.y*3.2+p.y*.32)))*smoothstep(.35,1.1,alt);
       snow*=1.-exposure*(.42+.37*cliff);
+      // Wind strips snow from exposed bedrock shoulders, leaving patches in sheltered channels.
+      float scour=smoothstep(.19,.62,slope)*smoothstep(.36,.80,sediment)*smoothstep(.42,1.35,alt);
+      snow*=1.-scour*.29;
       // Real cross-slope concavity catches snow in mountain gullies.
       // The heightfield remains untouched and the feature is limited to
       // cold highlands at a readable scale; steep exposed rock stays bare.
@@ -378,8 +392,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         snow=max(snow,runoff*.80);
       }
       snow=clamp(snow,0.,1.);
-      float snowWeather=fbm(p*3.2+vec2(pWorld.y,alt*.7));
-      base=mix(base,mix(vec3(.57,.68,.76),vec3(.94,.96,.94),smoothstep(.10,.89,snowWeather)),snow);
+      float snowWeather=fbm(vec2(dot(p,vec2(2.45,.79)),dot(p,vec2(-.54,2.4))+alt*1.34)+warp*.42);
+      base=mix(base,mix(vec3(.55,.65,.73),vec3(.91,.95,.95),smoothstep(.12,.87,snowWeather)),snow);
       // Three original painterly albedo tiles are detail materials only.
       // The actual geography and climate palette remain the registered map data.
       // Two rotated samples and mirrored wrapping suppress repetitive tile seams;
@@ -391,7 +405,13 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
         float meadow=mix(m0,m1,.46)/.3143;
         float earth=mix(luma(texture2D(materialEarth,uv0*.86).rgb),luma(texture2D(materialEarth,uv1*.72).rgb),.42)/.5833;
         vec3 weights=pow(abs(n),vec3(3.0));weights/=max(.001,weights.x+weights.y+weights.z);
-        float granite=(luma(texture2D(materialGranite,pWorld.zy*.91).rgb)*weights.x+luma(texture2D(materialGranite,pWorld.xz*.91).rgb)*weights.y+luma(texture2D(materialGranite,pWorld.xy*.91).rgb)*weights.z)/.3095;
+        // Rotate and gently warp each world-space projection independently. This breaks
+        // mirror symmetry without planar stretching or more texture fetches.
+        vec2 gx=vec2(pWorld.z*.82+alt*.26,alt*1.09-pWorld.z*.16)+warp*.14;
+        vec2 gy=vec2(dot(p,vec2(.83,.39)),dot(p,vec2(-.39,.83)))+warp*.12;
+        vec2 gz=vec2(pWorld.x*.89-alt*.29,alt*1.03+pWorld.x*.17)-warp*.13;
+        vec3 granitePigment=texture2D(materialGranite,gx).rgb*weights.x+texture2D(materialGranite,gy).rgb*weights.y+texture2D(materialGranite,gz).rgb*weights.z;
+        float granite=luma(granitePigment)/.3095;
         float sampleValue=mix(mix(meadow,earth,dry),granite,rock);
         float detailFade=(1.-smoothstep(.040,.21,pixelWorld))*microDetail;
         if(ecosystemDetail>.5&&pixelWorld<.13){
@@ -404,8 +424,9 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
           sampleValue=mix(sampleValue,shore,coast*eco*.85);
           sampleValue=mix(sampleValue,crust,snow*eco*.82);
         }
-        base*=mix(1.,clamp(sampleValue,.47,1.70),detailFade*(.45+.40*rock)*(1.-snow*.48));
-        materialBump=(sampleValue-1.)*.010*detailFade;
+        base*=mix(1.,clamp(sampleValue,.47,1.70),detailFade*(.45+.45*rock)*(1.-snow*.20));
+        base+=(granitePigment-vec3(luma(granitePigment)))*rock*(1.-snow)*(1.-dry*.72)*(1.-ash*.63)*detailFade*.19;
+        materialBump=(sampleValue-1.)*.010*detailFade*mix(1.,.67,cliff);
 
       }
 
@@ -449,7 +470,8 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       vec3 oasisGreen=mix(vec3(.26,.30,.15),vec3(.36,.49,.23),oasisPatch);
       base=mix(base,oasisGreen,oasisBank*(.34+.48*oasisPatch));
       float gravel=smoothstep(.64,.86,noise2(p*18.+4.));
-      base*=mix(.91+.18*grain+.17*(fine-.5)*fineFade,.985+.035*grain,sandMask);
+      float surfaceGrain=mix(grain,sediment,cliff*.82);
+      base*=mix(.91+.18*surfaceGrain+.17*(fine-.5)*fineFade*(1.-cliff*.84),.985+.035*grain,sandMask);
       base=mix(base,base*1.18+vec3(.02,.018,.01),gravel*microFade*(.14+.29*rock+.18*dry)*(1.-sandMask*.88));
       // Roads are part of the actual terrain material, never a second mesh
       // suspended above its slopes. Source mask and profile are still exact.
@@ -500,14 +522,23 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       // normal response, where quad derivatives can create square stipple.
       float softGround=(1.-rock)*(1.-smoothstep(.08,.45,slope))*(1.-snow*.65);
       float fineNormalFade=mix(1.,1.-smoothstep(.22,.90,pixelWorld*26.),softGround);
-      float bump=((grain-.5)*.015*microFade*mix(1.,.65,softGround)+(fine-.5)*.003*fineFade*mix(1.,.25,softGround)*fineNormalFade+strata*.007*microFade*rock+((sediment-.5)*.024+(fissures-.5)*.008)*cliff*microFade+materialBump*mix(1.,.30,softGround)-fault*.011)*(1.-sandMask*.78)*(1.-snow*.56)+sandMask*sandRipple*.00065;
+      // A high-contrast thresholded fault field belongs in pigment, not in
+      // the derivative normal: its square noise-cell contours became artificial
+      // grooves on steep faces. Let the actual mesh shape the cliff and let
+      // the existing granite tile supply its fine microrelief.
+      float surfacePixel=max(length(dFdx(pWorld)),length(dFdy(pWorld)));
+      float rockNormalFade=1.-smoothstep(.023,.10,surfacePixel);
+      float proceduralBump=((surfaceGrain-.5)*.015*microFade*mix(1.,.65,softGround)+(fine-.5)*.003*fineFade*mix(1.,.25,softGround)*fineNormalFade)*(1.-cliff*.96);
+      float rockBump=materialBump*mix(1.,.30,softGround)*mix(1.,rockNormalFade*.72,cliff);
+      float bump=(proceduralBump+rockBump)*(1.-sandMask*.78)*(1.-snow*.56)+sandMask*sandRipple*.00065;
       bump=mix(bump,roadBump,roadBlend);
       vec3 q0=dFdx(pWorld),q1=dFdy(pWorld);
       vec3 r0=cross(q1,n),r1=cross(n,q0);
       float det=dot(q0,r0);
       if(abs(det)>.0000001){
         vec3 grad=(r0*dFdx(bump)+r1*dFdy(bump))/det;
-        n=normalize(n-grad*min(1.,.34/max(.001,length(grad))));
+        float normalLimit=mix(.34,.10,cliff);
+        n=normalize(n-grad*min(1.,normalLimit/max(.001,length(grad))));
       }
       vec3 sun=lightDirection;
       float lit=max(0.,dot(n,sun));
@@ -540,15 +571,21 @@ export function createStrategyTerrain(mask:ImageData,width:number,height:number,
       vec3 snowTint=mix(landTint,vec3(1.04,.99,.96),snow*.76*warmGrade);
       vec3 painted=base*snowTint;
       if(boundaryOpacity>.001){
-        vec2 line=texture2D(boundaryMap,mapUV).rg;
+        vec3 line=texture2D(boundaryMap,mapUV).rgb;
         // On close relief, ink is painted directly onto the visible slope,
         // not a second raised mesh. The double line remains distinguishable
         // on pale rock and dark forest soil without resembling a road.
         float margin=smoothstep(.04,.86,line.r)*boundaryOpacity;
         float core=smoothstep(.05,.87,line.g)*boundaryOpacity;
-        painted=mix(painted,painted*.51+vec3(.065,.042,.026),margin*.54);
-        vec3 ink=mix(vec3(.53,.37,.24),vec3(.72,.55,.34),smoothstep(.10,.46,luma(painted)));
-        painted=mix(painted,ink*landTint,core*.52);
+        float steep=smoothstep(.14,.50,slope);
+        painted=mix(painted,painted*.67+vec3(.085,.025,.034),margin*.45);
+        // Muted wine-red ink on dark rock; deeper oxblood on pale fields.
+        // Only the actual source dots receive a stronger mark, and on steep
+        // terrain the mark fades into the fine line instead of stretching.
+        vec3 ink=mix(vec3(.58,.32,.29),vec3(.43,.17,.18),smoothstep(.20,.62,luma(painted)));
+        painted=mix(painted,ink*landTint,core*mix(.64,.44,steep));
+        float sourceDot=smoothstep(.05,.72,line.b)*boundaryOpacity*(1.-steep*.92);
+        painted=mix(painted,ink*landTint,sourceDot*.66);
       }
       float cameraRange=length(cameraPosition-pWorld);float haze=smoothstep(26.,140.,cameraRange)*.075;painted=mix(painted,vec3(.43,.48,.47)*landTint,haze);gl_FragColor=vec4(atmosphericColor(painted,pWorld),shoreCoverage);
       // The palette above is authored in display-space for a muted, tactile atlas.
@@ -1012,39 +1049,53 @@ float waveFbm(vec2 p){return waveNoise2(p)*.57+waveNoise2(p*2.11+11.4)*.29+waveN
       float phase=fract(time*.12*waves),phaseB=fract(phase+.5),blend=1.-abs(phase*2.-1.);
       // Two overlapping advection phases keep the visible current continuous.
       vec2 flowA=p*5.-drift*phase*3.0,flowB=p*5.-drift*phaseB*3.0;
-      vec2 flow=p*5.+vec2(time*.19,-time*.08)*waves;
-      float broad=mix(fbm(flowB),fbm(flowA),blend),fine=mix(noise2(p*23.-drift*phaseB*7.5),noise2(p*23.-drift*phase*7.5),blend);
-      vec3 n=normalize(vec3(nWorld.x*.12,1.,nWorld.z*.12)+vec3((broad-.5)*.095,0.,(fine-.5)*.065)*detail*waves);
-      vec3 eye=normalize(cameraPosition-pWorld);
-      float glint=pow(max(0.,dot(n,normalize(lightDirection+eye))),22.);
-      float sky=pow(1.-max(0.,dot(n,eye)),3.);
-      // Shallow dark-green freshwater, an irregular moving reflected sky
-      // and pale flecks of rapids where the real relief descends most steeply.
+      float broad=mix(fbm(flowB),fbm(flowA),blend);
+      vec2 fineA=p*19.-drift*phase*9.,fineB=p*19.-drift*phaseB*9.;
+      float fine=mix(noise2(fineB),noise2(fineA),blend);
       float bank=1.-smoothstep(.32,.85,mask);
-      float longRipples=fbm(vec2(p.x*7.+p.y*2.2,p.y*24.-time*.85*waves));
-      float foamLine=smoothstep(.67,.85,longRipples)*smoothstep(.36,.82,noise2(flow*.67))*detail*waves;
-      vec3 color=mix(vec3(.035,.13,.145),vec3(.11,.30,.31),smoothstep(.2,.82,broad)*(.55+.45*detail));
-      color=mix(color,vec3(.27,.43,.38),bank*(.36+.32*broad));
-      color+=vec3(.10,.17,.16)*foamLine*(.26+.74*bank);
-      // Local banks are shallow and reflect light unevenly. These small
-      // caustic and ripple patterns flow along the actual bank contours.
-      float bankSand=fbm(p*6.2+vec2(.7,1.8));color=mix(color,vec3(.24,.34,.22)*(.82+.32*bankSand),bank*.23);
-      float flowGlints=smoothstep(.68,.93,noise2(flow*2.8+vec2(-time*.15,time*.2)*waves))*detail*waves;
-      color+=vec3(.10,.16,.12)*flowGlints*(.19+.81*bank);
-      float rippleBank=pow(max(0.,sin(mask*17.+fbm(flow)*4.-time*1.2*waves)),10.)*bank*detail*waves;
-      color+=vec3(.12,.17,.15)*rippleBank*.32;
-      // Smooth, broken wind ripples use a continuous world-space phase.
-      // Do not rotate the phase per-pixel at the bank: that caused moire
-      // when the source mask normal changed across adjacent texels.
-      float currentPhase=dot(p,vec2(7.2,18.2))+fbm(p*2.1)*5.8-time*.81*waves;
-      float flowAA=1.-smoothstep(.58,2.6,px*21.);
-      float surfaceGlint=smoothstep(.65,.98,sin(currentPhase))*smoothstep(.28,.82,fbm(p*4.2-drift*phase))*flowAA*detail*waves;
-      color+=mix(vec3(.040,.074,.077),reflectionTint,.16)*surfaceGlint*(.48+.27*(1.-bank));
-      color*=1.+sin(currentPhase)*flowAA*detail*waves*.012;
-      color=mix(color,vec3(.38,.48,.45),sky*.32);
-      color+=reflectionTint*glint*reflectionPower*.24;
-      float rapids=smoothstep(.20,.66,length(fall))*smoothstep(.72,.95,fine)*detail*waves;
-      color=mix(color,vec3(.55,.67,.63),rapids*.38);
+      // Gentle dark body colour, not large moving teal paint blotches.
+      // Short broken ripples are resolved at high zoom and screen-filtered
+      // at distance; the source raster coverage is exactly untouched.
+      // Anisotropic, finite noise facets instead of periodic sine bands:
+      // each highlight has a dark shoulder and breaks at different lengths.
+      // Two cross-faded bounded phases advect the patches without accumulating
+      // an ever-growing spatial distortion from the varying downhill vector.
+      vec2 axis=vec2(.60,.80),across=vec2(-.80,.60);
+      vec2 axis2=vec2(-.86,.51),across2=vec2(-.51,-.86);
+      vec2 q=vec2(dot(p,axis)*19.,dot(p,across)*7.5)+vec2(noise2(p*6.2)*1.85,noise2(p*4.1)*1.3);
+      vec2 q2=vec2(dot(p,axis2)*40.,dot(p,across2)*14.)+vec2(13.2+fine*1.10,8.9+broad*.80);
+      vec2 v=vec2(dot(drift,axis)*7.,dot(drift,across)*2.5);
+      vec2 v2=vec2(dot(drift,axis2)*9.,dot(drift,across2)*3.);
+      vec2 a1=q-v*phase,b1=q-v*phaseB,a2=q2-v2*phase,b2=q2-v2*phaseB;
+      float n1=mix(noise2(b1),noise2(a1),blend);
+      float n2=mix(noise2(b2),noise2(a2),blend);
+      float delta1=n1-mix(noise2(b1+vec2(.46,0.)),noise2(a1+vec2(.46,0.)),blend);
+      float delta2=n2-mix(noise2(b2+vec2(.40,0.)),noise2(a2+vec2(.40,0.)),blend);
+      float aa1=1.-smoothstep(.52,1.8,max(fwidth(q.x),fwidth(q.y)));
+      float aa2=1.-smoothstep(.48,1.6,max(fwidth(q2.x),fwidth(q2.y)));
+      float ripplePacket=.32+.68*smoothstep(.22,.76,fine);
+      float ridge=smoothstep(.045,.24,delta1)*smoothstep(.32,.72,n1)*aa1*ripplePacket;
+      float trough=smoothstep(.043,.27,-delta1)*aa1*ripplePacket;
+      float smallRidge=smoothstep(.060,.28,delta2)*smoothstep(.36,.76,n2)*aa2;
+      float smallTrough=smoothstep(.045,.26,-delta2)*aa2;
+      float ripples=(delta1*aa1+.55*delta2*aa2)*waves;
+      vec3 n=normalize(vec3(nWorld.x*.075+delta1*aa1*.14*waves,1.,nWorld.z*.075+delta2*aa2*.11*waves));
+      vec3 eye=normalize(cameraPosition-pWorld);
+      float fresnel=pow(1.-max(0.,dot(n,eye)),3.);
+      float glint=pow(max(0.,dot(n,normalize(lightDirection+eye))),24.);
+      vec3 color=mix(vec3(.038,.129,.137),vec3(.105,.230,.226),broad);
+      // Muted shallow bed; irregular bank pigment is stable, not a travelling
+      // reflection stripe. No feedback into waterline or elevation.
+      float bed=fbm(p*8.9+vec2(.7,1.8));
+      vec3 shallow=mix(vec3(.13,.235,.192),vec3(.205,.300,.226),bed);
+      color=mix(color,shallow,bank*.48);
+      color=mix(color,mix(vec3(.22,.32,.34),reflectionTint,.26),fresnel*.31);
+      vec3 skyLight=mix(vec3(.18,.30,.33),reflectionTint,.50);
+      color*=1.-waves*(trough*.135+smallTrough*.075);
+      color+=skyLight*reflectionPower*waves*(ridge*.165+smallRidge*.105)*(.72+.28*fresnel);
+      color+=skyLight*glint*reflectionPower*(.035+.026*ripples);
+      float rapids=smoothstep(.20,.66,length(fall))*smoothstep(.68,.91,fine)*ridge*detail*waves;
+      color=mix(color,vec3(.43,.56,.52),rapids*.22);
       color*=1.-terrainShadow(mapUV,pWorld.y,lightDirection,worldSize)*.27;
       gl_FragColor=vec4(atmosphericColor(color*waterTint,pWorld),smoothstep(.13,.75,mask));
     }

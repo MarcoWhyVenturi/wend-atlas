@@ -17,7 +17,7 @@ with sync_playwright() as p:
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:errors.append(f'{r.status} {r.url}') if r.status>=400 and 'favicon' not in r.url else None)
  page.goto(f'http://127.0.0.1:{s.server_port}/?mode=2d&lang=en',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden')
  page.locator('#brand').click();page.locator('[data-action=model-gallery]').click()
- gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible');assert gallery.locator('.model-index-card').count()==66
+ gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible');assert gallery.locator('.model-index-card').count()==70
  gallery.locator('[data-model-index-filter=landmarks]').click();assert gallery.locator('.model-index-card').count()==41
  for lang in ['uk','ru','en']:
   gallery.locator(f'[data-model-index-lang={lang}]').click()

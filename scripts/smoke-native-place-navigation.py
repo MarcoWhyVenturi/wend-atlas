@@ -35,9 +35,19 @@ with sync_playwright() as p:
   if z is not None: wait_zoom(z)
   d=assert_marker(id);checks.append({'step':step,'id':id,'coords':page.locator('#coordsText').inner_text(),'zoom':page.locator('#zoomText').inner_text(),'marker':d,'link':link});save();print('PASS',step,checks[-1]['coords'],checks[-1]['zoom'],flush=True)
  def share(id,expected,m,z=None):
-  page.locator('#openPhoto').click();page.locator('#photoShare').click();link=page.locator('#photoLink').input_value();q=parse_qs(urlparse(link).query);v=list(map(float,q['view'][0].split(',')))
+  page.locator('#openPhoto').click()
+  # The full-width 2D studio may have a lower source-pixel cap. Its share
+  # must represent the actual visible camera, then return to the old zoom.
+  expected_photo=z
+  if m=='2d' and z is not None:
+   page.wait_for_function("document.querySelector('.wend-world-render').clientWidth===innerWidth")
+   page.wait_for_timeout(350)
+   limit=float(page.locator('.wend-world-render').get_attribute('data-max-zoom'))
+   expected_photo=min(z,limit);wait_zoom(round(expected_photo*100))
+   assert float(page.locator('.wend-world-render').get_attribute('data-flat-raster-stretch'))<=.971
+  page.locator('#photoShare').click();link=page.locator('#photoLink').input_value();q=parse_qs(urlparse(link).query);v=list(map(float,q['view'][0].split(',')))
   assert q['mode']==[m] and q['entry']==[id] and abs(v[0]-expected[0])<=.000051 and abs(v[1]-expected[1])<=.000051,(q,expected)
-  if z is not None:assert abs(v[2]-z)<.011,(v,z)
+  if expected_photo is not None:assert abs(v[2]-expected_photo)<.011,(v,expected_photo)
   page.keyboard.press('Escape');page.locator('#photoBar').wait_for(state='hidden');return link
  def travel(id,expected,z,step):page.locator('[data-action=focus]').click();state(step,id,expected,z)
  def maxzoom():

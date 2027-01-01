@@ -37,7 +37,7 @@ export function createBoundaryLines(width:number,height:number,elevation:(x:numb
    const material=new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,toneMapped:false,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
    const mesh=new THREE.Mesh(geometry,material);mesh.renderOrder=order;group.add(mesh);return mesh
  }
- const shadow=makeRibbon(.036,.036,'#39302a',4),core=makeRibbon(.014,.041,'#906a55',5)
+ const shadow=makeRibbon(.029,.036,'#46272b',4),core=makeRibbon(.013,.041,'#aa5047',5)
  // The close view uses a registered, projected cartographic annotation on
  // the actual terrain surface. This avoids a floating ribbon over high-LOD
  // cliffs while keeping the exact 872 source edges and distant geometry.
@@ -48,7 +48,14 @@ export function createBoundaryLines(width:number,height:number,elevation:(x:numb
   for(const [ia,ib] of edges){const a=points[ia],b=points[ib];ctx.moveTo(a[0]*canvas.width,a[1]*canvas.height);ctx.lineTo(b[0]*canvas.width,b[1]*canvas.height)}
   ctx.stroke()
  }
- draw('#ff0000',2.25);draw('#ffff00',1.05)
+ // A thin red-ink connector and stronger dots at the exact original
+ // author points read as a political annotation, not an ochre dirt trail.
+ draw('#ff0000',1.45);draw('#ffff00',.72)
+ // Independent blue channel lets the shader suppress dots on steep cliffs
+ // where projected circles would otherwise stretch into bright streaks.
+ ctx.globalCompositeOperation='lighter';ctx.fillStyle='#0000ff';ctx.beginPath()
+ for(const [x,y] of points){ctx.moveTo(x*canvas.width+.82,y*canvas.height);ctx.arc(x*canvas.width,y*canvas.height,.82,0,Math.PI*2)}
+ ctx.fill();ctx.globalCompositeOperation='source-over'
  const projection=new THREE.CanvasTexture(canvas);projection.flipY=false;projection.colorSpace=THREE.NoColorSpace;projection.minFilter=THREE.LinearMipmapLinearFilter;projection.magFilter=THREE.LinearFilter;projection.anisotropy=4
  function setZoom(zoom:number,enabled:boolean){
   const blend=THREE.MathUtils.smoothstep(zoom,6.5,10.5)

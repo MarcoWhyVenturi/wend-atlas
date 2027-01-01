@@ -1,7 +1,7 @@
 import type {Lang} from './data'
 export type CollectionEntry={id:string;category:'ship'|'animal'|'bird'|'wagon';index:number;deer?:boolean;species?:import('./scene-fauna').FaunaSpecies;title:Record<Lang,string>;description:Record<Lang,string>}
 const L=(en:string,ru:string,uk:string)=>({en,ru,uk})
-export const collectionEntries:CollectionEntry[]=[
+const originalCollectionEntries:CollectionEntry[]=[
  {id:'longship',category:'ship',index:0,title:L('Clinker longship','Клинкерная ладья','Клінкерська ладдя'),description:L('A slender open hull of overlapping planks, a square sail and a bank of oars. Its rigging and canvas move with the wind.','Стройная открытая ладья с обшивкой из досок внахлест, прямым парусом и рядами весел. Снасти и полотно движутся на ветру.','Струнка відкрита ладдя з дошками внапуск, прямим вітрилом і рядами весел. Снасті й полотно рухаються на вітрі.')},
  {id:'cog',category:'ship',index:1,title:L('Merchant cog','Торговый когг','Торговий ког'),description:L('A broad-hulled merchant ship with a raised stern and a heavy square sail.','Широкое торговое судно с высокой кормой и тяжелым прямым парусом.','Широке торгове судно з високою кормою та важким прямим вітрилом.')},
  {id:'carrack',category:'ship',index:2,title:L('Ocean carrack','Океанская каракка','Океанська карака'),description:L('A tall three-masted ship with several decks and a full rig. Its sails and pennants ripple in the wind.','Высокое трехмачтовое судно с несколькими палубами и полным такелажем. Паруса и вымпелы колышутся на ветру.','Високе трищоглове судно з кількома палубами й повним такелажем. Вітрила та вимпели майорять на вітрі.')},
@@ -16,8 +16,18 @@ export const collectionEntries:CollectionEntry[]=[
  {id:'cargo-wagon',category:'wagon',index:1,title:L('Open cargo wagon','Открытая грузовая повозка','Відкритий вантажний віз'),description:L('Sacks rest inside an open wooden wagon with timber side boards, iron-rimmed wheels and a horse in harness.','Мешки лежат в открытой повозке с деревянными бортами и колесами с железными ободами; в упряжи — лошадь.','Мішки лежать у відкритому возі з дерев’яними бортами та колесами із залізними ободами; у запрягу — кінь.')},
 
 ]
+/** The new ambient species are directly inspectable on the physical map. The original
+ * twelve-card gallery stays intact until actual rendered preview masters are supplied. */
+export const ambientFaunaEntries:CollectionEntry[]=[
+ {id:'boar',category:'animal',index:0,species:'boar',title:L('Wild boar','Дикий кабан','Дикий кабан'),description:L('A compact forest animal foraging in the undergrowth. Small family groups alternate purposeful steps and rooting pauses.','Лесной зверь с плотным корпусом. Небольшие семейные группы перемещаются по подлеску и останавливаются на поиски пищи.','Лісовий звір із кремезним тулубом. Невеликі родинні групи рухаються підліском і зупиняються для пошуку їжі.')},
+ {id:'camel',category:'animal',index:0,species:'camel',title:L('Desert camel','Пустынный верблюд','Пустельний верблюд'),description:L('A tall, slow-striding desert animal. Loose groups follow the arid steppe rather than temperate woods or snow.','Высокое пустынное животное с размеренным шагом. Небольшие группы держатся засушливых степей, а не лесов и снегов.','Висока пустельна тварина з неквапливим кроком. Невеликі групи тримаються посушливих степів, а не лісів і снігів.')},
+ {id:'bear',category:'animal',index:0,species:'bear',title:L('Woodland bear','Лесной медведь','Лісовий ведмідь'),description:L('A solitary animal with a heavy, rolling gait in sheltered northern and wooded ranges.','Одиночный зверь с тяжелой, покачивающейся походкой в укромных северных и лесных местах.','Самітний звір із важкою, розміреною ходою в затишних північних і лісових місцях.')},
+ {id:'snowcat',category:'animal',index:0,species:'snowcat',title:L('Snow leopard','Снежный барс','Сніговий барс'),description:L('A solitary highland cat with a long balancing tail. It keeps to cold, sheltered alpine ground.','Одиночная горная кошка с длинным хвостом для равновесия. Держится холодных и защищенных высокогорных участков.','Самітна гірська кішка з довгим хвостом для рівноваги. Тримається холодних і захищених високогірних ділянок.')},
+]
+export const collectionEntries=[...originalCollectionEntries,...ambientFaunaEntries]
+export const inspectableFaunaEntries=collectionEntries
 export const collectionWords={
- en:{title:'The living collection',sub:'Twelve animated 3D models',ship:'Ships',animal:'Land animals',bird:'Birds',wagon:'Merchant wagons',play:'Play movement',pause:'Pause movement',motion:'Articulated animation',note:''},
- ru:{title:'Живая коллекция',sub:'Двенадцать анимированных 3D-моделей',ship:'Корабли',animal:'Наземные животные',bird:'Птицы',wagon:'Торговые повозки',play:'Включить движение',pause:'Остановить движение',motion:'Суставная анимация',note:''},
- uk:{title:'Жива колекція',sub:'Дванадцять анімованих 3D-моделей',ship:'Кораблі',animal:'Наземні тварини',bird:'Птахи',wagon:'Торгові вози',play:'Увімкнути рух',pause:'Зупинити рух',motion:'Суглобова анімація',note:''},
+ en:{title:'The living collection',sub:'Sixteen animated 3D models',ship:'Ships',animal:'Land animals',bird:'Birds',wagon:'Merchant wagons',play:'Play movement',pause:'Pause movement',motion:'Articulated animation',note:''},
+ ru:{title:'Живая коллекция',sub:'Шестнадцать анимированных 3D-моделей',ship:'Корабли',animal:'Наземные животные',bird:'Птицы',wagon:'Торговые повозки',play:'Включить движение',pause:'Остановить движение',motion:'Суставная анимация',note:''},
+ uk:{title:'Жива колекція',sub:'Шістнадцять анімованих 3D-моделей',ship:'Кораблі',animal:'Наземні тварини',bird:'Птахи',wagon:'Торгові вози',play:'Увімкнути рух',pause:'Зупинити рух',motion:'Суглобова анімація',note:''},
 } as const

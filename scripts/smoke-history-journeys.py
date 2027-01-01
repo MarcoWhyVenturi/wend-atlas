@@ -86,6 +86,13 @@ try:
         panel.locator('[data-tour-action=next]').click()
         chapter('Staden Refuge records')
         coords(55.442375,28.587319)
+        assert panel.locator('.journey-note').count()==0
+        notes=panel.locator('.historical-episode .source-section')
+        assert notes.locator('p').count()==1 and not notes.locator('p').is_visible()
+        notes.locator('summary').click()
+        assert notes.locator('p').is_visible() and 'thematic exploration' in notes.locator('p').inner_text()
+        notes.locator('summary').click()
+        print('PASS: chronicle is immersive and methodology remains accessible in source notes',flush=True)
         if os.getenv('WEND_HISTORY_PROOF'):
             page.wait_for_timeout(300)
             page.screenshot(path=str(Path(os.environ['WEND_HISTORY_PROOF'])/f'history-event-{mode}.png'))

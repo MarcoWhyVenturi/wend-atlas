@@ -1,5 +1,5 @@
 {
-  "version": "0.176.0",
+  "version": "0.224.0",
   "visualReference": "https://www.behance.net/gallery/260300675/THE-COLLAPSE-THE-NEW-ORDER",
   "method": "Full-color regional paintings, including the original v0.50 painterly revision and individually reviewed new composition studies and color restyles based on the author’s cartographic and painterly references. Source map and heraldic symbols remain unchanged.",
   "artworks": [
@@ -1266,29 +1266,30 @@
       "path": "pantheon/haavil.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "449a6bb1c1acf888fc9fee80fe0ee62f3b62a336eb4d47b6a2a202e0541514e3",
-      "bytes": 253198,
+      "sha256": "49a0833f38b9b532416188bfbdfa9382565f6aebbae9268901cf5e7492b7aac9",
+      "bytes": 257456,
       "originalColorSha256": "ecb4f267b3b8f557362e7c7ff4d082a3571f17cd663c0617af16b75fa0ed679e",
-      "previousSha256": "3b10a88f3e44081dd421c73bdefc7670475f2f064e30b0f0857996daf6850fef",
+      "previousSha256": "449a6bb1c1acf888fc9fee80fe0ee62f3b62a336eb4d47b6a2a202e0541514e3",
       "thumbnail": {
         "path": "pantheon/thumbs/haavil.webp",
         "width": 448,
         "height": 560,
-        "sha256": "c7d1d96e6b0636619a6a3784b638feccbf87eecfd114e3c25b9494b120801600",
-        "bytes": 45376,
-        "previousSha256": "68ef96c2f1799a0218a077808ef026656a88a99644d5160160bde607ed34aeac"
+        "sha256": "1cb477fb76712e7dce9dc9e2a89506f5e2c5672bdd2ec9a07879d22dbbe153e3",
+        "bytes": 73166,
+        "previousSha256": "c7d1d96e6b0636619a6a3784b638feccbf87eecfd114e3c25b9494b120801600"
       },
       "previousColorRevisions": [
         "563c0a5b4955b053609789168cf0a86731801a8fb9f891f1c99151b2140a1dca",
-        "cd14d86559c7f9aabdbbfbe79e74181f47f40d5f27f2103d48b55da903c1542e"
+        "cd14d86559c7f9aabdbbfbe79e74181f47f40d5f27f2103d48b55da903c1542e",
+        "3b10a88f3e44081dd421c73bdefc7670475f2f064e30b0f0857996daf6850fef"
       ],
-      "revision": "0.176.0",
+      "revision": "0.216.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "redrawn open palm with five distinct digits; style aligned"
+      "revisionNote": "Distinct facial structure and direction of gaze; original divine symbols, costume, palette and role preserved; visible finger anatomy reviewed."
     },
     {
       "id": "harmaront",
@@ -1326,29 +1327,30 @@
       "path": "pantheon/hel-naren.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "8c8a334a11ca2db1e655f18a6a4dfa18125b3e611c4b91deedfa64feb4ebc289",
-      "bytes": 291042,
+      "sha256": "afb9077eedf864da533cc309c39175317c9fc8a188d3b4d4d46b00810a3d16bd",
+      "bytes": 303854,
       "originalColorSha256": "ebe1bfdbc0bcb8cb8456108f3ddc5f32c85a8ca536c6d16b80e21b55823d472a",
-      "previousSha256": "429a0c12c3881968b8d1d0fe118b73a69e6bb7fb9562c0f5b5d260e67214d623",
+      "previousSha256": "8c8a334a11ca2db1e655f18a6a4dfa18125b3e611c4b91deedfa64feb4ebc289",
       "thumbnail": {
         "path": "pantheon/thumbs/hel-naren.webp",
         "width": 448,
         "height": 560,
-        "sha256": "32cc8f4e5f64a527ed112943d7c665df6c8f15bb336a61529abe1bab88e32e3f",
-        "bytes": 49254,
-        "previousSha256": "79f6b6e366ec861ac6d6d29759d5d2464896dd275ac5ea703af3a85aab062c92"
+        "sha256": "e7b0c191889097d3b162b3a8544bf6ac9cca3bb4aa5861d72683a87a4a30c464",
+        "bytes": 79918,
+        "previousSha256": "32cc8f4e5f64a527ed112943d7c665df6c8f15bb336a61529abe1bab88e32e3f"
       },
       "previousColorRevisions": [
         "7c1247252a12092c7613b20443750bd88c807256b3d0c53c3f3d06fbff7df077",
-        "24f97a77877255183434b11c44e093e573283f9268cb80c45f88b36ea7483422"
+        "24f97a77877255183434b11c44e093e573283f9268cb80c45f88b36ea7483422",
+        "429a0c12c3881968b8d1d0fe118b73a69e6bb7fb9562c0f5b5d260e67214d623"
       ],
-      "revision": "0.176.0",
+      "revision": "0.219.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Square jaw, brow and forward gaze distinguish the warrior; existing weathered face and sword grip visually checked."
     },
     {
       "id": "hetvik",
@@ -1356,29 +1358,30 @@
       "path": "pantheon/hetvik.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "b3a40d19b8a1b55c488716511c7ccdb3a3627b923b7a858a91f656cf5bf5f2e9",
-      "bytes": 292956,
+      "sha256": "b9c8e86928be7097d041763cf3bc01614104d8ac7e7dc64efa8ea270c8cd6f75",
+      "bytes": 280776,
       "originalColorSha256": "b5a6bedc73f1b2098dd9b56291498f56d98e174ba4160bf4b32fd11a4650a334",
-      "previousSha256": "31c5943ea1799ba81b79319a81d7fd322022b331ee78112584833958ef75244a",
+      "previousSha256": "b3a40d19b8a1b55c488716511c7ccdb3a3627b923b7a858a91f656cf5bf5f2e9",
       "thumbnail": {
         "path": "pantheon/thumbs/hetvik.webp",
         "width": 448,
         "height": 560,
-        "sha256": "e6b893a27d56d29bb9dd9542227bb1189a782fc76aff542bfaff254651262d00",
-        "bytes": 50044,
-        "previousSha256": "b30f55e4721605c675d80d3177596d285c634903a7201bf610cc9e119471f424"
+        "sha256": "f5845c257af4dbf106a9961c0ee422119f3a3ed972c98d6453cd7a27aa984378",
+        "bytes": 82126,
+        "previousSha256": "e6b893a27d56d29bb9dd9542227bb1189a782fc76aff542bfaff254651262d00"
       },
       "previousColorRevisions": [
         "a099f07b8ca8e1c0234589abcfb3333ead624666f3fb301887338787686abfff",
-        "b339dde872e6ad4002c854857363d544ab92cd12953ade8887b23a25cf4bf1c8"
+        "b339dde872e6ad4002c854857363d544ab92cd12953ade8887b23a25cf4bf1c8",
+        "31c5943ea1799ba81b79319a81d7fd322022b331ee78112584833958ef75244a"
       ],
-      "revision": "0.176.0",
+      "revision": "0.216.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Distinct facial structure and direction of gaze; original divine symbols, costume, palette and role preserved; visible finger anatomy reviewed."
     },
     {
       "id": "idrian",
@@ -1386,29 +1389,30 @@
       "path": "pantheon/idrian.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "9e57d4f7378eaf49a84e54bede1d9b1df63b6e14852c6abf5ba8690c06eca547",
-      "bytes": 327554,
+      "sha256": "337c4d1c7f3aafbfd45341ea4765317b6c57487c00fced52cce5bd03cff412c1",
+      "bytes": 276766,
       "originalColorSha256": "96426da5d659276756935a9b653b506f7d87a0ff57d61bee9c73e6617174deca",
-      "previousSha256": "ecf6204b86587875b427ce106f0916b324e80ff549316107f227aaa3400e184b",
+      "previousSha256": "9e57d4f7378eaf49a84e54bede1d9b1df63b6e14852c6abf5ba8690c06eca547",
       "thumbnail": {
         "path": "pantheon/thumbs/idrian.webp",
         "width": 448,
         "height": 560,
-        "sha256": "0ab3618374d5529fb60a6a9b4be556555b5fb7dd0ce1cee93d4354f95974836f",
-        "bytes": 56990,
-        "previousSha256": "2198b6094ba57c2b1deadc843c0f4e6c4c782120f31a268631ae61c7050a62d7"
+        "sha256": "5884bedfbb426ad8e655eb4927159a26bc01eefb8fdf933010c9ef83c17ed437",
+        "bytes": 86574,
+        "previousSha256": "0ab3618374d5529fb60a6a9b4be556555b5fb7dd0ce1cee93d4354f95974836f"
       },
       "previousColorRevisions": [
         "babbdd6f6261080a0f3bdd121f2915cf0181feb5abab2322d1e0c3e0b604efbb",
-        "787d4fd0580618acc4cf6795724d22fe9a49e40330fc3999d781cb3435d0fc65"
+        "787d4fd0580618acc4cf6795724d22fe9a49e40330fc3999d781cb3435d0fc65",
+        "ecf6204b86587875b427ce106f0916b324e80ff549316107f227aaa3400e184b"
       ],
-      "revision": "0.176.0",
+      "revision": "0.216.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Distinct facial structure and direction of gaze; original divine symbols, costume, palette and role preserved; visible finger anatomy reviewed."
     },
     {
       "id": "iovl",
@@ -1416,29 +1420,30 @@
       "path": "pantheon/iovl.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "e227e83cfc06c9403369188676dbccf322e4bc3143006412b9e15f5e359d314d",
-      "bytes": 383098,
+      "sha256": "a02bfb4876e9bfb3ef8f2b169334cd5570295fb5e72fb17aa8350b3bd0656e31",
+      "bytes": 336544,
       "originalColorSha256": "e5e72134c3503f1397a1a4d3f7813291f0e7d1407a1a21800a971309949291e7",
-      "previousSha256": "47234ba00acba908af8e03ca5445fe577e63457d559d7ab042adef35672ffa3e",
+      "previousSha256": "e227e83cfc06c9403369188676dbccf322e4bc3143006412b9e15f5e359d314d",
       "thumbnail": {
         "path": "pantheon/thumbs/iovl.webp",
         "width": 448,
         "height": 560,
-        "sha256": "971545b649560b2552791f65cec311563c3b79b0075687d1a460bfedf1aef3ec",
-        "bytes": 67074,
-        "previousSha256": "5e9febd902a2d0ffb97b37480051a815217ebd0c65fd3c637d107583fb9657a7"
+        "sha256": "efca74de6faa7c33ae93f219c4bd40985157db87ca1f865f07edf9df2f5740c4",
+        "bytes": 101160,
+        "previousSha256": "971545b649560b2552791f65cec311563c3b79b0075687d1a460bfedf1aef3ec"
       },
       "previousColorRevisions": [
         "ea5f00a8bdb733d2c87035f256545502ffaec764fe298e649afeca3484aafc5c",
-        "e041fa8be6129356e0e4f89b164b686445aadf947f848e0bc1b4c47ad9d473f1"
+        "e041fa8be6129356e0e4f89b164b686445aadf947f848e0bc1b4c47ad9d473f1",
+        "47234ba00acba908af8e03ca5445fe577e63457d559d7ab042adef35672ffa3e"
       ],
-      "revision": "0.176.0",
+      "revision": "0.219.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Rounder elder face, open smile and direct gaze; original healing symbols and both hands visually checked."
     },
     {
       "id": "laafel",
@@ -1446,29 +1451,30 @@
       "path": "pantheon/laafel.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "b9def80edfb3dd88530aef72be072f113be1dee0b05df4728e914297bb873951",
-      "bytes": 308122,
+      "sha256": "1c82701376cf4e682c3c457f2eb63ac76d2e95fd6808791d970f4720e30f5a3c",
+      "bytes": 298190,
       "originalColorSha256": "e27fa1070ebf24cca21a8ad53084dcb482a3a96954f9a56a5e3792ac178fcc9a",
-      "previousSha256": "fa1f8bf0dfce5ef11d2445a170392ad985344657a96690a3cdc8f34650da5c26",
+      "previousSha256": "b9def80edfb3dd88530aef72be072f113be1dee0b05df4728e914297bb873951",
       "thumbnail": {
         "path": "pantheon/thumbs/laafel.webp",
         "width": 448,
         "height": 560,
-        "sha256": "e0ef9c190ee7ba7d25d8d8c5bc201987aef1d199d124ba43852b661672cd2bf9",
-        "bytes": 54218,
-        "previousSha256": "3c63eaffc8fcace356a6b9ca9d1d8740745eba1934e814a8e67b24b14a523829"
+        "sha256": "0d7eb7993c964bfa64e5810f83cd6c0e62849df4e41c8bd998c8e8319d60f6b5",
+        "bytes": 84768,
+        "previousSha256": "e0ef9c190ee7ba7d25d8d8c5bc201987aef1d199d124ba43852b661672cd2bf9"
       },
       "previousColorRevisions": [
         "0d785e6a8d414a098d841f1323b8ba94c195b0b0b58fd31b50b6129293e3144b",
-        "4825d175e945a10f18092acf1314909344e136d029de536fc13cca1024002e35"
+        "4825d175e945a10f18092acf1314909344e136d029de536fc13cca1024002e35",
+        "fa1f8bf0dfce5ef11d2445a170392ad985344657a96690a3cdc8f34650da5c26"
       ],
-      "revision": "0.176.0",
+      "revision": "0.216.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Distinct facial structure and direction of gaze; original divine symbols, costume, palette and role preserved; visible finger anatomy reviewed."
     },
     {
       "id": "merfaviel",
@@ -1476,29 +1482,30 @@
       "path": "pantheon/merfaviel.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "2bf2129f00a8422d8da4bf6cd06e921aa2c66efe22e8a690f8464b1fa7cb2399",
-      "bytes": 332914,
+      "sha256": "0c394291b30481a7b6ad6d05e3c37fb79489cfb4f503bf08e6975d8c57dcbaa4",
+      "bytes": 329486,
       "originalColorSha256": "726a52918eb5fa7a5075091d02049aa4fde810b5151e14069c51f08afb8abd5b",
-      "previousSha256": "e83dd864facedabdc2c3567e500cdc038081eaed30edfa7bf5f2ad4a34314dd0",
+      "previousSha256": "2bf2129f00a8422d8da4bf6cd06e921aa2c66efe22e8a690f8464b1fa7cb2399",
       "thumbnail": {
         "path": "pantheon/thumbs/merfaviel.webp",
         "width": 448,
         "height": 560,
-        "sha256": "4a7259e0788683af1e5681d74fe047b948633b8b01f0524b4cb5afd1fbe3cd7d",
-        "bytes": 58854,
-        "previousSha256": "211cffaa92a7374f524b8426cafedc6dcb65c15bcd9232229be3090da2edb973"
+        "sha256": "5fe714152f4f0825e6cbc2432251e04dab6d32001ddc2f548add40de5b021b57",
+        "bytes": 92592,
+        "previousSha256": "4a7259e0788683af1e5681d74fe047b948633b8b01f0524b4cb5afd1fbe3cd7d"
       },
       "previousColorRevisions": [
         "809c8d06f3565fd7ba13d5f0a10f1104d57b0147ca013a9f1cc454937ad59cee",
-        "bee7d1aa5cecd60fae1c9de142eebca2f6baf954b50a29b4572a690a5927ea97"
+        "bee7d1aa5cecd60fae1c9de142eebca2f6baf954b50a29b4572a690a5927ea97",
+        "e83dd864facedabdc2c3567e500cdc038081eaed30edfa7bf5f2ad4a34314dd0"
       ],
-      "revision": "0.176.0",
+      "revision": "0.219.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Angular elder face, narrowed eyes directed at the book, distinct beard contour; fingers on page and supporting hand visually checked."
     },
     {
       "id": "near-horror",
@@ -1536,29 +1543,30 @@
       "path": "pantheon/neil.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "31d3422b2ad50acf7f9a233f918b8488fca1e857508dbefde197ab44a47262d6",
-      "bytes": 306186,
+      "sha256": "8378f2845281d9ff11317df2b8290d0a64dd1101f2d83fd035e09c3ef231419b",
+      "bytes": 311934,
       "originalColorSha256": "c67e6c3964f9e36108eaf1f74810cedd841f2f26bf182f3d7806966259daa385",
-      "previousSha256": "a841fdf282ac01f1ddd3412477332887d929870f74eeb62bebe8baefa959f179",
+      "previousSha256": "31d3422b2ad50acf7f9a233f918b8488fca1e857508dbefde197ab44a47262d6",
       "thumbnail": {
         "path": "pantheon/thumbs/neil.webp",
         "width": 448,
         "height": 560,
-        "sha256": "ffbb59dc255356cf0000fd3f15030d070cb9e09c858620a2b907c4b070fd1a13",
-        "bytes": 58240,
-        "previousSha256": "cf44f41e7d0545c51add0051e661ec83b687de970ef91e9f75bcebc0820de311"
+        "sha256": "dc4bd77d6cce7b3ca502ed6a6fecff7541f36416499d81b3c2ad739abe21750c",
+        "bytes": 87600,
+        "previousSha256": "ffbb59dc255356cf0000fd3f15030d070cb9e09c858620a2b907c4b070fd1a13"
       },
       "previousColorRevisions": [
         "cc27e887140209a2184c9d027dc478b25ee2db36918c3f1d26c4116a0262d8c1",
-        "60c43c62031aef2bf855c4d617ae73d6a2e7d11962edc4010ecc3cb46f577771"
+        "60c43c62031aef2bf855c4d617ae73d6a2e7d11962edc4010ecc3cb46f577771",
+        "a841fdf282ac01f1ddd3412477332887d929870f74eeb62bebe8baefa959f179"
       ],
-      "revision": "0.176.0",
+      "revision": "0.216.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Distinct facial structure and direction of gaze; original divine symbols, costume, palette and role preserved; visible finger anatomy reviewed."
     },
     {
       "id": "nera",
@@ -1626,29 +1634,30 @@
       "path": "pantheon/vetras.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "843a5540374e7bf86dc37598769e3840d5321460814ba82dbcc832a1334c450b",
-      "bytes": 300442,
+      "sha256": "82b5e57fa3cd3dff2f8cc56e7df93a8cb9f6f14c63c5b754d4bfc9d61d7a4564",
+      "bytes": 334560,
       "originalColorSha256": "5a4190146e8211f72884321516d02b04ecc4b591897e14bedd94f886b849dbc6",
-      "previousSha256": "06e6e8716815042a1a3e700db010d0212f081bee27d5961fcc42fa6ece42ebc3",
+      "previousSha256": "843a5540374e7bf86dc37598769e3840d5321460814ba82dbcc832a1334c450b",
       "thumbnail": {
         "path": "pantheon/thumbs/vetras.webp",
         "width": 448,
         "height": 560,
-        "sha256": "5143f9c26b63591dc5569063446b779d48f2ac327dd0db027942cc10c8b390f4",
-        "bytes": 53004,
-        "previousSha256": "4e877d4c9afe4b8ebed333372049b5044f5e5886a0064dcad490bfc5f8e2fd90"
+        "sha256": "181dd3723cb98568746b0eea870507905ba2f1ec0ce055aedc761cb05d86491c",
+        "bytes": 91858,
+        "previousSha256": "5143f9c26b63591dc5569063446b779d48f2ac327dd0db027942cc10c8b390f4"
       },
       "previousColorRevisions": [
         "89335f4db70d807ec72e8c276906397b0ed86546702c745987ce7913f7199967",
-        "57946482f3eef5ccaffa596b0db8fd72fb222c6dd355151d2430e09d905939d9"
+        "57946482f3eef5ccaffa596b0db8fd72fb222c6dd355151d2430e09d905939d9",
+        "06e6e8716815042a1a3e700db010d0212f081bee27d5961fcc42fa6ece42ebc3"
       ],
-      "revision": "0.176.0",
+      "revision": "0.219.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Weathered angular features and wild expression; original magic and five visible digits checked."
     },
     {
       "id": "virvin",
@@ -1686,29 +1695,30 @@
       "path": "pantheon/vistr.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "45b11a8893347eb96e0b9bdaee2fd25ca8d2d8612a45e3c2ccf644d49c917dcd",
-      "bytes": 303202,
+      "sha256": "4a3881fa3de43451a0bb8e7d1a6c9519032e0ed8414d543dcb95a70d5e1e66c7",
+      "bytes": 346556,
       "originalColorSha256": "e691facd6cf6dd3d05aabcbc6f34cbeda053edf12c391b8bd610f000d3bf1f51",
-      "previousSha256": "d4f7168ff2f430ba24e72099cb5549d5e88943b3ffadbea83b0199b046d6c4f2",
+      "previousSha256": "45b11a8893347eb96e0b9bdaee2fd25ca8d2d8612a45e3c2ccf644d49c917dcd",
       "thumbnail": {
         "path": "pantheon/thumbs/vistr.webp",
         "width": 448,
         "height": 560,
-        "sha256": "383bc1b91fbb756c25fbccb288b506abc296c1b78200296765fc333eb3d61e72",
-        "bytes": 57922,
-        "previousSha256": "62a19592fa6b1f79ccf7ef8a188c4b0fdc0fa263f4bad904e8672114a7a575ef"
+        "sha256": "e3d31fc5c2c041d2f23e61c629fa959186e0c227b58160cb366bd8308cf5faed",
+        "bytes": 94738,
+        "previousSha256": "383bc1b91fbb756c25fbccb288b506abc296c1b78200296765fc333eb3d61e72"
       },
       "previousColorRevisions": [
         "050ede6711fbe534d735fbe18f3f798a600689860ef2d642648c5a34c234f3a4",
-        "3d127a649ad55395583e1f5cfd7678c9ae3ec1753ce8ba791482487258282a6c"
+        "3d127a649ad55395583e1f5cfd7678c9ae3ec1753ce8ba791482487258282a6c",
+        "d4f7168ff2f430ba24e72099cb5549d5e88943b3ffadbea83b0199b046d6c4f2"
       ],
-      "revision": "0.176.0",
+      "revision": "0.216.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Distinct facial structure and direction of gaze; original divine symbols, costume, palette and role preserved; visible finger anatomy reviewed."
     },
     {
       "id": "cartographer",
@@ -1716,21 +1726,22 @@
       "path": "narrative/portraits/cartographer.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "6f880b2f69ccd8f40d49eb833f9c7b5c0cfa4d0d6f1a2be1549ed276466f2177",
-      "bytes": 267306,
+      "sha256": "406c72ed4e2b7863cc942dbd6a70bb49de7dfa4bb64f52d15e61e6854cd09b6d",
+      "bytes": 297474,
       "originalColorSha256": "8b4156943c981293da3bc4404afc3f61e2a79688823bc2bc1a19c12d73a22385",
-      "previousSha256": "6e6bac4768d68717d465b717ad5b5613249f8a6ea05e5f83530c1acbb72db14a",
+      "previousSha256": "6f880b2f69ccd8f40d49eb833f9c7b5c0cfa4d0d6f1a2be1549ed276466f2177",
       "previousColorRevisions": [
         "24b0c607acd4c901117b51c3aabfcee7f7c891f1ad929c32daaaadc369d7d0f7",
-        "5fccfec4388ef5211beb301f4a51de6755d1482187998f2b27cf4bd08b2b5222"
+        "5fccfec4388ef5211beb301f4a51de6755d1482187998f2b27cf4bd08b2b5222",
+        "6e6bac4768d68717d465b717ad5b5613249f8a6ea05e5f83530c1acbb72db14a"
       ],
-      "revision": "0.176.0",
+      "revision": "0.207.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age and hairstyle; role, existing costume and composition preserved."
     },
     {
       "id": "carver",
@@ -1738,21 +1749,22 @@
       "path": "narrative/portraits/carver.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "9ee1237f91ce2a0b1058df85abfb605052929994637fec57789078dc971d9c93",
-      "bytes": 205514,
+      "sha256": "765c4ee543601fb3eb4cc8e4edfe4d07c0be69cb6c9b467d48d57da7e2f1e5f2",
+      "bytes": 241420,
       "originalColorSha256": "60f7a9cdd2b1dc778cacd48b0f68c7ba540d18139c19f7ecd2542b6d44b3333b",
-      "previousSha256": "7befa3f372577d956c82be65969ce496f434abf6cea4f24fb7ef4812a7fd8646",
+      "previousSha256": "9ee1237f91ce2a0b1058df85abfb605052929994637fec57789078dc971d9c93",
       "previousColorRevisions": [
         "0a476e92d73282491a70b476bdf7b470c2268a97dac12e84d670b2356b2871d1",
-        "3a5dfbae0306bf5de25e24b148f30f987af0548e96a93cc149b09071cd3fdf8e"
+        "3a5dfbae0306bf5de25e24b148f30f987af0548e96a93cc149b09071cd3fdf8e",
+        "7befa3f372577d956c82be65969ce496f434abf6cea4f24fb7ef4812a7fd8646"
       ],
-      "revision": "0.176.0",
+      "revision": "0.207.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age and hairstyle; role, existing costume and composition preserved."
     },
     {
       "id": "chronicler",
@@ -1760,21 +1772,22 @@
       "path": "narrative/portraits/chronicler.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "cc6973549b964954f22afc9211064df12ab6929f9646214a407c4dc07731f5d0",
-      "bytes": 249366,
+      "sha256": "814efcad5a9f56677a9feca3c995a22255aac8e7aab0f6c2b02bf8585274e439",
+      "bytes": 244338,
       "originalColorSha256": "8f1a48e3fc18a4622041b479a992be51705277de283c5a7ae842d55cd87f219f",
-      "previousSha256": "2ffb7c61f0d69c4bd76625a826b41696fa0f6a764409f181048e662d43dafb11",
+      "previousSha256": "cc6973549b964954f22afc9211064df12ab6929f9646214a407c4dc07731f5d0",
       "previousColorRevisions": [
         "8e4149442759724a4e0e003f94de448c9958ada37d5d7376c3b05969ac24f9b5",
-        "321a149e8874ec030ca7abe600820d29c95efbb2c6f5776c56704c9c297c4bab"
+        "321a149e8874ec030ca7abe600820d29c95efbb2c6f5776c56704c9c297c4bab",
+        "2ffb7c61f0d69c4bd76625a826b41696fa0f6a764409f181048e662d43dafb11"
       ],
-      "revision": "0.176.0",
+      "revision": "0.207.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age and hairstyle; role, existing costume and composition preserved."
     },
     {
       "id": "curator",
@@ -1782,21 +1795,22 @@
       "path": "narrative/portraits/curator.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "460c122c9cb5d774739c8f94bbdfe4e1c939a2f3a8103b9a9efc25d2dd843939",
-      "bytes": 299342,
+      "sha256": "fc39f6c53155a77d84c6e58b61eeea59edea48f468ed9963ad55f71227a74977",
+      "bytes": 333950,
       "originalColorSha256": "b515a547d9d4d8672b1ca90e77f2370bc2e20b11441a2642ec7e282b42edef3a",
-      "previousSha256": "d8a1a9648c6630a1959f69ad3ddafe9d4c3a2ec892d0fa62cf1b29a57cba2bc5",
+      "previousSha256": "460c122c9cb5d774739c8f94bbdfe4e1c939a2f3a8103b9a9efc25d2dd843939",
       "previousColorRevisions": [
         "0a2d5e00c2fe07630b5beaf85b802b449d1c9291c26273e34b11c3a773911d99",
-        "ce794b1e496d01d28bbbb39448b820b4447bcc3ec7a39494bdc2770f4b2518a1"
+        "ce794b1e496d01d28bbbb39448b820b4447bcc3ec7a39494bdc2770f4b2518a1",
+        "d8a1a9648c6630a1959f69ad3ddafe9d4c3a2ec892d0fa62cf1b29a57cba2bc5"
       ],
-      "revision": "0.176.0",
+      "revision": "0.211.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age, complexion and hairstyle; role, livery and composition preserved."
     },
     {
       "id": "dockmaster",
@@ -1804,22 +1818,23 @@
       "path": "narrative/portraits/dockmaster.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "60217f57f06472a676b3f6f95a19019dc16cb2fee3d131b647511520f20947a4",
-      "bytes": 256172,
+      "sha256": "9c6415a96cca1ec089dc1b210849992809d97d65a8622e342d11264bec8a7358",
+      "bytes": 307150,
       "originalColorSha256": "a4f4cf29eeaf91c0633cb1edd3dde7fa091a5cd0bd26030c58bbd6207b14639a",
-      "previousSha256": "203a7ff3aae65c73eef4b0f132434400c3d31f44cac270c5e31e8a4abf2eb3d8",
+      "previousSha256": "60217f57f06472a676b3f6f95a19019dc16cb2fee3d131b647511520f20947a4",
       "previousColorRevisions": [
         "59c71a6422da3e5428f4d66a36fc9b7afdd2c7e9f472b454c2f95d4fcdc6c56a",
         "b38d3c37223c8fb1b704c5d59000b46dfbb04822c80ba497defdc5ae5ebcaeb0",
-        "fbd40c7815f417a6ee57ab8dc0187dae168e1fbdf3fa7f470dd539ed1c0f41af"
+        "fbd40c7815f417a6ee57ab8dc0187dae168e1fbdf3fa7f470dd539ed1c0f41af",
+        "203a7ff3aae65c73eef4b0f132434400c3d31f44cac270c5e31e8a4abf2eb3d8"
       ],
-      "revision": "0.176.0",
+      "revision": "0.211.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age, complexion and hairstyle; role, livery and composition preserved."
     },
     {
       "id": "guide",
@@ -1827,21 +1842,22 @@
       "path": "narrative/portraits/guide.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "2b4fd524ee13a708de6670264276c080f9f398b135080adb454caebad20d0589",
-      "bytes": 254188,
+      "sha256": "754bff5e769211300bdbf40737e33d9e8750feaf090b14dc5f86598844c40cf0",
+      "bytes": 328684,
       "originalColorSha256": "34a7009ed262d3ba3d1e15cc1364421f0650259ac6bbf0bc271c6821149d954c",
-      "previousSha256": "b7baae6fe66a9e936fa9010cae07b8d1b50a8be0604902403f583e6159e9495e",
+      "previousSha256": "2b4fd524ee13a708de6670264276c080f9f398b135080adb454caebad20d0589",
       "previousColorRevisions": [
         "d465604125ca84fd67228e3fab07b51ba5112344c4373e6993c48756b9319902",
-        "b4585348f06ddafbef7b32b2bbb365db291cd583b6e8bdf246431e3ef0952cc6"
+        "b4585348f06ddafbef7b32b2bbb365db291cd583b6e8bdf246431e3ef0952cc6",
+        "b7baae6fe66a9e936fa9010cae07b8d1b50a8be0604902403f583e6159e9495e"
       ],
-      "revision": "0.176.0",
+      "revision": "0.211.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age, complexion and hairstyle; role, livery and composition preserved."
     },
     {
       "id": "market-clerk",
@@ -1849,22 +1865,23 @@
       "path": "narrative/portraits/market-clerk.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "c3cdd6c181db890bdb89d3189ba10b96b376123ace782c691c57a1b92580a12e",
-      "bytes": 230404,
+      "sha256": "78a57c8b24ca3d00fe50b85359bb52022c3d2b5cb52bec05fb323bb4f6471331",
+      "bytes": 217214,
       "originalColorSha256": "1d22668ef7f40d8d1ec9334c2479ad6ea2fbe862a74b68002ed1e65563f59f74",
-      "previousSha256": "e5b89677154d3e4afec203b90988c5b47d9b69dfca522220734ccef7b8671408",
+      "previousSha256": "c3cdd6c181db890bdb89d3189ba10b96b376123ace782c691c57a1b92580a12e",
       "previousColorRevisions": [
         "057bc4f3b721df9538290a73eb1fb2862c447bdcba9c84fab1daaf90fcc722d5",
         "3eb365c2853a435d4d97b811156b5702d406d67862b3700c77154d6710d86a8f",
-        "b3611d794c00f89806c678383bbe0058eb5c3391a7a4a892aff0e64e0396e20f"
+        "b3611d794c00f89806c678383bbe0058eb5c3391a7a4a892aff0e64e0396e20f",
+        "e5b89677154d3e4afec203b90988c5b47d9b69dfca522220734ccef7b8671408"
       ],
-      "revision": "0.176.0",
+      "revision": "0.213.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age, complexion and hairstyle; role, livery and composition preserved."
     },
     {
       "id": "pilot",
@@ -1872,21 +1889,22 @@
       "path": "narrative/portraits/pilot.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "ed5fa8c7d975df8e5d59d6fa624e248938eddc1a929941a13ccaae58bbab3a3f",
-      "bytes": 303376,
+      "sha256": "1a269c37b67ee8ff09f0085e1c0eaba74ac36325f6570dfa499a2157c3c9864f",
+      "bytes": 307432,
       "originalColorSha256": "4755295e7d41e8ae52b97c8f1a9c728444a07b199640634241a316ca95f822ff",
-      "previousSha256": "18310a712b860540ae683e7e530b1cb82a8376c45814fa3a5a0360ff1594d518",
+      "previousSha256": "ed5fa8c7d975df8e5d59d6fa624e248938eddc1a929941a13ccaae58bbab3a3f",
       "previousColorRevisions": [
         "997e2a8763888ee95fd36601d8c60a19aeac2399c56d855d14f438fc946750ce",
-        "b7b5b3ef44daa04bdb73078004824f5480daeb15037023b0c0a5194b8d2625b2"
+        "b7b5b3ef44daa04bdb73078004824f5480daeb15037023b0c0a5194b8d2625b2",
+        "18310a712b860540ae683e7e530b1cb82a8376c45814fa3a5a0360ff1594d518"
       ],
-      "revision": "0.176.0",
+      "revision": "0.213.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age, complexion and hairstyle; role, livery and composition preserved."
     },
     {
       "id": "scholar",
@@ -1894,21 +1912,22 @@
       "path": "narrative/portraits/scholar.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "cf65636355680d85f4b355a79cb7779a9930fdbc1e8b1e7fc8e2591ce1cd02de",
-      "bytes": 321220,
+      "sha256": "14c39152df0daf4da8aad965481e3794ff539ca695c8b2e1019e4e585d0564e7",
+      "bytes": 307184,
       "originalColorSha256": "227aab63eaa2b1d27fa62bf9f9296d42dac7ae851ebd0985dfa9c49204adc6c0",
-      "previousSha256": "ac2ad90a49f249c10868a89eee68b9477083c3330b30e54d9b1e2184d304b7c5",
+      "previousSha256": "cf65636355680d85f4b355a79cb7779a9930fdbc1e8b1e7fc8e2591ce1cd02de",
       "previousColorRevisions": [
         "1d246bb03d47e538f863721564f9416c45678a17828b31b61fcbbdadeef4559f",
-        "5620964098438b1a91435b3f57a54dac45aae205a47091503c2932c5d5482136"
+        "5620964098438b1a91435b3f57a54dac45aae205a47091503c2932c5d5482136",
+        "ac2ad90a49f249c10868a89eee68b9477083c3330b30e54d9b1e2184d304b7c5"
       ],
-      "revision": "0.176.0",
+      "revision": "0.213.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age, complexion and hairstyle; role, livery and composition preserved."
     },
     {
       "id": "traveller",
@@ -1916,21 +1935,22 @@
       "path": "narrative/portraits/traveller.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "0107fce2c768f7c5339ab61f1ed6d3113c5f001d9227a9834d81ffb2d9239c62",
-      "bytes": 270046,
+      "sha256": "791c63619d3f3a63ec02270bc23b39242ad91c42199f7b67b59c3c39a7215838",
+      "bytes": 356204,
       "originalColorSha256": "6c425b9312f27181e3f857bc908d6e630a190a42dbd6fdfcc3df2e1a330ad551",
-      "previousSha256": "b36652402f79bc134a42cb342077874c08a423c057f3b233d1da535c67dc5ce1",
+      "previousSha256": "0107fce2c768f7c5339ab61f1ed6d3113c5f001d9227a9834d81ffb2d9239c62",
       "previousColorRevisions": [
         "be01d0f26ba9b7edee80bbb7b8591e6579fc91f97ebac87c35da1084dee40a1c",
-        "335c9a8463df50f5535d65e97aca23f2773c3db3468428950eb3535fa0da772d"
+        "335c9a8463df50f5535d65e97aca23f2773c3db3468428950eb3535fa0da772d",
+        "b36652402f79bc134a42cb342077874c08a423c057f3b233d1da535c67dc5ce1"
       ],
-      "revision": "0.176.0",
+      "revision": "0.213.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age, complexion and hairstyle; role, livery and composition preserved."
     },
     {
       "id": "witness",
@@ -1938,21 +1958,22 @@
       "path": "narrative/portraits/witness.webp",
       "width": 1122,
       "height": 1402,
-      "sha256": "c27f8cd10fa3abf43caa9877b40430f0c487f6c5c006b674b2f9543eae863f17",
-      "bytes": 292806,
+      "sha256": "9912c407e69545882148d65c6b400e008e0cb0a09957b737d2ac16f40262091c",
+      "bytes": 367210,
       "originalColorSha256": "11c559cf2909fa0d05bf27b42a24fd4395e3a1f5115a3f5c3a37b55a0d1a0505",
-      "previousSha256": "43b19bb1a25a0eac0d8bc8dcca90151d6310888d62a21916daf68114b2cae7ee",
+      "previousSha256": "c27f8cd10fa3abf43caa9877b40430f0c487f6c5c006b674b2f9543eae863f17",
       "previousColorRevisions": [
         "f39cb354da1fd860468b1853400fe2bdaecebf1fc3ee64b815e26742e7544795",
-        "769ea709ac2d2c3dc110d4c5b02f5b90194c53909ee23fa5fab859aae80f4730"
+        "769ea709ac2d2c3dc110d4c5b02f5b90194c53909ee23fa5fab859aae80f4730",
+        "43b19bb1a25a0eac0d8bc8dcca90151d6310888d62a21916daf68114b2cae7ee"
       ],
-      "revision": "0.176.0",
+      "revision": "0.213.0",
       "styleReference": [
         "tsiven-riddon",
         "lirika-riddon"
       ],
       "anatomyReview": "visually-checked",
-      "revisionNote": "identity-preserving character style pass"
+      "revisionNote": "Identity-specific facial proportions, age, complexion and hairstyle; role, livery and composition preserved."
     },
     {
       "id": "hidden-ponds",
@@ -3398,20 +3419,29 @@
       "id": "amalia-iznaver",
       "category": "history-portrait",
       "path": "history/portraits/amalia-iznaver.webp",
-      "sha256": "05882249eb68ef1af6e99a9fecf22e64701357fd5baa029e4dbe7a3c0cc371ad",
-      "bytes": 163926,
+      "sha256": "e21437d7a75bd12a24cb093b8b4cd11dcf71e265eee8cbf108e7a8e364c54c0f",
+      "bytes": 152978,
       "width": 1122,
       "height": 1402,
       "thumbnail": {
         "path": "history/thumbs/amalia-iznaver.webp",
-        "sha256": "afc60b78d41d6e4e2249cff697d14ca51b79387a9769f310024232afa22702b0",
-        "bytes": 29908,
+        "sha256": "8419edd17c8a53d17bbfb0f7804562e4b8dfeac070882b96ceb5b389e22121e2",
+        "bytes": 46610,
         "width": 448,
-        "height": 560
+        "height": 560,
+        "previousSha256": "afc60b78d41d6e4e2249cff697d14ca51b79387a9769f310024232afa22702b0"
       },
-      "revision": "0.166.0",
+      "revision": "0.219.0",
       "origin": "source-bestiary-study",
-      "sourceBestiaryNumber": 79
+      "sourceBestiaryNumber": 79,
+      "previousColorRevisions": [],
+      "previousSha256": "05882249eb68ef1af6e99a9fecf22e64701357fd5baa029e4dbe7a3c0cc371ad",
+      "styleReference": [
+        "tsiven-riddon",
+        "lirika-riddon"
+      ],
+      "anatomyReview": "visually-checked",
+      "revisionNote": "Wider cheek structure, stronger nose and restrained almond eyes; canonical hair, cloak livery, clasp, hairpin and beauty mark preserved; no visible hands."
     },
     {
       "id": "merkus-greyvin",
@@ -3999,6 +4029,46 @@
         55
       ],
       "depiction": "source-informed-context"
+    },
+    {
+      "id": "emarit-mountains-east",
+      "category": "environment",
+      "path": "illustrations/emarit-mountains-east.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "be9dda31e745d4c83bcf11eb4c9763e80fbadf4f82b73ed3590d6d2f44ad1f1a",
+      "bytes": 334710,
+      "thumbnail": {
+        "path": "illustrations/thumbs/emarit-mountains-east.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "a8be8ba3182add61f7637ef8f1257b5f0aabe3325d6bbf176b5dc967a06f17d0",
+        "bytes": 45228
+      },
+      "revision": "0.224.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-34.webp",
+      "sourceMapSha256": "2aa1ec314bb6ef6ebc542cd59212b71ae1cb41e77e4a4b75a175c00bed56efb2"
+    },
+    {
+      "id": "nirim-mountains-east",
+      "category": "environment",
+      "path": "illustrations/nirim-mountains-east.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "824cbf7180bece9abd0dd78e3ac2401db4cdae52cc2bfdfcb699b2d5a73e105b",
+      "bytes": 510986,
+      "thumbnail": {
+        "path": "illustrations/thumbs/nirim-mountains-east.webp",
+        "width": 560,
+        "height": 315,
+        "sha256": "2beec9da2c15c40a064e5fd6ea4d2fc1d7c93241c92520ccae283fc6f5ba84b8",
+        "bytes": 68690
+      },
+      "revision": "0.224.0",
+      "origin": "source-map-study",
+      "sourceMapPath": "places/author-export-68.webp",
+      "sourceMapSha256": "022ad4c8b1238a218f6cb2e9ae7554823418ec832bf0c7d4e584ac21266d26f7"
     }
   ],
   "characterStyleReference": [

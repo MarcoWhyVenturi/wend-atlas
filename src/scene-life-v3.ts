@@ -801,8 +801,8 @@ function birdTemplate(type:BirdType){
  const ret={body:batch(body),inner:batch(inner),outer:batch(outer),tail:batch(tail)}
  birdTemplates.set(type,ret);return ret
 }
-export function birdModel(index:number){
- const type:BirdType=index%7===0?'hawk':index%5===0?'raven':'gull'
+export function birdModel(index:number,species?:BirdType){
+ const type:BirdType=species??(index%7===0?'hawk':index%5===0?'raven':'gull')
  const t=birdTemplate(type),g=new THREE.Group(),left=new THREE.Group(),right=new THREE.Group(),leftOuter=new THREE.Group(),rightOuter=new THREE.Group(),tail=new THREE.Group()
  g.add(t.body.clone());tail.add(t.tail.clone());g.add(tail)
  left.add(t.inner.clone());right.add(t.inner.clone());leftOuter.add(t.outer.clone());rightOuter.add(t.outer.clone())

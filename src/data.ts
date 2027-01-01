@@ -1,6 +1,7 @@
 import {isSilentRuin} from './ruin-sites'
 import raw from './atlas-public.json';
 import placeLore from './places-lore.json';
+import chronicleLore from './chronicle-lore.json';
 import placeGeo from './places-geo.json';
 import placeNames from './places-names.json';
 import placeArt from './places-art.json';
@@ -134,7 +135,7 @@ const namesById=placeNames as Record<string,{ru:string,uk:string}>;
 const optionalUk:Record<string,string>={'Vigerval':'Вігерваль','Kerrot':'Керрот','Yanden':'Янден','Bassena':'Бассена','Staver':'Ставер','The Union':'Об’єднання','Okfurt':'Окфурт'};
 export const entries:Entry[]=[
   ...raw.labels.map(l=>({id:l.id,kind:l.kind,type:'place' as const,names:{en:l.name,ru:namesById[l.id]?.ru?.replaceAll('ё','е').replaceAll('Ё','Е')||properRu(l.sourceName||l.name),uk:namesById[l.id]?.uk||optionalUk[l.name]||l.name},aliases:[l.name,l.sourceName,namesById[l.id]?.ru,namesById[l.id]?.uk].filter(Boolean) as string[],xy:l.xy as [number,number],zoom:l.zoom,priority:l.priority,image:`map/places/${l.id}.webp`,art:artById[l.id],confidence:l.id==='raven-grave-b'?'approximate-variant':'map-visible',description:loreById[l.id]??geoById[l.id],sources:l.id==='raven-grave-b'?['author map','world lore','Wend bestiary']:loreById[l.id]?['author map','world lore']:['author map'],spoiler:l.id==='raven-grave-b'?'low':'none',mapVariant:l.id==='raven-grave-b',visible:true,capitalStatus:l.capitalStatus})),
-  ...raw.points.map(p=>({id:p.id,kind:p.kind,type:'chronicle' as const,names:p.names as Record<Lang,string>,aliases:p.aliases,xy:p.xy as [number,number],zoom:p.zoom,priority:p.visible?90:78,image:p.preview,art:artById[p.id],icon:p.icon,description:p.description as Record<Lang,string>,confidence:p.confidence,era:p.era,sources:p.sources,spoiler:p.spoiler,mapVariant:p.mapVariant,visible:p.visible}))
+  ...raw.points.map(p=>({id:p.id,kind:p.kind,type:'chronicle' as const,names:p.names as Record<Lang,string>,aliases:p.aliases,xy:p.xy as [number,number],zoom:p.zoom,priority:p.visible?90:78,image:p.preview,art:artById[p.id],icon:p.icon,description:((chronicleLore as Record<string,Record<Lang,string>>)[p.id]??p.description) as Record<Lang,string>,confidence:p.confidence,era:p.era,sources:p.sources,spoiler:p.spoiler,mapVariant:p.mapVariant,visible:p.visible}))
 ];
 export const byId=new Map(entries.map(e=>[e.id,e]));
 export const places=entries.filter(e=>e.type==='place');

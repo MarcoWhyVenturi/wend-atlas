@@ -64,6 +64,14 @@ for i in range(0,len(surface),3):
    if mm[:2]!=(True,True) or mm[2]>=195:bad.append((xx,zz,mm))
 assert not bad,('terrain foundation crosses route/water',bad[:10])
 print('PASS:',len(projected),'fallback core projections,',len(hall),'authored cathedral projections,',len(foundation),'dry foundation and',len(walk),'road shoulder probes',flush=True)
+# Verify the causeway center follows the existing dry source road at every station.
+route=next(z for z in json.loads((root/'src/caravan-routes.json').read_text())['routes'] if z['id']=='caravan-02')['points']
+lengths=[0.]
+for a,b in zip(route,route[1:]):lengths.append(lengths[-1]+math.hypot((b[0]-a[0])*W,(b[1]-a[1])*H))
+for i in range(145):
+ distance=2.40+(3.105-2.40)*i/144;j=next(j for j in range(1,len(lengths)) if lengths[j]>=distance);t=(distance-lengths[j-1])/(lengths[j]-lengths[j-1]);a,b=route[j-1],route[j];xx=a[0]+(b[0]-a[0])*t;yy=a[1]+(b[1]-a[1])*t
+ assert pix(land,xx,yy)[1]>190 and pix(geo,xx,yy)[0]<=1 and mask((xx-x)*W,(yy-y)*H,0)[2]>=30 # one-level shoreline antialias only, no water crossing
+print('PASS 145 source-registered dry causeway center samples',flush=True)
 if '--static-only' in sys.argv:sys.exit(0)
 from playwright.sync_api import sync_playwright
 class Quiet(SimpleHTTPRequestHandler):
@@ -85,7 +93,8 @@ try:
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-anchor')),[x,y])) and json.loads(marker.get_attribute('data-model-label-anchor'))==label['xy']
   assert 0<float(world.get_attribute('data-vigerval-masonry-depth'))<1.2
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-visual-anchor')),[x+dx/W,y+dz/H]))
-  assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='60' and world.get_attribute('data-local-field-suppression-extra')=='5' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-153','psd-160','psd-179','psd-180','psd-181']
+  m=json.loads(world.get_attribute('data-vigerval-causeway'));assert m['ready'] and m['before']>1.5 and m['after']<=.821 and m['caravanGrade']<=.821 and m['joinError']<.005 and 0<m['fill']<.28,m
+  assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='50' and world.get_attribute('data-local-field-suppression-extra')=='15' and json.loads(world.get_attribute('data-local-field-suppression-core-ids'))==['psd-137','psd-151','psd-153','psd-155','psd-155','psd-158','psd-160','psd-161','psd-162','psd-162','psd-162','psd-168','psd-179','psd-180','psd-181']
   page.screenshot(path=str(out/'psd-131-native.png'))
   page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first
   print('studio',canvas.evaluate('e=>({...e.dataset})'),flush=True)

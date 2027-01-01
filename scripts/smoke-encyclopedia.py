@@ -27,7 +27,10 @@ with sync_playwright() as p:
   def screenshots(name):
    graph.locator('img').evaluate_all("es=>Promise.all(es.map(e=>{e.loading='eager';return e.decode()}))")
    page.screenshot(path=str(out/name))
-  search_person('Tsiven Riddon');open_node('tsiven-riddon');focus('Tsiven Riddon')
+  search_person('Tsiven Riddon')
+  cards=archive.locator('.archive-person');assert cards.count()==16;assert archive.locator('.archive-person-summary').count()==32
+  assert all(len(c.locator('.archive-person-summary').all_inner_texts())==2 for c in cards.all())
+  open_node('tsiven-riddon');focus('Tsiven Riddon');assert graph.locator('.ency-summary p').count()==2
   assert graph.locator('.ency-stage [data-ency-focus="lirika-riddon"]').count()==1
   assert graph.locator('.ency-stage [data-ency-focus="house-riddon"]').count()==1
   assert graph.locator('.ency-stage [data-ency-focus="morning-star"]').count()==0

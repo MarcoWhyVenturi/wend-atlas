@@ -104,6 +104,12 @@
       "sha256": "d111e4ae528ebe213cf8a19c016e6e565bb1ad568113f2dd41be1633ebfd05a5"
     },
     {
+      "file": "emarit-mountains-east.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "be9dda31e745d4c83bcf11eb4c9763e80fbadf4f82b73ed3590d6d2f44ad1f1a"
+    },
+    {
       "file": "emarit-mountains.webp",
       "width": 1672,
       "height": 941,
@@ -402,6 +408,12 @@
       "width": 1672,
       "height": 941,
       "sha256": "f525e58f1f7f5c2b98cd8adf3a36bec8e28f42bfb9158258806ba1041ddcda62"
+    },
+    {
+      "file": "nirim-mountains-east.webp",
+      "width": 1672,
+      "height": 941,
+      "sha256": "824cbf7180bece9abd0dd78e3ac2401db4cdae52cc2bfdfcb699b2d5a73e105b"
     },
     {
       "file": "nirim-mountains.webp",

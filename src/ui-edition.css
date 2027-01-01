@@ -259,3 +259,7 @@ button:not(:disabled):active{filter:brightness(.92)}
  .sound-mix-channel{margin-top:6px;padding-bottom:6px}
  .sound-mix-master{margin-block:7px}
 }
+
+/* Rich in-world record copy, with breathing room and no technical provenance chip. */
+.detail-facts>div:only-child{grid-column:1/-1}
+.record-text p+p{margin-top:0}

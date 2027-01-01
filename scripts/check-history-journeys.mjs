@@ -36,6 +36,7 @@ for(const r of raw.journeys){
  assert.match(r.id,/^history-(person|event)-[a-z0-9-]+$/);
  assert.equal(r.order,'thematic');
  local(r.title);local(r.summary,20);local(r.mood);
+ for(const l of langs)assert.ok(r.summary[l].trim().split(/\s+/u).length>=(r.subject.kind==='hero'?40:20),r.id+': summary '+l);
  assert.ok(r.sourceRefs.length>0&&r.sourceRefs.every(x=>typeof x==='string'&&x.trim()),r.id);
  assert.ok(r.stops.length>=2,r.id);
  assert.equal(new Set(r.stops.map(x=>x.entryId)).size,r.stops.length,r.id);
@@ -62,6 +63,7 @@ for(const r of raw.journeys){
   const entry=entries.get(s.entryId);
   assert.ok(entry&&art[s.entryId],r.id+': '+s.entryId);
   local(s.episode,25);
+  for(const l of langs)assert.ok(s.episode[l].trim().split(/\s+/u).length>=(r.subject.kind==='hero'?20:23),r.id+': episode '+s.entryId+' '+l);
   assert.ok(['none','low','high'].includes(s.spoiler),s.entryId);
   if(entry.spoiler==='high')assert.equal(s.spoiler,'high',r.id);
   if(checkAssets)assert.ok(existsSync(resolve(assetDir,art[s.entryId])),art[s.entryId]);

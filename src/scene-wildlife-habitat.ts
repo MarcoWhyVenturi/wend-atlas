@@ -4,6 +4,7 @@ import {getNaturalAssets,preloadNaturalAssets,type NaturalMesh} from './scene-na
 import {createHabitatTrees} from './scene-habitat-trees'
 import {createHabitatUnderstory} from './scene-habitat-understory'
 import type {FaunaSpecies} from './scene-fauna'
+import {createAridFaunaHabitat} from './scene-arid-fauna-habitat'
 const asset=(path:string)=>new URL(path,document.baseURI).href
 const randFor=(seed:number)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const tau=Math.PI*2
@@ -15,7 +16,8 @@ function habitatDetails(){
 /** True, optional close-up habitat stage. Existing WEND surface textures and
  * CC0 nature are reused from the atlas; the animal and its exported GLB stay separate. */
 export async function createWildlifeHabitat(radius:number,species:FaunaSpecies){
- const meadow=species==='horse',snow=species==='wolf',r=Math.max(.15,radius),rng=randFor(meadow?6371:species==='wolf'?9165:4822)
+ if(species==='camel')return createAridFaunaHabitat(radius)
+ const meadow=species==='horse',snow=species==='wolf'||species==='snowcat',r=Math.max(.15,radius),rng=randFor(meadow?6371:species==='wolf'?9165:4822)
  const group=new THREE.Group();group.name='WEND living close-up habitat'
  const ownedGeo:THREE.BufferGeometry[]=[],ownedMat:THREE.Material[]=[],textures:THREE.Texture[]=[]
  const loader=new THREE.TextureLoader(),[texture,natural,detail,bark]=await Promise.all([loader.loadAsync(asset('map/3d/materials/'+(meadow?'meadow':snow?'snow-crust':'woodland-floor')+'.webp')).catch(()=>null),getNaturalAssets()??preloadNaturalAssets(),habitatDetails(),loader.loadAsync(asset('map/3d/materials/bark.webp')).catch(()=>null)])

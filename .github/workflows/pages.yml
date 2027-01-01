@@ -167,8 +167,16 @@ jobs:
             script: smoke-kerrot-placement.py
           - name: Triumvirate capitals source placement and clear roads
             script: smoke-triumvirate-placement.py
+          - name: Three native towns and source road approaches
+            script: smoke-surveyed-town-placement.py
+          - name: Expanded regional wildlife and interactive studies
+            script: smoke-expanded-fauna.py
+          - name: Native-resolution cartography and label collision avoidance
+            script: smoke-flat-cartography.py
           - name: Arkheit gate
             script: smoke-arkheit-gate.py
+          - name: Arkheit dry capital and supported native harbor
+            script: smoke-arkheit-placement.py
           - name: chimney smoke
             script: smoke-town-smoke.py
           - name: stone and timber bridges

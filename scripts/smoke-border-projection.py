@@ -12,7 +12,9 @@ class Quiet(SimpleHTTPRequestHandler):
 s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT/'dist')));Thread(target=s.serve_forever,daemon=True).start();URL=f'http://127.0.0.1:{s.server_port}/'
 def ck(ok,msg):assert ok,msg;print('PASS:',msg,flush=True)
 with sync_playwright() as p:
- b=p.chromium.launch(**({'executable_path':os.environ['WEND_CHROMIUM']} if os.getenv('WEND_CHROMIUM') else {}),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+ args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']
+ if os.getenv('WEND_HARDWARE')=='1':args=['--no-sandbox','--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist','--disable-software-rasterizer','--mute-audio']
+ b=p.chromium.launch(**({'executable_path':os.environ['WEND_CHROMIUM']} if os.getenv('WEND_CHROMIUM') else {}),headless=True,args=args)
  page=b.new_page(viewport={'width':1250,'height':800},reduced_motion='reduce');page.set_default_timeout(180000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda e:errors.append(e.text) if e.type=='error' and 'favicon' not in e.text else None)
  def start(q):
   page.goto(URL+q,wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden');return page.locator('.wend-world-render')
@@ -27,13 +29,19 @@ with sync_playwright() as p:
   for _ in range(3):
    last=r.get_attribute('data-smoke-render-tick')
    page.wait_for_function("last=>document.querySelector('.wend-world-render').dataset.smokeRenderTick!==last",arg=last)
- frames();page.screenshot(path=str(OUT/'boundaries-close.png'))
+ frames();page.screenshot(path=str(OUT/'boundaries-close.png'));road_count=int(r.get_attribute('data-roads'));ck(40900<=road_count<=40980,'Source roads independently visible with borders')
  page.locator('#openLayers').click();page.locator('[data-layer=borders]').click();page.locator('#closeLayers').click()
  page.wait_for_function("document.querySelector('.wend-world-render').dataset.boundaryProjection==='0.000' && document.querySelector('.wend-world-render').dataset.boundarySegments==='0'")
- frames();page.screenshot(path=str(OUT/'boundaries-hidden.png'));ck(True,'Independent borders toggle disables projected linework')
+ frames();page.screenshot(path=str(OUT/'boundaries-hidden.png'));ck(int(r.get_attribute('data-roads'))==road_count,'Hiding source borders leaves all actual roads unchanged')
  page.locator('#openLayers').click();page.locator('[data-layer=borders]').click();page.locator('#closeLayers').click()
  page.wait_for_function("document.querySelector('.wend-world-render').dataset.boundaryProjection==='1.000'")
  ck(True,'Borders restore in close terrain')
+ page.locator('#openLayers').click();page.locator('[data-layer=roads]').click();page.locator('#closeLayers').click()
+ page.wait_for_function("document.querySelector('.wend-world-render').dataset.roads==='0'")
+ frames();page.screenshot(path=str(OUT/'boundaries-no-roads.png'))
+ ck(r.get_attribute('data-boundary-segments')=='872' and r.get_attribute('data-boundary-projection')=='1.000','Hiding roads leaves original political borders visible')
+ page.locator('#openLayers').click();page.locator('[data-layer=roads]').click();page.locator('#closeLayers').click()
+ page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.roads)>40900")
  page.locator('#mode2d').click();page.wait_for_function("document.querySelector('.wend-world-render').dataset.boundaryProjection==='0.000' && document.querySelector('.wend-world-render').dataset.boundarySegments==='0'")
  ck(True,'Original 2D has no 3D boundary projection')
  ck(not errors,'No browser or shader errors '+repr(errors));b.close()

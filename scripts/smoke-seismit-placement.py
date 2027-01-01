@@ -70,7 +70,7 @@ try:
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-anchor')),[x,y])) and json.loads(marker.get_attribute('data-model-label-anchor'))==label['xy']
   assert 0<float(marker.get_attribute('data-model-terrace-max-exposed'))<.18
   assert all(abs(a-b)<1e-12 for a,b in zip(json.loads(marker.get_attribute('data-model-visual-anchor')),[x+dx/W,y+dz/H]))
-  assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='60' and world.get_attribute('data-local-field-suppression-extra')=='5'
+  assert road_projection_matches(world) and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-water-anchored-settlements')=='0' and world.get_attribute('data-field-plots')=='50' and world.get_attribute('data-local-field-suppression-extra')=='15'
   page.screenshot(path=str(out/'psd-141-native.png'))
   page.locator('[data-action=model-focus]').click();dialog=page.locator('dialog.model-viewer');dialog.wait_for(state='visible');canvas=dialog.locator('canvas').first
   assert canvas.get_attribute('data-archetype')=='seismit-trade-city' and canvas.get_attribute('data-signature-seismit-hall')=='true' and int(canvas.get_attribute('data-animated-banners'))>0 and int(canvas.get_attribute('data-triangles'))>27618

@@ -399,3 +399,5 @@
  .model-index-search input{flex:1 1 0;min-width:0;width:0;max-width:100%}
 }
 .model-index-search:focus-within{border-color:#e6c488;box-shadow:0 0 0 1px #e6c48866}
+
+.model-life-description{white-space:pre-line}

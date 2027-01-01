@@ -812,6 +812,66 @@
         569
       ],
       "revision": "0.191.0"
+    },
+    "boar": {
+      "file": "collection/boar.webp",
+      "sha256": "94a5271721fbbec3f5948c20d5c816793e9b5b47d993572cf432a34b13c2adc3",
+      "sourceCapture": "boar-studio.png",
+      "crop": [
+        80,
+        30,
+        779,
+        512
+      ],
+      "captureSize": [
+        859,
+        562
+      ]
+    },
+    "camel": {
+      "file": "collection/camel.webp",
+      "sha256": "a32fae415d7ae11e75bd6d2c5f43caf938f87f5d405ec49088eb1633e74e0a87",
+      "sourceCapture": "camel-studio.png",
+      "crop": [
+        80,
+        30,
+        779,
+        512
+      ],
+      "captureSize": [
+        859,
+        562
+      ]
+    },
+    "bear": {
+      "file": "collection/bear.webp",
+      "sha256": "df6b28470449e2d84c3bf0bfdc73c3fb8e18a00a0d782d088583379261ccf57f",
+      "sourceCapture": "bear-studio.png",
+      "crop": [
+        80,
+        30,
+        779,
+        512
+      ],
+      "captureSize": [
+        859,
+        562
+      ]
+    },
+    "snowcat": {
+      "file": "collection/snowcat.webp",
+      "sha256": "c2fa0d2ef98506f98f554d084bd5daabd97ef2496faa5108bcb4163540b38237",
+      "sourceCapture": "snowcat-studio.png",
+      "crop": [
+        80,
+        30,
+        779,
+        512
+      ],
+      "captureSize": [
+        859,
+        562
+      ]
     }
   }
 }

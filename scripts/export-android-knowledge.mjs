@@ -30,6 +30,11 @@ const commit=git('rev-parse','HEAD'), version=json('package.json').version
 if(git('status','--porcelain','--untracked-files=no'))throw Error('Commit tracked source changes before exporting; manifest source must be exact')
 const raw=json('src/atlas-public.json')
 const {entries,byId}=load('src/data.ts')
+const {faunaProfiles,wildlifeSeeds}=load('src/scene-fauna-motion.ts')
+const {collectionEntries}=load('src/model-collection.ts')
+const {avianHabitats,avianScalePolicy}=load('src/scene-avian-ecology.ts')
+const avianSource={hawk:'https://vinish-models.pages.dev/eagles-hawks-and-owls/red-tailed-hawk.glb',gull:'https://vinish-models.pages.dev/birds/herring-gull.glb',raven:'https://vinish-characters.pages.dev/premium-birds/raven.glb'}
+const faunaData={schemaVersion:1,policy:'Interpretive ambient wildlife; not canonical population claims. Verify all seed placements against source land, water, relief, climate and roads.',species:collectionEntries.filter(e=>e.category==='animal').map(e=>({...e,profile:faunaProfiles[e.species],mapModel:'map/3d/rigged/'+e.species+'-map.glb',studyModel:'map/3d/rigged/'+e.species+'-study.glb',preview:'map/3d/collection/'+e.id+'.webp',license:'CC0',source:'Grab3D'})),preferredRanges:wildlifeSeeds,avians:{habitats:avianHabitats,scalePolicy:avianScalePolicy,species:collectionEntries.filter(e=>e.category==='bird').map(e=>({...e,mapModel:'map/3d/rigged/'+e.species+'-map.glb',studyModel:'map/3d/rigged/'+e.species+'-study.glb',preview:'map/3d/collection/'+e.id+'.webp',creator:'vinish.dev',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',sourceUrl:avianSource[e.species],modifications:'Blender mesh decimation and texture resizing; original rig and clips retained.'}))}}
 const {sourceGlyphRect,preferredModelAnchor}=load('src/settlement-placement.ts')
 const {isSilentRuin}=load('src/ruin-sites.ts')
 const {historicalPeople:people}=load('src/historical-people.ts')
@@ -75,7 +80,7 @@ const byAsset=new Map()
 for(const a of artManifest.artworks){
  for(const x of [a,a.thumbnail].filter(Boolean)){const src='map/'+x.path;byAsset.set(src,{id:a.id,category:a.category,width:x.width,height:x.height,sha256:x.sha256,bytes:x.bytes})}
 }
-const assetsFor=(x,set)=>{if(typeof x==='string'&&/^(?:map\/|flow\/)[^?#]+\.(?:webp|png|jpe?g|svg)$/i.test(x)){set.add(x);return}if(x&&typeof x==='object')Object.values(x).forEach(v=>assetsFor(v,set))}
+const assetsFor=(x,set)=>{if(typeof x==='string'&&/^(?:map\/|flow\/)[^?#]+\.(?:webp|png|jpe?g|svg|glb)$/i.test(x)){set.add(x);return}if(x&&typeof x==='object')Object.values(x).forEach(v=>assetsFor(v,set))}
 const optionalJSON=p=>fs.existsSync(path.join(root,p))?json(p):undefined
 const sceneSource=fs.readFileSync(path.join(root,'src/scene.ts'),'utf8')
 const activeRelief=[...sceneSource.matchAll(/loadImg\('(map\/3d\/eroded-relief-v\d+\.png)'\)/g)].map(m=>m[1]).find(p=>fs.existsSync(path.join(root,'public',p)))
@@ -122,6 +127,7 @@ for(const mode of ['full','safe']){
  for(const c of ds){const ids=new Set(c.nodes.map(n=>n.id));assert(ids.has(c.startNodeId),'Broken conversation '+c.id);for(const n of c.nodes)for(const choice of n.choices??[])assert(ids.has(choice.next),'Broken choice '+c.id+'/'+choice.id)}
  const data={
   'map-entries.json':{schemaVersion:1,entries:selected},
+  'fauna-ecology.json':faunaData,
   'map-geometry.json':safe?{coordinateSystem:geometry.coordinateSystem,sourceRasterPolicy:'excluded from spoiler-safe projection'}:geometry,
   'world-evidence.json':es,'history-journeys.json':js,
   'historical-people.json':{schemaVersion:1,people:ps},

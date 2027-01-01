@@ -24,7 +24,7 @@ async function resumeContext(ac: AudioContext) {
   if (ac.state !== 'running') throw new Error('Audio context did not enter the running state')
 }
 
-export function createAtlasAudio(onError?: (error: unknown) => void) {
+export function createAtlasAudio(onError?: (error: unknown) => void, onRecovered?: () => void) {
   let ctx: AudioContext | undefined
   let master: GainNode | undefined
   let limiter: DynamicsCompressorNode | undefined
@@ -33,7 +33,7 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
   const pending = new Map<AudioTrack, Promise<void>>()
   const active = new Map<AudioTrack, { source: AudioBufferSourceNode, gain: GainNode }>()
   let enabled = false, alive = true, volume = .65, music = true, nature = true, musicVolume = 1, natureVolume = 1
-  let selected: AtlasRegion = 'plains', intensity = .28
+  let selected: AtlasRegion = 'plains', audibleRegion: AtlasRegion | undefined, intensity = .28
   let suspending: number | undefined
 
   const loadPack = () => packet ??= (async () => {
@@ -64,11 +64,22 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
     node.gain.cancelScheduledValues(now)
     node.gain.setTargetAtTime(value, now, timeConstant)
   }
+  const allRequiredReady = () => (!music || active.has('music')) && (!nature || active.has(selected))
+  const reportHealthy = () => {
+    if (enabled && ctx?.state === 'running' && allRequiredReady()) onRecovered?.()
+  }
+  const reportTrackError = (id: AudioTrack, error: unknown) => {
+    if (enabled && (id === 'music' ? music : nature && id === selected)) onError?.(error)
+  }
   const apply = () => {
+    // Retain the current ambience while the next biome decodes. Starting
+    // its live buffer triggers the ordinary crossfade; a slow or failed
+    // decode must not turn a nature-only mix into silence.
+    if (active.has(selected)) audibleRegion = selected
     fade(master, enabled ? volume : 0, .28)
     for (const [id, channel] of active) {
       const level = id === 'music' ? (music ? .72 * musicVolume : 0)
-        : nature && id === selected ? (.14 + .74 * intensity) * natureVolume : 0
+        : nature && id === audibleRegion ? (.14 + .74 * intensity) * natureVolume : 0
       fade(channel.gain, level, id === 'music' ? .8 : .55)
     }
   }
@@ -97,7 +108,7 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
       source.connect(gain); gain.connect(destination)
       source.start(0, 0)
       active.set(id, { source, gain })
-      apply()
+      apply(); reportHealthy()
     })()
     pending.set(id, task)
     try { await task }
@@ -133,7 +144,7 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
         music ? ensureTrack('music') : Promise.resolve(),
         nature ? ensureTrack(selected) : Promise.resolve()
       ])
-      apply()
+      apply(); reportHealthy()
     } catch (error) {
       enabled = false
       apply()
@@ -147,19 +158,32 @@ export function createAtlasAudio(onError?: (error: unknown) => void) {
     const significant = Math.abs(next - intensity) > .025
     if (!changed && !significant) return
     selected = region; intensity = next
-    if (enabled && nature) void ensureTrack(region).then(apply).catch(error=>onError?.(error))
+    if (enabled && nature) void ensureTrack(region).then(()=>{apply();reportHealthy()}).catch(error=>reportTrackError(region,error))
     apply()
   }
   return {
     setEnabled, setRegion,
     // Mobile browsers may suspend running sound while the page is hidden.
     // A later trusted interaction may resume it without changing user settings.
-    async resumeIfNeeded() { if (alive && enabled && ctx && ctx.state !== 'running') await resumeContext(ctx) },
+    async resumeIfNeeded() {
+      if (!alive || !enabled || !ctx) return
+      if (ctx.state === 'running' && allRequiredReady()) { reportHealthy(); return }
+      await resumeContext(ctx)
+      if (!alive || !enabled) return
+      // A trusted interaction can recover a failed regional decode without
+      // requiring the visitor to mute the whole atlas and turn it back on.
+      const region=selected
+      await Promise.all([
+        music ? ensureTrack('music').catch(error=>reportTrackError('music',error)) : Promise.resolve(),
+        nature ? ensureTrack(region).catch(error=>reportTrackError(region,error)) : Promise.resolve()
+      ])
+      apply(); reportHealthy()
+    },
     setVolume(value: number) { volume = clamp(value); apply() },
     setMusicVolume(value: number) { musicVolume = clamp(value); apply() },
     setNatureVolume(value: number) { natureVolume = clamp(value); apply() },
-    setMusicEnabled(value: boolean) { music = value; if (enabled && value) void ensureTrack('music').catch(error=>onError?.(error)); apply() },
-    setNatureEnabled(value: boolean) { nature = value; if (enabled && value) void ensureTrack(selected).catch(error=>onError?.(error)); apply() },
+    setMusicEnabled(value: boolean) { music = value; if (enabled && value) void ensureTrack('music').catch(error=>reportTrackError('music',error)); apply(); reportHealthy() },
+    setNatureEnabled(value: boolean) { nature = value; const region=selected; if (enabled && value) void ensureTrack(region).catch(error=>reportTrackError(region,error)); apply(); reportHealthy() },
     dispose() {
       if (!alive) return
       alive = false; enabled = false

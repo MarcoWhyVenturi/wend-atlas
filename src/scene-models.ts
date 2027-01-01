@@ -399,8 +399,8 @@ function wingTemplates(type:'light'|'dark'){
  const outer=wingMesh([[0,.032],[.063,.018],[.113,-.008],[.163,-.046],[.148,-.059],[.119,-.055],[.137,-.075],[.098,-.072],[.119,-.090],[.082,-.084],[.043,-.074],[0,-.061]],[],type)
  const out={inner,outer};birdWingTemplates.set(type,out);return out
 }
-export function birdModel(index:number){
- const type=index%5===0?'dark':'light',g=new THREE.Group(),body=new THREE.Group(),c=type==='light'?'#d7ceb5':'#987f61'
+export function birdModel(index:number,species?:'hawk'|'raven'|'gull'){
+ const type=(species?species!=='gull':index%5===0)?'dark':'light',g=new THREE.Group(),body=new THREE.Group(),c=type==='light'?'#d7ceb5':'#987f61'
  body.add(piece(sphere,c,0,0,-.006,.034,.039,.108))
  body.add(piece(sphere,type==='light'?'#e3d7b8':'#927d65',0,.023,.075,.026,.029,.045))
  body.add(piece(cone,type==='light'?'#b18b49':'#755c3d',0,.011,.126,.014,.054,.014,Math.PI/2))
@@ -414,6 +414,7 @@ export function birdModel(index:number){
  leftOuter.add(tpl.outer.clone());rightOuter.add(tpl.outer.clone());leftOuter.position.x=.128;rightOuter.position.x=.128
  left.add(leftOuter);right.add(rightOuter);right.scale.x=-1;g.add(left,right)
  const animate=(t:number,phase=0)=>{const f=Math.sin(t*5.4+phase-.65);leftOuter.rotation.z=f*.28;rightOuter.rotation.z=f*.28}
+ if(species)g.userData.atlasSpecies=species
  return {root:g,left,right,animate}
 }
 export function disposeModel(root:THREE.Object3D){

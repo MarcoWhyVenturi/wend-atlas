@@ -1,3 +1,4 @@
+import './check-fauna-ecology.mjs'
 import assert from 'node:assert/strict';
 import './check-2d-zoom.mjs';
 import './check-shore-coverage.mjs';
@@ -16,6 +17,8 @@ import './check-karve-placement.mjs';
 import './check-vigerval-placement.mjs';
 import './check-kerrot-placement.mjs';
 import './check-triumvirate-placement.mjs';
+import './check-surveyed-town-placement.mjs';
+import './check-arkheit-placement.mjs';
 import './check-hearth-geometry.mjs';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
@@ -37,6 +40,7 @@ invalid.nodes[0].choices[0].next='missing-target';
 assert.ok(validateDraft(invalid,flowGraph.speakers).errors.includes('missing'),'Draft validator rejects broken branch destinations');
 const data = json('src/atlas-public.json');
 const localizedNames = json('src/places-names.json');
+const chronicleLore=json('src/chronicle-lore.json');
 const placeLore = json('src/places-lore.json');
 const placeGeo = json('src/places-geo.json');
 const art = json('src/places-art.json');
@@ -65,6 +69,7 @@ for (const e of [...labels,...points]){
   }
 }
 assert.equal(Object.keys(art).length,ids.size,'Every map and chronicle record requires a painting');
+const richLoreIds=[...ids];for(const id of richLoreIds){const d=placeLore[id]??chronicleLore[id]??points.find(p=>p.id===id)?.description;for(const lang of ['en','uk','ru']){assert.ok(d?.[lang]?.split(/\n\s*\n/).length>=2,id+' rich paragraphs '+lang);assert.ok(d[lang].split(/\s+/).length>=50,id+' rich body '+lang);assert.ok(!/\b(?:source map|map marker|precise date|exact year)\b/i.test(d[lang]),id+' player-facing copy')}}
 for(const id of ids){const asset=art[id];assert.ok(asset?.startsWith('map/illustrations/')&&!asset.includes('/thumbs/'),id+' must have a painted illustration, not a map crop');hasAsset(asset);hasAsset(asset.replace('map/illustrations/','map/illustrations/thumbs/'))}
 const boundaryData=json('src/boundary-lines.json');
 assert.equal(boundaryData.points.length,873);assert.equal(boundaryData.edges.length,872);
@@ -106,7 +111,8 @@ assert.match(restyle.version,/^0\.\d+\.0$/);
 const historicalPortraits=restyle.artworks.filter(x=>x.category==='history-portrait');
 if(restyle.characterStyleReference){for(const ref of restyle.characterStyleReference){assert.ok(historicalPortraits.some(p=>p.id===ref.id&&p.path===ref.path&&p.sha256===ref.sha256),ref.id);assert.equal(createHash('sha256').update(readFileSync('public/map/'+ref.path)).digest('hex'),ref.sha256,ref.id);}const revised=restyle.artworks.filter(a=>a.styleReference);assert.equal(revised.filter(a=>a.category==='narrative').length,11);assert.equal(revised.filter(a=>a.category==='pantheon').length,18);for(const a of revised){assert.deepEqual(a.styleReference,restyle.characterStyleReference.map(r=>r.id),a.id);assert.equal(a.anatomyReview,'visually-checked');assert.match(a.previousSha256,/^[a-f0-9]{64}$/);assert.notEqual(a.sha256,a.previousSha256);}}
 const encyclopediaArt=restyle.artworks.filter(x=>x.category==='encyclopedia');
-const encyclopediaNodes=json('src/encyclopedia-network.json').nodes.filter(n=>!n.symbol);
+const allEncyclopediaNodes=json('src/encyclopedia-network.json').nodes;for(const n of allEncyclopediaNodes){for(const lang of ['en','uk','ru']){assert.equal(n.summary[lang].split(/\n\s*\n/).length,2,n.id+' encyclopedia paragraphs '+lang);assert.ok(n.summary[lang].split(/\s+/).length>=50,n.id+' encyclopedia summary '+lang)}}
+const encyclopediaNodes=allEncyclopediaNodes.filter(n=>!n.symbol);
 assert.equal(encyclopediaArt.length,encyclopediaNodes.length);
 assert.equal(restyle.artworks.length,conceptArt.length+18+11+historicalPortraits.length+encyclopediaArt.length);
 const restyledPaths=new Set(restyle.artworks.map(x=>x.path));
@@ -181,7 +187,7 @@ const honarModel=JSON.parse(honarBytes.subarray(20,20+honarBytes.readUInt32LE(12
 const asaliyManifest=json('public/map/3d/landmarks/wend-asaliy-district-modules-manifest.json');
 const asaliyBytes=readFileSync('public/map/3d/landmarks/'+asaliyManifest.file);assert.equal(asaliyBytes.length,asaliyManifest.bytes);assert.equal(createHash('sha256').update(asaliyBytes).digest('hex'),asaliyManifest.sha256);assert.ok(sculptureArtHistory(asaliyManifest.sourceArtwork,asaliyManifest.sourceArtworkSha256),'Native source painting provenance must remain in the revision history');
 const asaliyModel=JSON.parse(asaliyBytes.subarray(20,20+asaliyBytes.readUInt32LE(12)).toString());assert.equal(asaliyModel.meshes.length,asaliyManifest.surfaces);assert.equal(asaliyModel.meshes.reduce((sum,m)=>sum+m.primitives.reduce((q,p)=>q+asaliyModel.accessors[p.indices].count/3,0),0),asaliyManifest.triangles);assert.ok(asaliyManifest.triangles<12500&&asaliyModel.asset.copyright.includes('WEND'));
-const galleryProvenance=json('public/map/3d/gallery-preview-provenance.json');assert.equal(Object.keys(galleryProvenance.entries).length,52);
+const galleryProvenance=json('public/map/3d/gallery-preview-provenance.json');assert.equal(Object.keys(galleryProvenance.entries).length,56);
 for(const item of Object.values(galleryProvenance.entries)){const content=readFileSync('public/map/3d/'+item.file);assert.equal(createHash('sha256').update(content).digest('hex'),item.sha256)}
 for(const id of ['asaliy-council-hall','karve-winter-hall']){
  const manifest=json('public/map/3d/landmarks/'+id+'-manifest.json'),buf=readFileSync('public/map/3d/landmarks/'+manifest.file);assert.equal(buf.length,manifest.bytes);assert.equal(createHash('sha256').update(buf).digest('hex'),manifest.sha256);
@@ -205,7 +211,7 @@ assert.equal(historicalPeople.length,16);assert.equal(new Set(historicalPeople.m
 assert.equal(historicalPeople.filter(p=>p.portrait).length,historicalPeople.length,'All historical figures must have portraits');
 assert.equal(historicalPortraits.length,historicalPeople.length);
 for(const a of historicalPortraits){const p=historicalPeople.find(x=>x.id===a.id);assert.ok(p&&p.portrait==='map/'+a.path,a.id);if(a.origin==='source-bestiary-study')assert.equal(Number(p.source.match(/\d+$/)?.[0]),a.sourceBestiaryNumber,a.id);assert.equal(a.thumbnail.path,a.path.replace('/portraits/','/thumbs/'),a.id);assert.deepEqual([a.width,a.height,a.thumbnail.width,a.thumbnail.height],[1122,1402,448,560],a.id)}
-for(const p of historicalPeople){hasAsset(p.art);if(p.portrait){hasAsset(p.portrait);assert.ok(historicalPortraits.some(a=>a.id===p.id&&'map/'+a.path===p.portrait),p.id);}assert.ok(p.source.startsWith('WEND bestiary'));for(const id of p.placeIds)assert.ok(ids.has(id),id);for(const l of ['en','uk','ru']){assert.ok(p.name[l].length&&p.role[l].length&&p.summary[l].length);if(p.spoiler)assert.ok(p.spoiler[l].length)}}
+for(const p of historicalPeople){hasAsset(p.art);if(p.portrait){hasAsset(p.portrait);assert.ok(historicalPortraits.some(a=>a.id===p.id&&'map/'+a.path===p.portrait),p.id);}assert.ok(p.source.startsWith('WEND bestiary'));for(const id of p.placeIds)assert.ok(ids.has(id),id);for(const l of ['en','uk','ru']){assert.ok(p.name[l].length&&p.role[l].length&&p.summary[l].length);assert.equal(p.summary[l].split(/\n\s*\n/).length,2,p.id+' two biography paragraphs '+l);assert.ok(p.summary[l].split(/\s+/).length>=50,p.id+' detailed biography '+l);if(p.spoiler)assert.ok(p.spoiler[l].length)}}
 
 const codexJS=ts.transpileModule(readFileSync('src/codex.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {codexEntries}=await import('data:text/javascript;base64,'+Buffer.from(codexJS).toString('base64'));
@@ -278,7 +284,7 @@ const pantheonJS=ts.transpileModule(readFileSync('src/pantheon.ts','utf8'),{comp
 const {pantheon,divineRelations}=await import('data:text/javascript;base64,'+Buffer.from(pantheonJS).toString('base64'));
 const deityIds=new Set(pantheon.map(p=>p.id));assert.equal(deityIds.size,18);assert.equal(pantheon.length,18);
 for(const alignment of ['dark','light','neutral'])assert.equal(pantheon.filter(p=>p.alignment===alignment).length,6);
-for(const p of pantheon){loc(p.name,p.id);loc(p.ideal,p.id);loc(p.body,p.id);if(p.spoiler)loc(p.spoiler,p.id);for(const link of p.links??[]){assert.ok(deityIds.has(link.id),link.id);loc(link.label,p.id)}for(const id of p.places??[])assert.ok(ids.has(id),id);hasAsset('map/pantheon/'+p.id+'.webp');hasAsset('map/pantheon/thumbs/'+p.id+'.webp')}
+for(const p of pantheon){loc(p.name,p.id);loc(p.ideal,p.id);loc(p.body,p.id);for(const lang of ['en','ru','uk']){const blocks=p.body[lang].split(/\n\s*\n/);assert.equal(blocks.length,2,p.id+' '+lang);assert.ok(p.body[lang].trim().split(/\s+/).length>=50,p.id+' '+lang);}if(p.spoiler)loc(p.spoiler,p.id);for(const link of p.links??[]){assert.ok(deityIds.has(link.id),link.id);loc(link.label,p.id)}for(const id of p.places??[])assert.ok(ids.has(id),id);hasAsset('map/pantheon/'+p.id+'.webp');hasAsset('map/pantheon/thumbs/'+p.id+'.webp')}
 assert.equal(divineRelations.length,10);assert.equal(new Set(divineRelations.map(r=>r.id)).size,10);
 const alignmentTargets=new Set(['group:dark','group:light','group:neutral']);
 for(const r of divineRelations){assert.ok(deityIds.has(r.from),r.id);assert.ok(deityIds.has(r.to)||alignmentTargets.has(r.to),r.id);assert.ok(r.from!==r.to,r.id);assert.equal(r.kind==='attitude',alignmentTargets.has(r.to),r.id);assert.ok(!r.mutual||r.kind==='bond',r.id);loc(r.label,r.id);loc(r.description,r.id)}
@@ -286,7 +292,7 @@ for(const r of divineRelations){assert.ok(deityIds.has(r.from),r.id);assert.ok(d
 
 const collectionJS=ts.transpileModule(readFileSync('src/model-collection.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {collectionEntries}=await import('data:text/javascript;base64,'+Buffer.from(collectionJS).toString('base64'));
-assert.equal(collectionEntries.length,12);assert.equal(new Set(collectionEntries.map(e=>e.id)).size,12);
+assert.equal(collectionEntries.length,16);assert.equal(new Set(collectionEntries.map(e=>e.id)).size,16);
 for(const c of collectionEntries){loc(c.title,c.id);loc(c.description,c.id);hasAsset('map/3d/collection/'+c.id+'.webp')}
 
 // Verify every portable skinned model, clip, and both LOD budgets as actual GLB.
@@ -360,6 +366,16 @@ for(const [p,h] of [['original.webp',karveMask.sourceMapSha256],['terrain.webp',
 assert.equal(karveMask.sourceMaskSha256,staverMask.maskSha256);assert.equal(karveMask.sourceGeographySha256,staverMask.geographySha256);assert.equal(karveMask.sourceReliefSha256,staverMask.detailSha256);assert.equal(karveMask.nativeChanged,449);assert.equal(karveMask.detailChanged,1796);assert.equal(karveMask.componentCells,443);assert.equal(karveMask.isolatedRimCells.length,6);assert.equal(karveMask.riverPixelsChanged,0);assert.equal(karveMask.changedOutsideComponent,0);
 
 
+const mountainRoadGrade=json('public/map/3d/relief-v18-provenance.json');
+for(const [p,h] of Object.entries(mountainRoadGrade.hashes))assert.equal(createHash('sha256').update(readFileSync(p)).digest('hex'),h);
+const staverRoadGrade=json('public/map/3d/relief-v19-provenance.json');
+for(const [p,h] of Object.entries(staverRoadGrade.hashes))assert.equal(createHash('sha256').update(readFileSync(p)).digest('hex'),h);
+assert.equal(staverRoadGrade.hashes['public/map/3d/eroded-relief-v18.png'],mountainRoadGrade.hashes['public/map/3d/eroded-relief-v18.png']);
+assert.equal(staverRoadGrade.changedPixels,1005);assert(staverRoadGrade.maxChange<.062);
+for(const scale of ['4','8','16'])for(let i=0;i<3;i++)assert(staverRoadGrade.after[scale][i]<staverRoadGrade.before[scale][i]);
+for(const key of ['globalCore','affectedCore']){const {before,after}=staverRoadGrade[key];assert.equal(before.n,after.n);assert(after.max<=before.max&&after.p99<before.p99&&after.over1<=before.over1);}
+assert.equal(mountainRoadGrade.changedPixels,9058);assert.equal(mountainRoadGrade.accepted.length,6);
+for(const stat of [mountainRoadGrade.gradeAudit.globalTracedRoute,mountainRoadGrade.gradeAudit.globalCore])assert(stat.before.n===stat.after.n&&stat.after.max<=stat.before.max&&stat.after.p99<stat.before.p99&&stat.after.over1<stat.before.over1);
 for(const k of ['roadSha256','profileSha256','geographySha256','bridgeAnchorsSha256','caravanRoutesSha256'])assert.equal(roadRefinement[k],longitudinalRoads[k]);
 assert(roadRefinement.hotspots.length===2&&roadRefinement.changedPixels>100&&roadRefinement.changedPixels<2000&&roadRefinement.protectedMaxDelta===0&&roadRefinement.maxCut<.461&&roadRefinement.maxFill<.1);
 for(const stat of [roadRefinement.gradeAudit.globalTracedRoute,roadRefinement.gradeAudit.globalCore])assert(stat.before.n===stat.after.n&&stat.after.max<=stat.before.max&&stat.after.p99<stat.before.p99&&stat.after.over1<stat.before.over1,'Secondary dry road grades improve without increasing global maximum');
@@ -417,3 +433,11 @@ console.log('Atlas data verified: 122 unique points, 103 trilingual place record
 await import('./check-world-evidence.mjs');
 await import('./check-history-journeys.mjs');
 await import('./check-encyclopedia.mjs');
+
+await import('./check-district-paths.mjs');
+
+await import('./check-pine-needles.mjs');
+
+await import('./check-district-variety.mjs');
+
+await import('./check-district-foundations.mjs');

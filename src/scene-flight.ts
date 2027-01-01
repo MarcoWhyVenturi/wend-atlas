@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 
-type FlightBird={cx:number;cy:number;rx:number;ry:number;phase:number;speed:number;offsetX:number;offsetY:number;index:number;species:'hawk'|'raven'|'gull';direction:number}
+import type {FlightBird} from './scene-avian-ecology'
+export {birdScaleFactor,planAvianFlights,avianHabitats} from './scene-avian-ecology'
+export type {FlightBird,AvianSpecies} from './scene-avian-ecology'
+
 type Terrain={width:number;height:number;elevation:(x:number,y:number)=>number}
 /** Continuous flock trajectory: analytic tangent and signed bank, with a
  * terrain-aware clearance envelope. Opposite circling flocks bank opposite

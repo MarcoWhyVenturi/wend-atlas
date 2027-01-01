@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import boundaryData from './boundary-lines.json'
+import {createFieldShelters,type FieldShelter} from './scene-field-shelters'
 type Climate={dry:number;ash:number;cold:number}
 type Place={xy:number[];kind:string;id:string}
-type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>string;climate:(x:number,y:number)=>Climate;clearSurface:(x:number,y:number)=>boolean;places:Place[];excludedCore?:{x:number;y:number;radius:number};additionalExcludedCores?:{x:number;y:number;radius:number;id?:string}[]}
+type Options={width:number;height:number;elevation:(x:number,y:number)=>number;region:(x:number,y:number)=>string;climate:(x:number,y:number)=>Climate;clearSurface:(x:number,y:number)=>boolean;places:Place[];excludedCore?:{x:number;y:number;radius:number};additionalExcludedCores?:{x:number;y:number;radius:number;id?:string;intersects?:(x:number,y:number,r:number)=>boolean}[]}
 
 /** Small, interpretive cultivated landscapes near documented settlements.
  * No new towns, ownership, trade routes, or crop lore are established. */
@@ -21,7 +22,7 @@ export function createFarmland(o:Options){
  const closePlots:{x:number;y:number;positions:number[];colors:number[]}[]=[]
  const wind={value:0};const cropMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.91,side:THREE.DoubleSide})
  cropMaterial.onBeforeCompile=shader=>{shader.uniforms.fieldWind=wind;shader.vertexShader='uniform float fieldWind;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x += sin(fieldWind*1.85+position.x*8.0+position.z*5.0)*uv.y*.003; transformed.z += cos(fieldWind*1.25+position.z*7.0)*uv.y*.002;')}
- const posts:{x:number;y:number;z:number;size:number;color:THREE.Color}[]=[],rails:{a:THREE.Vector3;b:THREE.Vector3;color:THREE.Color}[]=[],hay:{x:number;y:number;z:number;angle:number;color:THREE.Color}[]=[],sheds:{x:number;y:number;z:number;angle:number;color:THREE.Color}[]=[]
+ const posts:{x:number;y:number;z:number;size:number;color:THREE.Color}[]=[],rails:{a:THREE.Vector3;b:THREE.Vector3;color:THREE.Color}[]=[],hay:{x:number;y:number;z:number;angle:number;color:THREE.Color}[]=[],sheds:FieldShelter[]=[]
  const dist=(x:number,y:number,a:number,b:number)=>Math.hypot((x-a)*W,(y-b)*H)
  const tint=(color:string)=>new THREE.Color(color)
  const colors=[
@@ -48,7 +49,7 @@ export function createFarmland(o:Options){
      plots.push({x,y,radius});accepted++
      // Preserve the original acceptance and random sequence for every plot.
      // Only omit the decorative meshes of a plot touching the registered city core.
-     const omit=!!o.excludedCore&&dist(x,y,o.excludedCore.x,o.excludedCore.y)<radius+o.excludedCore.radius+.08,extraCore=o.additionalExcludedCores?.find(c=>dist(x,y,c.x,c.y)<radius+c.radius+.08),extra=!!extraCore
+     const omit=!!o.excludedCore&&dist(x,y,o.excludedCore.x,o.excludedCore.y)<radius+o.excludedCore.radius+.08,extraCore=o.additionalExcludedCores?.find(c=>c.intersects?c.intersects(x,y,radius+.08):dist(x,y,c.x,c.y)<radius+c.radius+.08),extra=!!extraCore
      const arrays=[base,baseColor,row,rowColor,posts,rails,hay,sheds,closePlots],starts=arrays.map(a=>a.length)
      const palette=colors[Math.floor(rng()*colors.length)],mul=.89+rng()*.21,soil=tint(palette[0]).lerp(tint('#6b5137'),.55).multiplyScalar(mul),furrow=tint(palette[1]).lerp(tint('#81654a'),.30).multiplyScalar(mul)
      const point=(u:number,v:number,lift:number)=>{const [xx,yy]=uv(u,v);return [(xx-.5)*W,surface(xx,yy)+lift,(yy-.5)*H]}
@@ -82,7 +83,7 @@ export function createFarmland(o:Options){
      if(palette[0]==='#ab9560'||palette[0]==='#9c9a60')for(let k=0;k<2;k++){
        const pp=point(w*.28,h*(k*.22-.16),.038);hay.push({x:pp[0],y:pp[1],z:pp[2],angle:a+k*.19,color:tint('#bd9a51').multiplyScalar(.9+rng()*.2)})
      }
-     if(accepted===1&&rng()>.38){const pp=point(-w*.25,-h*.26,.06);sheds.push({x:pp[0],y:pp[1],z:pp[2],angle:theta,color:tint(cl.dry>.40?'#9b7650':'#75624a')})}
+     if(accepted===1&&rng()>.38){const pp=point(-w*.25,-h*.26,.06);sheds.push({x:pp[0],y:pp[1],z:pp[2],angle:theta,color:tint(cl.dry>.40?'#9b7650':'#75624a'),warm:cl.dry>.40||['psd-179','psd-180','psd-181','psd-182'].includes(p.id)})}
      const nr=Math.max(4,Math.round(w/.052))
      const crop={x,y,positions:[] as number[],colors:[] as number[]};closePlots.push(crop)
      // A separate local sequence preserves the exact established field, fence and
@@ -148,12 +149,8 @@ export function createFarmland(o:Options){
  const baleMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.033,.035,.067,10),matRural,hay.length)
  hay.forEach((p,i)=>{obj.position.set(p.x,p.y,p.z);obj.rotation.set(0,p.angle,Math.PI/2);obj.scale.set(1,1,1);obj.updateMatrix();baleMesh.setMatrixAt(i,obj.matrix);baleMesh.setColorAt(i,p.color)})
  baleMesh.name='Small interpretive bundles of hay';group.add(baleMesh)
- const shedWalls=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,.10,.15),matRural,sheds.length)
- const roofGeo=new THREE.BufferGeometry();roofGeo.setAttribute('position',new THREE.Float32BufferAttribute([- .085,0,-.088,.085,0,-.088,0,.060,-.088,-.085,0,.088,0,.060,.088,.085,0,.088,-.085,0,-.088,0,.060,-.088,-.085,0,.088,0,.060,-.088,0,.060,.088,-.085,0,.088,.085,0,-.088,.085,0,.088,0,.060,-.088,0,.060,-.088,.085,0,.088,0,.060,.088],3));{const v=roofGeo.attributes.position;for(let i=0;i<v.count;i+=3){const x=v.getX(i+1),y=v.getY(i+1),z=v.getZ(i+1);v.setXYZ(i+1,v.getX(i+2),v.getY(i+2),v.getZ(i+2));v.setXYZ(i+2,x,y,z)}}roofGeo.computeVertexNormals()
- const shedRoofs=new THREE.InstancedMesh(roofGeo,matRural,sheds.length)
- sheds.forEach((p,i)=>{obj.position.set(p.x,p.y,p.z);obj.rotation.set(0,p.angle,0);obj.scale.set(1,1,1);obj.updateMatrix();shedWalls.setMatrixAt(i,obj.matrix);shedWalls.setColorAt(i,p.color);obj.position.y+=.052;obj.updateMatrix();shedRoofs.setMatrixAt(i,obj.matrix);shedRoofs.setColorAt(i,tint('#5a3b2b'))})
- shedWalls.name='Small field shelter walls';shedRoofs.name='Small pitched field shelter roofs';group.add(shedWalls,shedRoofs)
- for(const m of [postMesh,railMesh,baleMesh,shedWalls,shedRoofs])m.computeBoundingSphere()
+ const shelters=createFieldShelters(sheds,(x,z)=>surface(x/W+.5,z/H+.5));group.add(shelters.group)
+ for(const m of [postMesh,railMesh,baleMesh])m.computeBoundingSphere()
 
- return {group,count:visiblePlots.length,suppressedPlots,additionalSuppressedPlots,additionalSuppressedBy,isClearance,details:posts.length+rails.length+hay.length+sheds.length,detailSample:closePlots[0]?[closePlots[0].x,closePlots[0].y]:[],update,dispose(){for(const p of closeMeshes)p.mesh.geometry.dispose();cropMaterial.dispose();for(const m of [ground,furrows]){m.geometry.dispose();m.material.dispose()}for(const m of [postMesh,railMesh,baleMesh,shedWalls,shedRoofs]){m.geometry.dispose();m.dispose()}matRural.dispose();group.removeFromParent()}}
+ return {group,count:visiblePlots.length,suppressedPlots,additionalSuppressedPlots,additionalSuppressedBy,isClearance,details:posts.length+rails.length+hay.length+sheds.length,shelterCount:shelters.count,shelterVariants:shelters.variants,shelterTriangles:shelters.triangles,shelterBounds:shelters.bounds,detailSample:closePlots[0]?[closePlots[0].x,closePlots[0].y]:[],update,dispose(){for(const p of closeMeshes)p.mesh.geometry.dispose();cropMaterial.dispose();for(const m of [ground,furrows]){m.geometry.dispose();m.material.dispose()}for(const m of [postMesh,railMesh,baleMesh]){m.geometry.dispose();m.dispose()}shelters.dispose();matRural.dispose();group.removeFromParent()}}
 }

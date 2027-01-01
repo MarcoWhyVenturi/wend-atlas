@@ -25,3 +25,20 @@ The following bird geometry, textures, rigs and motion were created by **vinish.
 | Raven | [GLB source](https://vinish-characters.pages.dev/premium-birds/raven.glb) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 Author and original collection: [vinish.dev/free-3d-models](https://vinish.dev/free-3d-models/). The CC BY 4.0 license applies to these models; the atlas's own copyright and license do not supersede it. Reuse the adapted asset with this attribution, the license link, and an indication of modifications.
+
+## Habitat and gait expansion (new map fauna)
+
+Four additional skinned animals use separately published CC0 Grab3D rigs, not recolored horse/deer geometry. They are normal illustrative animals and are **not** new canon/bestiary declarations:
+
+| Map species | Original rigged GLB | Original declaration |
+| --- | --- | --- |
+| Boar | https://grab3d.com/dl/wild-boar-rigged/wild-boar-rigged.glb | https://grab3d.com/dl/wild-boar/LICENSE.txt |
+| Camel | https://grab3d.com/dl/dromedary-camel-rigged/dromedary-camel-rigged.glb | https://grab3d.com/dl/dromedary-camel/LICENSE.txt |
+| Bear | https://grab3d.com/dl/grizzly-bear-rigged/grizzly-bear-rigged.glb | https://grab3d.com/dl/grizzly-bear/LICENSE.txt |
+| Snow leopard | https://grab3d.com/dl/snow-leopard-rigged/snow-leopard-rigged.glb | https://grab3d.com/dl/snow-leopard/LICENSE.txt |
+
+Each is adapted under CC0 in Blender by preserving all five original clips and all skin joints (39 / 66 / 41 / 42), reducing geometry to 8,000 map and 35,000 study triangles, resizing maps to at most 512/1024, and matting metallic material. `scripts/prepare-expanded-fauna.py` reproduces the adapted assets from the original four named downloads. The original licensing records disclose AI-assisted base meshes and textures; WEND does not claim authorship of those sources. Each GLB embeds credit and portable animations.
+
+The actual atlas masks constrain preferred habitat, slope, non-road ground and wet geography; pure `src/scene-fauna-motion.ts` chooses ranges and formation, integrates smooth motion/rest envelopes and steers along curved tracks. Gait speed is set using actual source-mesh standing height and each original rig's median low-height rearward toe-joint velocity. Measured walk/run velocities (standing heights per second): horse 1.172/6.856, deer .947/5.514, wolf 1.277/7.271, boar 1.324/5.234, camel 1.486/8.706, bear 1.396/7.278, leopard 1.088/7.274; horse canter 3.064. Thus animation playback speed follows motion rather than a universal time multiplier. Real stance grounding remains in the drawing rig.
+
+Close-up adapters remain independent of the interpreted map motion. The four additional species can be inspected by selecting an animal on the map; the original twelve gallery studies are retained without fake image thumbnails. Portable Android knowledge now includes the seven land-fall fauna profiles, seed ranges, separately licensed map/study GLBs and exact file hashes; bird and caravan layers are independent. `node scripts/check-fauna-ecology.mjs` checks all seven species against native geographic masks, route movement without jumps, genuine stable rests, spacing and all eight new GLBs.

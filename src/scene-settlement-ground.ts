@@ -7,7 +7,7 @@ const rnd=(x:number,z:number)=>{const n=Math.sin(x*127.1+z*311.7)*43758.5453;ret
 function noise(x:number,z:number){const i=Math.floor(x),j=Math.floor(z),u=smooth(0,1,x-i),v=smooth(0,1,z-j);return THREE.MathUtils.lerp(THREE.MathUtils.lerp(rnd(i,j),rnd(i+1,j),u),THREE.MathUtils.lerp(rnd(i,j+1),rnd(i+1,j+1),u),v)}
 const distance=(p:THREE.Vector2,a:THREE.Vector2,b:THREE.Vector2)=>{const dx=b.x-a.x,dz=b.y-a.y,l=dx*dx+dz*dz;if(!l)return p.distanceTo(a);const t=THREE.MathUtils.clamp(((p.x-a.x)*dx+(p.y-a.y)*dz)/l,0,1);return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dz)}
 let soilTexture:THREE.CanvasTexture|undefined
-function packedSoilTexture(){
+export function packedSoilTexture(){
  if(soilTexture)return soilTexture
  const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d')!,im=ctx.createImageData(128,128)
  for(let y=0;y<128;y++)for(let x=0;x<128;x++){const i=(y*128+x)*4,v=223+Math.round(20*noise(x*.19,y*.19)+12*(rnd(x,y)-.5));im.data[i]=v;im.data[i+1]=v;im.data[i+2]=v;im.data[i+3]=255}

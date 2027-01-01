@@ -33,7 +33,7 @@ with sync_playwright() as p:
  page.screenshot(path=str(OUT/'eskop-native-final.png'))
  page.locator('#brand').click();page.locator('[data-action=model-gallery]').click()
  gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible')
- assert gallery.locator('.model-index-card').count()==66
+ assert gallery.locator('.model-index-card').count()==70
  gallery.locator('[data-model-index-filter=landmarks]').click()
  assert gallery.locator('.model-index-card').count()==41
  card=gallery.locator('[data-model-index-id=psd-133]');assert card.count()==1

@@ -36,7 +36,7 @@ with sync_playwright() as p:
   assert 'Historical ruin' in page.locator('#panelContent').inner_text()
   assert page.locator('#soundBiomeText').inner_text()!='Settlement'
   world=page.locator('.wend-world-render')
-  assert road_projection_matches(world) and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-field-plots')=='60'
+  assert road_projection_matches(world) and world.get_attribute('data-rivers')=='13486' and world.get_attribute('data-bridges')=='9' and world.get_attribute('data-field-plots')=='50'
   fps=[]
   for i in range(3):
    page.wait_for_timeout(750);fps.append(float(world.get_attribute('data-render-fps')))
@@ -54,7 +54,7 @@ with sync_playwright() as p:
   page.goto(base+f'?mode=2d&lang={lang}&entry=psd-135&view=.661377,.76528,3',wait_until='domcontentloaded');page.locator('#sceneLoading').wait_for(state='hidden')
   assert page.locator('#soundBiomeText').inner_text() not in ['Settlement','Поселение','Поселення']
  page.locator('#brand').click();page.locator('[data-action=model-gallery]').click()
- gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible');assert gallery.locator('.model-index-card').count()==66
+ gallery=page.locator('dialog.model-index-dialog');gallery.wait_for(state='visible');assert gallery.locator('.model-index-card').count()==70
  gallery.locator('[data-model-index-filter=landmarks]').click();assert gallery.locator('.model-index-card').count()==41
  card=gallery.locator('[data-model-index-id=psd-134]');assert card.count()==1
  assert card.locator('img').evaluate('async e=>{e.loading="eager";await e.decode();return e.naturalWidth===610}')

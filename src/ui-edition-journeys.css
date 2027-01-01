@@ -101,3 +101,14 @@
  .map-window[data-mode="3d"] .scene-root .wend-map-marker[data-selected=true]:not([data-tour=true]) .wend-map-marker-name{font-size:15px!important}
 }
 @media(prefers-reduced-motion:reduce){.journey-card-cta .icon{transition:none}}
+
+/* Phones use the atlas as a reading sheet rather than showing a clipped strip
+   of pan/zoom controls under the entry. Keep the map's actual viewport intact. */
+@media(max-width:600px){
+ .drawer-open .inspector{top:10px;bottom:53px;height:auto;max-width:none}
+ .drawer-open .map-window{visibility:hidden;pointer-events:none}
+ .drawer-open .scene-root{bottom:0}
+ .drawer-open .inspector .mobile-grab{display:none!important}
+ .drawer-open .inspector-nav{margin-top:8px}
+ .drawer-open .mobile-explore{background:linear-gradient(#2b3940,#17262e)}
+}

@@ -32,7 +32,7 @@ with sync_playwright() as p:
  ck(True,'Manual keyboard panning releases selected-city framing')
  page.locator('#mode2d').click();page.wait_for_function("document.querySelector('.wend-world-render').dataset.closeFraming==='terrain'")
  ck(True,'The independent 2D view never uses 3D framing')
- r=open_site('psd-137','.4137,.6685');page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.cameraTargetHeight)>.17")
+ r=open_site('psd-137','.4123535,.649557');page.wait_for_function("Number(document.querySelector('.wend-world-render').dataset.cameraTargetHeight)>.17")
  ck(True,'Arkheit’s own model height drives the same close composition')
  page.screenshot(path=str(out/'arkheit-close-static.png'))
  page.emulate_media(reduced_motion='no-preference');page.wait_for_timeout(800)

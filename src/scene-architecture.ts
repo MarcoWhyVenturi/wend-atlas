@@ -1629,16 +1629,40 @@ function dome(g:Sculpt,p:Palette,x:number,y:number,z:number,r:number,h:number){
  }
  a.c('metal',p.metal,0,.139+h,0,.012,.020);a.rod('metal','#bb9556',V(0,.145+h,0),V(0,.198+h,0),.0045)
 }
-function smallTree(g:Sculpt,p:Palette,x:number,z:number,cypress=false,k=0){
- const a=g.at(x,0,z)
+// City garden trees use the same footprint and triangle budgets as their
+// earlier ornamental trees, but irregular overlapping foliage tufts rather
+// than six giant smooth spheres. Keep all trunks, paths and surveyed bases.
+const gardenLeaf=new THREE.IcosahedronGeometry(1,0)
+function smallTree(g:Sculpt,p:Palette,x:number,z:number,cypress=false,k=0,olive=false){
+ const a=g.at(x,0,z),r=rng(hash('garden:'+x+':'+z+':'+k))
  a.c('wood',p.wood,0,.034,0,.006,.068)
+ const shades=olive?['#4b5b38','#69774a','#89925a','#617141']:['#314c37','#486440','#607948','#526d3d']
  if(cypress){
   const geo=new THREE.LatheGeometry([[.018,0],[.03,.036],[.024,.077],[.014,.135],[.003,.168]].map(([r,y])=>new THREE.Vector2(r,y)),9)
-  a.mesh(geo,'leaf',k%2?'#51674b':'#435d42',0,.03,0)
-  for(let j=0;j<3;j++)a.add(new THREE.IcosahedronGeometry(1,1),'leaf',j%2?'#6b7850':'#3d573c',Math.sin(j*2.4)*.015,.085+j*.024,Math.cos(j*2.4)*.015,.022,.039,.023)
+  const pos=geo.getAttribute('position')
+  for(let i=0;i<pos.count;i++){
+   const X=pos.getX(i),Y=pos.getY(i),Z=pos.getZ(i),t=Math.atan2(Z,X)
+   const edge=.89+.07*Math.cos(t*3+Y*36+k)+.04*Math.sin(t*5-Y*47)
+   pos.setXYZ(i,X*edge,Y,Z*edge)
+  }
+  geo.computeVertexNormals()
+  a.mesh(geo,'leaf',olive?'#394f33':'#2c4637',0,.03,0)
+  // Four irregular sprays per tier, tapering towards the tip.
+  for(let j=0;j<12;j++){
+   const tier=Math.floor(j/4),t=j*2.399+k*.55,rad=.014-tier*.003
+   a.add(gardenLeaf,'leaf',shades[(j+Math.abs(k))%4],Math.sin(t)*rad,.070+tier*.037+r()*.017,Math.cos(t)*rad,.014-tier*.002,.023-tier*.002,.012-tier*.001,.22,t,.15)
+  }
  }else{
-  const leaf=new THREE.IcosahedronGeometry(1,1)
-  for(let j=0;j<6;j++){const t=j*TAU/6;a.rod('wood',p.wood,V(0,.04,0),V(Math.sin(t)*.029,.089,Math.cos(t)*.029),.003);a.add(leaf,'leaf',j%2?'#758059':'#51674b',Math.sin(t)*.029,.096+(j%3)*.011,Math.cos(t)*.029,.031,.023,.028,.04,t,0)}
+  for(let j=0;j<6;j++){
+   const t=j*TAU/6,cx=Math.sin(t)*.029,cz=Math.cos(t)*.029
+   a.rod('wood',p.wood,V(0,.04,0),V(cx,.089,cz),.003)
+   const crownY=.096+(j%3)*.011
+   for(let l=0;l<4;l++){
+    const angle=t+(l-1.5)*1.0+r()*.46,rad=l===0?.005:.011+r()*.005
+    const y=crownY+(l===0?.009: -.003+r()*.012)
+    a.add(gardenLeaf,'leaf',shades[(j+l+Math.abs(k))%4],cx*.83+Math.sin(angle)*rad,y,cz*.83+Math.cos(angle)*rad,.014+r()*.004,.009+r()*.006,.012+r()*.004,.18*(r()-.5),angle,.35*(r()-.5))
+   }
+  }
  }
 }
 function metronusTerraces(g:Sculpt,p:Palette,k:number,authoredPalace=false){
@@ -1661,10 +1685,10 @@ function metronusTerraces(g:Sculpt,p:Palette,k:number,authoredPalace=false){
   house(g,p,side*.45,.25,.19,.24,.15,.07,side*.12,false,k+1)
   house(g,p,side*.35,.45,.17,.16,.12,.07,side*.07,false,k+3)
   colonnade(middle,p,side*.27,.163,4,.084,.103)
-  smallTree(high,p,side*.205,.155,true,k+1)
-  smallTree(middle,p,side*.15,.11,true,k)
-  smallTree(g,p,side*.53,.39,false,k+2)
-  smallTree(g,p,side*.214,.45,false,k+3)
+  smallTree(high,p,side*.205,.155,true,k+1,true)
+  smallTree(middle,p,side*.15,.11,true,k,true)
+  smallTree(g,p,side*.53,.39,false,k+2,true)
+  smallTree(g,p,side*.214,.45,false,k+3,true)
  }
  stairway(g,p,0,.27,.21,.26,.106,7)
  stairway(middle,p,0,-.077,.18,.16,.095,6)
@@ -1934,7 +1958,7 @@ function rizerialAcademyCourts(p:Palette,k:number){
  west.c('paving',p.floor,.025,.004,.190,.074,.008)
  west.add(new THREE.TorusGeometry(.061,.005,5,20),'stone',p.trim,.025,.011,.190,1,1,1,Math.PI/2)
  for(const xx of [-.055,.110]){west.b('stone',p.shadow,xx,.015,.212,.043,.030,.080);west.b('wood',p.wood,xx,.032,.212,.050,.012,.086)}
- smallTree(west,p,.177,.226,true,k+1)
+ smallTree(west,p,.177,.226,true,k+1,true)
  // Sheltered reading courtyard with book tables and a water basin.
  arcadedHouse(east,{...p,roof:'#6a7669'},-.105,-.052,.205,.18,.135,k+2)
  colonnade(east,p,-.105,.067,3,.053,.103)
@@ -1951,7 +1975,7 @@ function rizerialAcademyCourts(p:Palette,k:number){
  parapet(east,-.224,-.271,-.224,-.082)
  parapet(east,-.224,.052,-.224,.271)
  road(east,p,-.166,.018,.115,.066)
- smallTree(east,p,.157,.190,true,k+3)
+ smallTree(east,p,.157,.190,true,k+3,true)
  for(const {d,g} of models){const b=bake(g.root);b.name='rizerial-district-'+d.id;b.position.set(d.x,d.studioY,d.z);root.add(b)}
  const base=new Sculpt(),d=rizerialDistricts[0];base.b('stone',p.shadow,d.x,d.studioY/2,d.z,d.w,d.studioY,d.d)
  // Studio only: open street and short approach steps. The actual map
@@ -1969,10 +1993,10 @@ function honarTown(g:Sculpt,p:Palette,k:number,coastal=false,id=''){
   const upper=terrace(g,p,0,-.24,.77,.43,.106),court=terrace(g,p,0,.12,.81,.34,.055)
   const hall=upper.at(0,0,-.016);hall.b('stone',p.wall,0,.098,0,.265,.196,.225,0,true);hall.b('stone',p.trim,0,.196,0,.29,.024,.25,0,true)
   hip(hall,p,.265,.225,.205,.069);dome(hall,p,0,.252,0,.077,.085);colonnade(hall,p,0,.135,3,.086,.142);colonnade(hall,p,.145,0,2,.10,.142,Math.PI/2)
-  for(const side of [-1,1]){arcadedHouse(upper,p,side*.265,-.059,.16,.20,.18,k+side);squareTower(upper,p,side*.355,-.155,.095,.28,false,k+side);arcadedHouse(court,p,side*.29,.072,.16,.17,.135,k+side+2);smallTree(court,p,side*.29,.17,false,k+side)}
+  for(const side of [-1,1]){arcadedHouse(upper,p,side*.265,-.059,.16,.20,.18,k+side);squareTower(upper,p,side*.355,-.155,.095,.28,false,k+side);arcadedHouse(court,p,side*.29,.072,.16,.17,.135,k+side+2);smallTree(court,p,side*.29,.17,false,k+side,true)}
   wall(upper,p,[-.37,-.21],[.37,-.21],.145,.04);wall(upper,p,[-.37,-.21],[-.37,.15],.14,.038);wall(upper,p,[.37,-.21],[.37,.15],.14,.038)
   stairway(g,p,0,-.018,.20,.19,.105,7);honarMarketCourtyard(court,p,0,.035,.40)
-  for(const side of [-1,1]){smallTree(g,p,side*.40,.24,true,k+side);smallTree(g,p,side*.27,.41,false,k+3)}
+  for(const side of [-1,1]){smallTree(g,p,side*.40,.24,true,k+side,true);smallTree(g,p,side*.27,.41,false,k+3,true)}
   road(g,p,0,.34,.18,.25);return
  }
 
@@ -2148,20 +2172,26 @@ function tradePortCapital(g:Sculpt,p:Palette,k:number,cream=false,authoredGate=f
   wall(g,p,[s*.50,-.5],[s*.50,.24],.14,.05)
  }
  stairway(g,p,0,-.015,.23,.21,.13,7);road(g,p,0,.24,.35,.31)
+ // The studio harbour includes its own demonstration docks. On the
+ // surveyed Asgin map, the real piers instead meet the original shoreline.
+ const creamDocks=cream?g.at():null;if(creamDocks)creamDocks.root.name='cream-studio-docks'
  for(const x of [-.33,0,.33]){
-  g.b('stone',p.shadow,x,.025,.365,.18,.051,.12,0,true);g.b('wood',p.wood,x,.046,.51,.15,.026,.285)
-  for(let i=0;i<4;i++)for(const side of [-1,1])g.c('wood',p.wood,x+side*.065,.055,.40+i*.07,.009,.13)
+  // Separate baked groups preserve studio geometry and map-only placement.
+  const dock=creamDocks??g.at();if(!cream)dock.root.name='arkheit-pier-'+x
+  dock.b('stone',p.shadow,x,.025,.365,.18,.051,.12,0,true);dock.b('wood',p.wood,x,.046,.51,.15,.026,.285)
+  for(let i=0;i<4;i++)for(const side of [-1,1])dock.c('wood',p.wood,x+side*.065,.055,.40+i*.07,.009,.13)
  }
  market(g,{...p,cloth:'#ad8958'},0,.19,k)
  if(authoredGate){
    // A genuine quayside district echoes the gates and warehouses in the
    // existing illustration. The port remains an interpretive miniature.
-   g.b('stone',p.shadow,0,.027,.385,.93,.056,.086,0,true);g.b('paving',p.floor,0,.059,.385,.92,.015,.092)
+   const quay=g.at();quay.root.name='arkheit-quayside'
+   quay.b('stone',p.shadow,0,.027,.385,.93,.056,.086,0,true);quay.b('paving',p.floor,0,.059,.385,.92,.015,.092)
    for(const side of [-1,1]){
-     const x=side*.30,a=g.at(x,.064,.400,0);
+     const x=side*.30,a=quay.at(x,.064,.400,0);
      a.b('stone',p.wall,0,.042,0,.21,.084,.085,0,true);pitched(a,p,.216,.094,.087,.050,false,.006);
      for(const u of [-.066,0,.066])windowArch(a,p,u,.013,.044,.038,.057,0,u===0)
-     const q=g.at(side*.33,.050,.535,side*.12)
+     const q=quay.at(side*.33,.050,.535,side*.12)
      // Two modest working timber cargo cranes, with actual pulleys, diagonal
      // braces and hanging loads. No extra mapped building or lore is asserted.
      q.b('wood',p.wood,0,.012,0,.06,.024,.060,0,true)
@@ -2171,7 +2201,7 @@ function tradePortCapital(g:Sculpt,p:Palette,k:number,cream=false,authoredGate=f
      q.c('metal',p.metal,0,.184,.131,.014,.012);q.rod('dark','#51473d',V(0,.179,.132),V(0,.052,.132),.0018)
      q.b('wood','#76634c',0,.041,.129,.032,.031,.036,0,true)
      for(let i=0;i<3;i++){const bx=side*(.20+i*.047),z=.405+(i%2)*.033
-       g.c('wood','#76624e',bx,.067,z,.012,.025,.011);g.c('metal',p.metal,bx,.059,z,.013,.004);g.c('metal',p.metal,bx,.073,z,.013,.003)
+       quay.c('wood','#76624e',bx,.067,z,.012,.025,.011);quay.c('metal',p.metal,bx,.059,z,.013,.004);quay.c('metal',p.metal,bx,.073,z,.013,.003)
      }
    }
  }
@@ -2803,9 +2833,10 @@ function indramPort(g:Sculpt,p:Palette,k:number){
  }
  stairway(g,p,0,.00,.22,.15,.085,5);road(g,p,0,.24,.40,.30)
  g.b('stone',p.shadow,0,.027,.42,.72,.055,.10)
+ const docks=g.at();docks.root.name='indram-studio-docks'
  for(const x of (k%2?[-.22,.20]:[-.30,0,.30])){
-  g.b('wood',p.wood,x,.046,.53,.12,.026,.24)
-  for(let j=0;j<3;j++)for(const s of [-1,1])g.c('wood',p.wood,x+s*.054,.063,.44+j*.087,.008,.12)
+  docks.b('wood',p.wood,x,.046,.53,.12,.026,.24)
+  for(let j=0;j<3;j++)for(const s of [-1,1])docks.c('wood',p.wood,x+s*.054,.063,.44+j*.087,.008,.12)
  }
 }
 
@@ -3063,7 +3094,7 @@ export function settlementModel(kind:string,id='',enhanced=false){
   else if(arch==='ruin')ruin(g,p,k)
   else if(arch==='rifus-highland-ruins'){}else if(arch==='verd-coastal-ruins')verdRuins(g,p,k);else if(arch==='ruined-city')ruinedCity(g,p,k)
   else bridge(g,p)
-  const pierGroups=arch==='karve-harbor'?g.root.children.filter(o=>o.name.startsWith('karve-pier-')):[];for(const pier of pierGroups)pier.removeFromParent();const baked=bake(g.root);for(const pier of pierGroups){const dock=bake(pier as THREE.Group);dock.name=pier.name;baked.add(dock)}if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='emaritt-mining-town'||arch==='revirrium-split-port'||arch==='hvella-terraced-courts'||arch==='rizerial-academy-courts'||arch==='osgrove-coastal-hamlet'||arch==='helziver-mountain-courts'){const city=arch==='emaritt-mining-town'?emarittMiningTown(p,k):arch==='revirrium-split-port'?revirriumSplitPort(p,k):arch==='hvella-terraced-courts'?hvellaTerracedCourts(p,k):arch==='rizerial-academy-courts'?rizerialAcademyCourts(p,k):arch==='helziver-mountain-courts'?helziverMountainCourts(p,k):osgroveCoastalHamlet(p,k);baked.add(city);for(const d of city.children){for(const a of d.userData.lanternAnchors??[])baked.userData.lanternAnchors.push({position:[a.position[0]+d.position.x,a.position[1]+d.position.y,a.position[2]+d.position.z],priority:a.priority});for(const a of d.userData.chimneyAnchors??[])baked.userData.chimneyAnchors.push([a[0]+d.position.x,a[1]+d.position.y,a[2]+d.position.z])}}if(arch==='river-town')baked.add(eskopBankMill(p,k));if(arch==='rifus-highland-ruins')baked.add(rifusHighlandRuins(p,k));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port','samora-dry-town','imp-colony','irbil-sailors-village','yanteym-island-harbor'].includes(arch);templates.set(key,baked)
+  const pierGroups=arch==='karve-harbor'?g.root.children.filter(o=>o.name.startsWith('karve-pier-')):arch==='arkheit-harbor-capital'?g.root.children.filter(o=>o.name.startsWith('arkheit-pier-')||o.name==='arkheit-quayside'):arch==='indram-port'?g.root.children.filter(o=>o.name==='indram-studio-docks'):(arch==='asgin-island-capital'||arch==='revirrium-port')?g.root.children.filter(o=>o.name==='cream-studio-docks'):[];for(const pier of pierGroups)pier.removeFromParent();const baked=bake(g.root);if(arch==='arkheit-harbor-capital'){baked.userData.arkheitCoreLanterns=(baked.userData.lanternAnchors??[]).slice();baked.userData.arkheitCoreChimneys=(baked.userData.chimneyAnchors??[]).slice()}for(const pier of pierGroups){const dock=bake(pier as THREE.Group);dock.name=pier.name;baked.add(dock);if(arch==='arkheit-harbor-capital'){baked.userData.lanternAnchors.push(...(dock.userData.lanternAnchors??[]));baked.userData.chimneyAnchors.push(...(dock.userData.chimneyAnchors??[]))}}if(authored&&signatureCathedral){const c=signatureCathedral.clone(true);c.name='Vigerval · authored Gothic cathedral';c.position.set(0,.336,-.388);c.scale.set(1,.92,.90);baked.add(c);baked.userData.signatureCathedral=true}if(authoredGate&&arkheitGate){const c=arkheitGate.clone(true);c.name='Arkheit · authored fortified river gate';c.position.set(0,.12,-.325);baked.add(c);baked.userData.signatureArkheitGate=true}if(authoredHall&&seismitHall){const c=seismitHall.clone(true);c.name='Seismit · authored merchant hall';c.position.set(0,.096,-.355);baked.add(c);baked.userData.signatureSeismitHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.156,0,.156].map(x=>({position:[x,.096+.176,-.355+.075],priority:2}))]}if(authoredPalace&&metronusPalace){const c=metronusPalace.clone(true);c.name='Metronus · authored domed palace';c.position.set(0,.201,-.315);baked.add(c);baked.userData.signatureMetronusPalace=true}if(authoredKeep&&ferKeep){const c=ferKeep.clone(true);c.name='Fer · authored citadel keep';c.position.set(0,.111,-.25);c.scale.set(.93,.93,.93);baked.add(c);baked.userData.signatureFerKeep=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.074,.074].map(x=>({position:[x*.93,.111+.085*.93,-.25+.196*.93],priority:2}))]}if(authoredCouncil&&councilSignature.group){const c=councilSignature.group.clone(true);c.name='Asaliy · authored council hall';c.position.set(0,.086,-.25);baked.add(c);baked.userData.signatureAsaliyHall=true}if(authoredWinter&&winterSignature.group){const c=winterSignature.group.clone(true);c.name='Karve · authored winter hall';c.position.set(0,.091,-.31);baked.add(c);baked.userData.signatureKarveHall=true;baked.userData.lanternAnchors=[...(baked.userData.lanternAnchors??[]),...[-.095,.095].map(x=>({position:[x,.091+.075,-.31+.191],priority:2}))]}const bannerRealm=bannerRealms[id];if(bannerRealm){baked.traverse(o=>{if(o instanceof THREE.Mesh&&o.geometry.getAttribute('bannerBend'))o.material=realmBanner(bannerRealm,id==='psd-137'&&authoredGate?'#263947':p.cloth)});baked.userData.bannerRealm=bannerRealm}if(arch==='emaritt-mining-town'||arch==='revirrium-split-port'||arch==='hvella-terraced-courts'||arch==='rizerial-academy-courts'||arch==='osgrove-coastal-hamlet'||arch==='helziver-mountain-courts'){const city=arch==='emaritt-mining-town'?emarittMiningTown(p,k):arch==='revirrium-split-port'?revirriumSplitPort(p,k):arch==='hvella-terraced-courts'?hvellaTerracedCourts(p,k):arch==='rizerial-academy-courts'?rizerialAcademyCourts(p,k):arch==='helziver-mountain-courts'?helziverMountainCourts(p,k):osgroveCoastalHamlet(p,k);baked.add(city);for(const d of city.children){for(const a of d.userData.lanternAnchors??[])baked.userData.lanternAnchors.push({position:[a.position[0]+d.position.x,a.position[1]+d.position.y,a.position[2]+d.position.z],priority:a.priority});for(const a of d.userData.chimneyAnchors??[])baked.userData.chimneyAnchors.push([a[0]+d.position.x,a[1]+d.position.y,a[2]+d.position.z])}}if(arch==='river-town')baked.add(eskopBankMill(p,k));if(arch==='rifus-highland-ruins')baked.add(rifusHighlandRuins(p,k));baked.userData.modelArchetype=arch;if(id==='psd-183')baked.userData.idisOpenArcades=true;baked.userData.harborFacing=['harbor','harbor-capital','karve-harbor','arkheit-harbor-capital','asgin-island-capital','revirrium-port','lakeside-town','honar-port','indram-port','samora-dry-town','imp-colony','irbil-sailors-village','yanteym-island-harbor'].includes(arch);templates.set(key,baked)
  }
  const m=templates.get(key)!.clone(true),sc=kind==='capital'?.96:kind==='city'?.87:kind==='settlement'?.82:kind==='fortress'?.93:.87
  m.scale.setScalar(sc);const b=new THREE.Box3().setFromObject(m);m.userData.atlasLift=b.max.y+.085;m.userData.footprint=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);m.userData.architectureV3=true;return m

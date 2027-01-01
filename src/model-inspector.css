@@ -50,3 +50,5 @@
 
 /* Place dossiers reuse the same trilingual map record; keep the canvas stable while the text scrolls. */
 @media(min-width:651px){.model-viewer:not(.living-collection) .model-side{min-height:0;max-height:min(650px,calc(92dvh - 118px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8b7655 #17282a}.model-viewer:not(.living-collection) .model-side>*{flex-shrink:0}}
+
+.model-ambient-badge{display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:#243332;color:#ae9870;font-size:12px;flex:none}

@@ -12,27 +12,27 @@
         {
           "entryId": "psd-68",
           "episode": {
-            "en": "In Staver, the clans choose a king. Torhen’s crown belongs to this distinctive northern tradition.",
-            "ru": "В Ставере короля выбирают кланы. Корона Торхена принадлежит этой особой северной традиции.",
-            "uk": "У Ставері короля обирають клани. Корона Торхена належить до цієї особливої північної традиції."
+            "en": "In Staver, the clans choose a king and determine the trials that candidates must pass. Torhen's authority belonged to this tradition: the crown was a responsibility earned through strength and the recognition of the northern clans.",
+            "ru": "В Ставере короля избирают кланы, определяя испытания для претендентов. Власть Торхена принадлежала этой традиции: корона означала ответственность, заслуженную силой и признанием северных кланов.",
+            "uk": "У Ставері короля обирають клани, визначаючи випробування для претендентів. Влада Торхена належала до цієї традиції: корона означала відповідальність, здобуту силою та визнанням північних кланів."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-173",
           "episode": {
-            "en": "The maritime capital Karve Lattun is associated with Torhen’s reign. Its place in the story is established; the date of the conflict is not.",
-            "ru": "Морская столица Карве Латтун связана с правлением Торхена. Место столицы в истории подтверждено, но дата конфликта неизвестна.",
-            "uk": "Морська столиця Карве Латтун пов’язана з правлінням Торхена. Місце столиці в історії підтверджено, але дата конфлікту невідома."
+            "en": "Karve Lattun was Torhen's capital, a maritime city at the heart of Staver. Its position makes the struggle over the surrounding waters inseparable from the history of the kingdom and the authority of its crown.",
+            "ru": "Карве Латтун был столицей Торхена, морским городом в самом сердце Ставера. Его положение связывает борьбу за окружающие воды с историей королевства и авторитетом его короны.",
+            "uk": "Карве Латтун був столицею Торхена, морським містом у самому серці Ставеру. Його розташування пов'язує боротьбу за навколишні води з історією королівства та авторитетом його корони."
           },
           "spoiler": "none"
         },
         {
           "entryId": "karve-naval-conflict",
           "episode": {
-            "en": "The chronicles remember Torhen defeating the Vargen fleet near the capital. The map anchor is not an exact battle position.",
-            "ru": "Хроники помнят победу Торхена над флотом Варгена возле столицы. Отметка не является точным местом боя.",
-            "uk": "Хроніки пам’ятають перемогу Торхена над флотом Варгена поблизу столиці. Позначка не є точним місцем бою."
+            "en": "The chronicles remember Torhen defeating the Vargen fleet near Karve Lattun. The victory changed relations between the maritime clans of Vargen and the northern kingdom, becoming a defining episode of Torhen's reign.",
+            "ru": "Хроники помнят победу Торхена над флотом Варгена близ Карве Латтуна. Она изменила отношения морских кланов Варгена с северным королевством и стала определяющим событием его правления.",
+            "uk": "Хроніки пам'ятають перемогу Торхена над флотом Варгену поблизу Карве Латтуна. Вона змінила відносини морських кланів Варгену з північним королівством і стала визначною подією його правління."
           },
           "spoiler": "none"
         }
@@ -43,9 +43,9 @@
         "uk": "Торхен Сігрід"
       },
       "summary": {
-        "en": "The chronicles remember Torhen as the king who prevailed over the Vargen fleet near his capital Karve Lattun. Staver’s clans chose their ruler, so his crown belongs to the island’s distinctive clan-based political system. The precise place and date of the naval conflict are not established.",
-        "ru": "Хроники помнят Торхена как короля, победившего флот Варгена близ столицы Карвэ Латтун. Кланы Ставера выбирали правителя, поэтому его корона принадлежит особой клановой политической системе острова. Точное место и дата морского конфликта не установлены.",
-        "uk": "Хроніки пам’ятають Торхена як короля, який переміг флот Варгену поблизу столиці Карве Латтун. Клани Ставеру обирали правителя, тож його корона належить до особливої кланової політичної системи острова. Точне місце й дата морського конфлікту невідомі."
+        "en": "The chronicles remember Torhen as the king who prevailed over the Vargen fleet near his capital Karve Lattun. Staver’s clans chose their ruler, so his crown belongs to the island’s distinctive clan-based political system. The chronicles preserve the victory, but not its precise date or location. In the kingdom of perpetual winter, claiming the crown requires proving oneself through trials set by the clans. Torhen's victory illustrates how that political tradition and Staver's maritime independence are intertwined.",
+        "ru": "Хроники помнят Торхена как короля, победившего флот Варгена близ столицы Карвэ Латтун. Кланы Ставера выбирали правителя, поэтому его корона принадлежит особой клановой политической системе острова. Хроники сохранили память о победе, но не точную дату или место сражения. В царстве вечной зимы право на корону нужно доказать испытаниями, которые назначают кланы. Победа Торхена показывает, насколько тесно эта традиция связана с независимостью морского Ставера.",
+        "uk": "Хроніки пам’ятають Торхена як короля, який переміг флот Варгену поблизу столиці Карве Латтун. Клани Ставеру обирали правителя, тож його корона належить до особливої кланової політичної системи острова. Хроніки зберегли пам'ять про перемогу, але не точну дату чи місце битви. У царстві вічної зими право на корону потрібно довести випробуваннями, які визначають клани. Перемога Торхена показує, як тісно ця традиція пов'язана з незалежністю морського Ставеру."
       },
       "mood": {
         "en": "King of Staver",
@@ -69,27 +69,27 @@
         {
           "entryId": "psd-70",
           "episode": {
-            "en": "Kotenton’s young ruler inherited a court where royal authority and the Order of Thread Carvers’ practical power did not always coincide.",
-            "ru": "Юный правитель Котентона оказался при дворе, где власть короны и фактическая власть Ордена резчиков нити не всегда совпадали.",
-            "uk": "Юний правитель Котентону опинився при дворі, де влада корони та фактична влада Ордену різьбярів нитки не завжди збігалися."
+            "en": "Kotenton's young ruler inherited a court where royal authority and the Order of Thread Carvers' practical power did not always coincide. Vilgerd Ostvin became his guardian, placing the education of the monarch close to the Order's interests.",
+            "ru": "Юный правитель Котентона унаследовал двор, где власть короны и фактическое влияние Ордена резчиков нити не всегда совпадали. Вильгерд Оствин стал его опекуном, приблизив воспитание монарха к интересам Ордена.",
+            "uk": "Юний правитель Котентону успадкував двір, де влада корони й фактичний вплив Ордену різьбярів нитки не завжди збігалися. Вільгерд Оствін став його опікуном, наблизивши виховання монарха до інтересів Ордену."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-168",
           "episode": {
-            "en": "Vegeliad’s court is associated with the young king and his mentor Vilgerd Ostvin. Their relationship explains much of contemporary Kotenton.",
-            "ru": "Двор Вегелиада связан с юным королем и его наставником Вильгердом Оствином. Их отношения помогают понять Котентон той эпохи.",
-            "uk": "Двір Вегеліада пов’язаний із юним королем та його наставником Вільгердом Оствіном. Їхні стосунки допомагають зрозуміти Котентон тієї доби."
+            "en": "Vegeliad's court is associated with Ivrilyan and his mentor Vilgerd Ostvin. The king wore the crown, but his mentor led the Thread Carvers, whose influence reached far beyond the young monarch's upbringing.",
+            "ru": "Двор Вегелиада связан с Иврильяном и его наставником Вильгердом Оствином. Король носил корону, но его учитель возглавлял резчиков нити, чье влияние далеко выходило за пределы воспитания юного монарха.",
+            "uk": "Двір Вегеліада пов'язаний з Іврільяном та його наставником Вільгердом Оствіном. Король носив корону, проте його вчитель очолював різьбярів нитки, чий вплив виходив далеко за межі виховання юного монарха."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-169",
           "episode": {
-            "en": "Aliseym Palace anchors the political setting of the court. The sources do not reconstruct individual meetings here.",
-            "ru": "Дворец Алисейм показывает политическую среду двора. Источники не позволяют восстановить отдельные встречи здесь.",
-            "uk": "Палац Алісейм показує політичне середовище двору. Джерела не дозволяють відновити окремі зустрічі тут."
+            "en": "Aliseym Palace embodies the royal authority of Kotenton. Yet Ivrilyan's association with Ostvin reveals the other centre of power in the realm: an Order whose practical influence did not depend on a royal title.",
+            "ru": "Дворец Алисейм воплощает королевскую власть Котентона. Однако связь Иврильяна с Оствином раскрывает другой центр силы государства: Орден, чье фактическое влияние не зависело от королевского титула.",
+            "uk": "Палац Алісейм уособлює королівську владу Котентону. Проте зв'язок Іврільяна з Оствіном розкриває інший центр сили держави: Орден, чий фактичний вплив не залежав від королівського титулу."
           },
           "spoiler": "none"
         }
@@ -100,9 +100,9 @@
         "uk": "Іврільян"
       },
       "summary": {
-        "en": "The young ruler took the throne of Kotenton under the protection of Vilgerd Ostvin, who became his mentor. The sources describe this court as a place where official royal authority and the practical power of the Order of Thread Carvers did not always coincide. Aliseym Palace is associated with the capital Vegeliad.",
-        "ru": "Юный правитель взошел на трон Котентона под покровительством Вильгерда Оствина, ставшего его наставником. Свидетельства описывают двор, в котором официальная власть короны и практическая власть Ордена резчиков нити не всегда совпадали. Дворец Алисейм связан со столицей Вегелиадом.",
-        "uk": "Юний правитель посів трон Котентону під покровительством Вільгерда Оствіна, який став його наставником. Свідчення описують двір, де офіційна влада корони та практична влада Ордену Різьбярів Ниті не завжди збігалися. Палац Алісейм пов’язаний зі столицею Вегеліадом."
+        "en": "The young ruler took the throne of Kotenton under the protection of Vilgerd Ostvin, who became his mentor. The sources describe this court as a place where official royal authority and the practical power of the Order of Thread Carvers did not always coincide. Aliseym Palace is associated with the capital Vegeliad. Follow the young king's story from his realm to the court of Vegeliad, where royal authority and the Order's influence intersect. His relationship with Ostvin reveals the tension between the title of a ruler and the power exercised by his guardian.",
+        "ru": "Юный правитель взошел на трон Котентона под покровительством Вильгерда Оствина, ставшего его наставником. Свидетельства описывают двор, в котором официальная власть короны и практическая власть Ордена резчиков нити не всегда совпадали. Дворец Алисейм связан со столицей Вегелиадом. Эта история ведет от королевства к двору Вегелиада, где переплелись власть короны и влияние Ордена. Отношения юного короля с Оствином раскрывают противоречие между титулом правителя и властью его опекуна.",
+        "uk": "Юний правитель посів трон Котентону під покровительством Вільгерда Оствіна, який став його наставником. Свідчення описують двір, де офіційна влада корони та практична влада Ордену Різьбярів Ниті не завжди збігалися. Палац Алісейм пов’язаний зі столицею Вегеліадом. Ця історія веде від королівства до двору Вегеліада, де переплелися влада корони й вплив Ордену. Стосунки юного короля з Оствіном розкривають суперечність між титулом правителя та владою його опікуна."
       },
       "mood": {
         "en": "Young king of Kotenton",
@@ -126,27 +126,27 @@
         {
           "entryId": "psd-172",
           "episode": {
-            "en": "The School of Shtirn trains the Thread Carvers. Their leader Vilgerd Ostvin became known as the Great Punisher of the Ether.",
-            "ru": "Школа Штирна обучает резчиков нити. Их предводитель Вильгерд Оствин вошел в историю как Великий каратель эфира.",
-            "uk": "Школа Штірна навчає різьбярів нитки. Їхній ватажок Вільгерд Оствін увійшов в історію як Великий каратель етеру."
+            "en": "The School of Shtirn trains the Thread Carvers, whose leader Vilgerd Ostvin became known as the Great Punisher of the Ether. His remarkable strength and insistence on controlling magic exemplified the Order's severe discipline.",
+            "ru": "Школа Штирна готовит резчиков нити, глава которых Вильгерд Оствин стал известен как Великий каратель эфира. Его необычайная сила и стремление контролировать магию воплощали суровую дисциплину Ордена.",
+            "uk": "Школа Штірна готує різьбярів нитки, чий очільник Вільгерд Оствін став відомим як Великий каратель ефіру. Його надзвичайна сила та прагнення контролювати магію уособлювали сувору дисципліну Ордену."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-168",
           "episode": {
-            "en": "Ostvin mentored young Ivrilyan and brought the Order close to royal authority. Vegeliad is the capital associated with that court.",
-            "ru": "Оствин стал наставником юного Иврильяна и приблизил Орден к королевской власти. Вегелиад связан с этим двором.",
-            "uk": "Оствін став наставником юного Іврільяна та наблизив Орден до королівської влади. Вегеліад пов’язаний із цим двором."
+            "en": "Ostvin mentored young Ivrilyan and brought the Order close to royal authority. Vegeliad became the setting of a relationship that reveals how political and magical institutions could share influence over the kingdom.",
+            "ru": "Оствин стал наставником юного Иврильяна и приблизил Орден к королевской власти. Вегелиад стал средоточием отношений, раскрывающих, как политические и магические институты могли делить влияние на королевство.",
+            "uk": "Оствін став наставником юного Іврільяна й наблизив Орден до королівської влади. Вегеліад став осередком стосунків, які розкривають, як політичні та магічні інституції могли ділити вплив на королівство."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-169",
           "episode": {
-            "en": "The palace is a geographic setting for the distinction between official authority and the Order’s influence. No particular palace episode is dated.",
-            "ru": "Дворец служит географическим контекстом различия официальной власти и влияния Ордена. Отдельный эпизод во дворце не датирован.",
-            "uk": "Палац є географічним контекстом відмінності офіційної влади та впливу Ордену. Окремий епізод у палаці не датовано."
+            "en": "At Aliseym Palace the distinction between the crown and the Order becomes especially significant. Ostvin's position as guardian allowed the leader of the Thread Carvers to stand near the centre of royal government without holding the crown himself.",
+            "ru": "В дворце Алисейм особенно заметно различие между короной и Орденом. Положение опекуна позволило главе резчиков нити находиться рядом с центром королевской власти, не обладая собственной короной.",
+            "uk": "У палаці Алісейм особливо помітна відмінність між короною та Орденом. Становище опікуна дозволило очільнику різьбярів нитки бути поруч із центром королівської влади, не маючи власної корони."
           },
           "spoiler": "none"
         }
@@ -157,9 +157,9 @@
         "uk": "Вільгерд Оствін"
       },
       "summary": {
-        "en": "Known as the Great Punisher of the Ether, Vilgerd was the supreme commander of the Thread Carvers. He became guardian and teacher to young Ivrilyan, drawing the Order close to the centre of Kotenton’s political life. The institution’s relationship to the School of Shtirn is central to understanding the realm.",
-        "ru": "Известный как великий каратель эфира, Вильгерд был верховным командующим Ордена резчиков нити. Он стал хранителем и учителем юного Иврильяна, приблизив Орден к центру политической жизни Котентона. Для понимания державы важна связь этой организации со Школой Штирна.",
-        "uk": "Відомий як великий каратель ефіру, Вільгерд був верховним командувачем Ордену Різьбярів Ниті. Він став опікуном і вчителем юного Іврільяна, наблизивши Орден до центру політичного життя Котентону. Для розуміння держави важливий зв’язок цієї організації зі Школою Штірна."
+        "en": "Known as the Great Punisher of the Ether, Vilgerd was the supreme commander of the Thread Carvers. He became guardian and teacher to young Ivrilyan, drawing the Order close to the centre of Kotenton’s political life. The institution’s relationship to the School of Shtirn is central to understanding the realm. From the School of Shtirn to the royal palace, Ostvin's influence connects two central institutions of Kotenton. His uncompromising attitudes towards magic also brought him into conflict with powerful mages.",
+        "ru": "Известный как великий каратель эфира, Вильгерд был верховным командующим Ордена резчиков нити. Он стал хранителем и учителем юного Иврильяна, приблизив Орден к центру политической жизни Котентона. Для понимания державы важна связь этой организации со Школой Штирна. От школы Штирна до королевского дворца влияние Оствина связывает два важнейших учреждения Котентона. Его непримиримый взгляд на магию также привел к противостоянию с могущественными магами.",
+        "uk": "Відомий як великий каратель ефіру, Вільгерд був верховним командувачем Ордену Різьбярів Ниті. Він став опікуном і вчителем юного Іврільяна, наблизивши Орден до центру політичного життя Котентону. Для розуміння держави важливий зв’язок цієї організації зі Школою Штірна. Від школи Штірна до королівського палацу вплив Оствіна поєднує дві найважливіші установи Котентону. Його непримиренний погляд на магію також призвів до протистояння з могутніми магами."
       },
       "mood": {
         "en": "Leader of the Thread Carvers",
@@ -183,18 +183,18 @@
         {
           "entryId": "psd-69",
           "episode": {
-            "en": "Bassena was home to the physician and teacher Anni Erbir. His studies laid foundations for knowledge of WEND’s mammals.",
-            "ru": "Бассена была родиной врача и учителя Анни Эрбира. Его труды заложили основы знаний о млекопитающих Венда.",
-            "uk": "Бассена була батьківщиною лікаря й учителя Анні Ербіра. Його праці заклали основи знань про ссавців Венду."
+            "en": "Bassena was home to the physician and teacher Anni Erbir. His studies laid foundations for knowledge of WEND's mammals, while his medical work extended to medicines, blood transfusion and heart transplantation.",
+            "ru": "Бассена была родиной врача и учителя Анни Эрбира. Его исследования заложили основы знаний о млекопитающих Венда, а медицинские работы охватывали лекарства, переливание крови и пересадку сердца.",
+            "uk": "Бассена була батьківщиною лікаря й учителя Анні Ербіра. Його дослідження заклали основи знань про ссавців Венду, а медичні праці охоплювали ліки, переливання крові та пересадку серця."
           },
           "spoiler": "none"
         },
         {
           "entryId": "author-export-97",
           "episode": {
-            "en": "Erbir organized an expedition into the Idle Forest to study its unusual fauna. His protected enclosure allowed him to observe the animals’ lives; the exact expedition route is unknown.",
-            "ru": "Эрбир организовал экспедицию в лес Идле для изучения необычной фауны. В заповедном вольере он наблюдал жизнь животных; точный путь экспедиции неизвестен.",
-            "uk": "Ербір організував експедицію до лісу Ідле для вивчення незвичайної фауни. У заповідному вольєрі він спостерігав життя тварин; точний шлях експедиції невідомий."
+            "en": "Erbir organized an expedition into the Idle Forest to study its unusual fauna. He brought living specimens back to a protected enclosure, where prolonged observation allowed him to investigate creatures that remained little understood.",
+            "ru": "Эрбир организовал экспедицию в лес Идле для изучения его необычной фауны. Он привез живых животных в защищенный вольер, где длительные наблюдения позволили исследовать малоизученных существ.",
+            "uk": "Ербір організував експедицію до лісу Ідле, щоб вивчити його незвичайну фауну. Він привіз живих тварин до захищеного вольєра, де тривалі спостереження дозволили дослідити маловивчених істот."
           },
           "spoiler": "none"
         }
@@ -205,9 +205,9 @@
         "uk": "Анні Ербір"
       },
       "summary": {
-        "en": "Erbir was a physician and celebrated teacher from Bassena whose work became fundamental to the study of WEND’s mammals. His accounts include a long expedition into Idle Forest to study its unusual fauna. The bestiary also credits him with pioneering medical research in WEND.",
-        "ru": "Эрбир был врачом и известным учителем из Бассены, чьи труды стали основой изучения млекопитающих Вэнда. В его истории описана длительная экспедиция в леса Идле ради изучения их необычной фауны. Бестиарий также приписывает ему новаторские медицинские исследования в Вэнде.",
-        "uk": "Ербір був лікарем і відомим учителем із Бассени, чиї праці стали основою вивчення ссавців Венду. В його історії описано тривалу експедицію до лісів Ідле задля вивчення їхньої незвичайної фауни. Бестіарій також приписує йому новаторські медичні дослідження у Венді."
+        "en": "Erbir was a physician and celebrated teacher from Bassena whose work became fundamental to the study of WEND’s mammals. His accounts include a long expedition into Idle Forest to study its unusual fauna. The bestiary also credits him with pioneering medical research in WEND. His medical research and study of living specimens demonstrate different sides of Bassena's scholarly tradition. Erbir sought knowledge through observation, even when the creatures he studied were dangerous.",
+        "ru": "Эрбир был врачом и известным учителем из Бассены, чьи труды стали основой изучения млекопитающих Вэнда. В его истории описана длительная экспедиция в леса Идле ради изучения их необычной фауны. Бестиарий также приписывает ему новаторские медицинские исследования в Вэнде. Его медицинские исследования и изучение живых животных показывают разные стороны ученой традиции Бассены. Эрбир искал знания путем наблюдения, даже когда изучаемые существа были опасны.",
+        "uk": "Ербір був лікарем і відомим учителем із Бассени, чиї праці стали основою вивчення ссавців Венду. В його історії описано тривалу експедицію до лісів Ідле задля вивчення їхньої незвичайної фауни. Бестіарій також приписує йому новаторські медичні дослідження у Венді. Його медичні дослідження та вивчення живих тварин показують різні сторони наукової традиції Бассени. Ербір шукав знання через спостереження, навіть коли досліджувані істоти були небезпечними."
       },
       "mood": {
         "en": "Naturalist and physician of Bassena",
@@ -231,27 +231,27 @@
         {
           "entryId": "psd-65",
           "episode": {
-            "en": "Elric grew up in an influential family of Yanden. The family later sought refuge in Niiz after the failed uprising.",
-            "ru": "Эльрик вырос во влиятельной семье Яндена. После неудачного восстания семья нашла убежище в Ниизе.",
-            "uk": "Ельрік виріс у впливовій родині Яндена. Після невдалого повстання родина знайшла прихисток у Ніїзі."
+            "en": "Elric grew up in an influential family of Yanden. When an unsuccessful rebellion forced the family to seek refuge in Niiz, the world of privilege in which he had been raised gave way to a very different life.",
+            "ru": "Эльрик вырос во влиятельной семье Яндена. Когда неудачное восстание заставило семью искать убежище в Ниизе, привычный ему мир привилегий уступил место совершенно другой жизни.",
+            "uk": "Ельрік виріс у впливовій родині Яндена. Коли невдале повстання змусило родину шукати прихистку в Ніїзі, звичний йому світ привілеїв поступився місцем зовсім іншому життю."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-145",
           "episode": {
-            "en": "The bestiary connects Elric’s home city of Asaliy with the crafting of his family weapon, the Sting of Pure Light.",
-            "ru": "Бестиарий связывает родной город Эльрика Асалий с созданием его родового оружия — Жала Чистого Света.",
-            "uk": "Бестіарій пов’язує рідне місто Ельріка Асалій зі створенням його родової зброї — Жала Чистого Світла."
+            "en": "Asaliy was Elric's home city and is associated with the crafting of his family weapon, the Sting of Pure Light. The weapon came to express the principle he embraced: helping others even at personal cost.",
+            "ru": "Асалий был родным городом Эльрика и связан с созданием его фамильного оружия, Жала Чистого Света. Оружие стало выражением принятого им принципа: помогать другим даже ценой собственного благополучия.",
+            "uk": "Асалій був рідним містом Ельріка й пов'язаний зі створенням його родинної зброї, Жала Чистого Світла. Зброя стала вираженням прийнятого ним принципу: допомагати іншим навіть ціною власного добробуту."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-67",
           "episode": {
-            "en": "In Niiz, the wealthy landowner turned pilgrim renounced former privileges. His faith in Iovl and teachings of purity were directed toward helping the afflicted.",
-            "ru": "В Ниизе зажиточный помещик стал пилигримом и отказался от прежних благ. Его вера в Иовла и учение о чистоте были направлены на помощь страждущим.",
-            "uk": "У Ніїзі заможний землевласник став пілігримом і відмовився від колишніх благ. Його віра в Іовла та вчення про чистоту були спрямовані на допомогу стражденним."
+            "en": "In Niiz, the former wealthy landowner renounced his status and became a pilgrim who aided the poor and afflicted. His faith in Iovl of the Light informed the teachings of purity that outlived his former privileges.",
+            "ru": "В Ниизе прежний богатый землевладелец отказался от своего положения и стал паломником, помогавшим бедным и страждущим. Его вера в светлого Иовла легла в основу учения о чистоте, пережившего прежние привилегии.",
+            "uk": "У Ніїзі колишній багатий землевласник відмовився від свого становища та став паломником, який допомагав бідним і стражденним. Його віра в світлого Іовла лягла в основу вчення про чистоту, що пережило колишні привілеї."
           },
           "spoiler": "none"
         }
@@ -262,9 +262,9 @@
         "uk": "Ельрік Хіндебланд"
       },
       "summary": {
-        "en": "Born into an influential Yanden family that later fled to Niiz, Elric renounced former wealth and distinction to help the poor and afflicted. His teachings laid foundations for the ideas of purity. The bestiary connects his faith with Iovl of the Light, rather than reducing his beliefs to simple political allegiance.",
-        "ru": "Эльрик родился во влиятельной семье Яндена, которая позднее бежала в Нииз. Он отказался от прежнего богатства и заслуг, чтобы помогать бедным и страждущим. Его учение заложило основы понятий чистоты. Бестиарий связывает его веру со светлым Иовлом, не сводя убеждения Эльрика лишь к политической принадлежности.",
-        "uk": "Ельрік народився у впливовій родині Яндену, яка згодом утекла до Ніїзу. Він відмовився від колишнього багатства й заслуг, щоб допомагати бідним і стражденним. Його вчення заклало основи понять чистоти. Бестіарій пов’язує його віру зі світлим Іовлом, не зводячи переконання Ельріка лише до політичної належності."
+        "en": "Born into an influential Yanden family that later fled to Niiz, Elric renounced former wealth and distinction to help the poor and afflicted. His teachings laid foundations for the ideas of purity. The bestiary connects his faith with Iovl of the Light, rather than reducing his beliefs to simple political allegiance. The route follows the contrast between his family's worldly influence and Elric's later devotion to relieving suffering. His weapon and teachings came to represent that change.",
+        "ru": "Эльрик родился во влиятельной семье Яндена, которая позднее бежала в Нииз. Он отказался от прежнего богатства и заслуг, чтобы помогать бедным и страждущим. Его учение заложило основы понятий чистоты. Бестиарий связывает его веру со светлым Иовлом, не сводя убеждения Эльрика лишь к политической принадлежности. Маршрут раскрывает контраст между влиятельностью семьи и последующим служением Эльрика тем, кто страдал. Его оружие и учение стали выражением этой перемены.",
+        "uk": "Ельрік народився у впливовій родині Яндену, яка згодом утекла до Ніїзу. Він відмовився від колишнього багатства й заслуг, щоб допомагати бідним і стражденним. Його вчення заклало основи понять чистоти. Бестіарій пов’язує його віру зі світлим Іовлом, не зводячи переконання Ельріка лише до політичної належності. Маршрут розкриває контраст між впливовістю родини й подальшим служінням Ельріка тим, хто страждав. Його зброя та вчення стали вираженням цієї зміни."
       },
       "mood": {
         "en": "Pilgrim and teacher of purity",
@@ -288,36 +288,36 @@
         {
           "entryId": "psd-71",
           "episode": {
-            "en": "Ektir Aran is described as one of Indram’s great archons. He founded a brotherhood and followed Nera Iar.",
-            "ru": "Эктир Аран описан как один из великих архонтов Индрама. Он основал братство и следовал Нэре Иар.",
-            "uk": "Ектір Аран описаний як один із великих архонтів Індраму. Він заснував братство й слідував Нері Іар."
+            "en": "Ektir Aran was one of Indram's great archons, the founder of a brotherhood and a follower of Nera Iar. His search for knowledge placed the understanding and restraint of ether above simply accumulating magical power.",
+            "ru": "Эктир Аран был одним из великих архонтов Индрама, основателем братства и последователем Нэры Иар. В поисках знаний он ставил понимание и сдержанное использование эфира выше простого накопления магической силы.",
+            "uk": "Ектір Аран був одним із великих архонтів Індраму, засновником братства й послідовником Нери Іар. У пошуках знань він ставив розуміння та стримане використання ефіру вище за просте накопичення магічної сили."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-156",
           "episode": {
-            "en": "At the Peak of Indram, the study of magic went hand in hand with restraint. Ektir’s biography connects him with this institution and the effort to control magic.",
-            "ru": "На Пике Индрама изучение магии сочеталось с ее сдерживанием. Биография Эктира связывает его с этой школой и стремлением контролировать магию.",
-            "uk": "На Піці Індраму вивчення магії поєднувалося з її стримуванням. Біографія Ектіра пов’язує його з цією школою та прагненням контролювати магію."
+            "en": "At the Peak of Indram, the study of magic went hand in hand with restraint. Ektir's brotherhood sought to understand ether outside the established authority of the Dark Tribunal, bringing questions of independence into magical scholarship.",
+            "ru": "На Пике Индрама изучение магии сочеталось со сдержанностью. Братство Эктира стремилось постигать эфир вне установившейся власти Темного трибунала, связав вопрос независимости с магическими исследованиями.",
+            "uk": "На Піці Індраму вивчення магії поєднувалося зі стриманістю. Братство Ектіра прагнуло пізнавати ефір поза усталеною владою Темного трибуналу, пов'язавши питання незалежності з магічними дослідженнями."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-70",
           "episode": {
-            "en": "His opposition to the Thread Carvers made disputes over ether more than a conflict between kingdoms. This is a thematic link, not a documented journey to Kotenton.",
-            "ru": "Его противостояние резчикам нити превратило споры об эфире в нечто большее, чем конфликт королевств. Это тематическая связь, а не установленная поездка в Котентон.",
-            "uk": "Його протистояння різьбярам нитки перетворило суперечки про етер на щось більше, ніж конфлікт королівств. Це тематичний зв’язок, а не встановлена подорож до Котентону."
+            "en": "The Thread Carvers insisted upon strict control over magic, while Ektir's brotherhood sought independence in its study. Ektir was regarded as one of the few mages capable of opposing Vilgerd Ostvin, giving the conflict a personal dimension.",
+            "ru": "Резчики нити настаивали на строгом контроле над магией, тогда как братство Эктира стремилось к самостоятельности в ее изучении. Эктира считали одним из немногих магов, способных противостоять Вильгерду Оствину, что придавало конфликту личный характер.",
+            "uk": "Різьбярі нитки наполягали на суворому контролі над магією, тоді як братство Ектіра прагнуло самостійності в її вивченні. Ектіра вважали одним із небагатьох магів, здатних протистояти Вільгерду Оствіну, що надавало конфлікту особистого виміру."
           },
           "spoiler": "none"
         },
         {
           "entryId": "mount-charon-catastrophe",
           "episode": {
-            "en": "Ektir’s biography links a confrontation with Haavil’s manifestation to a disputed account of the catastrophe. The account is not treated as an established cause.",
-            "ru": "Биография Эктира связывает столкновение с воплощением Хаавиля со спорным объяснением катастрофы. Эта версия не считается установленной причиной.",
-            "uk": "Біографія Ектіра пов’язує зіткнення з втіленням Хаавіля зі спірним поясненням катастрофи. Ця версія не вважається встановленою причиною."
+            "en": "An account of Ektir's confrontation with Haavil's manifestation is bound to the catastrophe of Mount Charon. The accounts are disputed: the confrontation belongs to his story, but it cannot establish the origin of the disaster with certainty.",
+            "ru": "Рассказ о противостоянии Эктира с воплощением Хаавиля связан с катастрофой горы Харон. Свидетельства противоречивы: противостояние принадлежит его истории, но не позволяет достоверно установить причину бедствия.",
+            "uk": "Розповідь про протистояння Ектіра з втіленням Хаавіля пов'язана з катастрофою гори Харон. Свідчення суперечливі: протистояння належить до його історії, але не дозволяє достовірно встановити причину лиха."
           },
           "spoiler": "high"
         }
@@ -328,9 +328,9 @@
         "uk": "Ектір Вірноній Аран"
       },
       "summary": {
-        "en": "One of the great archons described in his biography, Ektir was a renowned mage of the Peak of Indram and founder of a brotherhood bearing his name. He followed Nera Iar. His views and power placed him in opposition to the Thread Carvers, giving the conflict between Indram and Kotenton a human dimension.",
-        "ru": "Один из великих архонтов, упоминаемых в его биографии, Эктир был известным магом Пика Индрама и основателем братства своего имени. Он следовал Нэре Иар. Его взгляды и сила противопоставили его резчикам нити, придавая конфликту Индрама и Котентона человеческое измерение.",
-        "uk": "Один із великих архонтів, згаданих у його біографії, Ектір був відомим магом Піку Індраму й засновником братства свого імені. Він шанував Неру Іар. Його погляди й сила протиставили його Різьбярам Ниті, надаючи конфлікту Індраму й Котентону людського виміру."
+        "en": "One of the great archons described in his biography, Ektir was a renowned mage of the Peak of Indram and founder of a brotherhood bearing his name. He followed Nera Iar. His views and power placed him in opposition to the Thread Carvers, giving the conflict between Indram and Kotenton a human dimension. Through Indram and the conflict over ether, his story illustrates the difficult distinction between studying magical power, exercising restraint and submitting to another institution's authority.",
+        "ru": "Один из великих архонтов, упоминаемых в его биографии, Эктир был известным магом Пика Индрама и основателем братства своего имени. Он следовал Нэре Иар. Его взгляды и сила противопоставили его резчикам нити, придавая конфликту Индрама и Котентона человеческое измерение. История Индрама и споров об эфире раскрывает сложную грань между изучением магии, самоограничением и подчинением власти иной организации.",
+        "uk": "Один із великих архонтів, згаданих у його біографії, Ектір був відомим магом Піку Індраму й засновником братства свого імені. Він шанував Неру Іар. Його погляди й сила протиставили його Різьбярам Ниті, надаючи конфлікту Індраму й Котентону людського виміру. Історія Індраму й суперечок про ефір розкриває складну межу між вивченням магії, самообмеженням і підпорядкуванням владі іншої організації."
       },
       "mood": {
         "en": "Archon and founder of a brotherhood",
@@ -354,27 +354,27 @@
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "Tsiven’s eldest and only daughter became known as the Firstborn. Her life connected the Riddon family to the Union’s martial and cultural life.",
-            "ru": "Старшая и единственная дочь Цивена вошла в историю как Первенец. Ее жизнь связана с воинской и культурной традицией Объединения.",
-            "uk": "Старша й єдина донька Цівена увійшла в історію як Первісток. Її життя пов’язане з військовою й культурною традицією Об’єднання."
+            "en": "Tsiven's eldest and only daughter became known as the Firstborn. Though her house had long supported the Union's crown, Lirika earned respect in her own right through mastery of the blade and leadership among the duellists.",
+            "ru": "Старшая и единственная дочь Цивена вошла в историю как Первенец. Хотя ее дом издавна поддерживал корону Объединения, Лирика заслужила уважение собственным мастерством клинка и руководством дуэлянтами.",
+            "uk": "Старша й єдина донька Цівена увійшла в історію як Первісток. Хоча її дім здавна підтримував корону Об'єднання, Ліріка заслужила повагу власною майстерністю клинка та керівництвом дуелянтами."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-132",
           "episode": {
-            "en": "In Kerrot, Lirika led the Circle of Duelists. Their graceful, exacting style was remembered as the Dance of the Sting.",
-            "ru": "В Керроте Лирика возглавляла Круг дуэлянтов. Их грациозный и точный стиль боя называли Танцем Жала.",
-            "uk": "У Керроті Ліріка очолювала Коло дуелянтів. Їхній граційний і точний стиль бою називали Танцем Жала."
+            "en": "In Kerrot, Lirika led the Circle of Duelists. The young women of the Circle became renowned for a graceful and precise manner of fighting, the Dance of the Sting, inseparable from Lirika's reputation as a swordswoman.",
+            "ru": "В Керроте Лирика возглавляла Круг дуэлянтов. Девушки Круга прославились изящной и точной манерой боя, Танцем Жала, неотделимым от славы Лирики как мастера клинка.",
+            "uk": "У Керроті Ліріка очолювала Коло дуелянтів. Дівчата Кола прославилися витонченою й точною манерою бою, Танцем Жала, невіддільним від слави Ліріки як майстрині клинка."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-131",
           "episode": {
-            "en": "Later in Vigerval, Lirika discovered evidence concerning Orwein and hid it from destruction. Her biography records that she subsequently left the country.",
-            "ru": "Позднее в Вигервале Лирика обнаружила улики, связанные с Орвейном, и уберегла их от уничтожения. Биография сообщает, что затем она покинула страну.",
-            "uk": "Згодом у Вігервалі Ліріка виявила докази, пов’язані з Орвейном, і вберегла їх від знищення. Біографія повідомляє, що потім вона залишила країну."
+            "en": "Later in Vigerval, Lirika discovered evidence concerning Orwein and preserved it from destruction. Her decision mattered in the struggle within House Riddon; her biography records that she subsequently left the country.",
+            "ru": "Позднее в Вигервале Лирика обнаружила свидетельства об Орвейне и спасла их от уничтожения. Ее решение имело значение для борьбы внутри дома Риддон; биография сообщает, что впоследствии она покинула страну.",
+            "uk": "Згодом у Вігервалі Ліріка виявила свідчення про Орвейна й урятувала їх від знищення. Її рішення мало значення для боротьби всередині дому Ріддон; біографія повідомляє, що пізніше вона залишила країну."
           },
           "spoiler": "high"
         }
@@ -385,9 +385,9 @@
         "uk": "Ліріка Ріддон"
       },
       "summary": {
-        "en": "Lirika was the eldest and only daughter of Tsiven Riddon and became known as the Firstborn. In Kerrot she led the Circle of Duelists, remembered for a fighting style called the Dance of the Sting. Her biography links one of the Union’s influential families to the city’s cultural and martial life.",
-        "ru": "Лирика была старшей и единственной дочерью Цивена Риддона и вошла в историю как Первенец. В Керроте она руководила Кругом дуэлянтов, знаменитым стилем боя «танец жала». Ее биография связывает одну из влиятельных семей Объединения с культурной и воинской жизнью города.",
-        "uk": "Ліріка була старшою й єдиною донькою Цівена Ріддона та увійшла до історії як Первістка. У Керроті вона очолювала Коло дуелянтів, відоме стилем бою «танець жала». Її біографія пов’язує одну з впливових родин Об’єднання з культурним і військовим життям міста."
+        "en": "Lirika was the eldest and only daughter of Tsiven Riddon and became known as the Firstborn. In Kerrot she led the Circle of Duelists, remembered for a fighting style called the Dance of the Sting. Her biography links one of the Union’s influential families to the city’s cultural and martial life. Her mastery of the blade gave her standing beyond the prestige of her house. The places associated with her life reveal both the distinctive martial culture of Kerrot and the world of House Riddon.",
+        "ru": "Лирика была старшей и единственной дочерью Цивена Риддона и вошла в историю как Первенец. В Керроте она руководила Кругом дуэлянтов, знаменитым стилем боя «танец жала». Ее биография связывает одну из влиятельных семей Объединения с культурной и воинской жизнью города. Мастерство клинка принесло ей уважение независимо от знатности рода. Связанные с ее жизнью места раскрывают самобытную воинскую культуру Керрота и мир дома Риддон.",
+        "uk": "Ліріка була старшою й єдиною донькою Цівена Ріддона та увійшла до історії як Первістка. У Керроті вона очолювала Коло дуелянтів, відоме стилем бою «танець жала». Її біографія пов’язує одну з впливових родин Об’єднання з культурним і військовим життям міста. Майстерність клинка принесла їй повагу незалежно від знатності роду. Пов'язані з її життям місця розкривають самобутню військову культуру Керрота та світ дому Ріддон."
       },
       "mood": {
         "en": "The Firstborn of the Riddons",
@@ -411,18 +411,18 @@
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "Tsiven supported the Union’s crown and established the Blood Parish. He sought to keep knowledge of the Gifts within a narrow circle of initiates.",
-            "ru": "Цивен поддерживал корону Объединения и основал Приход Крови. Он стремился сохранить знания о Дарах в узком кругу посвященных.",
-            "uk": "Цівен підтримував корону Об’єднання та заснував Прихід Крові. Він прагнув зберегти знання про Дари у вузькому колі посвячених."
+            "en": "Tsiven belonged to one of the Union's oldest houses, supported its crown and founded the Blood Parish in the lands of Viscount Vikhan. He insisted that knowledge of the Gifts remain within a narrow circle of initiates.",
+            "ru": "Цивен принадлежал к одному из древнейших домов Объединения, поддерживал его корону и основал Приход Крови во владениях виконта Вихана. Он настаивал, чтобы знания о Дарах оставались в узком кругу посвященных.",
+            "uk": "Цівен належав до одного з найдавніших домів Об'єднання, підтримував його корону та заснував Прихід Крові у володіннях віконта Віхана. Він наполягав, щоб знання про Дари залишалися у вузькому колі посвячених."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-131",
           "episode": {
-            "en": "Vigerval is among the Union cities linked to the Riddon family’s history. Tsiven’s insistence on control divided him from several children; the exact locations of their disagreements are not fixed.",
-            "ru": "Вигерваль — один из городов Объединения, связанных с историей Риддонов. Стремление Цивена к контролю разделило его с несколькими детьми; точные места разногласий неизвестны.",
-            "uk": "Вігерваль — одне з міст Об’єднання, пов’язаних з історією Ріддонів. Прагнення Цівена до контролю розділило його з кількома дітьми; точні місця суперечок невідомі."
+            "en": "Vigerval is one of the Union cities tied to the history of House Riddon. Tsiven's determination to keep control of the Gifts divided him from several of his children, whose convictions led them along different paths.",
+            "ru": "Вигерваль является одним из городов Объединения, связанных с историей дома Риддон. Стремление Цивена контролировать Дары отдалило его от нескольких детей, чьи убеждения повели их по разным путям.",
+            "uk": "Вігервал – одне з міст Об'єднання, пов'язаних з історією дому Ріддон. Прагнення Цівена контролювати Дари віддалило його від кількох дітей, чиї переконання повели їх різними шляхами."
           },
           "spoiler": "none"
         }
@@ -433,9 +433,9 @@
         "uk": "Цівен Ріддон"
       },
       "summary": {
-        "en": "A powerful supporter of the Union’s crown and the founder of the Blood Parish. Tsiven believed knowledge of the Gifts of the High Ones should remain within a narrow circle of initiates. His ambition and insistence on control separated him from several of his children.",
-        "ru": "Влиятельный сторонник короны Объединения и основатель Прихода крови. Цивен полагал, что знания о Дарах Высших должны оставаться внутри узкого круга посвященных. Его амбиции и стремление к контролю отдалили от него нескольких детей.",
-        "uk": "Впливовий прихильник корони Об’єднання та засновник Приходу крові. Цівен вважав, що знання про Дари Вищих мають залишатися у вузькому колі посвячених. Його амбіції та прагнення контролю віддалили від нього кількох дітей."
+        "en": "A powerful supporter of the Union’s crown and the founder of the Blood Parish. Tsiven believed knowledge of the Gifts of the High Ones should remain within a narrow circle of initiates. His ambition and insistence on control separated him from several of his children. His legacy embodies the conflict between loyalty to the crown and control of sacred knowledge. These convictions reshaped the relations between the members of his own noble house.",
+        "ru": "Влиятельный сторонник короны Объединения и основатель Прихода крови. Цивен полагал, что знания о Дарах Высших должны оставаться внутри узкого круга посвященных. Его амбиции и стремление к контролю отдалили от него нескольких детей. Его наследие воплощает противоречие между верностью короне и контролем над священными знаниями. Эти убеждения изменили отношения между членами его собственного знатного дома.",
+        "uk": "Впливовий прихильник корони Об’єднання та засновник Приходу крові. Цівен вважав, що знання про Дари Вищих мають залишатися у вузькому колі посвячених. Його амбіції та прагнення контролю віддалили від нього кількох дітей. Його спадщина уособлює суперечність між вірністю короні та контролем над священними знаннями. Ці переконання змінили стосунки між членами його власного знатного дому."
       },
       "mood": {
         "en": "Founder of the Blood Parish",
@@ -459,27 +459,27 @@
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "Known for his red cloak and mask, Vitol broke with the Blood Parish. He funded expeditions to Erkar ruins and supported the Sentin Academy.",
-            "ru": "Известный красной накидкой и маской, Витоль разошелся с Приходом Крови. Он финансировал экспедиции к руинам ёркаров и поддерживал Академию Сентина.",
-            "uk": "Відомий червоним плащем і маскою, Вітоль розійшовся з Приходом Крові. Він фінансував експедиції до руїн йоркарів і підтримував Академію Сентіна."
+            "en": "Known for his red cloak and mask, Vitol broke with the Blood Parish. He financed expeditions to Erkar ruins and supported the Sentin Academy, searching for knowledge outside the narrow circle favoured by his father.",
+            "ru": "Известный красным плащом и маской, Витоль разошелся с Приходом Крови. Он финансировал экспедиции к руинам еркаров и поддерживал Академию Сентина, стремясь искать знания вне узкого круга, избранного его отцом.",
+            "uk": "Відомий червоним плащем і маскою, Вітоль розійшовся з Приходом Крові. Він фінансував експедиції до руїн єркарів і підтримував Академію Сентіна, прагнучи шукати знання поза вузьким колом, обраним його батьком."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-132",
           "episode": {
-            "en": "Vitol’s search for knowledge is connected with attempts to free the inhabitants of the Union from the Gifts. Kerrot is a central location in these chronicles.",
-            "ru": "Поиск Витолем знаний связан с попытками освободить жителей Объединения от Даров. Керрот — одно из ключевых мест этих хроник.",
-            "uk": "Пошук Вітолем знань пов’язаний зі спробами звільнити жителів Об’єднання від Дарів. Керрот — одне з ключових місць цих хронік."
+            "en": "Kerrot was central to Vitol's hope that people could live without the influence of the Gifts. Amalia shared his convictions, and their search for a means of liberation brought the question of knowledge and its purpose into the life of the city.",
+            "ru": "Керрот занимал важное место в стремлении Витоля освободить людей от влияния Даров. Амалия разделяла его убеждения, и их поиски средств освобождения связали вопрос о назначении знаний с судьбой городских жителей.",
+            "uk": "Керрот посідав важливе місце у прагненні Вітоля звільнити людей від впливу Дарів. Амалія поділяла його переконання, і їхні пошуки засобів звільнення пов'язали питання призначення знань із долею міських мешканців."
           },
           "spoiler": "none"
         },
         {
           "entryId": "kerrot-smuta",
           "episode": {
-            "en": "Vitol’s attempt to stop the spread of infection ended in the destruction of old Kerrot. Later accounts of his movements were contradictory.",
-            "ru": "Попытка Витоля сдержать распространение заразы завершилась разрушением старого Керрота. Поздние сведения о его перемещениях противоречивы.",
-            "uk": "Спроба Вітоля стримати поширення зарази завершилася руйнуванням старого Керрота. Пізні відомості про його переміщення суперечливі."
+            "en": "Vitol's attempt to contain the spread of the affliction culminated in the destruction of old Kerrot. His pursuit of human freedom had a terrible cost, and later reports of the Red Raven's movements remained contradictory.",
+            "ru": "Попытка Витоля сдержать распространение заразы завершилась гибелью старого Керрота. Стремление к свободе человечества обернулось страшной ценой, а позднейшие свидетельства о перемещениях Ворона в красном остались противоречивыми.",
+            "uk": "Спроба Вітоля стримати поширення зарази завершилася загибеллю старого Керрота. Прагнення свободи для людей мало страшну ціну, а пізніші свідчення про переміщення Ворона в червоному залишилися суперечливими."
           },
           "spoiler": "high"
         }
@@ -490,9 +490,9 @@
         "uk": "Вітоль Аранай Ріддон"
       },
       "summary": {
-        "en": "Vitol’s red cloak and mask earned him the name Red Raven. He left the Blood Parish, funded expeditions to the ruins of the Erkar civilization and supported the Sentin Academy. His search for knowledge became a struggle over whether ordinary people could live free from the influence of the Gifts.",
-        "ru": "Красная накидка и маска принесли Витолю прозвище Ворон в красном. Он покинул Приход крови, финансировал экспедиции к руинам цивилизации еркаров и поддерживал Академию Сентина. Его поиск знаний превратился в борьбу за возможность освободить обычных людей от влияния Даров.",
-        "uk": "Червона накидка й маска принесли Вітолю прізвисько Ворон у червоному. Він залишив Приход крові, фінансував експедиції до руїн цивілізації еркарів і підтримував Академію Сентіна. Його пошук знань перетворився на боротьбу за можливість звільнити звичайних людей від впливу Дарів."
+        "en": "Vitol’s red cloak and mask earned him the name Red Raven. When he left the Blood Parish, he turned his attention to the remains of the Erkar civilization and helped finance their exploration, while also supporting the Sentin Academy. He wanted knowledge to serve ordinary people rather than a closed circle of initiates. His ambition to free the inhabitants of the Union from the influence of the Gifts brought him into contact with Amalia and shaped the convictions of the Cult of Knowledge.",
+        "ru": "Красная накидка и маска принесли Витолю прозвище Ворон в красном. Покинув Приход Крови, он обратился к наследию цивилизации еркаров, помогал финансировать экспедиции к их руинам и поддерживал Академию Сентина. Он хотел, чтобы знания служили простым людям, а не замкнутому кругу посвященных. Стремление освободить жителей Объединения от влияния Даров сблизило его с Амалией и сформировало убеждения Культа познания.",
+        "uk": "Червоний плащ і маска принесли Вітолю прізвисько Ворон у червоному. Залишивши Прихід Крові, він звернувся до спадщини цивілізації єркарів, допомагав фінансувати експедиції до їхніх руїн і підтримував Академію Сентіна. Він прагнув, щоб знання служили простим людям, а не замкненому колу посвячених. Бажання звільнити мешканців Об'єднання від впливу Дарів зблизило його з Амалією та сформувало переконання Культу пізнання."
       },
       "mood": {
         "en": "The Red Raven",
@@ -516,36 +516,36 @@
         {
           "entryId": "psd-131",
           "episode": {
-            "en": "Valeirik lived in Vigerval and possessed the rare Gift of hearing the High Ones. His conviction that knowledge should be taught distinguished him from Tsiven.",
-            "ru": "Валейрик жил в Вигервале и обладал редким Даром слышать Высших. Убеждение, что знаниями нужно делиться, отличало его от Цивена.",
-            "uk": "Валейрік жив у Вігервалі й мав рідкісний Дар чути Вищих. Переконання, що знаннями слід ділитися, відрізняло його від Цівена."
+            "en": "Valeirik lived in Vigerval and could hear and speak with the High Ones. His rare Gift distinguished him from most people; his unwillingness to keep knowledge within a privileged circle distinguished him from Tsiven.",
+            "ru": "Валеирик жил в Вигервале и мог слышать Высших и говорить с ними. Редкий Дар отличал его от большинства людей, а нежелание удерживать знания в кругу избранных отличало его от Цивена.",
+            "uk": "Валеїрик жив у Вігервалі й міг чути Вищих та говорити з ними. Рідкісний Дар вирізняв його з-поміж більшості людей, а небажання утримувати знання в колі обраних відрізняло його від Цівена."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-133",
           "episode": {
-            "en": "He moved to Eskop. After leaving the Blood Parish, Valeirik founded the Whispering preliminary order, seeking to protect those unable to protect themselves.",
-            "ru": "Он переселился в Эскоп. Покинув Приход Крови, Валейрик основал прелиминарий Шепчущих, стремясь защищать тех, кто не мог защититься сам.",
-            "uk": "Він переїхав до Ескопа. Покинувши Прихід Крові, Валейрік заснував прелімінарій Шепочучих, прагнучи захищати тих, хто не міг захиститися сам."
+            "en": "Valeirik moved to Eskop and, after leaving the Blood Parish, founded the Whispering preliminary order. He hoped to pass on what he knew to worthy followers, allowing people with the necessary convictions to defend those who could not defend themselves.",
+            "ru": "Валеирик переселился в Эскоп и после ухода из Прихода Крови основал прелиминарий Шепчущих. Он хотел передавать знания достойным последователям, чтобы люди с соответствующими убеждениями могли защищать тех, кто не способен защититься самостоятельно.",
+            "uk": "Валеїрик переїхав до Ескопа й після виходу з Приходу Крові заснував прелімінарій Шепочучих. Він прагнув передавати знання гідним послідовникам, щоб люди з відповідними переконаннями могли захищати тих, хто не здатен захиститися самостійно."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-132",
           "episode": {
-            "en": "Kerrot is part of Valeirik’s historical record, but the account of his later fate belongs to the protected events of the Second Turmoil.",
-            "ru": "Керрот связан с историей Валейрика, однако рассказ о его дальнейшей судьбе относится к закрытым событиям Второй смуты.",
-            "uk": "Керрот пов’язаний з історією Валейріка, однак розповідь про його подальшу долю належить до захищених подій Другої смути."
+            "en": "Kerrot belongs to Valeirik's history, in a time when very different beliefs about the Gifts were colliding in the Union. His own answer emphasized responsibility and the protection of others, rather than the accumulation of power for its own sake.",
+            "ru": "Керрот связан с историей Валеирика, жившего в эпоху столкновения различных представлений о Дарах в Объединении. Его собственный ответ заключался в ответственности и защите других, а не в стремлении к силе ради самой силы.",
+            "uk": "Керрот пов'язаний з історією Валеїрика, який жив у добу зіткнення різних уявлень про Дари в Об'єднанні. Його власна відповідь полягала у відповідальності та захисті інших, а не в прагненні сили заради самої сили."
           },
           "spoiler": "none"
         },
         {
           "entryId": "kerrot-smuta",
           "episode": {
-            "en": "During the fire of old Kerrot, the alchemist Virt helped Valeirik, binding him to an oath. The sources do not establish his exact route through the city.",
-            "ru": "Во время пожара старого Керрота алхимик Вирт помог Валейрику, связав его клятвой. Точный путь по городу источниками не установлен.",
-            "uk": "Під час пожежі старого Керрота алхімік Вірт допоміг Валейріку, зв’язавши його клятвою. Точний шлях містом джерелами не встановлено."
+            "en": "During the destruction of old Kerrot, Valeirik received help from the alchemist Virt and became bound by an oath. The encounter connected the protector's fate to the alchemist's attempts to undo the consequences of his own work.",
+            "ru": "Во время гибели старого Керрота Валеирик принял помощь алхимика Вирта и оказался связан клятвой. Эта встреча связала судьбу защитника с попытками алхимика исправить последствия собственной работы.",
+            "uk": "Під час загибелі старого Керрота Валеїрик прийняв допомогу алхіміка Вірта й опинився зв'язаним клятвою. Ця зустріч пов'язала долю захисника зі спробами алхіміка виправити наслідки власної роботи."
           },
           "spoiler": "high"
         }
@@ -556,9 +556,9 @@
         "uk": "Валеїрик Сайдриддон"
       },
       "summary": {
-        "en": "Valeirik possessed the rare Gift of hearing and speaking with the High Ones. Instead of monopolizing that knowledge, he sought to teach worthy followers and protect those who could not protect themselves. He lived in Vigerval before moving to Eskop and founded the Whispering preliminary order after leaving the Blood Parish.",
-        "ru": "Валеирик обладал редким Даром слышать Высших и говорить с ними. Вместо того чтобы удерживать это знание, он стремился обучать достойных последователей и защищать тех, кто не мог защитить себя. Он жил в Вигервале, затем переехал в Эскоп и после ухода из Прихода крови основал прелиминарий Шепчущих.",
-        "uk": "Валеїрик мав рідкісний Дар чути Вищих і говорити з ними. Замість того щоб утримувати це знання, він прагнув навчати гідних послідовників і захищати тих, хто не міг захистити себе. Він жив у Вігервалі, згодом переїхав до Ескопа й після виходу з Приходу крові заснував прелімінарій Шепочучих."
+        "en": "Valeirik possessed the rare Gift of hearing and speaking with the High Ones. He did not believe that the knowledge of their powers should belong to a privileged few. His life in Vigerval, his move to Eskop and his departure from the Blood Parish reveal the roots of the Whispering, the preliminary order he founded. Valeirik believed that worthy followers could learn to bear the responsibility of knowledge and protect those unable to defend themselves.",
+        "ru": "Валеирик обладал редким Даром слышать Высших и говорить с ними. Он не считал, что знание об их силах должно принадлежать немногим избранным. Его жизнь в Вигервале, переезд в Эскоп и уход из Прихода Крови раскрывают истоки Шепчущих, основанного им прелиминария. Валеирик верил, что достойные последователи могут научиться нести ответственность за знание и защищать тех, кто не способен защитить себя.",
+        "uk": "Валеїрик мав рідкісний Дар чути Вищих і говорити з ними. Він не вважав, що знання про їхні сили має належати небагатьом обраним. Його життя у Вігервалі, переїзд до Ескопа й вихід з Приходу Крові розкривають витоки Шепочучих, заснованого ним прелімінарію. Валеїрик вірив, що гідні послідовники можуть навчитися відповідати за знання та захищати тих, хто не здатен захистити себе."
       },
       "mood": {
         "en": "The White Wolf · the Whispering",
@@ -582,18 +582,18 @@
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "The third son, smith and explorer Orwein worked on the Blood Parish’s relics, but later founded a separate preliminary order of his own.",
-            "ru": "Третий сын, кузнец и исследователь Орвейн работал над реликвиями Прихода Крови, но позднее основал собственный прелиминарий.",
-            "uk": "Третій син, коваль і дослідник Орвейн працював над реліквіями Приходу Крові, але згодом заснував власний прелімінарій."
+            "en": "The third son of Tsiven was an accomplished smith and explorer. Orwein worked on the Blood Parish’s remarkable relics and armour before he abandoned the order of his father and founded a preliminary order of his own.",
+            "ru": "Третий сын Цивена был искусным кузнецом и исследователем. Орвейн работал над необычайными реликвиями и доспехами Прихода Крови, прежде чем оставил организацию отца и основал собственный прелиминарий.",
+            "uk": "Третій син Цівена був майстерним ковалем і дослідником. Орвейн працював над незвичайними реліквіями та обладунками Приходу Крові, перш ніж залишив організацію батька й заснував власний прелімінарій."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-131",
           "episode": {
-            "en": "Vigerval is associated with the later record of Orwein. The bestiary distinguishes his public reputation from his hidden convictions; it supplies no complete itinerary.",
-            "ru": "Вигерваль связан с поздними сведениями об Орвейне. Бестиарий различает его публичную репутацию и скрытые убеждения; полного маршрута он не устанавливает.",
-            "uk": "Вігерваль пов’язаний із пізніми відомостями про Орвейна. Бестіарій розрізняє його публічну репутацію та приховані переконання; повного маршруту він не встановлює."
+            "en": "Vigerval is among the cities connected with Orwein's later history. As a skilled craftsman and member of an influential family, he possessed a reputation that revealed only part of what he believed and hoped to achieve.",
+            "ru": "Вигерваль входит в число городов, связанных с поздней историей Орвейна. Искусный мастер и представитель влиятельной семьи, он обладал репутацией, раскрывавшей лишь часть его убеждений и стремлений.",
+            "uk": "Вігерваль належить до міст, пов'язаних із пізньою історією Орвейна. Майстерний ремісник і представник впливової родини, він мав репутацію, яка розкривала лише частину його переконань і прагнень."
           },
           "spoiler": "none"
         }
@@ -604,9 +604,9 @@
         "uk": "Орвейн Ріддон"
       },
       "summary": {
-        "en": "Known as Tsiven’s third son, Orwein was a smith and explorer of the Erkar civilization. He worked on the Blood Parish’s relics, then broke with his father and founded a separate preliminary order. The bestiary distinguishes his public reputation from his hidden convictions.",
-        "ru": "Орвейн, известный как Третий сын Цивена, был кузнецом и исследователем цивилизации еркаров. Он работал над реликвиями Прихода крови, затем порвал с отцом и основал отдельный прелиминарий. Бестиарий различает его публичную репутацию и скрытые убеждения.",
-        "uk": "Орвейн, відомий як Третій син Цівена, був ковалем і дослідником цивілізації еркарів. Він працював над реліквіями Приходу крові, згодом порвав із батьком та заснував окремий прелімінарій. Бестіарій розрізняє його публічну репутацію й приховані переконання."
+        "en": "Known as Tsiven’s third son, Orwein was a skilled smith and explorer of the Erkar civilization. In the Blood Parish he contributed to the creation of remarkable relics and armour. He eventually broke with his father's circle and established the Burning preliminary order. His story concerns a man whose reputation as an accomplished craftsman and member of House Riddon did not reveal all of his private convictions.",
+        "ru": "Орвейн, известный как третий сын Цивена, был искусным кузнецом и исследователем цивилизации еркаров. В Приходе Крови он участвовал в создании необычайных реликвий и доспехов. Впоследствии он порвал с окружением отца и основал прелиминарий Горящих. Его история рассказывает о человеке, чья репутация умелого мастера и представителя дома Риддон не раскрывала всех его личных убеждений.",
+        "uk": "Орвейн, відомий як третій син Цівена, був майстерним ковалем і дослідником цивілізації єркарів. У Приході Крові він брав участь у створенні незвичайних реліквій та обладунків. Згодом він порвав з оточенням батька й заснував прелімінарій Палаючих. Його історія розповідає про людину, чия репутація вправного майстра й представника дому Ріддон не розкривала всіх її особистих переконань."
       },
       "mood": {
         "en": "Smith and founder of the Burning",
@@ -630,36 +630,36 @@
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "Amalia arrived in the Union before the attempts to heal Kerrot’s inhabitants. She followed Amisala and shared Vitol’s ambition to free people from the Gifts.",
-            "ru": "Амалия прибыла в Объединение до попыток излечить жителей Керрота. Она следовала Амисале и разделяла стремление Витоля освободить людей от Даров.",
-            "uk": "Амалія прибула до Об’єднання до спроб вилікувати мешканців Керрота. Вона слідувала Амісалі та поділяла прагнення Вітоля звільнити людей від Дарів."
+            "en": "Amalia arrived in the Union before the attempts to heal Kerrot’s inhabitants. She followed Amisala and shared Vitol's conviction that people should be free from the influence of the Gifts, bringing her own beliefs to their common cause.",
+            "ru": "Амалия прибыла в Объединение до попыток излечить жителей Керрота. Она следовала Амисале и разделяла убеждение Витоля, что люди должны быть свободны от влияния Даров, привнеся собственные взгляды в их общее дело.",
+            "uk": "Амалія прибула до Об'єднання до спроб вилікувати мешканців Керрота. Вона слідувала Амісалі й поділяла переконання Вітоля, що люди мають бути вільними від впливу Дарів, привнісши власні погляди до їхньої спільної справи."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-132",
           "episode": {
-            "en": "The events surrounding Kerrot brought Amalia and Vitol together around their shared convictions. Rumours about her ancestry were never confirmed.",
-            "ru": "События, связанные с Керротом, объединили Амалию и Витоля общими убеждениями. Слухи о ее происхождении так и не были подтверждены.",
-            "uk": "Події, пов’язані з Керротом, об’єднали Амалію та Вітоля спільними переконаннями. Чутки про її походження так і не були підтверджені."
+            "en": "The events surrounding Kerrot brought Amalia and Vitol together in their shared convictions and the Cult of Knowledge. Though rumours about her ancestry persisted, it was her determination to liberate people from the Gifts that shaped their endeavour.",
+            "ru": "События, связанные с Керротом, объединили Амалию и Витоля общими убеждениями и Культом познания. Хотя слухи о ее происхождении сохранялись, именно стремление освободить людей от Даров определяло их совместное дело.",
+            "uk": "Події, пов'язані з Керротом, об'єднали Амалію та Вітоля спільними переконаннями й Культом пізнання. Хоча чутки про її походження зберігалися, саме прагнення звільнити людей від Дарів визначало їхню спільну справу."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-134",
           "episode": {
-            "en": "After the fire in Kerrot, Amalia helped Vitol escape and reached Rifus. Reports describe this connection but leave the complete journey unresolved.",
-            "ru": "После пожара в Керроте Амалия помогла Витолю спастись и достигла Рифуса. Свидетельства подтверждают связь, но не восстанавливают весь путь.",
-            "uk": "Після пожежі в Керроті Амалія допомогла Вітолю врятуватися й дісталася Ріфуса. Свідчення підтверджують зв’язок, але не відновлюють увесь шлях."
+            "en": "After the fire in Kerrot, Amalia helped Vitol escape and reached Rifus. The surviving reports leave much of the intervening journey unknown, but these places mark the shift from the ambitions of the Cult of Knowledge to the aftermath of the catastrophe.",
+            "ru": "После пожара в Керроте Амалия помогла Витолю спастись и достигла Рифуса. Сохранившиеся свидетельства оставляют большую часть пути неизвестной, но эти места связывают стремления Культа познания с последствиями катастрофы.",
+            "uk": "Після пожежі в Керроті Амалія допомогла Вітолю врятуватися й дісталася Ріфуса. Збережені свідчення залишають більшу частину шляху невідомою, але ці місця пов'язують прагнення Культу пізнання з наслідками катастрофи."
           },
           "spoiler": "high"
         },
         {
           "entryId": "psd-66",
           "episode": {
-            "en": "Later reports place Amalia in Ebb. They do not establish her final destination or all the places through which she travelled.",
-            "ru": "Поздние свидетельства связывают Амалию с Эббом. Они не устанавливают конечную цель путешествия или все места ее пути.",
-            "uk": "Пізні свідчення пов’язують Амалію з Еббом. Вони не встановлюють кінцеву мету подорожі чи всі місця її шляху."
+            "en": "Later reports place Amalia in Ebb and associate her with the eastern lands. They tell of a woman whose life extended beyond the catastrophe of Kerrot, without establishing her ultimate destination or the outcome of her endeavours.",
+            "ru": "Поздние свидетельства связывают Амалию с Эббом и восточными землями. Они рассказывают о женщине, чья жизнь продолжилась после катастрофы Керрота, но не устанавливают ее конечного назначения или исхода ее стремлений.",
+            "uk": "Пізні свідчення пов'язують Амалію з Еббом і східними землями. Вони розповідають про жінку, чиє життя тривало після катастрофи Керрота, але не встановлюють її кінцевого призначення чи результату її прагнень."
           },
           "spoiler": "high"
         }
@@ -670,9 +670,9 @@
         "uk": "Амалія Ізнавер"
       },
       "summary": {
-        "en": "Amalia arrived in the Union before the attempts to heal Kerrot’s inhabitants. A devotee of Amisala, she shared Vitol’s desire to free people from the influence of the Gifts, although rumours about her ancestry remained unconfirmed. Their convictions brought them together in the Cult of Knowledge.",
-        "ru": "Амалия прибыла в Объединение перед попытками излечить жителей Керрота. Последовательница Амисалы, она разделяла стремление Витоля освободить людей от влияния Даров, хотя слухи о ее происхождении оставались неподтвержденными. Общие убеждения объединили их в Культе познания.",
-        "uk": "Амалія прибула до Об’єднання перед спробами вилікувати мешканців Керрота. Послідовниця Амісали, вона поділяла прагнення Вітоля звільнити людей від впливу Дарів, хоча чутки про її походження залишалися непідтвердженими. Спільні переконання об’єднали їх у Культі пізнання."
+        "en": "Amalia arrived in the Union before the attempts to heal Kerrot’s inhabitants. A devotee of Amisala, she believed that people should be freed from the influence of the Gifts. Vitol Riddon shared her convictions, and the two founded the Cult of Knowledge. Rumours about her ancestry remained unconfirmed, but her purpose in the Union was clear: to pursue a different future for people living under the powers of the High Ones.",
+        "ru": "Амалия прибыла в Объединение перед попытками излечить жителей Керрота. Последовательница Амисалы, она считала, что люди должны быть свободны от влияния Даров. Витоль Риддон разделял ее убеждения, и вместе они основали Культ познания. Слухи о ее происхождении оставались неподтвержденными, но ее цель в Объединении была ясна: искать иное будущее для людей, живущих под влиянием сил Высших.",
+        "uk": "Амалія прибула до Об'єднання перед спробами вилікувати мешканців Керрота. Послідовниця Амісали, вона вважала, що люди мають бути вільними від впливу Дарів. Вітоль Ріддон поділяв її переконання, і разом вони заснували Культ пізнання. Чутки про її походження залишалися непідтвердженими, але її мета в Об'єднанні була зрозумілою: шукати інше майбутнє для людей, які жили під впливом сил Вищих."
       },
       "mood": {
         "en": "Co-founder of the Cult of Knowledge",
@@ -696,27 +696,27 @@
         {
           "entryId": "psd-69",
           "episode": {
-            "en": "Merkus was born and grew up in Bassena. He loved literature and mechanics, and his philosophy allowed learning to coexist with faith.",
-            "ru": "Меркус родился и вырос в Бассене. Он любил литературу и механику и считал, что знания могут сосуществовать с верой.",
-            "uk": "Меркус народився й виріс у Бассені. Він любив літературу та механіку й вважав, що знання можуть співіснувати з вірою."
+            "en": "Merkus was born and grew up in Bassena. His love of literature and mechanics accompanied a conviction that the pursuit of knowledge did not require a person to abandon faith. These interests later shaped his work in the Union.",
+            "ru": "Меркус родился и вырос в Бассене. Любовь к литературе и механике сочеталась в нем с убеждением, что стремление к знаниям не требует отказа от веры. Эти интересы впоследствии определили его дело в Объединении.",
+            "uk": "Меркус народився й виріс у Бассені. Любов до літератури та механіки поєднувалася в ньому з переконанням, що прагнення знань не вимагає відмови від віри. Ці інтереси згодом визначили його справу в Об'єднанні."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-67",
           "episode": {
-            "en": "After Bassena, he lived in Niiz. The bestiary gives the broad stages of his life, not exact intermediate stops.",
-            "ru": "После Бассены он жил в Ниизе. Бестиарий сообщает основные этапы его жизни, но не точные промежуточные остановки.",
-            "uk": "Після Бассени він жив у Ніїзі. Бестіарій повідомляє основні етапи його життя, але не точні проміжні зупинки."
+            "en": "After his years in Bassena, Merkus lived in Niiz before settling in the Union. Across these stages of his life, he was known both for his financial means and the intellectual interests that he would later express through his own cathedral.",
+            "ru": "После жизни в Бассене Меркус жил в Ниизе, а затем обосновался в Объединении. На этих этапах его истории известны как его значительные средства, так и интересы, которые впоследствии нашли выражение в созданном им соборе.",
+            "uk": "Після життя в Бассені Меркус жив у Ніїзі, а згодом оселився в Об'єднанні. На цих етапах його історії відомі як його значні кошти, так і зацікавлення, що згодом знайшли вираження у створеному ним соборі."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "In the Union, Merkus used his wealth to build a cathedral open to all. In his public philosophy, people could follow different faiths without abandoning learning.",
-            "ru": "В Объединении Меркус на свои средства построил собор, открытый для всех. Согласно его публичным взглядам, люди могли исповедовать разную веру, не отказываясь от знаний.",
-            "uk": "В Об’єднанні Меркус власним коштом збудував собор, відкритий для всіх. Згідно з його публічними поглядами, люди могли сповідувати різну віру, не відмовляючись від знань."
+            "en": "In the Union, Merkus built a cathedral open to all using his own fortune. Scholars of the Sentin Academy understood his belief in coexistence between faith and science, but the edilds of the Cathedral of the High Moon opposed his position.",
+            "ru": "В Объединении Меркус на собственные средства создал собор, открытый для всех. Ученые Академии Сентина понимали его веру в сосуществование науки и религии, однако эдильды Собора Высокого Месяца выступали против его взглядов.",
+            "uk": "В Об'єднанні Меркус власним коштом створив собор, відкритий для всіх. Учені Академії Сентіна розуміли його віру в співіснування науки та релігії, проте едільди Собору Високого Місяця виступали проти його поглядів."
           },
           "spoiler": "none"
         }
@@ -727,9 +727,9 @@
         "uk": "Меркус Ґрейвін"
       },
       "summary": {
-        "en": "Born in Bassena, Merkus lived in Niiz and later the Union. He believed learning, mechanics and faith could coexist, and used his own wealth to establish a cathedral open to everyone. His philosophy challenged the stricter religious institutions of the time.",
-        "ru": "Меркус родился в Бассене, жил в Ниизе, затем перебрался в Объединение. Он считал, что наука, механика и вера могут сосуществовать, и на собственные средства воздвиг собор, открытый для всех. Его взгляды противоречили более строгим религиозным учреждениям эпохи.",
-        "uk": "Меркус народився в Бассені, жив у Ніізі, згодом перебрався до Об’єднання. Він вважав, що наука, механіка й віра можуть співіснувати, і власним коштом звів собор, відкритий для всіх. Його погляди суперечили суворішим релігійним установам доби."
+        "en": "Merkus Greyvin was born in Bassena, lived in Niiz and eventually settled in the Union. A moneylender with a love of literature and mechanics, he held that science and faith need not be enemies. With his wealth he established a cathedral that welcomed people of all beliefs. His position found understanding among scholars at the Sentin Academy but encountered opposition from the edilds of the Cathedral of the High Moon, revealing the tensions between learning and religious authority.",
+        "ru": "Меркус Грейвин родился в Бассене, жил в Ниизе и впоследствии обосновался в Объединении. Ростовщик, увлеченный литературой и механикой, он полагал, что наука и вера не должны враждовать. На собственные средства он основал собор, открытый для людей любых убеждений. Его взгляды нашли понимание среди ученых Академии Сентина, но вызвали противостояние эдильдов Собора Высокого Месяца, раскрывая противоречия между знанием и религиозной властью.",
+        "uk": "Меркус Ґрейвін народився в Бассені, жив у Ніїзі й згодом оселився в Об'єднанні. Лихвар, захоплений літературою та механікою, він вважав, що наука й віра не повинні ворогувати. Власним коштом він заснував собор, відкритий для людей будь-яких переконань. Його погляди знайшли розуміння серед учених Академії Сентіна, але викликали спротив едільдів Собору Високого Місяця, розкриваючи суперечності між знанням і релігійною владою."
       },
       "mood": {
         "en": "Patron of an open cathedral",
@@ -753,27 +753,27 @@
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "As an alchemist of the Union, Virt sought remedies for illness, transmutation of metals and everlasting life. His methods brought him into conflict with Ektir Aran.",
-            "ru": "Алхимик Объединения Вирт искал средство от болезней, способ превращения металлов и вечную жизнь. Его методы привели к конфликту с Эктиром Араном.",
-            "uk": "Алхімік Об’єднання Вірт шукав засіб від хвороб, спосіб перетворення металів і вічне життя. Його методи призвели до конфлікту з Ектіром Араном."
+            "en": "As an alchemist of the Union, Virt sought remedies for illness, the transformation of metals and everlasting life. His refusal to accept natural limits set him against Ektir Aran, whose approach to the study of magical power demanded restraint.",
+            "ru": "Алхимик Объединения Вирт искал средства от болезней, способы преобразования металлов и вечную жизнь. Его нежелание принять естественные ограничения противопоставило его Эктиру Арану, считавшему сдержанность необходимой при изучении магической силы.",
+            "uk": "Алхімік Об'єднання Вірт шукав засоби від хвороб, способи перетворення металів і вічне життя. Його небажання прийняти природні обмеження протиставило його Ектіру Арану, який вважав стриманість необхідною під час вивчення магічної сили."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-132",
           "episode": {
-            "en": "Kerrot is an anchor in Virt’s later biography. The details involving his experiments and other historical figures belong to the protected account.",
-            "ru": "Керрот — одно из мест поздней биографии Вирта. Подробности его опытов и связей с другими историческими фигурами относятся к закрытой части рассказа.",
-            "uk": "Керрот — одне з місць пізньої біографії Вірта. Подробиці його дослідів і зв’язків з іншими історичними постатями належать до захищеної частини розповіді."
+            "en": "Kerrot is part of the alchemist's later history. The search for a remedy and the ambition to transcend nature were among the forces that defined Virt, a man whose research made the limits of knowledge a deeply personal question.",
+            "ru": "Керрот связан с поздней историей алхимика. Поиск исцеления и стремление превзойти природу определяли личность Вирта, человека, для которого исследовательские поиски превращали вопрос о пределах знания в глубоко личную проблему.",
+            "uk": "Керрот пов'язаний із пізньою історією алхіміка. Пошук зцілення та прагнення перевершити природу визначали особистість Вірта, людини, для якої дослідницькі пошуки перетворювали питання меж знання на глибоко особисту проблему."
           },
           "spoiler": "none"
         },
         {
           "entryId": "kerrot-smuta",
           "episode": {
-            "en": "Virt helped Valeirik during the fire and sought a way to undo the consequences of his own experiments. His bargain is part of the protected chronicle.",
-            "ru": "Вирт помог Валейрику во время пожара и искал способ исправить последствия собственных опытов. Его сделка относится к закрытой хронике.",
-            "uk": "Вірт допоміг Валейріку під час пожежі та шукав спосіб виправити наслідки власних дослідів. Його угода належить до захищеної хроніки."
+            "en": "Virt helped Valeirik during the destruction of old Kerrot. His own experiments had separated part of his soul into a ring, and his bargain with Valeirik was connected with his desire to undo the consequences of that work.",
+            "ru": "Вирт помог Валеирику во время гибели старого Керрота. Собственные эксперименты алхимика отделили часть его души в кольцо, и его соглашение с Валеириком было связано с желанием исправить последствия этой работы.",
+            "uk": "Вірт допоміг Валеїрику під час загибелі старого Керрота. Власні експерименти алхіміка відокремили частину його душі в перстень, і його угода з Валеїриком була пов'язана з бажанням виправити наслідки цієї роботи."
           },
           "spoiler": "high"
         }
@@ -784,9 +784,9 @@
         "uk": "Алхімік Вірт"
       },
       "summary": {
-        "en": "Virt pursued the traditional ambitions of alchemy: a remedy for every illness, the transformation of metals and the secret of everlasting life. His methods put him at odds with Ektir Aran. The bestiary portrays a gifted researcher whose desire to master nature ultimately mastered him.",
-        "ru": "Вирт преследовал традиционные цели алхимии: лекарство от всех болезней, преобразование металлов и секрет вечной жизни. Его методы привели к конфликту с Эктиром Араном. Бестиарий изображает талантливого исследователя, чье стремление подчинить природу в итоге подчинило его самого.",
-        "uk": "Вірт переслідував традиційні цілі алхімії: ліки від усіх хвороб, перетворення металів і таємницю вічного життя. Його методи призвели до конфлікту з Ектіром Араном. Бестіарій змальовує талановитого дослідника, чиє прагнення підкорити природу зрештою підкорило його самого."
+        "en": "Virt dedicated himself to the great ambitions of alchemy: a remedy for every illness, the transformation of substances and the secret of everlasting life. His talent for research was accompanied by a determination to overcome natural limits. His approach clashed with Ektir Aran, for whom the study of ether demanded restraint. The places connected with Virt's story trace the darker side of the pursuit of knowledge, and the difference between discovering power and accepting responsibility for it.",
+        "ru": "Вирт посвятил себя великим целям алхимии: поиску лекарства от всех болезней, преобразованию веществ и тайне вечной жизни. Его исследовательский талант сочетался с решимостью преодолеть естественные ограничения. Его методы противоречили взглядам Эктира Арана, для которого изучение эфира требовало сдержанности. Места, связанные с Виртом, раскрывают темную сторону стремления к знаниям и различие между обретением силы и ответственностью за нее.",
+        "uk": "Вірт присвятив себе великим цілям алхімії: пошуку ліків від усіх хвороб, перетворенню речовин і таємниці вічного життя. Його дослідницький талант поєднувався з рішучістю подолати природні обмеження. Його методи суперечили поглядам Ектіра Арана, для якого вивчення ефіру вимагало стриманості. Місця, пов'язані з Віртом, розкривають темний бік прагнення знань і відмінність між здобуттям сили та відповідальністю за неї."
       },
       "mood": {
         "en": "Chief alchemist of the Union",
@@ -810,18 +810,18 @@
         {
           "entryId": "psd-151",
           "episode": {
-            "en": "Lok Igan is linked with the defeat of Lavrinetal in Vigon’s family history. The sources do not identify Vigon himself as a participant in the battle.",
-            "ru": "Лок Иган связан с поражением Лавринетали в истории семьи Вигона. Источники не называют самого Вигона участником битвы.",
-            "uk": "Лок Іган пов’язаний із поразкою Лаврінеталі в історії родини Вігона. Джерела не називають самого Вігона учасником битви."
+            "en": "Lok Igan is remembered in the history of Vigon's family for the defeat of Lavrinethal and the subsequent victory of Yanden. That upheaval led the family to seek refuge in the Union. The chronicles do not name Vigon himself among the participants in the battle.",
+            "ru": "Лок Иган связан с историей семьи Вигона поражением Лавринетали и последующей победой Яндена. Эти события вынудили его родных искать приют в Объединении, хотя участие самого Вигона в сражении у Лок Игана не установлено.",
+            "uk": "Лок Іган пов'язаний з історією родини Вігона поразкою Лаврінеталі та подальшою перемогою Яндена. Ці події змусили його рідних шукати притулку в Об'єднанні, хоча участь самого Вігона у битві біля Лок Ігана не встановлена."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "Vigon’s family found refuge in the Union. Known as the Left-Handed, he explored Erkar sites and shared his knowledge of mountains, woods and hidden paths.",
-            "ru": "Семья Вигона нашла убежище в Объединении. Известный как Леворукий, он исследовал стоянки ёркаров и делился знаниями о горах, лесах и тайных тропах.",
-            "uk": "Родина Вігона знайшла прихисток в Об’єднанні. Відомий як Ліворукий, він досліджував стоянки йоркарів і ділився знаннями про гори, ліси та приховані стежки."
+            "en": "Vigon's family found shelter with the Riddons in the Union. Known as the Left-Handed, Vigon shared his considerable knowledge of mountains, forests and hidden paths. His discovery of an Erkar encampment made his experience particularly valuable to those investigating the ancient world.",
+            "ru": "Семья Вигона нашла приют у Риддонов в Объединении. Известный как Леворукий, он делился обширными знаниями о горах, лесах и скрытых тропах. Открытие стоянки еркаров сделало его опыт особенно ценным для исследователей древнего мира.",
+            "uk": "Родина Вігона знайшла притулок у Ріддонів в Об'єднанні. Відомий як Ліворукий, він ділився ґрунтовними знаннями про гори, ліси та приховані стежки. Відкриття стоянки єркарів зробило його досвід особливо цінним для дослідників давнього світу."
           },
           "spoiler": "none"
         }
@@ -832,9 +832,9 @@
         "uk": "Вігон Сайдриддон"
       },
       "summary": {
-        "en": "Vigon was renowned as a guide and explorer who understood the mountains, forests and hidden routes of WEND. He discovered an Erkar encampment and shared his knowledge with fellow travellers. His family found refuge in the Union after the defeat of Lavrinetal.",
-        "ru": "Вигон прославился как проводник и путешественник, знавший горы, леса и скрытые пути Вэнда. Он обнаружил стоянку еркаров и делился знаниями с другими странниками. Его семья нашла приют в Объединении после поражения Лавринетали.",
-        "uk": "Вігон прославився як провідник і мандрівник, що знав гори, ліси й приховані шляхи Венду. Він виявив стоянку еркарів і ділився знаннями з іншими мандрівниками. Його родина знайшла притулок в Об’єднанні після поразки Лаврінеталі."
+        "en": "Vigon Saydriddon, known as the Left-Handed, was a renowned traveller and guide who knew the hidden paths of WEND's mountains and forests. He discovered an Erkar encampment and became associated with explorers of the ancient civilization. The defeat of Lavrinethal at Lok Igan preceded his family's refuge in the Union, where the Riddons offered shelter. His knowledge of terrain and old remains became important to those seeking traces of the past.",
+        "ru": "Вигон Сайдриддон, прозванный Леворуким, был известным путешественником и проводником, знавшим скрытые тропы гор и лесов Венда. Он обнаружил стоянку еркаров и был связан с исследователями древней цивилизации. Поражение Лавринетали при Лок Игане предшествовало переселению его семьи в Объединение, где Риддоны дали им приют. Его знание труднопроходимой местности и древних остатков было важно для тех, кто искал следы прошлого.",
+        "uk": "Вігон Сайдриддон, прозваний Ліворуким, був відомим мандрівником і провідником, який знав приховані стежки гір і лісів Венду. Він виявив стоянку єркарів і був пов'язаний із дослідниками давньої цивілізації. Поразка Лаврінеталі біля Лок Ігана передувала переселенню його родини до Об'єднання, де Ріддони дали їм притулок. Його знання важкопрохідної місцевості й давніх залишків було важливим для тих, хто шукав сліди минулого."
       },
       "mood": {
         "en": "The Left-Handed explorer",
@@ -860,9 +860,9 @@
         "uk": "Північний фронт"
       },
       "summary": {
-        "en": "The Great Crossing, Staden and the unresolved war between Yanden and Staver.",
-        "ru": "Великий переход, Штаден и неразрешенная война Яндена со Ставером.",
-        "uk": "Великий перехід, Штаден та невирішена війна Яндена зі Ставером."
+        "en": "The Great Crossing opened Yanden’s road into the north. At Staden, however, winter warriors turned that road of conquest into a road of retreat. The frontier endured, and the war remains suspended rather than settled.",
+        "ru": "Великий переход открыл Яндену дорогу на север. Однако у Штадена зимние воины превратили путь завоевателей в путь отступления. Рубеж устоял, а война осталась замороженной, но не завершенной.",
+        "uk": "Великий перехід відкрив Яндену шлях на північ. Однак біля Штадена зимові воїни перетворили шлях завойовників на шлях відступу. Рубіж вистояв, а війна залишилася замороженою, проте не завершеною."
       },
       "mood": {
         "en": "HISTORICAL CHRONICLE",
@@ -879,27 +879,27 @@
         {
           "entryId": "great-yanden-crossing",
           "episode": {
-            "en": "The passage opened through a formerly impassable mountain ridge. It later enabled Yanden’s attack on Staver; the date of the undertaking is not established.",
-            "ru": "Проход открыли сквозь некогда непроходимую горную гряду. Позднее он позволил Яндену напасть на Ставер; дата создания перехода неизвестна.",
-            "uk": "Прохід відкрили крізь колись непрохідний гірський хребет. Згодом він дозволив Яндену напасти на Ставер; дата створення переходу невідома."
+            "en": "The passage opened when Yanden’s pyromancers and specialists cut through the Emarit ridge, a barrier that had once made the northern road impossible. The triumph of ingenuity became an opportunity for conquest: the empire could finally advance toward Staver.",
+            "ru": "Проход открыли Яндену пироманты и мастера, прорвавшие гряду Эмарита, прежде преграждавшую дорогу на север. Торжество мастерства обернулось возможностью завоевания: империя наконец получила путь к Ставеру.",
+            "uk": "Прохід відкрили Яндену піроманти й майстри, прорвавши хребет Емарита, який раніше перегороджував шлях на північ. Тріумф майстерності обернувся можливістю завоювання: імперія нарешті отримала шлях до Ставеру."
           },
           "spoiler": "none"
         },
         {
           "entryId": "army-staden-front",
           "episode": {
-            "en": "Staden Refuge records the northern frontier, defended by warriors accustomed to severe cold. The marker is not an exact troop position.",
-            "ru": "Приют Штаден хранит память о северном рубеже, который защищали стойкие к холоду воины. Отметка не означает точной позиции войск.",
-            "uk": "Прихисток Штаден зберігає пам’ять про північний рубіж, який захищали стійкі до холоду воїни. Позначка не означає точної позиції військ."
+            "en": "Staden Refuge records the courage of the northern defenders. The warriors of Zerut Emarit knew the severe cold as their home, not an obstacle; their endurance helped hold the frontier against an empire accustomed to imposing its will.",
+            "ru": "Приют Штаден хранит память о стойкости северных защитников. Для воинов Зерут Эмарита лютый холод был привычной стихией, а не препятствием. Их выносливость помогла удержать рубеж перед империей, привыкшей навязывать свою волю.",
+            "uk": "Прихисток Штаден зберігає пам’ять про стійкість північних захисників. Для воїнів Зерут Емарита лютий холод був звичною стихією, а не перешкодою. Їхня витривалість допомогла втримати рубіж перед імперією, яка звикла нав’язувати свою волю."
           },
           "spoiler": "none"
         },
         {
           "entryId": "battlefield-staden",
           "episode": {
-            "en": "The northern battlefields recall Yanden’s failed offensive and retreat. The war remains unresolved; an exact calendar date is not established.",
-            "ru": "Северные места сражений напоминают о неудачном наступлении Яндена и отступлении. Война остается неразрешенной; точная календарная дата не установлена.",
-            "uk": "Північні місця битв нагадують про невдалий наступ Яндена та відступ. Війна залишається невирішеною; точну календарну дату не встановлено."
+            "en": "The northern battlefields recall a swift offensive that failed. Staver’s winter warriors counterattacked and forced the invaders to retreat. No peace ended the conflict: these snowfields still mark the limits of Yanden’s ambition.",
+            "ru": "Северные поля сражений напоминают о стремительном наступлении, завершившемся провалом. Зимние воины Ставера контратаковали и заставили захватчиков отступить. Мирного разрешения конфликт не получил: эти снежные поля до сих пор отмечают пределы амбиций Яндена.",
+            "uk": "Північні поля битв нагадують про блискавичний наступ, що завершився провалом. Зимові воїни Ставеру контратакували й змусили загарбників відступити. Мирного розв’язання конфлікт не отримав: ці сніжні поля досі позначають межі амбіцій Яндена."
           },
           "spoiler": "none"
         }
@@ -918,9 +918,9 @@
         "uk": "Ціна Лайті"
       },
       "summary": {
-        "en": "A frontier fortification and the bitter memory of the old conflict between Yanden and Niiz.",
-        "ru": "Пограничная застава и горькая память о прежней войне Яндена и Нииза.",
-        "uk": "Прикордонна застава та гірка пам’ять про давню війну Яндена й Ніїзу."
+        "en": "An outpost, an old war and the graves that followed it tell a story of imperial ambition. Yanden gained a narrow stretch of land from Niiz, but the cost made that victory almost indistinguishable from defeat.",
+        "ru": "Застава, давняя война и оставшиеся после нее могилы рассказывают историю имперских амбиций. Янден отнял у Нииза небольшой участок земли, но заплатил цену, превратившую победу почти в поражение.",
+        "uk": "Застава, давня війна й могили, що залишилися після неї, розповідають історію імперських амбіцій. Янден відібрав у Ніїзу невелику ділянку землі, але заплатив ціну, що перетворила перемогу майже на поразку."
       },
       "mood": {
         "en": "HISTORICAL CHRONICLE",
@@ -937,36 +937,36 @@
         {
           "entryId": "psd-65",
           "episode": {
-            "en": "Yanden’s three crowns framed its relations with neighbouring lands. The old chronicles record a conflict with Niiz.",
-            "ru": "Три короны Яндена определяли его отношения с соседними землями. Старые хроники фиксируют конфликт с Ниизом.",
-            "uk": "Три корони Яндена визначали його стосунки із сусідніми землями. Давні хроніки фіксують конфлікт із Ніїзом."
+            "en": "The three crowns of Yanden govern a realm proud of its science, art and power. Yet its ambition to spread its laws beyond its borders also brought it into conflict with Niiz, the independent maritime country to the west.",
+            "ru": "Три короны Яндена правят страной, гордящейся наукой, искусством и могуществом. Однако стремление распространять свои законы за пределы собственных земель привело ее к конфликту с Ниизом, независимой морской державой на западе.",
+            "uk": "Три корони Яндена правлять країною, що пишається наукою, мистецтвом і могутністю. Однак прагнення поширювати свої закони за межі власних земель призвело її до конфлікту з Ніїзом, незалежною морською державою на заході."
           },
           "spoiler": "none"
         },
         {
           "entryId": "laiti-frontier",
           "episode": {
-            "en": "Laiti Outpost marks the frontier. The encyclopaedia mentions a historical garrison, but later agreements altered Yanden’s ambitions there.",
-            "ru": "Застава Лайти отмечает рубеж. Энциклопедия упоминает исторический гарнизон, но позднейшие соглашения изменили притязания Яндена.",
-            "uk": "Застава Лайті позначає рубіж. Енциклопедія згадує історичний гарнізон, але пізніші угоди змінили претензії Яндена."
+            "en": "General Laiti’s outpost once housed a substantial garrison on the border with Niiz. Its presence embodied the confidence of the triumvirate, but later agreements curbed the ambition to expand. The frontier remembers both the will to conquer and its limits.",
+            "ru": "Застава генерала Лайти некогда вмещала значительный гарнизон на границе с Ниизом. Она воплощала уверенность триумвирата, однако последующие соглашения ограничили планы расширения. Этот рубеж хранит память и о стремлении к завоеваниям, и о его пределах.",
+            "uk": "Застава генерала Лайті колись вміщувала значний гарнізон на кордоні з Ніїзом. Вона втілювала впевненість тріумвірату, проте подальші угоди обмежили плани розширення. Цей рубіж зберігає пам’ять і про прагнення завойовувати, і про його межі."
           },
           "spoiler": "none"
         },
         {
           "entryId": "battlefield-mass-graves",
           "episode": {
-            "en": "The graves preserve the memory of an old war in which Yanden’s small territorial gain came at a ruinous cost. The exact date is unknown.",
-            "ru": "Могилы сохраняют память о давней войне, в которой малое территориальное приобретение обошлось Яндену гибельной ценой. Точная дата неизвестна.",
-            "uk": "Могили зберігають пам’ять про давню війну, у якій мале територіальне надбання обійшлося Яндену згубною ціною. Точна дата невідома."
+            "en": "A narrow territorial gain cannot outweigh the lives lost in the old war against Niiz. The great graves embody the terrible imbalance between conquest and its price. Yanden took land, yet the memory of the campaign is one of ruinous loss.",
+            "ru": "Малое территориальное приобретение не могло возместить жизни, потерянные в давней войне с Ниизом. Великие могилы воплощают страшную несоразмерность завоевания и его цены. Янден получил землю, но память о походе осталась памятью о гибельных потерях.",
+            "uk": "Невелике територіальне надбання не могло відшкодувати життя, втрачені в давній війні з Ніїзом. Великі могили втілюють страшну неспівмірність завоювання та його ціни. Янден отримав землю, але пам’ять про похід залишилася пам’яттю про згубні втрати."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-67",
           "episode": {
-            "en": "Niiz’s history and western frontier form the other side of this recorded conflict. These thematic stops do not reconstruct a military itinerary.",
-            "ru": "История Нииза и его западный рубеж составляют другую сторону этого конфликта. Эти тематические остановки не восстанавливают военный маршрут.",
-            "uk": "Історія Ніїзу та його західний рубіж становлять іншу сторону цього конфлікту. Ці тематичні зупинки не відновлюють військовий маршрут."
+            "en": "Niiz was never merely a frontier for its eastern neighbour to cross. Its maritime wealth, trade and renowned fleet sustained an independent realm. The old war shows why control over even a small part of it carried such a terrible cost.",
+            "ru": "Нииз никогда не был лишь рубежом, который восточному соседу предстояло преодолеть. Морское богатство, торговля и прославленный флот поддерживали независимость страны. Давняя война показывает, почему даже малая часть этой земли обошлась завоевателю столь дорого.",
+            "uk": "Ніїз ніколи не був лише рубежем, який східному сусідові належало подолати. Морське багатство, торгівля й уславлений флот підтримували незалежність країни. Давня війна показує, чому навіть мала частина цієї землі коштувала завойовникові так дорого."
           },
           "spoiler": "none"
         }
@@ -985,9 +985,9 @@
         "uk": "Трагедія Бассени"
       },
       "summary": {
-        "en": "A scholarly festival remembered through the conquest of Bassena and its cities.",
-        "ru": "Праздник ученых, сохранившийся в памяти через историю завоевания Бассены и ее городов.",
-        "uk": "Свято вчених, збережене в пам’яті через історію завоювання Бассени та її міст."
+        "en": "A celebration of scholarship became the tragedy of an entire realm. Follow Bassena’s traditions of learning through Okfurt and Liton, two cities forever marked by the invasion that ended its independence.",
+        "ru": "Праздник учености обернулся трагедией целой страны. История Бассены проходит от ее традиций знания к Окфурту и Литону, двум городам, навсегда отмеченным вторжением, которое лишило страну независимости.",
+        "uk": "Свято вченості обернулося трагедією цілої країни. Історія Бассени веде від її традицій знання до Окфурта й Літона, двох міст, назавжди позначених вторгненням, що позбавило країну незалежності."
       },
       "mood": {
         "en": "HISTORICAL CHRONICLE",
@@ -1003,27 +1003,27 @@
         {
           "entryId": "psd-69",
           "episode": {
-            "en": "Bassena’s shield remains a mark of its historical identity, even where later cartography records occupied territory.",
-            "ru": "Щит Бассены остается знаком ее исторической идентичности, даже там, где поздняя карта отмечает захваченные земли.",
-            "uk": "Щит Бассени залишається знаком її історичної ідентичності, навіть там, де пізня карта позначає захоплені землі."
+            "en": "Bassena’s scales spoke of justice, law and learning. Students came to its great university from across WEND; neutrality and scholarship were among the country’s proudest traditions. The shield survives as a reminder of the identity that conquest could not erase.",
+            "ru": "Весы Бассены говорили о справедливости, праве и знании. В ее великий университет стекались ученики со всего Венда; нейтралитет и ученость были гордостью страны. Щит остался напоминанием об идентичности, которую не смогло стереть завоевание.",
+            "uk": "Терези Бассени промовляли про справедливість, право й знання. До її великого університету прибували учні з усього Венду; нейтралітет і вченість були гордістю країни. Щит залишився нагадуванням про ідентичність, якої не змогло стерти завоювання."
           },
           "spoiler": "none"
         },
         {
           "entryId": "okfurt-scholar-tragedy",
           "episode": {
-            "en": "Okfurt is connected to the students who died during the invasion. This is a scholarly memorial anchor, not a separate battlefield.",
-            "ru": "Окфурт связан со студентами, погибшими при вторжении. Это отметка трагедии ученых, а не отдельное поле боя.",
-            "uk": "Окфурт пов’язаний зі студентами, які загинули під час вторгнення. Це позначка трагедії вчених, а не окреме поле бою."
+            "en": "The students who came to Okfurt dreamed of knowledge rather than war. When Yanden invaded during the Festival of Great Minds, the university admissions building was destroyed. The loss touched Bassena, Honar, the Union, Niiz, Kotenton and Indram alike.",
+            "ru": "Студенты, приезжавшие в Окфурт, мечтали о знаниях, а не о войне. Когда Янден вторгся во время Праздника великих умов, здание приемной комиссии университета было разрушено. Утрата коснулась Бассены, Хонара, Объединения, Нииза, Котентона и Индрама.",
+            "uk": "Студенти, які приїздили до Окфурта, мріяли про знання, а не про війну. Коли Янден вторгся під час Свята великих розумів, будівлю приймальної комісії університету було зруйновано. Утрата торкнулася Бассени, Хонару, Об’єднання, Ніїзу, Котентону та Індраму."
           },
           "spoiler": "low"
         },
         {
           "entryId": "battlefield-bassena",
           "episode": {
-            "en": "The invasion interrupted the Festival of Great Minds. Liton and the memory of students from Okfurt are connected with that tragedy.",
-            "ru": "Вторжение прервало Праздник великих умов. С этой трагедией связаны Литон и память о студентах Окфурта.",
-            "uk": "Вторгнення перервало Свято великих розумів. Із цією трагедією пов’язані Літон та пам’ять про студентів Окфурта."
+            "en": "Bassena welcomed Yanden’s envoys during its festival, unaware of their purpose. The invasion transformed a celebration of learning into tragedy from Liton to Okfurt. The loss of independence was not simply a political defeat, but a wound shared by the lands whose students had come to learn.",
+            "ru": "Бассена приняла посланников Яндена во время праздника, не зная их истинной цели. Вторжение превратило торжество знания в трагедию от Литона до Окфурта. Утрата независимости стала не только политическим поражением, но и общей раной земель, чьи студенты приехали учиться.",
+            "uk": "Бассена прийняла посланців Яндена під час свята, не знаючи їхньої справжньої мети. Вторгнення перетворило торжество знання на трагедію від Літона до Окфурта. Утрата незалежності стала не лише політичною поразкою, а й спільною раною земель, чиї студенти приїхали навчатися."
           },
           "spoiler": "low"
         }
@@ -1042,9 +1042,9 @@
         "uk": "Війна етеру"
       },
       "summary": {
-        "en": "Conflicting ideas about magic, the Order of Thread Carvers and the fate of Virminyon.",
-        "ru": "Противоречивые взгляды на магию, Орден резчиков нити и судьба Вирминьона.",
-        "uk": "Суперечливі погляди на магію, Орден різьбярів нитки та доля Вірміньйона."
+        "en": "The Order of Thread Carvers and the archons of Indram held different convictions about ether. Those beliefs became a struggle over land, power and the right to wield magic, with Virminyon caught between them.",
+        "ru": "Резчики нити и архонты Индрама по-разному понимали природу эфира. Эти убеждения превратились в борьбу за землю, власть и право пользоваться магией, в которой оказался Вирминьон.",
+        "uk": "Різьбярі нитки й архонти Індраму по-різному розуміли природу етеру. Ці переконання перетворилися на боротьбу за землю, владу й право користуватися магією, у якій опинився Вірміньйон."
       },
       "mood": {
         "en": "HISTORICAL CHRONICLE",
@@ -1062,36 +1062,36 @@
         {
           "entryId": "psd-172",
           "episode": {
-            "en": "The Thread Carvers trained at Shtirn, and their influence grew under Vilgerd Ostvin. The institution is central to the conflict over the use of ether.",
-            "ru": "Резчики нити обучались в Штирне, а при Вильгерде Оствине их влияние выросло. Институт стал одним из центров конфликта вокруг применения эфира.",
-            "uk": "Різьбярі нитки навчалися у Штірні, а за Вільгерда Оствіна їхній вплив зріс. Інституція стала одним із центрів конфлікту навколо застосування етеру."
+            "en": "At Shtirn, the Thread Carvers trained in the discipline of controlling ether. Under Vilgerd Ostvin the order grew powerful, and what had once been a question of magical practice became a question of political authority.",
+            "ru": "В Штирне Резчики нити учились дисциплине контроля над эфиром. При Вильгерде Оствине орден приобрел могущество, и вопрос о применении магии стал вопросом политической власти.",
+            "uk": "У Штірні Різьбярі нитки опановували дисципліну контролю над етером. За Вільгерда Оствіна орден здобув могутність, і питання застосування магії стало питанням політичної влади."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-71",
           "episode": {
-            "en": "Indram openly opposed the restrictions on magic. Its archons and schools embody a different political and magical tradition.",
-            "ru": "Индрам открыто выступил против ограничений магии. Его архонты и школы воплощают иную политическую и магическую традицию.",
-            "uk": "Індрам відкрито виступив проти обмежень магії. Його архонти та школи втілюють іншу політичну й магічну традицію."
+            "en": "Indram stood for a different understanding of ether: magic was a gift to be studied and used for good. Its schools, archons and reverence for the High Ones gave its resistance to Kotenton a foundation deeper than territory alone.",
+            "ru": "Индрам придерживался иного понимания эфира: магия была даром, который следовало изучать и применять во благо. Школы, архонты и почитание Высших дали противостоянию с Котентоном основу, более глубокую, чем спор о земле.",
+            "uk": "Індрам дотримувався іншого розуміння етеру: магія була даром, який належало вивчати й застосовувати на благо. Школи, архонти й шанування Вищих дали протистоянню з Котентоном основу, глибшу за суперечку про землю."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-161",
           "episode": {
-            "en": "Later records say Indram reclaimed Virminyon. Its political status is therefore era-dependent, not a permanently fixed historical conclusion.",
-            "ru": "Поздние сведения говорят, что Индрам вернул Вирминьон. Его политический статус зависит от эпохи, а не является неизменным историческим выводом.",
-            "uk": "Пізні відомості говорять, що Індрам повернув Вірміньйон. Його політичний статус залежить від доби, а не є незмінним історичним висновком."
+            "en": "Virminyon fell to the Thread Carvers, placing a fortified settlement of Indram under the pressure of the order’s doctrine. Later Indram reclaimed the town. Its changing allegiance reveals the cost of turning a disagreement over magic into war.",
+            "ru": "Вирминьон пал перед Резчиками нити: укрепленное поселение Индрама ощутило власть доктрины ордена. Позднее Индрам вернул город. Смена власти напоминает о цене, которую приходится платить, когда спор о магии превращается в войну.",
+            "uk": "Вірміньйон упав перед Різьбярами нитки: укріплене поселення Індраму відчуло владу доктрини ордену. Згодом Індрам повернув місто. Зміна влади нагадує про ціну, яку доводиться платити, коли суперечка про магію перетворюється на війну."
           },
           "spoiler": "low"
         },
         {
           "entryId": "ether-war-b",
           "episode": {
-            "en": "The alternate chart marks the area of the Ether War schematically. Its markings are evidence of conflict, not an exact front line.",
-            "ru": "Альтернативная карта схематично отмечает область Войны эфира. Ее отметки свидетельствуют о конфликте, но не задают точной линии фронта.",
-            "uk": "Альтернативна карта схематично позначає область Війни етеру. Її позначки свідчать про конфлікт, але не задають точної лінії фронту."
+            "en": "The Ether War tested more than the borders of Indram and Kotenton. Queen Evil’s own prohibition of magic drew the Union into the struggle. Across WEND, the question remained the same: who had the right to wield ether?",
+            "ru": "Война эфира испытала не только границы Индрама и Котентона. Запрет магии, введенный королевой Эвиль, втянул в противостояние и Объединение. По всему Венду звучал один вопрос: кому принадлежит право пользоваться эфиром?",
+            "uk": "Війна етеру випробувала не лише кордони Індраму й Котентону. Заборона магії, запроваджена королевою Евіль, втягнула у протистояння й Об’єднання. По всьому Венду лунало одне питання: кому належить право користуватися етером?"
           },
           "spoiler": "low"
         }
@@ -1110,9 +1110,9 @@
         "uk": "Попіл Окайме"
       },
       "summary": {
-        "en": "The sacred mountain and the landscape that preserves a catastrophe of disputed origin.",
-        "ru": "Священная гора и ландшафт, сохранивший следы катастрофы с неустановленной причиной.",
-        "uk": "Священна гора та ландшафт, що зберіг сліди катастрофи з невстановленою причиною."
+        "en": "An ancient sacred mountain erupted, leaving Okaime’s cities in ruins and its shores blackened by cooling magma. The chronicles preserve competing explanations for the disaster, while the landscape itself holds its visible scars.",
+        "ru": "Древняя священная гора изверглась, оставив города Окаймэ в руинах, а берега почерневшими от застывшей магмы. Хроники сохранили разные объяснения катастрофы, а сам пейзаж хранит ее видимые следы.",
+        "uk": "Давня священна гора виверглася, залишивши міста Окайме в руїнах, а береги почорнілими від застиглої магми. Хроніки зберегли різні пояснення катастрофи, а сам краєвид утримує її видимі сліди."
       },
       "mood": {
         "en": "HISTORICAL CHRONICLE",
@@ -1130,36 +1130,36 @@
         {
           "entryId": "psd-64",
           "episode": {
-            "en": "Okaime’s ruined towns and black coast preserve the effects of earthquakes and volcanic destruction. The underlying cause remains disputed.",
-            "ru": "Руины городов и черное побережье Окаймэ сохраняют следы землетрясений и вулканической катастрофы. Ее глубинная причина остается спорной.",
-            "uk": "Руїни міст і чорне узбережжя Окайме зберігають сліди землетрусів та вулканічної катастрофи. Її глибинна причина залишається спірною."
+            "en": "Earthquakes and the eruption of Mount Charon shattered Okaime. Towns and woodlands disappeared, and magma meeting the sea created the dark formations that line the coast. Monsters now inhabit the lands where ordinary life once flourished.",
+            "ru": "Землетрясения и извержение горы Харон сокрушили Окаймэ. Исчезли города и леса, а встреча магмы с морем оставила темные скалы вдоль берега. Теперь в землях, где прежде кипела обычная жизнь, обитают чудовища.",
+            "uk": "Землетруси й виверження гори Харон зруйнували Окайме. Зникли міста й ліси, а зустріч магми з морем залишила темні скелі вздовж берега. Тепер у землях, де раніше вирувало звичайне життя, мешкають чудовиська."
           },
           "spoiler": "none"
         },
         {
           "entryId": "mount-charon-catastrophe",
           "episode": {
-            "en": "The old chronicle describes the sacred mountain becoming a volcano. The marker identifies the catastrophe region; no cause or exact date is treated as established.",
-            "ru": "Старая хроника описывает превращение священной горы в вулкан. Отметка указывает область бедствия; точные причина и дата не установлены.",
-            "uk": "Давня хроніка описує перетворення священної гори на вулкан. Позначка вказує область лиха; точні причина й дата не встановлені."
+            "en": "Charon had once been revered as sacred, yet it became a volcano that devastated the realm. Some attributed the catastrophe to the combined workings of mages; others spoke of the High Ones. Neither explanation has silenced the opposing accounts.",
+            "ru": "Харон некогда почитали священным, однако он стал вулканом, разорившим страну. Одни приписывали катастрофу совместным действиям магов, другие говорили о Высших. Ни одно объяснение так и не положило конец спорам.",
+            "uk": "Харон колись шанували як священний, проте він став вулканом, що спустошив країну. Одні приписували катастрофу спільним діям магів, інші говорили про Вищих. Жодне пояснення так і не поклало край суперечкам."
           },
           "spoiler": "low"
         },
         {
           "entryId": "psd-135",
           "episode": {
-            "en": "Verd’s ruins belong to the ravaged lands of Okaime. They show the setting of the catastrophe without proving the date or fate of each building.",
-            "ru": "Руины Верда принадлежат разоренным землям Окаймэ. Они показывают обстановку катастрофы, но не доказывают дату или судьбу каждого здания.",
-            "uk": "Руїни Верда належать до спустошених земель Окайме. Вони показують обставини катастрофи, але не доводять дату чи долю кожної будівлі."
+            "en": "Verd’s ruined streets speak of the towns that Okaime lost. Together with Rifus, its remains give the catastrophe a human scale: homes and streets that once sheltered people now belong to an ashen land where monsters dwell.",
+            "ru": "Руины улиц Верда напоминают о городах, которые потерял Окаймэ. Вместе с Рифусом они придают катастрофе человеческий масштаб: дома и улицы, где прежде жили люди, теперь принадлежат пепельной земле чудовищ.",
+            "uk": "Руїни вулиць Верда нагадують про міста, які втратив Окайме. Разом із Ріфусом вони надають катастрофі людського масштабу: будинки й вулиці, де колись жили люди, тепер належать попелястій землі чудовиськ."
           },
           "spoiler": "none"
         },
         {
           "entryId": "author-export-95",
           "episode": {
-            "en": "The former Sea of Izlira became known as the Sea of a Hundred Bodies. Its name is part of the landscape’s historical memory.",
-            "ru": "Бывшее море Излира стало известно как Море Сотни Тел. Его название — часть исторической памяти ландшафта.",
-            "uk": "Колишнє море Ізліра стало відоме як Море Сотні Тіл. Його назва — частина історичної пам’яті ландшафту."
+            "en": "The Sea of Izlira is remembered as having boiled during the disaster. Its later name, the Sea of a Hundred Bodies, carries the memory of Okaime’s destruction. The black volcanic shores give that grim name a landscape of its own.",
+            "ru": "Хроники помнят, как море Излира кипело во время бедствия. Его позднее имя, Море сотни тел, хранит память о гибели Окаймэ. Черные вулканические берега стали зримым воплощением этого мрачного названия.",
+            "uk": "Хроніки пам’ятають, як море Ізліра кипіло під час лиха. Його пізніша назва, Море сотні тіл, зберігає пам’ять про загибель Окайме. Чорні вулканічні береги стали зримим втіленням цієї похмурої назви."
           },
           "spoiler": "none"
         }
@@ -1178,9 +1178,9 @@
         "uk": "Друга смута"
       },
       "summary": {
-        "en": "Three recorded places in the Second Turmoil. The sequence of all events is not fully resolved.",
-        "ru": "Три места Второй смуты, сохранившиеся в хрониках. Полная последовательность событий не установлена.",
-        "uk": "Три місця Другої смути, збережені в хроніках. Повну послідовність подій не встановлено."
+        "en": "The Second Turmoil tested the Union’s cities, their people and their rulers. Kerrot, Vigerval and Akhon Castle preserve different chapters of the crisis through the places where it left its mark.",
+        "ru": "Вторая смута испытала города Объединения, их жителей и правителей. Керрот, Вигерваль и замок Ахон хранят разные главы кризиса в тех местах, где он оставил свой след.",
+        "uk": "Друга смута випробувала міста Об’єднання, їхніх мешканців і правителів. Керрот, Вігерваль та замок Ахон зберігають різні розділи кризи в місцях, де вона залишила свій слід."
       },
       "mood": {
         "en": "HISTORICAL CHRONICLE",
@@ -1198,27 +1198,27 @@
         {
           "entryId": "kerrot-smuta",
           "episode": {
-            "en": "The quarantine failed to protect Kerrot’s healthy inhabitants, and the old city was devastated. This geographic anchor is not a precise combat site.",
-            "ru": "Карантин не смог защитить здоровых жителей Керрота, а старый город был опустошен. Эта отметка не является точным местом боя.",
-            "uk": "Карантин не зміг захистити здорових мешканців Керрота, а старе місто було спустошене. Ця позначка не є точним місцем бою."
+            "en": "Quarantine failed to protect Kerrot’s healthy inhabitants, and old Kerrot was devastated. Its survivors carried the burden of the calamity beyond the ruins: the smith Krest Veinar later found work in a new settlement at Viscountess Paulina Grey’s invitation.",
+            "ru": "Карантин не смог защитить здоровых жителей Керрота, и старый город был опустошен. Выжившие понесли тяжесть бедствия за пределы руин: кузнец Крест Вейнар позднее нашел работу в новом поселении по приглашению виконтессы Паулины Грей.",
+            "uk": "Карантин не зміг захистити здорових мешканців Керрота, і старе місто було спустошене. Уцілілі понесли тягар лиха за межі руїн: коваль Крест Вейнар згодом знайшов роботу в новому поселенні на запрошення віконтеси Пауліни Грей."
           },
           "spoiler": "high"
         },
         {
           "entryId": "vigerval-conflict",
           "episode": {
-            "en": "The Second Turmoil narrative records an attack on Vigerval. Its precise relationship to the fighting at Akhon remains unresolved.",
-            "ru": "Повествование о Второй смуте фиксирует нападение на Вигерваль. Точная связь с событиями у Ахона остается неустановленной.",
-            "uk": "Оповідь про Другу смуту фіксує напад на Вігерваль. Точний зв’язок із подіями біля Ахона залишається невстановленим."
+            "en": "Vigerval faced an attack in an age of infection, fear and uncertainty. Yet the chronicles also record a return from the veil dream: residents remembered their past, and former rivals helped organize the city’s defence. Recovery demanded more than simply surviving the attack.",
+            "ru": "Вигерваль пережил нападение в пору заражения, страха и неопределенности. Но хроники запомнили и пробуждение от пеленового сна: жители вспомнили прошлое, а бывшие соперники помогли организовать оборону. Восстановление требовало большего, чем просто пережить нападение.",
+            "uk": "Вігерваль пережив напад у часи зараження, страху й невизначеності. Але хроніки запам’ятали й пробудження від сну пелени: мешканці пригадали минуле, а колишні суперники допомогли організувати оборону. Відновлення вимагало більшого, ніж просто пережити напад."
           },
           "spoiler": "high"
         },
         {
           "entryId": "ahon-campaign",
           "episode": {
-            "en": "Akhon Castle is linked with Arianna Evil’s reversal of Urnan’s ritual and the later political crisis. Its map anchor comes from the alternate chart, not an exact battlefield location.",
-            "ru": "Замок Ахон связан с тем, как Арианна Эвиль обратила ритуал Урнана, и с последующим политическим кризисом. Отметка происходит из альтернативной карты, а не точной позиции боя.",
-            "uk": "Замок Ахон пов’язаний із тим, як Аріанна Евіль обернула ритуал Урнана, та з подальшою політичною кризою. Позначка походить з альтернативної карти, а не точної позиції бою."
+            "en": "At Akhon, Arianna Evil overcame Urnan’s illusions and reversed the ritual meant to make King Rafal a vessel for Haavil. Forces of light, darkness and neutrality united against the infected. The election of a new queen did not end the political crisis; Eliana Einhorn’s rebellion marked its bitter aftermath.",
+            "ru": "В Ахоне Арианна Эвиль преодолела иллюзии Урнана и обратила ритуал, призванный сделать короля Рафала сосудом Хаавиля. Светлые, темные и нейтральные силы объединились против зараженных. Избрание новой королевы не положило конец политическому кризису; восстание Элианы Эйнхорн стало его горьким продолжением.",
+            "uk": "В Ахоні Аріанна Евіль подолала ілюзії Урнана й обернула ритуал, призначений зробити короля Рафала посудиною Хаавіля. Світлі, темні й нейтральні сили об’єдналися проти заражених. Обрання нової королеви не поклало край політичній кризі; повстання Еліани Ейнхорн стало її гірким продовженням."
           },
           "spoiler": "high"
         }
@@ -1237,9 +1237,9 @@
         "uk": "Море Карве Латтуна"
       },
       "summary": {
-        "en": "Staver’s capital and the recorded naval conflict with Vargen.",
-        "ru": "Столица Ставера и зафиксированный морской конфликт с Варгеном.",
-        "uk": "Столиця Ставеру та зафіксований морський конфлікт із Варгеном."
+        "en": "The cold waters of Karve Lattun bear the memory of King Torhen Sigrid’s victory over Vargen. In a realm whose clans choose their kings, the capital’s maritime history speaks as much of independence as of the crown.",
+        "ru": "Холодные воды Карвэ Латтуна хранят память о победе короля Торхена Сигрида над Варгеном. В стране, где королей выбирают кланы, морская история столицы говорит не только о короне, но и о независимости.",
+        "uk": "Холодні води Карве Латтуна зберігають пам’ять про перемогу короля Торхена Сіґрида над Варгеном. У країні, де королів обирають клани, морська історія столиці свідчить не лише про корону, а й про незалежність."
       },
       "mood": {
         "en": "HISTORICAL CHRONICLE",
@@ -1254,27 +1254,27 @@
         {
           "entryId": "psd-68",
           "episode": {
-            "en": "Staver’s northern island culture and clan-based crown form the setting of this chronicle.",
-            "ru": "Северная островная культура Ставера и клановая корона образуют контекст этой хроники.",
-            "uk": "Північна острівна культура Ставеру та кланова корона утворюють контекст цієї хроніки."
+            "en": "Staver’s clans choose their kings through feats and trials. A land of hard winters and icy seas prizes endurance, and a worthy ruler holds the crown as long as he can serve his people. This is the tradition behind Torhen Sigrid’s rule.",
+            "ru": "Кланы Ставера выбирают своих королей через подвиги и испытания. Земля суровых зим и ледяных морей ценит выносливость, а достойный правитель носит корону, пока способен служить народу. За правлением Торхена Сигрида стоит эта традиция.",
+            "uk": "Клани Ставеру обирають своїх королів через подвиги та випробування. Земля суворих зим і крижаних морів цінує витривалість, а гідний правитель носить корону, доки здатен служити народу. За правлінням Торхена Сіґрида стоїть ця традиція."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-173",
           "episode": {
-            "en": "The chronicles connect Karve Lattun, the capital, to King Torhen Sigrid and the conflict with Vargen.",
-            "ru": "Хроники связывают столицу Карве Латтун с королем Торхеном Сигридом и конфликтом с Варгеном.",
-            "uk": "Хроніки пов’язують столицю Карве Латтун із королем Торхеном Сігридом і конфліктом з Варгеном."
+            "en": "Karve Lattun is both the royal seat of Staver and a harbour shaped by its seafaring clans. The chronicles link its cold shores with Torhen Sigrid’s reign and the fleet of Vargen that came against him.",
+            "ru": "Карвэ Латтун одновременно является королевской столицей Ставера и гаванью, созданной морскими кланами. Хроники связывают его холодные берега с правлением Торхена Сигрида и выступившим против него флотом Варгена.",
+            "uk": "Карве Латтун водночас є королівською столицею Ставеру й гаванню, створеною морськими кланами. Хроніки пов’язують його холодні береги з правлінням Торхена Сіґрида та флотом Варгену, що виступив проти нього."
           },
           "spoiler": "none"
         },
         {
           "entryId": "karve-naval-conflict",
           "episode": {
-            "en": "Torhen defeated the Vargen fleet near the capital. The precise naval-battle site and date are not recorded.",
-            "ru": "Торхен победил флот Варгена около столицы. Точные место морского боя и дата неизвестны.",
-            "uk": "Торхен переміг флот Варгену поблизу столиці. Точні місце морського бою й дата невідомі."
+            "en": "Torhen Sigrid defeated the fleet of Vargen near his capital. The victory discouraged further raids against Staver and became part of its maritime memory. For an island whose independence is bound to its seas, the achievement carried particular weight.",
+            "ru": "Торхен Сигрид разгромил флот Варгена у своей столицы. Победа пресекла дальнейшие набеги на Ставер и стала частью его морской истории. Для острова, чья независимость неотделима от моря, это достижение имело особое значение.",
+            "uk": "Торхен Сіґрид розгромив флот Варгену біля своєї столиці. Перемога припинила подальші набіги на Ставер і стала частиною його морської історії. Для острова, чия незалежність невіддільна від моря, це досягнення мало особливе значення."
           },
           "spoiler": "none"
         }
@@ -1293,9 +1293,9 @@
         "uk": "За Стіною сліз"
       },
       "summary": {
-        "en": "The Union’s response to the Turmoil, preserved as an alternate-chart marking.",
-        "ru": "Ответ Объединения на смуту, сохранившийся в отметке альтернативной карты.",
-        "uk": "Відповідь Об’єднання на смуту, збережена як позначка альтернативної карти."
+        "en": "The Union’s lands were once joined by rivers, roads and rival cities. The Wall of Tears stands for a later division, born from the need to protect ground reclaimed after the Turmoil.",
+        "ru": "Земли Объединения некогда связывали реки, дороги и соперничающие города. Стена слез стала символом позднейшего разделения, рожденного необходимостью защитить земли, отвоеванные у смуты.",
+        "uk": "Землі Об’єднання колись поєднували річки, дороги й міста-суперники. Стіна сліз стала символом пізнішого розділення, народженого необхідністю захистити землі, відвойовані у смути."
       },
       "mood": {
         "en": "HISTORICAL CHRONICLE",
@@ -1310,18 +1310,18 @@
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "The Union’s cities form the human setting of the chronicles of the Turmoil. Their political and historical structure is distinct from the later wall marking.",
-            "ru": "Города Объединения образуют человеческий контекст хроник смуты. Их политическое и историческое устройство отличается от поздней отметки стены.",
-            "uk": "Міста Об’єднання утворюють людський контекст хронік смути. Їхній політичний та історичний устрій відрізняється від пізньої позначки стіни."
+            "en": "The Union grew from three ancient city communities joined by conquest and agreements. Its rivers and roads tied together a realm where each city retained a distinct identity. The Turmoil challenged the unity that its people had built over generations.",
+            "ru": "Объединение выросло из трех древних городских общин, связанных завоеваниями и соглашениями. Реки и дороги соединяли страну, в которой каждый город сохранял свой особый характер. Смута поставила под угрозу единство, созданное поколениями жителей.",
+            "uk": "Об’єднання виросло з трьох давніх міських громад, пов’язаних завоюваннями й угодами. Річки та дороги єднали країну, в якій кожне місто зберігало свій особливий характер. Смута поставила під загрозу єдність, створену поколіннями мешканців."
           },
           "spoiler": "none"
         },
         {
           "entryId": "wall-of-tears-b",
           "episode": {
-            "en": "The Wall of Tears was built to protect cleansed lands. The later chart marks the course schematically; a precise construction date and complete physical alignment are unknown.",
-            "ru": "Стену слез возвели для защиты очищенных земель. Поздняя карта показывает ее ход схематично; точная дата строительства и полный маршрут стены неизвестны.",
-            "uk": "Стіну сліз спорудили для захисту очищених земель. Пізня карта показує її хід схематично; точна дата будівництва й повний маршрут стіни невідомі."
+            "en": "The Wall of Tears was raised to protect lands cleansed of the infection. Beyond it lay the Dead Lands, once part of the same homeland. The wall became a somber border between the lives reclaimed by the Union and the places still burdened by the memory of the Turmoil.",
+            "ru": "Стену слез возвели, чтобы защитить земли, очищенные от заражения. По другую сторону остались Мертвые земли, прежде составлявшие часть той же родины. Стена стала скорбным рубежом между возвращенной жизнью Объединения и местами, все еще несущими память о смуте.",
+            "uk": "Стіну сліз спорудили, щоб захистити землі, очищені від зараження. По інший бік залишилися Мертві землі, які колись становили частину тієї самої батьківщини. Стіна стала скорботним рубежем між поверненим життям Об’єднання й місцями, що досі несуть пам’ять про смуту."
           },
           "spoiler": "low"
         }
@@ -1338,27 +1338,27 @@
         {
           "entryId": "psd-65",
           "episode": {
-            "en": "The Paynes were nobles of Yanden’s Crown of War. Their family came from Echo on the border of Niiz and Yanden; Echo itself does not have a precise atlas marker.",
-            "ru": "Пейны служили Короне Войны Яндена. Семья происходила из Эхо на границе Нииза и Яндена. Отдельной точной отметки Эхо на карте нет.",
-            "uk": "Пейни служили Короні Війни Яндена. Родина походила з Ехо на кордоні Ніїзу та Яндена. Окремої точної позначки Ехо на мапі немає."
+            "en": "The Paynes were nobles in the service of Yanden's Crown of War. Their ancestral home was Echo, a town on the border with Niiz. The family's military allegiance and the rivalries among noble houses shaped the circumstances from which Jibraitas emerged.",
+            "ru": "Пейны были знатным родом на службе Короны Войны Яндена. Их родиной был Эхо, город на границе с Ниизом. Служба семьи и соперничество между знатными домами определили обстоятельства, из которых вышел Джибраитас.",
+            "uk": "Пейни були знатним родом на службі Корони Війни Яндена. Їхньою батьківщиною був Ехо, місто на кордоні з Ніїзом. Служба родини та суперництво між знатними домами визначили обставини, з яких вийшов Джібраїтас."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-76",
           "episode": {
-            "en": "A branch of the house moved to the Union during the conflict among noble families. Here Jibraitas took the path of an edild at the Cathedral of the High Moon.",
-            "ru": "Часть рода перебралась в Объединение во время междоусобиц. Здесь Джибраитас избрал путь эдильда Собора Высокого Месяца.",
-            "uk": "Частина роду перебралася до Об'єднання під час міжусобиць. Тут Джібраїтас обрав шлях едільда Собору Високого Місяця."
+            "en": "A branch of the Payne family moved to the Union during struggles between noble houses. Jibraitas took the path of an edild at the Cathedral of the High Moon, where his faith in Hel Naren and his belief in honourable combat shaped his identity.",
+            "ru": "Часть рода Пейнов перебралась в Объединение во время междоусобиц знатных домов. Джибраитас избрал путь эдильда Собора Высокого Месяца, где его вера в Хель Нарена и приверженность честному бою определили его личность.",
+            "uk": "Частина роду Пейнів перебралася до Об'єднання під час міжусобиць знатних домів. Джібраїтас обрав шлях едільда Собору Високого Місяця, де його віра у Хель Нарена та відданість чесному бою визначили його особистість."
           },
           "spoiler": "none"
         },
         {
           "entryId": "psd-148",
           "episode": {
-            "en": "The Payne family once opposed the Temple of Amligelme and later reached an agreement with its knights. This is a family connection, not evidence of Jibraitas’ personal visit.",
-            "ru": "Род Пейнов некогда выступал против храма Амлигельме, а затем заключил договор с храмовниками. Это связь семьи, а не свидетельство личного визита Джибраитаса.",
-            "uk": "Рід Пейнів колись виступав проти храму Амлігельме, а згодом уклав угоду з храмовниками. Це зв'язок родини, а не свідчення особистого візиту Джібраїтаса."
+            "en": "The Temple of Amligelme is linked with the history of the Payne family. The house once stood in opposition to the temple, but later reached an agreement with its knights. This episode stands in the background of Jibraitas's family's changing allegiances.",
+            "ru": "Храм Амлигельме связан с историей рода Пейнов. Когда-то род выступал против храма, но впоследствии заключил договор с храмовниками. Этот эпизод раскрывает одну из перемен в отношениях семьи Джибраитаса с другими силами.",
+            "uk": "Храм Амлігельме пов'язаний з історією роду Пейнів. Колись рід виступав проти храму, але згодом уклав угоду з храмовниками. Цей епізод розкриває одну зі змін у відносинах родини Джібраїтаса з іншими силами."
           },
           "spoiler": "none"
         }
@@ -1369,9 +1369,9 @@
         "uk": "Джібраїтас Пейн"
       },
       "summary": {
-        "en": "The Payne family came from Echo, a town on the border of Niiz and Yanden, and served the Crown of War. During the upheavals between noble houses a branch moved to the Union. Jibraitas became an edild of the Cathedral of the High Moon, followed Hel Naren and sought to be unlike his cruel father. The bestiary remembers his belief in honourable combat.",
-        "ru": "Род Пейнов происходил из Эхо, города на границе Нииза и Яндена, и служил Короне Войны. Во время междоусобиц часть семьи перебралась в Объединение. Джибраитас стал эдильдом Собора Высокого Месяца, следовал Хель Нарену и стремился не повторять жестокости отца. Бестиарий рассказывает о его вере в честный бой.",
-        "uk": "Рід Пейнів походив з Ехо, міста на кордоні Ніїзу та Яндена, і служив Короні Війни. Під час міжусобиць частина родини перебралася до Об'єднання. Джібраїтас став едільдом Собору Високого Місяця, шанував Хель Нарена і прагнув не повторювати жорстокості батька. Бестіарій розповідає про його віру в чесний бій."
+        "en": "The Payne family originated in Echo, on the border of Niiz and Yanden, and served the Crown of War. During conflict among noble houses, one branch of the family moved to the Union. Jibraitas became an edild of the Cathedral of the High Moon and followed Hel Naren. Rejecting the cruelty associated with his father, he held to honourable combat and convictions that mattered as much to him as his noble ancestry.",
+        "ru": "Род Пейнов происходил из Эхо, города на границе Нииза и Яндена, и служил Короне Войны. Во время междоусобиц знатных домов одна ветвь семьи перебралась в Объединение. Джибраитас стал эдильдом Собора Высокого Месяца и последователем Хель Нарена. Отвергая жестокость, которой был известен его отец, он придерживался принципа честного боя и убеждений, значивших для него не меньше знатного происхождения.",
+        "uk": "Рід Пейнів походив з Ехо, міста на кордоні Ніїзу та Яндена, і служив Короні Війни. Під час міжусобиць знатних домів одна гілка родини перебралася до Об'єднання. Джібраїтас став едільдом Собору Високого Місяця та послідовником Хель Нарена. Відкидаючи жорстокість, якою був відомий його батько, він дотримувався принципу чесного бою й переконань, які значили для нього не менше за знатне походження."
       },
       "mood": {
         "en": "Edild of the Cathedral of the High Moon",
