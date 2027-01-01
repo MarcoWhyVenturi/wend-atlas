@@ -40,8 +40,10 @@ with sync_playwright() as p:
   # must represent the actual visible camera, then return to the old zoom.
   expected_photo=z
   if m=='2d' and z is not None:
-   page.wait_for_function("document.querySelector('.wend-world-render').clientWidth===innerWidth")
-   page.wait_for_timeout(350)
+   # ResizeObserver and WebGL composition can lag behind CSS on SwiftShader.
+   # Derive the source-pixel limit from the actual photo viewport and raster,
+   # then wait for both the camera and rendered cap to match it, not stale data.
+   page.wait_for_function("""z=>{const w=document.querySelector('.wend-world-render');if(!w||w.clientWidth!==innerWidth)return false;const raster=Number(w.dataset.flatRasterResolution?.split('x')[0]);const fit=Math.min(w.clientWidth/(4608*1.025),w.clientHeight/(2411*1.065));const cap=Math.max(.1,Math.min(14,Math.floor(.97/Math.max(.00001,fit*devicePixelRatio*(4608/raster))*100)/100));return Math.abs(Number(w.dataset.maxZoom)-cap)<.006&&document.querySelector('#zoomText')?.textContent===Math.round(Math.min(z,cap)*100)+'%'&&Number(w.dataset.flatRasterStretch)<=.971}""",arg=z)
    limit=float(page.locator('.wend-world-render').get_attribute('data-max-zoom'))
    expected_photo=min(z,limit);wait_zoom(round(expected_photo*100))
    assert float(page.locator('.wend-world-render').get_attribute('data-flat-raster-stretch'))<=.971

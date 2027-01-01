@@ -84,7 +84,9 @@ try:
         check(root.get_attribute("data-relief-resolution")=="2400x1256", "Actual doubled 16-bit terrain resolution is available")
         check(root.get_attribute('data-road-profile')=='registered-cross-section','Actual registered 3D road cross-section material is available')
         cards=page.locator(".atlas-destination")
-        check(cards.count()==6 and cards.locator("img").count()==6, "Actual illustrated welcome destinations connect all six major atlas sections")
+        expected_destinations={'free-travel','bestiary','journeys','stories','illustrated','pantheon','model-gallery','chronology'}
+        check(cards.count()==len(expected_destinations) and set(cards.evaluate_all("cards=>cards.map(c=>c.dataset.action)"))==expected_destinations and cards.locator("img").count()==len(expected_destinations), "Actual illustrated welcome destinations connect all eight major atlas sections")
+        check(page.locator('[data-journal-action=open]').count()==1, "Welcome exposes the traveler journal")
         page.locator("[data-lang=uk]").click()
         check(page.locator(".brand-text strong").inner_text()=="ВЕНД", "Ukrainian atlas wordmark is localized")
         page.locator("[data-lang=ru]").click()
@@ -313,7 +315,9 @@ try:
         check(fallback_image.value.path().read_bytes()[:8]==b"\x89PNG\r\n\x1a\n", "Original illustrated chart exports without WebGL")
         mobile.locator("#photoClose").click()
         mobile.locator("#mobileOpen").click()
-        check(mobile.locator(".atlas-destination").count()==5 and mobile.locator(".atlas-destinations").evaluate("e=>e.scrollWidth<=e.clientWidth+2"), "Illustrated welcome fits small screens and excludes unavailable 3D destinations")
+        mobile_cards=mobile.locator('.atlas-destination')
+        mobile_destinations=expected_destinations-{'model-gallery'}
+        check(mobile_cards.count()==len(mobile_destinations) and set(mobile_cards.evaluate_all("cards=>cards.map(c=>c.dataset.action)"))==mobile_destinations and mobile_cards.locator('img').count()==len(mobile_destinations) and mobile.locator(".atlas-destinations").evaluate("e=>e.scrollWidth<=e.clientWidth+2"), "All seven illustrated mobile destinations fit and exclude unavailable 3D studies")
         mobile.locator("[data-action=illustrated]").click()
         check(mobile.locator(".gallery-card").count() == expected_gallery_count(), "All available distinct paintings accessible")
         mobile.locator(".gallery-card").filter(has_text="Kerrot").click()
