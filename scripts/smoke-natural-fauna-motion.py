@@ -60,14 +60,32 @@ try:
                 page.wait_for_function("t=>Number(document.querySelector('dialog.model-viewer canvas').dataset.renderedMotionTime)>t+.18",arg=start)
                 t2=canvas.screenshot();assert t1!=t2
                 (OUT/(s+'-trot.png')).write_bytes(t2)
-            metrics[s]={'clips':clips,'actualRenderTimes':times,'uniqueWalkFrames':len(set(frames)),'triangles':int(canvas.get_attribute('data-triangles'))}
+            if not baseline:
+                labels={o.get_attribute('value'):o.inner_text() for o in select.locator('option').all()}
+                assert labels['trot']==('Pace' if s=='camel' else 'Running walk' if s=='bear' else 'Trot')
+                select.select_option('run')
+                run_frames=[];run_times=[]
+                for i in range(6):
+                    start=float(canvas.get_attribute('data-rendered-motion-time'))
+                    page.wait_for_function("t=>Number(document.querySelector('dialog.model-viewer canvas').dataset.renderedMotionTime)>t+.055",arg=start)
+                    run_frame=canvas.screenshot()
+                    run_frames.append(run_frame);run_times.append(float(canvas.get_attribute('data-rendered-motion-time')))
+                assert len(set(run_frames))>=4,(s,'run rendered pose variation')
+                rowrun=Image.new('RGB',(1320,210),'#14232b');drun=ImageDraw.Draw(rowrun);drun.text((8,8),s+' | run (actual gallery frames)',fill='#edddb6')
+                for i,run_frame in enumerate(run_frames):
+                    (OUT/(s+'-run-'+str(i)+'.png')).write_bytes(run_frame)
+                    im=Image.open(io.BytesIO(run_frame)).convert('RGB');im.thumbnail((216,185));rowrun.paste(im,(i*220+(220-im.width)//2,25))
+                metrics[s]={'uniqueRunFrames':len(set(run_frames)),'runRenderTimes':run_times,'intermediateLabel':labels['trot']}
+            metrics.setdefault(s,{}).update({'clips':clips,'actualRenderTimes':times,'uniqueWalkFrames':len(set(frames)),'triangles':int(canvas.get_attribute('data-triangles'))})
             for i,frame in enumerate(frames):(OUT/(s+'-walk-'+str(i)+'.png')).write_bytes(frame)
             row=Image.new('RGB',(1320,210),'#14232b');draw=ImageDraw.Draw(row)
             draw.text((8,8),s+' | walk',fill='#edddb6')
             for i,data in enumerate(frames):
                 im=Image.open(io.BytesIO(data)).convert('RGB');im.thumbnail((216,185))
                 row.paste(im,(i*220+(220-im.width)//2,25))
-            sheet_rows.append(row);print('PASS',s,metrics[s],flush=True)
+            sheet_rows.append(row)
+            if not baseline:sheet_rows.append(rowrun)
+            print('PASS',s,metrics[s],flush=True)
         page.keyboard.press('Escape');dia.wait_for(state='hidden')
         page.emulate_media(reduced_motion='no-preference')
         page.goto(url+'?mode=3d&lang=en&view=.71,.465,17&angle=.72,-.25&light=day',wait_until='domcontentloaded')
@@ -88,7 +106,7 @@ try:
         page.screenshot(path=str(OUT/'actual-map-fauna.png'))
         sheet=Image.new('RGB',(1320,len(sheet_rows)*210),'#14232b')
         for i,row in enumerate(sheet_rows):sheet.paste(row,(0,i*210))
-        sheet.save(OUT/'walking-contact-sheet.png')
+        sheet.save(OUT/'gait-contact-sheet.png')
         assert not errors,errors
         (OUT/'motion-browser-metrics.json').write_text(json.dumps(metrics,indent=2),encoding='utf-8')
         print('PASS map',metrics['map'],flush=True)

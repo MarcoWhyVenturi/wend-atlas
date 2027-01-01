@@ -40,7 +40,7 @@ export function createRiggedFauna(s:FaunaSpecies,index:number,q:FaunaQuality='ma
  // Sample real skinned sole vertices, not invisible helper pivots. This keeps
  // walk/idle/browsing planted and prevents ground penetration during a run.
  const footSamples:{mesh:THREE.SkinnedMesh;ids:number[]}[]=[];model.traverse(o=>{if(o instanceof THREE.SkinnedMesh){const a=o.geometry.getAttribute('position'),low=o.geometry.boundingBox??(o.geometry.computeBoundingBox(),o.geometry.boundingBox!),c:number[]=[];for(let i=0;i<a.count;i++)if(a.getY(i)<low.min.y+.065)c.push(i);const n=Math.min(q==='map'?32:72,c.length);footSamples.push({mesh:o,ids:Array.from({length:n},(_,i)=>c[Math.floor(i*c.length/n)])})}});const groundInverse=new THREE.Matrix4(),footV=new THREE.Vector3();
- function plant(){if(avian&&['fly','glide','bank turn','take off','land','flap wings'].includes(selected)){model.position.y=baseY;root.userData.groundError=0;return}model.position.y=baseY;root.updateWorldMatrix(true,false);root.updateMatrixWorld(true);groundInverse.copy(root.matrixWorld).invert();let min=Infinity;for(const sample of footSamples){const mat=new THREE.Matrix4().multiplyMatrices(groundInverse,sample.mesh.matrixWorld);for(const i of sample.ids){sample.mesh.getVertexPosition(i,footV).applyMatrix4(mat);min=Math.min(min,footV.y)}}if(Number.isFinite(min)){const onGround=!['run','canter','jump','pounce'].includes(selected);const correction=onGround?min:Math.min(0,min);model.position.y=baseY-THREE.MathUtils.clamp(correction,-.18,.18);root.userData.groundError=Number((min-(baseY-model.position.y)).toFixed(4));model.updateMatrixWorld(true)}}
+ function plant(){if(avian&&['fly','glide','bank turn','take off','land','flap wings'].includes(selected)){model.position.y=baseY;root.userData.groundError=0;return}model.position.y=baseY;root.updateWorldMatrix(true,false);root.updateMatrixWorld(true);groundInverse.copy(root.matrixWorld).invert();let min=Infinity;for(const sample of footSamples){const mat=new THREE.Matrix4().multiplyMatrices(groundInverse,sample.mesh.matrixWorld);for(const i of sample.ids){sample.mesh.getVertexPosition(i,footV).applyMatrix4(mat);min=Math.min(min,footV.y)}}if(Number.isFinite(min)){const onGround=!['run','canter','jump','pounce'].includes(selected)&&!(selected==='trot'&&!avian&&s!=='bear'&&s!=='camel');const correction=onGround?min:Math.min(0,min);model.position.y=baseY-THREE.MathUtils.clamp(correction,-.18,.18);root.userData.groundError=Number((min-(baseY-model.position.y)).toFixed(4));model.updateMatrixWorld(true)}}
 
  // Study-only, geometry-bound sole probes for contact occlusion. Use vertices
  // influenced by each individual toe/ankle rather than the projection of the
@@ -78,7 +78,25 @@ export function createRiggedFauna(s:FaunaSpecies,index:number,q:FaunaQuality='ma
  for(const clip of clips){const a=mixer.clipAction(clip);a.setLoop(THREE.LoopRepeat,Infinity);actions.set(clip.name.toLowerCase(),a)}
  let selected=avian?'fly':'walk',last=0,transition=0,clockOffset=index*.07,mapPhase=index*.071;const choose=(n:string)=>actions.has(n)?n:(actions.has('walk')?'walk':clips[0].name.toLowerCase())
  let action=actions.get(choose(selected))!;action.play();action.setEffectiveWeight(1)
- function setClip(n:string,fade=.24){n=choose(n);if(n===selected)return;const next=actions.get(n)!,priorDuration=action.getClip().duration,phase=((action.time%priorDuration)+priorDuration)%priorDuration/priorDuration;next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();if(!avian&&['walk','trot','run','canter'].includes(n)&&['walk','trot','run','canter'].includes(selected))next.time=phase*next.getClip().duration;if(fade>0)next.crossFadeFrom(action,fade,false);else action.stop();action=next;selected=n;transition=fade;clockOffset=-last;mapPhase=next.time}
+ // The baked footfall table is tied to each GLB. At a gait change choose the
+ // nearest actual support configuration, not merely the same percentage of
+ // two different cycles (which otherwise blends a loaded hoof into swing).
+ const contacts=source.gltf.parser.json.extras?.wendGaitContacts as Record<string,{duty:number;footfalls:number[]}>|undefined
+ const loopPhase=(v:number)=>((v%1)+1)%1
+ function matchLandPhase(a:string,b:string,phase:number){
+  const from=contacts?.[a],to=contacts?.[b];if(!from||!to)return phase
+  const status=(p:number,d:{duty:number;footfalls:number[]})=>d.footfalls.map(x=>loopPhase(p-x))
+  const old=status(phase,from);let best=phase,min=Infinity
+  for(let i=0;i<48;i++){const test=i/48,now=status(test,to),score=old.reduce((sum,u,j)=>{
+    const v=now[j],on=u<from.duty,nextOn=v<to.duty
+    const travel=on?u/from.duty:(u-from.duty)/(1-from.duty),arrival=nextOn?v/to.duty:(v-to.duty)/(1-to.duty)
+    return sum+(on===nextOn?Math.abs(travel-arrival)*.28:1.0)
+  },0)+Math.abs(loopPhase(test-phase+.5)-.5)*.26
+  if(score<min){min=score;best=test}}
+  return best
+ }
+
+ function setClip(n:string,fade=.24){n=choose(n);if(n===selected)return;const next=actions.get(n)!,priorDuration=action.getClip().duration,phase=((action.time%priorDuration)+priorDuration)%priorDuration/priorDuration;next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();if(!avian&&['walk','trot','run','canter'].includes(n)&&['walk','trot','run','canter'].includes(selected))next.time=matchLandPhase(selected,n,phase)*next.getClip().duration;if(fade>0)next.crossFadeFrom(action,fade,false);else action.stop();action=next;selected=n;transition=fade;clockOffset=-last;mapPhase=next.time}
  // Animation clocks are independent per individual; direct sampling remains
  // deterministic for gallery replay, while strategy movement uses clip changes.
  function animate(t:number,phase=0,requested?:string,rate=1){
@@ -93,7 +111,11 @@ export function createRiggedFauna(s:FaunaSpecies,index:number,q:FaunaQuality='ma
      else{if(dt<0)mapPhase=q==='study'?t*pace:index*.07;else mapPhase+=elapsed*pace;for(const a of actions.values())if(a!==action)a.stop();action.play();action.setEffectiveWeight(1);const dur=action.getClip().duration;action.time=((mapPhase%dur)+dur)%dur;mixer.update(0);transition=0}
      root.userData.mapGait=selected;root.userData.mapPace=pace;root.userData.naturalGait=naturalGait;plant();return
    }
-   if(dt>=0&&dt<.25&&transition>0){mixer.update(dt);transition=Math.max(0,transition-dt)}else{for(const a of actions.values())if(a!==action)a.stop();action.play();action.setEffectiveWeight(1);action.time=((t+phase*.12+clockOffset)%action.getClip().duration+action.getClip().duration)%action.getClip().duration;mixer.update(0);transition=0}plant()
+   // Preserve the exact airborne clip clock through the end of a crossfade.
+   // Jumping to a separate global phase here used to snap the wing pose.
+   const elapsed=dt<0?0:Math.min(dt,2);
+   if(dt>=0&&dt<.25&&transition>0){mixer.update(elapsed);transition=Math.max(0,transition-elapsed);mapPhase=action.time}
+   else{if(dt<0)mapPhase=q==='study'?t:index*.071;else mapPhase+=elapsed;for(const a of actions.values())if(a!==action)a.stop();action.play();action.setEffectiveWeight(1);const dur=action.getClip().duration;action.time=((mapPhase%dur)+dur)%dur;mixer.update(0);transition=0}plant()
  }
  animate(0,index*.37)
  return {root,legs:[],tail:new THREE.Group(),animate,bones,sampleLandContacts,clips:clips.map(c=>c.name.toLowerCase()),setClip,dispose:()=>{mixer.stopAllAction();mixer.uncacheRoot(model);materials.forEach(m=>m.dispose())}}

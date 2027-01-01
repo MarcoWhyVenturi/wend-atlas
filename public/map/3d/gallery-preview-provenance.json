@@ -78,32 +78,32 @@
     },
     "gull": {
       "file": "collection/gull.webp",
-      "sha256": "cc37544892f25ee6bc1c85beec851a1df33bd879b392b350dc336947103166d6",
-      "sourceCapture": "gull-canvas.png",
+      "sha256": "f25192a20cfa0ff5eb8c0948c3166763235a1225bffcb58a07754c2786f48f68",
+      "sourceCapture": "gull-side-glide.png",
       "crop": [
-        104,
-        34,
-        754,
-        482
+        285,
+        201,
+        680,
+        474
       ],
       "captureSize": [
-        859,
-        543
+        1280,
+        800
       ]
     },
     "hawk": {
       "file": "collection/hawk.webp",
-      "sha256": "a6a49945246b244e767daed6db777b8fd3aa14538972a7a9eeb87e601bd9eac9",
-      "sourceCapture": "hawk-canvas.png",
+      "sha256": "f8f674b8227991971e142363fdf226a616bba7edc3bc81de0c29090736f973d6",
+      "sourceCapture": "hawk-side-glide.png",
       "crop": [
-        104,
-        34,
-        754,
-        482
+        285,
+        201,
+        680,
+        474
       ],
       "captureSize": [
-        859,
-        543
+        1280,
+        800
       ]
     },
     "horse": {
@@ -306,17 +306,17 @@
     },
     "raven": {
       "file": "collection/raven.webp",
-      "sha256": "a503ef84d06ba151a157f8a8b3127b3aa953bc6a27dcaf9cf95059e23ca38133",
-      "sourceCapture": "raven-canvas.png",
+      "sha256": "dd2de4e35dc12c06116e7c56176ef630d1fcb000b0c897b655f9124c3154b464",
+      "sourceCapture": "raven-side-glide.png",
       "crop": [
-        104,
-        34,
-        754,
-        482
+        285,
+        201,
+        680,
+        474
       ],
       "captureSize": [
-        859,
-        543
+        1280,
+        800
       ]
     },
     "wolf": {
@@ -860,17 +860,17 @@
     },
     "snowcat": {
       "file": "collection/snowcat.webp",
-      "sha256": "261789e2fff960c76efb8f0e1b3fc6a20bf3fb6fc7f5dd4284ce88b03027bb22",
-      "sourceCapture": "snowcat-studio.png",
+      "sha256": "58523a751765154518574c668aff2f48522311bca9176c3a28f7e2b80aa96008",
+      "sourceCapture": "snowcat-idle-settled-full.png",
       "crop": [
-        150,
-        205,
-        810,
-        660
+        90,
+        200,
+        690,
+        615
       ],
       "captureSize": [
-        1280,
-        800
+        1050,
+        720
       ]
     }
   }

@@ -322,7 +322,15 @@ for(const species of ['hawk','gull','raven'])for(const lod of ['map','study']){
  const f=readFileSync(`public/map/3d/rigged/${species}-${lod}.glb`);assert.equal(f.subarray(0,4).toString('ascii'),'glTF');assert.equal(f.readUInt32LE(8),f.length);
  const j=JSON.parse(f.subarray(20,20+f.readUInt32LE(12)).toString());assert.ok(j.asset.copyright.includes('vinish.dev')&&j.asset.copyright.includes('CC BY 4.0'));
  assert.ok(j.skins.length>=1&&j.animations.some(a=>a.name==='Fly')&&j.animations.some(a=>a.name==='Glide'));
- assert.equal(j.asset.extras?.wendFlightAnatomy,'avian-flight-anatomy-v2');const binStart=20+f.readUInt32LE(12)+8;for(const a of j.animations.filter(v=>['Fly','Glide'].includes(v.name)))for(const c of a.channels.filter(v=>v.target.path==='rotation')){const acc=j.accessors[a.samplers[c.sampler].output],view=j.bufferViews[acc.bufferView];assert.equal(acc.componentType,5126);assert.equal(acc.type,'VEC4');for(let k=0;k<acc.count;k++){const i=binStart+(view.byteOffset??0)+(acc.byteOffset??0)+k*(view.byteStride??16);const q=[0,4,8,12].map(o=>f.readFloatLE(i+o));assert(q.every(Number.isFinite)&&Math.abs(Math.hypot(...q)-1)<.003,`${species} ${lod} ${a.name} quaternion`)}}
+ assert.equal(j.asset.extras?.wendFlightAnatomy,'avian-flight-anatomy-v3');if(species==='hawk')assert.equal(j.asset.extras?.wendRaptorHead,'buteo-cere-hook-v1');const binStart=20+f.readUInt32LE(12)+8;for(const a of j.animations.filter(v=>['Fly','Glide'].includes(v.name)))for(const c of a.channels.filter(v=>v.target.path==='rotation')){const acc=j.accessors[a.samplers[c.sampler].output],view=j.bufferViews[acc.bufferView];assert.equal(acc.componentType,5126);assert.equal(acc.type,'VEC4');for(let k=0;k<acc.count;k++){const i=binStart+(view.byteOffset??0)+(acc.byteOffset??0)+k*(view.byteStride??16);const q=[0,4,8,12].map(o=>f.readFloatLE(i+o));assert(q.every(Number.isFinite)&&Math.abs(Math.hypot(...q)-1)<.003,`${species} ${lod} ${a.name} quaternion`)}}
+ // All flight tracks must close their repeat seam, and the powered cycle
+ // must use a biologically plausible species-specific cruise cadence.
+ for(const a of j.animations.filter(v=>['Fly','Glide'].includes(v.name))){
+   const r=(id,k)=>{const acc=j.accessors[id],view=j.bufferViews[acc.bufferView],width=acc.type==='SCALAR'?1:acc.type==='VEC4'?4:3,start=binStart+(view.byteOffset??0)+(acc.byteOffset??0)+k*(view.byteStride??width*4);return Array.from({length:width},(_,i)=>f.readFloatLE(start+i*4))};
+   let duration=0;
+   for(const c of a.channels){const sm=a.samplers[c.sampler],time=j.accessors[sm.input],value=j.accessors[sm.output];assert.equal(time.count,value.count);const first=r(sm.output,0),last=r(sm.output,value.count-1);duration=Math.max(duration,r(sm.input,time.count-1)[0]);if(c.target.path==='rotation')assert(Math.abs(first.reduce((n,v,i)=>n+v*last[i],0))>.9999);else assert(first.every((v,i)=>Math.abs(v-last[i])<1e-5));}
+   if(a.name==='Fly')assert(Math.abs(duration-({hawk:.40,gull:.34,raven:.38}[species]))<1e-5);
+ }
  const tris=j.meshes.reduce((sum,m)=>sum+m.primitives.reduce((n,p)=>n+j.accessors[p.indices].count/3,0),0);assert.ok(tris<=(lod==='map'?9500:51000));
 }
 for(const id of heraldicIds){hasAsset('map/3d/crest-relief/'+id+'.png');hasAsset('map/3d/crest-enamel/'+id+'.webp');hasAsset('map/3d/crest-preview/'+id+'.webp')}

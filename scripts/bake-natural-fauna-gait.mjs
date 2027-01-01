@@ -18,7 +18,23 @@ const opts={
  bear:{walk:1.35,duty:.73,stride:.34,lift:.034,footfall:[0,.50,.72,.22],roll:.043,bob:.013,shift:.014,lower:.054,head:.025,tail:.015,run:.68,runOffsets:[.00,.035,.02,-.04],runBob:.64},
  snowcat:{walk:1.28,duty:.73,stride:.43,lift:.043,footfall:[0,.50,.78,.28],roll:.022,bob:.008,shift:.006,lower:.040,head:.012,tail:.105,run:.60,runOffsets:[-.02,.02,-.035,.035],runBob:.80}
 };
-const trotProfiles={horse:[.65,.52,.54,.083],stag:[.63,.52,.45,.11],wolf:[.62,.52,.56,.075],boar:[.54,.56,.46,.055],camel:[.86,.54,.58,.10],bear:[.82,.58,.45,.058],snowcat:[.70,.53,.52,.075]};
+// Contact-order profiles (LF, RF, LH, RH). These are authored approximations
+// of observed biological gaits, not a claim of motion-capture from the animals.
+// Slow canids/felids register the rear paw in the preceding front track.
+// Bears run-walk at intermediate speed; camels pace; both need lateral sway.
+// Fast horses and deer use transverse gallop, felids and wolves rotary gallop.
+const trotProfiles={horse:[.65,.46,.59,.112],stag:[.63,.45,.51,.12],wolf:[.62,.47,.61,.088],boar:[.54,.48,.45,.060],camel:[.86,.47,.63,.102],bear:[.82,.62,.48,.057],snowcat:[.70,.47,.58,.082]};
+const intermediateOffsets={camel:[0,.5,.94,.44],bear:[0,.5,.72,.22]};
+const fastProfiles={
+ horse:{duty:.32,footfall:[.35,.46,.0,.13],stride:.67,lift:.22,lower:.055,pitch:.065,spine:.026,bob:.045},
+ stag:{duty:.30,footfall:[.32,.46,0,.12],stride:.59,lift:.23,lower:.050,pitch:.065,spine:.065,bob:.052},
+ wolf:{duty:.30,footfall:[.42,.29,0,.13],stride:.72,lift:.17,lower:.030,pitch:.055,spine:.15,bob:.053},
+ boar:{duty:.37,footfall:[.34,.45,0,.13],stride:.55,lift:.11,lower:.105,pitch:.036,spine:.043,bob:.036},
+ camel:{duty:.34,footfall:[.36,.48,0,.16],stride:.74,lift:.19,lower:.052,pitch:.037,spine:.029,bob:.045},
+ bear:{duty:.43,footfall:[.35,.45,0,.11],stride:.63,lift:.105,lower:.075,pitch:.042,spine:.07,bob:.032},
+ snowcat:{duty:.27,footfall:[.50,.36,0,.14],stride:.63,lift:.20,lower:.065,pitch:.064,spine:.24,bob:.050}
+};
+const canterProfile={duty:.39,footfall:[.23,.45,.23,0],stride:.60,lift:.15,lower:.033,pitch:.063,spine:.035,bob:.035};
 const footNames=['frontToeL','frontToeR','rearToeL','rearToeR'];
 const mod=v=>((v%1)+1)%1, TAU=Math.PI*2;
 const clamp=THREE.MathUtils.clamp;
@@ -28,6 +44,19 @@ function pack(doc,bin){const js=Buffer.from(JSON.stringify(doc));const padding=(
 async function cpuScene(doc,bin){const d=structuredClone(doc);delete d.materials;delete d.images;delete d.textures;for(const m of d.meshes)for(const p of m.primitives)delete p.material;const b=pack(d,bin);return new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'')}
 function getNode(root,name){return root.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name))}
 function worldRotate(node,axis,angle){if(!node||Math.abs(angle)<1e-7)return;const p=node.parent?.getWorldQuaternion(Q())??Q();const local=axis.clone().applyQuaternion(p.invert());node.quaternion.premultiply(Q().setFromAxisAngle(local,angle)).normalize();node.updateMatrixWorld(true)}
+// Aim a native tail link with a minimal world-space rotation, retaining
+// original bind lengths and skin weights; the tip trails rather than forming
+// a tight forward curl during the snow leopard's balancing gait.
+function trailSnowcatTail(scene,phase,fast){
+ const names=['tail_01','tail1','tail2','tail4','tail_05','tail_06'];
+ const dirs=fast?[-.06,-.12,-.02,.13,.27]:[-.31,-.23,.03,.25,.44];
+ for(let i=0;i<names.length-1;i++){
+  const n=scene.getObjectByName(names[i]),child=scene.getObjectByName(names[i+1]);if(!n||!child)continue;
+  const a=child.getWorldPosition(V()).sub(n.getWorldPosition(V())).normalize(),b=V(Math.sin(phase*TAU-i*.42)*(.09+i*.025),dirs[i]+Math.sin(phase*TAU-i*.42)*.055,-1).normalize();
+  const delta=Q().setFromUnitVectors(a,b),axis=V(delta.x,delta.y,delta.z),length=axis.length();if(length<1e-8)continue;
+  worldRotate(n,axis.multiplyScalar(1/length),2*Math.atan2(length,delta.w)*.86)
+ }
+}
 function translateWorld(node,delta){const mat=node.parent.matrixWorld.clone().invert();const a=V().setFromMatrixPosition(node.matrixWorld).applyMatrix4(mat),b=V().setFromMatrixPosition(node.matrixWorld).add(delta).applyMatrix4(mat);node.position.add(b.sub(a));node.updateMatrixWorld(true)}
 function prepareSampler(scene,clip,bind){
  const items=clip.tracks.map(t=>{const dot=t.name.lastIndexOf('.'),node=scene.getObjectByName(t.name.slice(0,dot)),property=t.name.slice(dot+1);return {node,property,interp:t.createInterpolant()}}).filter(x=>x.node);
@@ -59,7 +88,6 @@ function ccd(leg,target,original,height){
  const p=V(),e=V(),a=V(),b=V(),axis=V(),q=Q(),parent=Q(),delta=Q(),base=Q();
  // Prefer the major bending joints over delicate toe links. Absolute rotation
  // bounds preserve the native knee/hock bend and prevent a folded-back joint.
- const chain=leg.chain.filter(n=>!/Foot|Leg[LR]_0[456]|Horselink/i.test(n.name));
  const use=leg.chain;
  for(let pass=0;pass<10;pass++){
   if(leg.toe.getWorldPosition(e).distanceTo(target)<height*.002)break;
@@ -95,13 +123,18 @@ function describeNative(scene,sampler,root,bind,legs,clip,height){
 function buildClip(scene,clip,name,p,bind,root,legs,height,ground,species){
  const sampler=prepareSampler(scene,clip,bind);
  const {info,rootAvg}=describeNative(scene,sampler,root,bind,legs,clip,height);
- const walk=name==='walk',canter=name==='canter';
- const duration=walk?p.walk:canter?p.canter:p.run,frames=48;
+ const walk=name==='walk',canter=name==='canter',fast=!walk;
+ const duration=walk?p.walk:canter?p.canter:p.run,frames=60;
+ const cfg=fast?{...p,...(canter?canterProfile:fastProfiles[species])}:p;
  const tracks=sampler.items.map(x=>({...x,values:[]}));
  // Record every authored channel and any limb joint that IK adjusts.
  for(const leg of legs)for(const node of leg.chain)if(!tracks.some(x=>x.node===node&&x.property==='quaternion'))tracks.push({node,property:'quaternion',values:[]});
- const stride=Math.min(p.stride*height,...info.map(f=>f.sweep*(p.strideCap??.86)));
- const metric={duration,nominalSpeed:walk?stride/(p.duty*duration*height):null,footfalls:p.footfall,sourceDuty:info.map(a=>+a.duty.toFixed(3)),stride:+(stride/height).toFixed(3),support:[],swing:[]};
+ const stride=Math.min(cfg.stride*height,...info.map(f=>f.sweep*(cfg.strideCap??(fast?1.48:.96))));
+ const metric={duration,nominalSpeed:stride/(cfg.duty*duration*height),footfalls:cfg.footfall,duty:cfg.duty,sourceDuty:info.map(a=>+a.duty.toFixed(3)),stride:+(stride/height).toFixed(3),support:[],swing:[],suspension:[]};
+ // Bind-world distal references keep the digit facing the ground instead of
+ // following a rotated source quaternion when the leg is fully loaded.
+ sampler.reset();scene.updateMatrixWorld(true);
+ const toeBase=legs.map(leg=>leg.toe.getWorldQuaternion(Q()));
  const samples=Array.from({length:4},()=>[]);
  for(let frame=0;frame<frames;frame++){
   const phase=frame/frames;
@@ -109,66 +142,94 @@ function buildClip(scene,clip,name,p,bind,root,legs,height,ground,species){
   // Keep the original root orientation, but replace the shared, mechanical
   // lateral sway and exagerated repetitive body bob with species-specific weight.
   root.position.x=bind.get(root).p.x;root.position.z=bind.get(root).p.z;scene.updateMatrixWorld(true);
-  if(walk){
-   const states=legs.map((_,i)=>mod(phase-p.footfall[i]));
-   let left=0,right=0;
-   for(let i=0;i<4;i++){const u=states[i],on=u<p.duty?Math.sin(Math.PI*u/p.duty)**.55:0;if(i%2===0)left+=on;else right+=on;
-    const f=info[i],native=u<p.duty?f.start+f.duty*u/p.duty:f.start+f.duty+(1-f.duty)*(u-p.duty)/(1-p.duty);
-    sampler.apply(mod(native)*clip.duration,legs[i].members);
-   }
-   scene.updateMatrixWorld(true);
-   const shift=(left-right)*.5,bodyY=rootAvg-height*p.lower+Math.cos(phase*TAU*2+.3)*height*p.bob;
-   translateWorld(root,V(shift*p.shift*height,bodyY-root.getWorldPosition(V()).y,0));
-   worldRotate(root,V(0,0,1),-shift*p.roll);
-   const chest=scene.getObjectByName('chest'),hips=scene.getObjectByName('hips'),neck=scene.getObjectByName('neck_01')??scene.getObjectByName('neck1'),head=scene.getObjectByName('head'),tail=scene.getObjectByName('tail1')??scene.getObjectByName('tail_01');
-   worldRotate(chest,V(0,1,0),Math.sin(phase*TAU)*p.roll*.48);
-   worldRotate(hips,V(0,1,0),-Math.sin(phase*TAU)*p.roll*.45);
-   worldRotate(neck,V(1,0,0),Math.sin(phase*TAU*2+.6)*p.head*.70);
-   worldRotate(head,V(1,0,0),Math.sin(phase*TAU*2+1.4)*p.head*.40);
-   worldRotate(tail,V(0,1,0),Math.sin(phase*TAU-.65)*p.tail);
-   legs.forEach((leg,i)=>{
-    const u=states[i],f=info[i],isStance=u<p.duty,swing=clamp((u-p.duty)/(1-p.duty),0,1);
-    // World-space stance is linear, with the swing matching the contact
-    // velocity at both ends. This is not a symmetric pendulum hinge.
-    const v=-(1-p.duty)/p.duty;
-    const h= swing*swing*(3-2*swing)+v*(2*swing*swing*swing-3*swing*swing+swing);
-    const z=f.center+stride*(isStance?.5-u/p.duty:-.5+h);
-    const lift=isStance?0:height*p.lift*Math.sin(Math.PI*swing)**2;
-    const desiredY=ground+lift;
-    const current=leg.toe.getWorldPosition(V());
-    const original=new Map(leg.chain.map(j=>[j,j.quaternion.clone()]));
-    for(let pass=0;pass<5;pass++){
-     const now=leg.toe.getWorldPosition(V()),correction=desiredY-sole(leg);
-     const target=V(f.x,now.y+correction,z);
-     ccd(leg,target,original,height);
-    }
-    const pos=leg.toe.getWorldPosition(V()),actual=sole(leg);
-    samples[i].push({phase,u,stance:isStance,sole:(actual-ground)/height,z:pos.z/height,target:z/height,lift:lift/height});
-   });
-  }else{
-   // The native gallop's real flexion/suspension is preserved; soften the
-   // landing by weighting the vertical motion and give each anatomy a
-   // different limb spacing rather than cloning one universal fast cycle.
-   legs.forEach((leg,i)=>sampler.apply(mod(phase+(canter?0:p.runOffsets[i]))*clip.duration,leg.members));
-   scene.updateMatrixWorld(true);
-   const ry=root.getWorldPosition(V()).y;
-   translateWorld(root,V(0,(ry-rootAvg)*(p.runBob-1),0));
-   const chest=scene.getObjectByName('chest'),head=scene.getObjectByName('head'),tail=scene.getObjectByName('tail1')??scene.getObjectByName('tail_01');
-   worldRotate(chest,V(1,0,0),Math.sin(phase*TAU+.6)*p.bob*.7);
-   worldRotate(head,V(1,0,0),Math.sin(phase*TAU+1.5)*p.head*.35);
-   worldRotate(tail,V(0,1,0),Math.sin(phase*TAU-.9)*p.tail*.7);
-   legs.forEach((leg,i)=>samples[i].push({phase,sole:(sole(leg)-ground)/height,z:leg.toe.getWorldPosition(V()).z/height}));
+  const states=legs.map((_,i)=>mod(phase-cfg.footfall[i]));
+  let left=0,right=0,fore=0,hind=0;
+  for(let i=0;i<4;i++){
+   const u=states[i],load=u<cfg.duty?Math.sin(Math.PI*u/cfg.duty)**.72:0;
+   if(i%2===0)left+=load;else right+=load;if(i<2)fore+=load;else hind+=load;
+   const f=info[i],native=u<cfg.duty?f.start+f.duty*u/cfg.duty:f.start+f.duty+(1-f.duty)*(u-cfg.duty)/(1-cfg.duty);
+   sampler.apply(mod(native)*clip.duration,legs[i].members);
   }
+  scene.updateMatrixWorld(true);
+  const shift=(left-right)*.5,grounded=states.some(u=>u<cfg.duty);
+  // Air phase: rise smoothly away from the nearest contact boundary.  During
+  // stance the loaded hip/shoulder compresses and advances over the contact.
+  const air=grounded?0:Math.min(...states.map(u=>Math.min(u-cfg.duty,1-u)));
+  const elevation=cfg.bob*height*(fast?Math.min(1,air/.085):Math.min(1,air/.010))+(air>0&&!fast?.012*height*Math.min(1,air/.008):0);
+  const nativeY=root.getWorldPosition(V()).y;
+  const bodyY=fast?rootAvg-height*cfg.lower+elevation+(nativeY-rootAvg)*.26-.013*height*Math.min(1.5,fore+hind):
+     rootAvg-height*cfg.lower+Math.cos(phase*TAU*2+.3)*height*cfg.bob+elevation;
+  translateWorld(root,V(shift*cfg.shift*height,bodyY-root.getWorldPosition(V()).y,0));
+  worldRotate(root,V(0,0,1),-shift*cfg.roll*(fast?.64:1));
+  const chest=scene.getObjectByName('chest'),hips=scene.getObjectByName('hips'),neck=scene.getObjectByName('neck_01')??scene.getObjectByName('neck1'),head=scene.getObjectByName('head'),tail=scene.getObjectByName('tail1')??scene.getObjectByName('tail_01')??scene.getObjectByName('tail2');
+  if(fast){
+   // Rotary gallops open the axial skeleton after hind thrust and gather it
+   // after forelimb support.  Ungulates keep a firmer trunk than carnivores.
+   const axial=Math.cos((phase-.09)*TAU)*cfg.spine;
+   worldRotate(root,V(1,0,0),(hind-fore)*cfg.pitch*.55);
+   worldRotate(chest,V(1,0,0),axial*.42);
+   worldRotate(hips,V(1,0,0),-axial*.48);
+   const spine=scene.getObjectByName('spine2')??scene.getObjectByName('spine_02');
+   worldRotate(spine,V(1,0,0),axial*.24);
+   worldRotate(neck,V(1,0,0),-(hind-fore)*cfg.pitch*.28);
+   worldRotate(head,V(1,0,0),-axial*.15);
+   worldRotate(tail,V(1,0,0),-axial*(species==='snowcat'?.70:.26));
+   worldRotate(tail,V(0,1,0),Math.sin(phase*TAU-.65)*cfg.tail*.70);
+   if(species==='horse'||species==='stag'||species==='camel'){
+    const pitch=species==='horse'?.15:species==='stag'?.075:.10;
+    const links=['neck_01','neck_02','neck1','neck2'].map(n=>scene.getObjectByName(n)).filter(Boolean);
+    for(const n of new Set(links))worldRotate(n,V(1,0,0),pitch/links.length);
+    worldRotate(head,V(1,0,0),-pitch*.32)
+   }
+  }else{
+   worldRotate(chest,V(0,1,0),Math.sin(phase*TAU)*cfg.roll*.65);
+   worldRotate(hips,V(0,1,0),-Math.sin(phase*TAU)*cfg.roll*.61);
+   const pitch=(hind-fore)*(species==='bear'?.024:species==='camel'?.027:species==='horse'?.026:.015);
+   worldRotate(root,V(1,0,0),pitch);
+   worldRotate(chest,V(1,0,0),pitch*.22);
+   worldRotate(neck,V(1,0,0),Math.sin(phase*TAU*2+.6)*cfg.head*.88-pitch*.55);
+   worldRotate(head,V(1,0,0),Math.sin(phase*TAU*2+1.4)*cfg.head*.48-pitch*.35);
+   worldRotate(tail,V(0,1,0),Math.sin(phase*TAU-.65)*cfg.tail);
+  }
+  if(species==='snowcat')trailSnowcatTail(scene,phase,fast);
+  if(species==='wolf'&&!fast)worldRotate(tail,V(1,0,0),-.13);
+  legs.forEach((leg,i)=>{
+   const u=states[i],f=info[i],isStance=u<cfg.duty,swing=clamp((u-cfg.duty)/(1-cfg.duty),0,1);
+   const v=-(1-cfg.duty)/cfg.duty;
+   const h=swing*swing*(3-2*swing)+v*(2*swing*swing*swing-3*swing*swing+swing);
+   const z=f.center+stride*(isStance?.5-u/cfg.duty:-.5+h);
+   // Toe clearance is highest in early recovery, with a relaxed reach and
+   // a low approach to the floor. No instant half-cycle direction reversal.
+   const clearance=Math.sin(Math.PI*swing)**2*(1+.30*Math.cos(Math.PI*swing));
+   const lift=isStance?0:height*cfg.lift*clearance+elevation*(fast?.44:.92);
+   const desiredY=ground+lift;
+   const original=new Map(leg.chain.map(j=>[j,j.quaternion.clone()]));
+   const loaded=isStance?Math.sin(Math.PI*u/cfg.duty)**.65:0;
+   for(let pass=0;pass<6;pass++){
+    const now=leg.toe.getWorldPosition(V()),correction=desiredY-sole(leg);
+    ccd(leg,V(f.x,now.y+correction,z),original,height);
+    // The toe pivot itself has no downstream endpoint; orient it after CCD.
+    // Loaded paw/hoof needs a stable contact angle. Blend from the native
+    // recovery pose at both ends of stance, so the heel can release naturally.
+    if(loaded>0){
+     const local=leg.toe.parent.getWorldQuaternion(Q()).invert().multiply(toeBase[i]);
+     leg.toe.quaternion.slerp(local,loaded*.22).normalize();leg.toe.updateMatrixWorld(true);
+    }
+   }
+   const pos=leg.toe.getWorldPosition(V()),actual=sole(leg);
+   samples[i].push({phase,u,stance:isStance,sole:(actual-ground)/height,z:pos.z/height,target:z/height,lift:lift/height});
+  });
+  if(!grounded)metric.suspension.push({phase,min:Math.min(...samples.map(a=>a.at(-1).sole))});
   for(const track of tracks){const a=track.node[track.property].toArray();if(track.property==='quaternion'&&track.values.length&&a.reduce((n,v,j)=>n+v*track.values[track.values.length-4+j],0)<0)for(let i=0;i<a.length;i++)a[i]*=-1;track.values.push(...a)}
  }
  // Loop is exactly periodic, eliminating the hold/jump in source endpoints.
  for(const track of tracks){const n=track.property==='quaternion'?4:3,a=track.values.slice(0,n);if(n===4&&a.reduce((v,y,j)=>v+y*track.values[track.values.length-n+j],0)<0)for(let j=0;j<n;j++)a[j]*=-1;track.values.push(...a)}
  sampler.reset();scene.updateMatrixWorld(true);
- if(walk){
+ {
   const supported=samples.flat().filter(x=>x.stance),swing=samples.flat().filter(x=>!x.stance);
   metric.support={frames:supported.length,meanSoleError:supported.reduce((n,x)=>n+Math.abs(x.sole),0)/supported.length,maxSoleError:Math.max(...supported.map(x=>Math.abs(x.sole))),meanZError:supported.reduce((n,x)=>n+Math.abs(x.z-x.target),0)/supported.length,maxZError:Math.max(...supported.map(x=>Math.abs(x.z-x.target)))};
   metric.swing={peakLift:Math.max(...swing.map(x=>x.sole)),minimum:Math.min(...swing.map(x=>x.sole))};
- }else metric.support={lowest:Math.min(...samples.flat().map(x=>x.sole)),highest:Math.max(...samples.flat().map(x=>x.sole))};
+ }
  return {tracks,times:Array.from({length:frames+1},(_,i)=>i/frames*duration),metric};
 }
 
@@ -191,7 +252,8 @@ function buildIdleClip(scene,clip,p,bind,root,legs,height,ground,species){
   root.position.x=bind.get(root).p.x;root.position.z=bind.get(root).p.z;scene.updateMatrixWorld(true);
   const nativeY=root.getWorldPosition(V()).y,breath=Math.sin(phase*TAU)*.004*height,lower=Math.max(.018,p.lower*.65)*height;
   translateWorld(root,V(Math.sin(phase*TAU-.7)*p.shift*.34*height,(avgY-nativeY)*.38-lower+breath,0));
-  // The native head, ears, jaw and tail clips are sampled at their original
+  if(species==='snowcat')trailSnowcatTail(scene,phase,false);
+  // The native head, ears and jaw clips are sampled at their original
   // normalized phase. Only the foot chains are inverse-kinematically planted.
   legs.forEach((leg,i)=>{
    const original=new Map(leg.chain.map(j=>[j,j.quaternion.clone()])),anchor=anchors[i];
@@ -232,16 +294,16 @@ for(const [species,p] of Object.entries(opts)){
   const bb=new THREE.Box3().setFromObject(scene),height=bb.max.y-bb.min.y,ground=bb.min.y,root=scene.getObjectByName('root');
   const bind=new Map();scene.traverse(n=>bind.set(n,{p:n.position.clone(),q:n.quaternion.clone(),s:n.scale.clone()}));
   const legs=getLegs(scene,height), metrics={};
-  for(const a of doc.animations){if(!['walk','run','canter'].includes(a.name))continue;const clip=gltf.animations.find(c=>c.name===a.name),baked=buildClip(scene,clip,a.name,p,bind,root,legs,height,ground,species);
+  for(const a of doc.animations){if(!['walk','run','canter'].includes(a.name))continue;const clip=gltf.animations.find(c=>c.name==='walk'),baked=buildClip(scene,clip,a.name,p,bind,root,legs,height,ground,species);
    bin=inject(doc,bin,a,baked);metrics[a.name]=baked.metric;
   }
   const nativeIdle=gltf.animations.find(c=>c.name==='idle'),idle=buildIdleClip(scene,nativeIdle,p,bind,root,legs,height,ground,species);
   bin=inject(doc,bin,doc.animations.find(a=>a.name==='idle'),idle);metrics.idle=idle.metric;
-  const tr=trotProfiles[species],trotProfile={...p,walk:tr[0],duty:tr[1],stride:tr[2],lift:tr[3],footfall:species==='camel'?[0,.5,.97,.47]:[0,.5,.5,0],bob:p.bob*1.32,roll:p.roll*(species==='camel'?1.12:.70),strideCap:1.0};
+  const tr=trotProfiles[species],trotProfile={...p,walk:tr[0],duty:tr[1],stride:tr[2],lift:tr[3],footfall:intermediateOffsets[species]??[0,.5,.5,0],bob:p.bob*1.32,roll:p.roll*(species==='camel'?1.35:species==='bear'?.92:.70),strideCap:1.04};
   const trot={name:'trot',channels:[],samplers:[]},bakedTrot=buildClip(scene,gltf.animations.find(c=>c.name==='walk'),'walk',trotProfile,bind,root,legs,height,ground,species);
   bin=inject(doc,bin,trot,bakedTrot);doc.animations.push(trot);metrics.trot=bakedTrot.metric;
   console.log(JSON.stringify({species,lod,metrics}));assert(bin.subarray(0,original.length).equals(original));
-  doc.extras={...doc.extras,wendNaturalGait:1};
+  doc.extras={...doc.extras,wendNaturalGait:1,wendContactGait:2,wendGaitContacts:Object.fromEntries(Object.entries(metrics).filter(([name])=>name!=='idle').map(([name,m])=>[name,{footfalls:m.footfalls,duty:m.duty,nominalSpeed:m.nominalSpeed}]))};
   if(!dry)fs.writeFileSync(file,pack(doc,bin));
  }
 }

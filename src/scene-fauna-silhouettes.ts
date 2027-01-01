@@ -14,13 +14,13 @@ type FallbackState={inner:THREE.Object3D;innerY:number;innerScale:number;legs:Fa
 const fallbackStates=new WeakMap<THREE.Object3D,FallbackState>();
 const tau=2*Math.PI,unit=(v:number)=>((v%1)+1)%1;
 const fallbackStyle={
- horse:{walk:[1.06,.64,.43,.065],trot:[.65,.52,.54,.083],offsets:[.5,0,.27,.77],roll:.012},
- stag:{walk:[1.04,.61,.39,.095],trot:[.63,.52,.45,.110],offsets:[.5,0,.30,.80],roll:.010},
- wolf:{walk:[1.08,.67,.44,.044],trot:[.62,.52,.56,.075],offsets:[.5,0,.26,.76],roll:.009},
- boar:{walk:[.89,.69,.34,.036],trot:[.54,.56,.46,.055],offsets:[.5,0,.20,.70],roll:.008},
- camel:{walk:[1.40,.66,.46,.075],trot:[.86,.54,.58,.100],offsets:[.5,0,.42,.92],roll:.015},
- bear:{walk:[1.35,.73,.34,.034],trot:[.82,.58,.45,.058],offsets:[.5,0,.22,.72],roll:.013},
- snowcat:{walk:[1.28,.73,.43,.043],trot:[.70,.53,.52,.075],offsets:[.5,0,.28,.78],roll:.008},
+ horse:{walk:[1.06,.64,.43,.065],trot:[.65,.46,.59,.112],offsets:[.5,0,.27,.77],roll:.012},
+ stag:{walk:[1.04,.61,.39,.095],trot:[.63,.45,.51,.120],offsets:[.5,0,.30,.80],roll:.010},
+ wolf:{walk:[1.08,.67,.44,.044],trot:[.62,.47,.61,.088],offsets:[.5,0,.26,.76],roll:.009},
+ boar:{walk:[.89,.69,.34,.036],trot:[.54,.48,.45,.060],offsets:[.5,0,.20,.70],roll:.008},
+ camel:{walk:[1.40,.66,.46,.075],trot:[.86,.47,.63,.102],offsets:[.5,0,.42,.92],roll:.015},
+ bear:{walk:[1.35,.73,.34,.034],trot:[.82,.62,.48,.057],offsets:[.5,0,.22,.72],roll:.013},
+ snowcat:{walk:[1.28,.73,.43,.043],trot:[.70,.47,.58,.082],offsets:[.5,0,.28,.78],roll:.008},
 } satisfies Record<LandFaunaSpecies,{walk:number[];trot:number[];offsets:number[];roll:number}>
 function prepareFallback(m:SimpleAnimal,index:number,t:number,s:LandFaunaSpecies):FallbackState{
  const inner=m.root.children[0],innerScale=inner.scale.y,style=fallbackStyle[s];
@@ -44,8 +44,13 @@ export function animateFallbackFauna(m:SimpleAnimal,s:LandFaunaSpecies,index:num
  if(!m.legs.length)return;
  const style=fallbackStyle[s],state=fallbackStates.get(m.root)??prepareFallback(m,index,t,s),dt=t-state.last,elapsed=Math.min(.25,Math.max(0,dt)),p=faunaProfiles[s],nominalHeight=p.height,worldHeight=nominalHeight*Math.max(.001,m.root.scale.x);
  const fast=clip==='run'||clip==='canter'||clip==='trot',moving=clip==='walk'||fast,mode=fast?style.trot:style.walk;
- let stride=mode[2],lift=mode[3],duty=mode[1],offsets=fast?(s==='camel'?[.5,0,.47,.97]:[.5,0,0,.5]):style.offsets;
- if(clip==='run'||clip==='canter'){stride*=1.13;lift*=1.15;duty=Math.max(.48,duty-.045);if(clip==='run'&&s!=='camel')offsets=[.47,.34,.06,0];if(clip==='canter')offsets=[.52,.69,.09,0]}
+ let stride=mode[2],lift=mode[3],duty=mode[1],offsets=fast?(s==='camel'?[.5,0,.44,.94]:s==='bear'?[.5,0,.22,.72]:[.5,0,0,.5]):style.offsets;
+ if(clip==='run'||clip==='canter'){
+ // Right/left order of the fallback differs from rig clips; retain
+ // transverse gallop for ungulates and rotary gallop for carnivores.
+ const profiles={horse:[.32,.67,.22,[.46,.35,.13,0]],stag:[.30,.59,.23,[.46,.32,.12,0]],wolf:[.30,.72,.17,[.29,.42,.13,0]],boar:[.37,.55,.11,[.45,.34,.13,0]],camel:[.34,.74,.19,[.48,.36,.16,0]],bear:[.43,.63,.105,[.45,.35,.11,0]],snowcat:[.27,.63,.20,[.36,.50,.14,0]]} as const;
+ const f=clip==='canter'?[.39,.60,.15,[.45,.23,0,.23]] as const:profiles[s];duty=f[0];stride=f[1];lift=f[2];offsets=[...f[3]]
+ }
  const blend=dt<0?1:1-Math.exp(-elapsed*8);
  state.duty+=(duty-state.duty)*blend;state.stride+=(stride-state.stride)*blend;state.lift+=(lift-state.lift)*blend;
  for(let i=0;i<4;i++){const delta=unit(offsets[i]-state.offsets[i]+.5)-.5;state.offsets[i]=unit(state.offsets[i]+delta*blend)}
